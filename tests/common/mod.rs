@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/28 15:53:06.324440
-//+ Revised: 	2026/11/24 17:54:06.975149
+//+ Revised: 	2026/11/28 21:41:43.919835
 // -----------------------------------------------------------------------------
 
 //! Helpers shared by the integration tests. Each test binary uses only some of them.
@@ -393,7 +393,7 @@ impl Ui {
         Self::open_full(fixture, Language::English, (licence, client), running)
     }
 
-    fn open_full(
+    fn open_full_on_home(
         fixture: Fixture,
         system_language: Language,
         (licence, client): (FakeLicence, Arc<Client>),
@@ -416,6 +416,28 @@ impl Ui {
         // the size the app opens at (its preferred size); headless windows otherwise get a default
         session.window.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
         Self { fixture, dialogs, licence, releases, gitlab, worker, session, _turn: turn }
+    }
+
+    /// Like `open_full_on_home`, then on the sheet. The app opens on the home page, but most tests
+    /// are about the sheet, so they start where clicking the open class in the sidebar would take
+    /// them (a locked app shows it once unlocked); the home page's own tests use `open_on_home`.
+    fn open_full(
+        fixture: Fixture,
+        system_language: Language,
+        licence: (FakeLicence, Arc<Client>),
+        running: Running,
+    ) -> Self {
+        let ui = Self::open_full_on_home(fixture, system_language, licence, running);
+        ui.session.window.set_section(avalio_lite::ui::Section::Sheet);
+        ui
+    }
+
+    /// Opens the app as `open` does, on the page it really opens on: the home page.
+    pub fn open_on_home(fixture: Fixture) -> Self {
+        let licence = FakeLicence::activated();
+        let client = licence.client();
+        let running = Running { build: Build::Release(releases::TARGET), exe: None, automatic: false };
+        Self::open_full_on_home(fixture, Language::English, (licence, client), running)
     }
 
     /// The app after first-run setup created a database in the fixture's `data` folder.

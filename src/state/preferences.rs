@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/02 22:29:57.630220
-//+ Revised: 	2026/11/24 17:54:05.913246
+//+ Revised: 	2026/11/28 21:29:08.983199
 // -----------------------------------------------------------------------------
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -13,7 +13,7 @@ use chrono::{DateTime, Utc};
 use super::AppState;
 use crate::error::{AppError, Result};
 use crate::i18n::Language;
-use crate::platform::config::{AppConfig, Preferences, ThemeChoice, WindowPlace};
+use crate::platform::config::{AppConfig, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
 use crate::shortcuts::{Action, KeyCombo, ShortcutProblem, Shortcuts};
 
 impl AppState {
@@ -81,6 +81,10 @@ impl AppState {
     )]
     pub fn set_show_column_settings(&mut self, show: bool) -> Result<()> {
         self.update_preferences(|preferences| preferences.show_column_settings = show)
+    }
+
+    pub fn set_pupil_view_pin(&mut self, pin: PupilViewPin) -> Result<()> {
+        self.update_preferences(|preferences| preferences.pupil_view_pin = pin)
     }
 
     pub fn set_theme(&mut self, theme: ThemeChoice) -> Result<()> {

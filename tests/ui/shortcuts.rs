@@ -1,15 +1,15 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:33.003607
-//+ Revised: 	2026/11/23 13:00:33.003607
+//+ Revised: 	2026/11/28 23:15:15.908155
 // -----------------------------------------------------------------------------
 
 //! Keyboard shortcuts: the defaults, changing them in Settings, and what each does on each screen.
 
 use crate::common::{Fixture, Ui};
 use crate::driver::{
-    click, click_element, click_nth, elements, find, gradebook, key, press_enter, shows, shows_text, type_into,
-    type_text, with_control,
+    choose_language, click, click_element, click_nth, elements, gradebook, key, press_enter, shows, shows_text,
+    type_into, type_text, with_control,
 };
 use crate::fixtures::{
     encrypted, encrypted_fixture, name_fields, open_pin_settings, open_settings, saved_preferences, seeded, unlock,
@@ -109,7 +109,7 @@ fn settings_lists_the_shortcuts_in_the_current_language() {
     let theme = items.row_data(1).unwrap();
     assert_eq!(theme.label, "Switch between light and dark");
     assert_eq!(theme.keys.iter().collect::<Vec<_>>(), ["Ctrl", "Shift", "D"]);
-    click(&ui, "Galego");
+    choose_language(&ui, "Galego");
     let theme = ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_items().row_data(1).unwrap();
     assert_eq!(theme.label, "Cambiar entre claro e escuro");
     assert_eq!(theme.keys.iter().collect::<Vec<_>>(), ["Ctrl", "Maiús", "D"]);
@@ -149,6 +149,7 @@ fn saved_shortcut(ui: &Ui, name: &str) -> Option<String> {
 fn refused_keys_keep_the_row_recording_with_the_reason() {
     let ui = seeded();
     open_settings(&ui);
+    show_every_shortcut(&ui);
     click_nth(&ui, "Change", 0);
     with_control(&ui, "h");
     assert_eq!(recording(&ui), 0, "still recording after a clash");
@@ -187,6 +188,7 @@ fn leaving_settings_or_locking_ends_a_recording() {
 fn reset_and_reset_all_bring_back_the_defaults() {
     let ui = seeded();
     open_settings(&ui);
+    show_every_shortcut(&ui);
     click_nth(&ui, "Change", 0);
     with_control(&ui, "k");
     click_nth(&ui, "Change", 5);
@@ -196,7 +198,7 @@ fn reset_and_reset_all_bring_back_the_defaults() {
     click_nth(&ui, "Reset", 0);
     assert!(shortcut_row(&ui, 0).is_default);
     assert_eq!(saved_shortcut(&ui, "lock"), None);
-    find(&ui, "Galego").scroll(0.0, -200.0);
+    crate::fixtures::scroll_settings_to(&ui, "Reset all");
     click(&ui, "Reset all");
     assert_eq!(ui.session.window.get_status_message(), "All keyboard shortcuts are back to their defaults.");
     assert!(ui.fixture.store().load().unwrap().unwrap().shortcuts.is_empty());
@@ -217,6 +219,7 @@ fn a_recording_for_a_row_that_does_not_exist_changes_nothing() {
 fn a_reset_that_would_clash_names_the_action_with_those_keys() {
     let ui = seeded();
     open_settings(&ui);
+    show_every_shortcut(&ui);
     click_nth(&ui, "Change", 0);
     with_control(&ui, "k");
     click_nth(&ui, "Change", 2);
@@ -224,4 +227,10 @@ fn a_reset_that_would_clash_names_the_action_with_those_keys() {
     assert_eq!(shortcut_row(&ui, 2).keys.iter().collect::<Vec<_>>(), ["Ctrl", "L"]);
     click_nth(&ui, "Reset", 0);
     assert_eq!(ui.session.window.get_error_message(), "Ctrl+L is already used by Show or hide weights and scales.");
+}
+
+/// The settings page, scrolled until every shortcut's Change button is on screen.
+fn show_every_shortcut(ui: &crate::common::Ui) {
+    let rows = avalio_lite::shortcuts::Action::ALL.len();
+    crate::fixtures::scroll_settings_until(ui, "every shortcut", |ui| elements(ui, "Change").len() == rows);
 }

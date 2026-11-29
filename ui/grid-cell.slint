@@ -16,6 +16,8 @@ export component GridCell inherits Rectangle {
     callback edited(string);
     // Enter: the sheet moves on to the cell below
     callback next();
+    // the ✓ beside a cell being typed in: the edit is finished, and the sheet says it is saved
+    callback confirmed();
     // while it is being typed in, so the sheet can scroll the whole cell (not only its text) into view
     out property <bool> has-focus: input.has-focus;
 
@@ -36,7 +38,8 @@ export component GridCell inherits Rectangle {
         // the red shading says "not a valid mark" only to the eye; the label says it to the ear
         spoken-label: root.invalid ? root.spoken-label + " (" + @tr("not a valid mark") + ")" : root.spoken-label;
         x: 12px;
-        width: parent.width - 24px;
+        // room for the ✓ while typing
+        width: parent.width - 24px - (self.has-focus ? root.ok-size + 6px : 0px);
         height: parent.height;
         text: root.text;
         alignment: root.numeric ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
@@ -97,5 +100,35 @@ export component GridCell inherits Rectangle {
         border-width: input.has-focus ? 2px : 0px;
         border-color: Theme.accent;
         border-radius: 3px;
+    }
+    // ✓ OK while the cell is typed in: what is typed is already saved, and this says so, for
+    // whoever looks for a button to press. It finishes the edit like Enter, without moving on.
+    property <length> ok-size: 26px;
+    if input.has-focus: Rectangle {
+        x: parent.width - self.width - 8px;
+        y: (parent.height - self.height) / 2;
+        width: root.ok-size;
+        height: root.ok-size;
+        border-radius: Theme.radius-s - 2px;
+        background: ok.pressed ? Theme.accent.darker(0.1) : ok.has-hover ? Theme.accent-hover : Theme.accent;
+        accessible-role: button;
+        accessible-label: @tr("OK, saved");
+        accessible-action-default => { root.finish(); }
+        Text {
+            text: "✓";
+            color: Theme.on-accent;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        ok := TouchArea {
+            mouse-cursor: MouseCursor.pointer;
+            clicked => { root.finish(); }
+        }
+    }
+
+    function finish() {
+        input.leave();
+        root.confirmed();
     }
 }

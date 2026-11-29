@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 11:49:15.933016
-//+ Revised: 	2026/11/23 11:49:15.933016
+//+ Revised: 	2026/11/28 21:29:08.188184
 // -----------------------------------------------------------------------------
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
@@ -27,6 +27,10 @@ pub struct Preferences {
     /// Whether the sidebar is folded to its icon rail; only written when it is.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sidebar_collapsed: bool,
+    /// When the pupil view asks for the PIN (Settings › PIN and encryption); only written when it is
+    /// not the default, before each pupil.
+    #[serde(default, skip_serializing_if = "PupilViewPin::is_default")]
+    pub pupil_view_pin: PupilViewPin,
     /// Whether the app looks for new versions by itself (Settings › Updates). Written as
     /// `check_updates` before 0.11.0.
     #[serde(default = "shown", alias = "check_updates")]
@@ -75,6 +79,23 @@ pub struct WindowPlace {
     pub maximized: bool,
 }
 
+/// When the pupil view asks for the PIN, if there is one. Leaving it for the sheet always does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PupilViewPin {
+    /// before each pupil's grades too: nobody at the computer can look at another pupil's
+    #[default]
+    EachPupil,
+    /// only to go back to the sheet: quicker in class, but pupils can be shown one after another
+    OnlyToLeave,
+}
+
+impl PupilViewPin {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ThemeChoice {
@@ -89,6 +110,7 @@ impl Default for Preferences {
             language: None,
             theme: None,
             sidebar_collapsed: false,
+            pupil_view_pin: PupilViewPin::EachPupil,
             check_automatically: shown(),
             last_check: None,
             skipped_version: None,

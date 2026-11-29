@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/25 09:51:22.867116
-//+ Revised: 	2026/11/25 11:43:14.759834
+//+ Revised: 	2026/11/29 01:41:24.738431
 // -----------------------------------------------------------------------------
 
 //! Pictures in the database: set, replaced, removed and deleted with their pupil; and the order the
@@ -73,4 +73,30 @@ fn a_classes_list_is_by_surname() {
     let names: Vec<String> =
         pupils::class_list(&connection, class).unwrap().iter().map(|pupil| pupil.listed_name()).collect();
     assert_eq!(names, ["Ana", "Fernández, Uxía", "Núñez, Noa", "Ñáñez, Iria", "Ótero, Brais"]);
+}
+
+#[test]
+fn a_class_picture_is_set_replaced_and_removed() {
+    let (_dir, connection, class, _) = with_ana();
+    assert_eq!(pictures::class_picture(&connection, class).unwrap(), None);
+    pictures::set_class_picture(&connection, class, b"first").unwrap();
+    pictures::set_class_picture(&connection, class, b"second").unwrap();
+    assert_eq!(pictures::class_picture(&connection, class).unwrap(), Some(b"second".to_vec()));
+    assert!(pictures::class_pictures(&connection, class).unwrap().is_empty(), "not one of its pupils'");
+    pictures::remove_class_picture(&connection, class).unwrap();
+    assert_eq!(pictures::class_picture(&connection, class).unwrap(), None);
+    assert!(matches!(pictures::remove_class_picture(&connection, class), Err(AppError::NotEditable)));
+    assert!(matches!(pictures::set_class_picture(&connection, 99, b"x"), Err(AppError::NotEditable)));
+}
+
+#[test]
+fn a_class_picture_goes_with_its_class_and_comes_with_a_duplicate() {
+    let (_dir, connection, class, _) = with_ana();
+    pictures::set_class_picture(&connection, class, b"class").unwrap();
+    let copy = classes::duplicate_class(&connection, class, avalio_lite::gradebook::model::DuplicateContents::Columns)
+        .unwrap();
+    assert_eq!(pictures::class_picture(&connection, copy).unwrap(), Some(b"class".to_vec()));
+    classes::delete_class(&connection, class).unwrap();
+    let left: i64 = connection.query_row("SELECT COUNT(*) FROM class_pictures", [], |row| row.get(0)).unwrap();
+    assert_eq!(left, 1, "only the copy's is left");
 }

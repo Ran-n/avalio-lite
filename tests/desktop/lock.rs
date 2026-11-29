@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 14:38:02.787489
-//+ Revised: 	2026/11/25 11:43:12.228929
+//+ Revised: 	2026/11/29 00:22:38.925701
 // -----------------------------------------------------------------------------
 
 //! The lock screen: its keypads (numbers, letters, symbols) in English and Galician, the Forgot the
@@ -140,5 +140,30 @@ fn forgot_the_pin_in_galician() {
     for control in ["Volver á pantalla de bloqueo", "Abrir unha base de datos existente…", "Crear base de datos"] {
         assert_on_screen(&image, app.located(control), control);
     }
+    app.quit();
+}
+
+/// Settings › PIN and encryption with a PIN set: when the pupil view asks for it.
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn the_pin_card_with_a_pin_offers_when_the_pupil_view_asks() {
+    let _turn = desktop_support::turn();
+    let fixture = with_locked_sample();
+    let mut app = App::start(&config(&fixture), "en");
+    for key in PIN.split("").filter(|digit| !digit.is_empty()) {
+        app.click(key);
+    }
+    app.click("Unlock");
+    app.click("Settings");
+    super::screens::every_look_after(
+        &mut app,
+        "settings-pin-set",
+        |app| app.scroll_into_view("Only to go back to the sheet"),
+        |app, image, _, _| {
+            for control in ["Ask for the PIN before each pupil", "Only to go back to the sheet"] {
+                super::screens::assert_on_screen(image, app.located(control), control);
+            }
+        },
+    );
     app.quit();
 }

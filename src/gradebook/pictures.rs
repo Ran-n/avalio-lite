@@ -1,10 +1,10 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/25 09:47:16.033581
-//+ Revised: 	2026/11/25 11:43:03.160244
+//+ Revised: 	2026/11/29 01:41:20.488689
 // -----------------------------------------------------------------------------
 
-//! Pupils' pictures: turning a photo into the small square the database keeps, storing it, and reading
+//! Pupils' and classes' pictures: turning a photo into the small square the database keeps, storing it, and reading
 //! it back as the pixels of a round avatar. What a photo carries besides its pixels (where it was
 //! taken, with what) is never kept.
 
@@ -135,4 +135,29 @@ pub fn class_pictures(connection: &Connection, class_id: i64) -> Result<HashMap<
     let pictures =
         statement.query_map([class_id], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
     Ok(pictures)
+}
+
+/// Stores the class's picture in place of any it has; `NotEditable` when there is no such class.
+pub fn set_class_picture(connection: &Connection, class_id: i64, picture: &[u8]) -> Result<()> {
+    update_one(
+        connection,
+        "INSERT INTO class_pictures (class_id, image) SELECT id, ?2 FROM classes WHERE id = ?1
+         ON CONFLICT (class_id) DO UPDATE SET image = excluded.image",
+        params![class_id, picture],
+    )?;
+    log::info!("set the picture of class {class_id}");
+    Ok(())
+}
+
+/// Deletes the class's picture; `NotEditable` when it has none.
+pub fn remove_class_picture(connection: &Connection, class_id: i64) -> Result<()> {
+    update_one(connection, "DELETE FROM class_pictures WHERE class_id = ?1", [class_id])?;
+    log::info!("removed the picture of class {class_id}");
+    Ok(())
+}
+
+/// The class's own picture (not its pupils', which `class_pictures` gives).
+pub fn class_picture(connection: &Connection, class_id: i64) -> Result<Option<Vec<u8>>> {
+    let sql = "SELECT image FROM class_pictures WHERE class_id = ?1";
+    Ok(connection.query_row(sql, [class_id], |row| row.get(0)).optional()?)
 }

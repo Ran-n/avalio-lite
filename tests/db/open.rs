@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:36.268631
-//+ Revised: 	2026/11/25 11:43:11.392863
+//+ Revised: 	2026/11/29 01:41:24.106749
 // -----------------------------------------------------------------------------
 
 //! Opening and creating a database: the schema, WAL and foreign keys, a locked or unreadable file,
@@ -12,8 +12,16 @@ use avalio_lite::platform::db::{self, migrations};
 use rusqlite::Connection;
 use std::fs;
 
-const TABLES: &[&str] =
-    &["cells", "class_pupils", "classes", "pupil_pictures", "pupils", "round_sources", "sheet_columns"];
+const TABLES: &[&str] = &[
+    "cells",
+    "class_pictures",
+    "class_pupils",
+    "classes",
+    "pupil_pictures",
+    "pupils",
+    "round_sources",
+    "sheet_columns",
+];
 
 fn table_names(connection: &Connection) -> Vec<String> {
     let mut statement =

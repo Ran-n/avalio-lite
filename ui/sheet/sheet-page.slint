@@ -2,7 +2,7 @@ import { Theme } from "../theme.slint";
 import { Gradebook } from "../gradebook.slint";
 import { MessageBanner } from "../components/surfaces.slint";
 import { ColumnPanel } from "../column-panel/column-panel.slint";
-import { ColumnMenuContent, MoreMenuContent, PupilMenuContent } from "menus.slint";
+import { ClassPictureMenuContent, ColumnMenuContent, MoreMenuContent, PupilMenuContent } from "menus.slint";
 import { PupilPanel } from "pupil-panel.slint";
 import { SheetGrid } from "sheet-grid.slint";
 import { SheetTitle } from "sheet-header.slint";
@@ -21,6 +21,7 @@ export component SheetPage inherits Rectangle {
         more-menu.close();
         column-menu.close();
         pupil-menu.close();
+        picture-menu.close();
     }
 
     VerticalLayout {
@@ -30,6 +31,7 @@ export component SheetPage inherits Rectangle {
         alignment: start;
         title := SheetTitle {
             add-pupil => { grid.focus-new-pupil(); }
+            picture-menu => { picture-menu.show(); }
             add-column => { column-menu.show(); }
             more => { more-menu.show(); }
         }
@@ -87,6 +89,15 @@ export component SheetPage inherits Rectangle {
         MoreMenuContent {
             close => { more-menu.close(); }
             add-from-another-class => { pupil-menu.show(); }
+        }
+    }
+
+    picture-menu := PopupWindow {
+        x: title.picture-left - root.absolute-position.x;
+        y: title.picture-bottom - root.absolute-position.y + 6px;
+        width: 260px;
+        ClassPictureMenuContent {
+            close => { picture-menu.close(); }
         }
     }
 

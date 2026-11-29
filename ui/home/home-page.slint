@@ -1,0 +1,231 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { ClassItem, Gradebook } from "../gradebook.slint";
+import { ActionButton, ButtonKind } from "../components/buttons.slint";
+import { TextField } from "../components/fields.slint";
+import { FocusRing, KeyboardPress } from "../components/focus.slint";
+import { MessageBanner } from "../components/surfaces.slint";
+import { Avatar } from "../components/avatar.slint";
+
+// One class on the home page: its name, pupils and how the class is doing. Clicking it (or Enter)
+// opens its sheet.
+component ClassCard inherits Rectangle {
+    in property <ClassItem> class;
+    callback open();
+
+    border-radius: Theme.radius-m;
+    border-width: 1px;
+    border-color: touch.has-hover || keys.has-focus ? Theme.accent : Theme.line;
+    background: touch.has-hover ? Theme.raised : Theme.surface;
+    accessible-role: button;
+    // more than the name, which the sidebar's entry already says
+    accessible-label: root.class.name + ", " + @tr("{n} pupil" | "{n} pupils" % root.class.pupil-count);
+    VerticalLayout {
+        padding: 18px;
+        spacing: 6px;
+        HorizontalLayout {
+            spacing: 12px;
+            Avatar {
+                width: 40px;
+                picture: root.class.picture;
+                initials: root.class.initials;
+            }
+            Text {
+                text: root.class.name;
+                vertical-alignment: center;
+                font-size: Theme.text-l;
+                font-weight: 600;
+                color: Theme.text;
+                overflow: elide;
+            }
+        }
+        Text {
+            text: @tr("{n} pupil" | "{n} pupils" % root.class.pupil-count);
+            color: Theme.muted;
+        }
+        Rectangle { vertical-stretch: 1; }
+        if root.class.has-summary: Text {
+            text: @tr("Class average {}", root.class.average);
+            color: Theme.text;
+        }
+        if root.class.has-summary: HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            Text {
+                text: @tr("{n} passing" | "{n} passing" % root.class.passing);
+                color: Theme.pass;
+                font-weight: 600;
+            }
+            if root.class.failing > 0: Text {
+                text: @tr("{n} failing" | "{n} failing" % root.class.failing);
+                color: Theme.fail;
+                font-weight: 600;
+            }
+        }
+        if !root.class.has-summary: Text {
+            text: @tr("No final grades yet");
+            color: Theme.faint;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.open(); }
+    }
+    accessible-action-default => { root.open(); }
+    keys := KeyboardPress { pressed => { root.open(); } }
+    if keys.has-focus: FocusRing { border-radius: root.border-radius; }
+}
+
+// The last card: a name field and "Create class", which opens the new class's sheet.
+component NewClassCard inherits Rectangle {
+    callback created();
+
+    border-radius: Theme.radius-m;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    background: Theme.surface;
+    VerticalLayout {
+        padding: 18px;
+        spacing: 10px;
+        Text {
+            text: @tr("New class");
+            font-size: Theme.text-l;
+            font-weight: 600;
+            color: Theme.accent;
+        }
+        name := TextField {
+            placeholder: @tr("Class name, e.g. 2º ESO A");
+            accepted(text) => {
+                if (Gradebook.create-class(text)) {
+                    root.created();
+                }
+            }
+        }
+        HorizontalLayout {
+            alignment: start;
+            ActionButton {
+                text: @tr("Create class");
+                kind: ButtonKind.primary;
+                clicked => {
+                    if (Gradebook.create-class(name.text)) {
+                        root.created();
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A numbered step of the guide shown while there are no classes.
+component Step inherits HorizontalLayout {
+    in property <string> number;
+    in property <string> text;
+
+    spacing: 12px;
+    Rectangle {
+        width: 26px;
+        height: 26px;
+        border-radius: 13px;
+        background: Theme.accent-soft;
+        Text {
+            text: root.number;
+            color: Theme.accent;
+            font-weight: 600;
+        }
+    }
+    Text {
+        text: root.text;
+        wrap: word-wrap;
+        vertical-alignment: center;
+        color: Theme.text;
+    }
+}
+
+// The page the app opens on: every class as a card, and a card to create one. With no class yet,
+// it also says in three steps how the app works, so a new user never wonders where to start.
+export component HomePage inherits Rectangle {
+    in property <string> error-message;
+    in property <string> status-message;
+    // a card was opened or a class created: the shell shows its sheet
+    callback opened();
+
+    // the cards' figures change with every mark typed; they are worked out again on arrival
+    init => { Gradebook.refresh-classes(); }
+
+    property <length> gap: 16px;
+    property <length> card-width: 260px;
+    property <length> card-height: 168px;
+    property <bool> empty: Gradebook.classes.length == 0;
+
+    ScrollView {
+        VerticalLayout {
+            padding: 32px;
+            padding-top: 28px;
+            spacing: 14px;
+            alignment: start;
+            Text {
+                text: root.empty ? @tr("Start with a class") : @tr("Your classes");
+                font-size: Theme.text-xl;
+                font-weight: 600;
+                color: Theme.text;
+            }
+            Text {
+                text: root.empty
+                    ? @tr("Each class gets its own sheet: pupils down the side, tests and notes across the top.")
+                    : @tr("Open a class to see its sheet, or create a new one.");
+                wrap: word-wrap;
+                color: Theme.muted;
+            }
+            MessageBanner {
+                message: root.error-message;
+                is-error: true;
+            }
+            if root.status-message != "": MessageBanner {
+                message: root.status-message;
+                is-error: false;
+            }
+            if root.empty: VerticalLayout {
+                spacing: 10px;
+                padding-top: 4px;
+                padding-bottom: 6px;
+                Step {
+                    number: "1";
+                    text: @tr("Create a class: type its name in the card below.");
+                }
+                Step {
+                    number: "2";
+                    text: @tr("On its sheet, add pupils and columns: tests, a final grade, notes.");
+                }
+                Step {
+                    number: "3";
+                    text: @tr("Type the marks. Everything is saved as you type; come back here from Home in the sidebar.");
+                }
+            }
+            cards := Rectangle {
+                // as many cards on a row as fit, the new-class card last
+                property <int> per-row: max(1, floor((self.width + root.gap) / (root.card-width + root.gap)));
+                property <int> count: Gradebook.classes.length + 1;
+                property <length> width-each: (self.width - (self.per-row - 1) * root.gap) / self.per-row;
+                height: ceil(self.count / self.per-row) * (root.card-height + root.gap) - root.gap;
+                for class[index] in Gradebook.classes: ClassCard {
+                    x: mod(index, cards.per-row) * (cards.width-each + root.gap);
+                    y: floor(index / cards.per-row) * (root.card-height + root.gap);
+                    width: cards.width-each;
+                    height: root.card-height;
+                    class: class;
+                    open => {
+                        Gradebook.select-class(class.id);
+                        root.opened();
+                    }
+                }
+                NewClassCard {
+                    x: mod(Gradebook.classes.length, cards.per-row) * (cards.width-each + root.gap);
+                    y: floor(Gradebook.classes.length / cards.per-row) * (root.card-height + root.gap);
+                    width: cards.width-each;
+                    height: root.card-height;
+                    created => { root.opened(); }
+                }
+            }
+        }
+    }
+}

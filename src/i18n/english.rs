@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/03 11:13:30.944950
-//+ Revised: 	2026/11/23 00:26:14.456934
+//+ Revised: 	2026/11/28 21:29:05.020843
 // -----------------------------------------------------------------------------
 
 //! The Rust-side texts and error messages in English, one file per topic so a translator sees one
@@ -10,6 +10,7 @@
 mod app;
 mod data;
 mod errors;
+mod labels;
 mod licence;
 mod sheet;
 mod shortcuts;
@@ -17,6 +18,7 @@ mod spreadsheet;
 mod update;
 
 pub(in crate::i18n) use errors::error;
+pub(in crate::i18n) use labels::{EXPORT, SHIFT, action_label, kind_name, new_column_title};
 
 use crate::i18n::messages::Message;
 

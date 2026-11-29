@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/28 15:53:06.706242
-//+ Revised: 	2026/11/25 11:43:13.627546
+//+ Revised: 	2026/11/29 01:41:24.423719
 // -----------------------------------------------------------------------------
 
 //! Files that outlive an app version, pinned as checked-in samples in `tests/golden/`: the settings
@@ -19,7 +19,7 @@ use avalio_lite::error::AppError;
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::gradebook::{cells, classes, columns, pictures, pupils, sheet};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::{AppConfig, ConfigStore, Preferences, ThemeChoice, WindowPlace};
+use avalio_lite::platform::config::{AppConfig, ConfigStore, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
 use avalio_lite::platform::db::{self, migrations};
 use rusqlite::Connection;
 
@@ -54,6 +54,7 @@ fn current_config() -> AppConfig {
             language: Some(Language::Galician),
             theme: Some(ThemeChoice::Dark),
             sidebar_collapsed: true,
+            pupil_view_pin: PupilViewPin::EachPupil,
             check_automatically: false,
             last_check: Some(1_800_000_000),
             skipped_version: Some("0.6.0".to_owned()),
@@ -395,6 +396,20 @@ fn a_version_11_database_upgrades_with_all_its_data() {
     assert_current_sheet(&connection);
     let class = classes::list_classes(&connection).unwrap()[0].id;
     assert!(pictures::class_pictures(&connection, class).unwrap().is_empty(), "no pictures from before they existed");
+}
+
+/// The v12 sample is the current one of the day migration 13 (classes' pictures) was written.
+#[test]
+fn a_version_12_database_upgrades_with_all_its_data() {
+    let (_dir, path) = scratch_copy("db-v12.db");
+    let old = Connection::open(&path).unwrap();
+    assert_eq!(migrations::schema_version(&old).unwrap(), 12, "the sample really is version 12");
+    drop(old);
+    let connection = db::open(&path, None).unwrap();
+    assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
+    assert_current_sheet(&connection);
+    let class = classes::list_classes(&connection).unwrap()[0].id;
+    assert_eq!(pictures::class_picture(&connection, class).unwrap(), None, "no picture from before they existed");
 }
 
 #[test]

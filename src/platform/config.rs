@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 22:32:30.062570
-//+ Revised: 	2026/11/23 11:49:20.015481
+//+ Revised: 	2026/11/28 21:29:07.900164
 // -----------------------------------------------------------------------------
 
 //! `config.toml`: where the data lives and the view preferences. `preferences` holds the settings
@@ -15,7 +15,7 @@ mod store;
 
 pub use legacy::move_legacy_settings;
 pub use place::default_data_dir;
-pub use preferences::{Preferences, ThemeChoice, VERSION_LIMIT, WindowPlace, checked_version};
+pub use preferences::{Preferences, PupilViewPin, ThemeChoice, VERSION_LIMIT, WindowPlace, checked_version};
 pub use store::ConfigStore;
 
 use std::collections::BTreeMap;

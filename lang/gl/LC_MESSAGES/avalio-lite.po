@@ -615,3 +615,48 @@ msgstr "Quitar a foto"
 
 msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
 msgstr "A foto gárdase na túa base de datos, cifrada co teu PIN se o tes, e aparece en todas as clases do alumno."
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Your classes"
+msgstr "As túas clases"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "Abre unha clase para ver a súa folla, ou crea unha nova."
+
+msgid "No final grades yet"
+msgstr "Aínda sen notas finais"
+
+msgid "Create a class: type its name in the card below."
+msgstr "Crea unha clase: escribe o seu nome na tarxeta de abaixo."
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "Na súa folla, engade alumnos e columnas: probas, unha nota final, observacións."
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "Escribe as notas. Todo se garda ao escribir; volve aquí desde Inicio na barra lateral."
+
+msgid "OK, saved"
+msgstr "Aceptar, gardado"
+
+msgid "Showing pupils their grades"
+msgstr "Amosarlles as notas aos alumnos"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "Pedilo só para volver á folla é máis rápido na clase, pero quen estea no ordenador pode ver entón as notas de calquera alumno."
+
+msgid "Ask for the PIN before each pupil"
+msgstr "Pedir o PIN antes de cada alumno"
+
+msgid "Only to go back to the sheet"
+msgstr "Só para volver á folla"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "Cada alumno ve só as súas notas. Volver á folla pide o teu PIN; amosar un alumno non (Axustes › PIN e cifrado)."
+
+msgid "Language: {}"
+msgstr "Idioma: {}"
+
+msgid "Class picture"
+msgstr "Foto da clase"

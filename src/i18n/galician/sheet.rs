@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:08.912568
-//+ Revised: 	2026/11/25 11:43:07.170411
+//+ Revised: 	2026/11/28 21:29:06.384221
 // -----------------------------------------------------------------------------
 
 //! The sheet's texts in Galician: the confirmations and the note on Ctrl+S.
@@ -25,7 +25,10 @@ pub(super) fn message(message: &SheetMessage) -> String {
         }
         SheetMessage::UntitledColumn { letter } => format!("columna {letter} (sen título)"),
         SheetMessage::EverythingSaved => "Está todo gardado. avalio lite garda cada cambio ao escribilo.".to_owned(),
-        SheetMessage::ConfirmRemovePicture { pupil } => format!("Eliminar a foto de {pupil}?"),
+        SheetMessage::LastChangeNotSaved => {
+            "O teu último cambio non se gardou. Escríbeo de novo; se volve fallar, a mensaxe di por que.".to_owned()
+        }
+        SheetMessage::ConfirmRemovePicture { name: pupil } => format!("Eliminar a foto de {pupil}?"),
         SheetMessage::PictureFileType => "Imaxe".to_owned(),
         SheetMessage::PupilViewWhileUpdating => "Estase a descargar unha actualización que reiniciará avalio lite. Agarda por ela, ou cancélaa, antes de amosarlle as notas a un alumno.".to_owned(),
         SheetMessage::PupilNotInClass => "Ese alumno xa non está nesta clase.".to_owned(),

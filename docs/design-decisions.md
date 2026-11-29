@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/11/02 21:31:24.223445 )
-[//]: # (+ Revised: 	2026/11/25 11:43:00.467936 )
+[//]: # (+ Revised: 	2026/11/29 01:41:20.188629 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # Design decisions
@@ -329,5 +329,7 @@ Locking ends the view. It doesn't start while an update downloads, because the r
 A stored picture that can't be read is logged and the initials show instead: one bad row doesn't keep a class from opening. Adding a backup's classes never replaces a picture that is already here.
 
 **Consequences:** a picture can't be taken back out at its first size. A new place that shows pupils has the round avatar (`ui/components/avatar.slint`) to show them with.
+
+Classes' pictures (2026-11-29) follow the same rules in `class_pictures` (013): one per class, made the same way, gone with the class, copied by **Duplicate class** and by adding a backup's classes.
 
 **Status:** Done

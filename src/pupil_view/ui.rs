@@ -1,12 +1,12 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/25 09:12:05.804233
-//+ Revised: 	2026/11/25 11:43:09.356610
+//+ Revised: 	2026/11/28 23:15:17.375521
 // -----------------------------------------------------------------------------
 
 //! Wires the pupil view: the list of pupils, one pupil's grades over the whole window, and the PIN
-//! between them. With a PIN, showing a pupil (picked or next) and leaving for the sheet ask for it;
-//! going back to the list never does. What each page holds is in `pages`, what a pupil may see in
+//! between them. With a PIN, leaving for the sheet asks for it, and so does showing a pupil (picked
+//! or next) unless Settings says only leaving should; going back to the list never does. What each page holds is in `pages`, what a pupil may see in
 //! the parent. Every callback first checks the stage it belongs to, so nothing skips the PIN.
 
 mod pages;
@@ -20,7 +20,8 @@ use slint::{ComponentHandle, SharedString};
 use crate::gradebook;
 use crate::i18n::{self, Message, SheetMessage};
 use crate::lock::AttemptLimiter;
-use crate::ui::{AppWindow, PupilView, PupilViewStage, Update};
+use crate::platform::config::PupilViewPin;
+use crate::ui::{AppWindow, PinAsked, PupilView, PupilViewStage, Update};
 use crate::window::{SharedState, report_failure, view, with_window, with_window1};
 
 /// `PupilView.wanted-pupil` while the PIN is for leaving.
@@ -50,11 +51,41 @@ pub fn wire(window: &AppWindow, state: &SharedState, limiter: &Rc<RefCell<Attemp
         unlock(window, &shared, &limiter, &pin);
     }));
     let shared = state.clone();
+    pupil_view.on_choose_pin_asked(with_window1(window, move |window, asked| choose_pin_asked(window, &shared, asked)));
+    let shared = state.clone();
     pupil_view.on_leave(with_window(window, move |window| {
         if is_at(window, PupilViewStage::Menu) {
             leave_after_pin(window, &shared);
         }
     }));
+}
+
+/// Shows when the pupil view asks for the PIN, as the saved settings say.
+pub fn show_pin_choice(window: &AppWindow, pin: PupilViewPin) {
+    window.global::<PupilView>().set_pin_asked(to_ui(pin));
+}
+
+/// Saves when the pupil view asks for the PIN; the choice shows once it is saved.
+fn choose_pin_asked(window: &AppWindow, state: &SharedState, asked: PinAsked) {
+    view::clear_messages(window);
+    let pin = match asked {
+        PinAsked::EachPupil => PupilViewPin::EachPupil,
+        PinAsked::OnlyToLeave => PupilViewPin::OnlyToLeave,
+    };
+    match state.borrow_mut().set_pupil_view_pin(pin) {
+        Ok(()) => {
+            window.global::<PupilView>().set_pin_asked(asked);
+            log::info!("the pupil view asks for the PIN: {pin:?}");
+        }
+        Err(error) => report_failure!(window, "saving when the pupil view asks for the PIN", &error),
+    }
+}
+
+fn to_ui(pin: PupilViewPin) -> PinAsked {
+    match pin {
+        PupilViewPin::EachPupil => PinAsked::EachPupil,
+        PupilViewPin::OnlyToLeave => PinAsked::OnlyToLeave,
+    }
 }
 
 /// Puts the pupil view away and forgets what it showed: leaving it, and locking the app.
@@ -107,9 +138,11 @@ fn show_menu(window: &AppWindow, state: &SharedState) {
     }
 }
 
-/// Asks for the PIN, or with none set goes straight to the pupil.
+/// Asks for the PIN, or goes straight to the pupil: with none set, or when Settings asks for it only
+/// to leave.
 fn show_pupil_after_pin(window: &AppWindow, state: &SharedState, pupil_id: i32) {
-    if !state.borrow().is_protected() {
+    let asks = state.borrow().is_protected() && state.borrow().preferences().pupil_view_pin == PupilViewPin::EachPupil;
+    if !asks {
         show_pupil(window, state, pupil_id);
         return;
     }

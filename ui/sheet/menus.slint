@@ -120,3 +120,26 @@ export component PupilMenuContent inherits MenuSurface {
         }
     }
 }
+
+// The open class's picture: choose or change it, and remove it when there is one.
+export component ClassPictureMenuContent inherits MenuSurface {
+    callback close();
+
+    Menu {
+        entries: Gradebook.class-picture.width > 0 ? [
+            { id: 0, title: @tr("Change the picture…") },
+            { id: 1, title: @tr("Remove the picture"), destructive: true },
+        ] : [
+            { id: 0, title: @tr("Choose a picture…") },
+        ];
+        dismissed => { root.close(); }
+        chosen(id) => {
+            root.close();
+            if (id == 0) {
+                Gradebook.choose-class-picture();
+            } else {
+                Gradebook.remove-class-picture();
+            }
+        }
+    }
+}

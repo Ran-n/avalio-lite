@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:08.033853
-//+ Revised: 	2026/11/25 11:43:06.472992
+//+ Revised: 	2026/11/28 21:29:05.340690
 // -----------------------------------------------------------------------------
 
 //! The sheet's texts in English: the confirmations and the note on Ctrl+S.
@@ -25,7 +25,10 @@ pub(super) fn message(message: &SheetMessage) -> String {
         }
         SheetMessage::UntitledColumn { letter } => format!("column {letter} (no title)"),
         SheetMessage::EverythingSaved => "Everything is saved. avalio lite saves each change as you type.".to_owned(),
-        SheetMessage::ConfirmRemovePicture { pupil } => format!("Delete the picture of {pupil}?"),
+        SheetMessage::LastChangeNotSaved => {
+            "Your last change wasn't saved. Type it again; if it still fails, the message says why.".to_owned()
+        }
+        SheetMessage::ConfirmRemovePicture { name: pupil } => format!("Delete the picture of {pupil}?"),
         SheetMessage::PictureFileType => "Picture".to_owned(),
         SheetMessage::PupilViewWhileUpdating => "An update is downloading and will restart avalio lite. Wait for it, or cancel it, before showing a pupil their grades.".to_owned(),
         SheetMessage::PupilNotInClass => "That pupil is no longer in this class.".to_owned(),

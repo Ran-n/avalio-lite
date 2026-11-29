@@ -1,12 +1,12 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:31.847939
-//+ Revised: 	2026/11/23 13:00:31.847939
+//+ Revised: 	2026/11/28 21:41:45.011522
 // -----------------------------------------------------------------------------
 
 //! Settings › language and theme, and the keyboard and screen-reader reach of those controls.
 
-use crate::driver::{PIN, click, find, gradebook, key, press_enter, shows, shows_text, type_into};
+use crate::driver::{PIN, choose_language, click, find, gradebook, key, press_enter, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded};
 use avalio_lite::i18n::Language;
 use avalio_lite::platform::config::ThemeChoice;
@@ -23,13 +23,13 @@ fn choosing_galician_switches_the_interface_and_numbers() {
     let ui = seeded();
     type_into(&ui, "Ana, Exam", "7.5");
     open_settings(&ui);
-    click(&ui, "Galego");
+    choose_language(&ui, "Galego");
     assert_eq!(ui.session.window.get_language_code(), "gl");
     assert_eq!(saved_preferences(&ui.fixture).language, Some(Language::Galician));
     assert!(shows(&ui, "Escuro"), "the settings page is in Galician");
     assert_eq!(cell_text(&ui, 0, 1), "7,5", "calculated numbers use a decimal comma");
     assert_eq!(cell_text(&ui, 0, 0), "7.5", "typed text stays as typed");
-    click(&ui, "English");
+    choose_language(&ui, "English");
     assert_eq!(cell_text(&ui, 0, 1), "7.5");
     assert_eq!(saved_preferences(&ui.fixture).language, Some(Language::English));
 }
@@ -103,7 +103,7 @@ fn preferences_that_cannot_be_saved_are_reported() {
     fs::write(&config_dir, b"in the way").unwrap();
     click(&ui, "Dark");
     assert!(!ui.session.window.get_error_message().is_empty(), "theme");
-    click(&ui, "Galego");
+    choose_language(&ui, "Galego");
     assert!(!ui.session.window.get_error_message().is_empty(), "language");
     assert_eq!(ui.session.window.get_language_code(), "en", "the language stays when it can't be saved");
     click(&ui, "1A");
@@ -111,4 +111,34 @@ fn preferences_that_cannot_be_saved_are_reported() {
     click(&ui, "Hide weights & scales");
     assert!(gradebook(&ui).get_show_column_settings(), "the column settings stay shown");
     assert!(!ui.session.window.get_error_message().is_empty());
+}
+
+#[test]
+fn the_picker_lists_every_language_by_its_own_name_and_each_switches_the_app() {
+    let ui = seeded();
+    open_settings(&ui);
+    assert!(!shows(&ui, "Español"), "the list stays shut until asked for");
+    let picker = i_slint_backend_testing::ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker");
+    crate::driver::click_element(&picker.into_iter().next().unwrap());
+    for language in avalio_lite::i18n::LANGUAGES {
+        assert!(shows(&ui, language.native_name()), "{} is offered", language.native_name());
+    }
+    click(&ui, "Español");
+    assert!(shows(&ui, "Idioma: Español"), "the picker names the language in use, in it");
+    assert_eq!(ui.session.window.get_language_code(), "es");
+    assert_eq!(saved_preferences(&ui.fixture).language, Some(Language::Spanish));
+    assert!(shows(&ui, "Inicio"), "the sidebar is in Spanish");
+    choose_language(&ui, "Deutsch");
+    assert_eq!(saved_preferences(&ui.fixture).language, Some(Language::German));
+    assert!(shows(&ui, "Start"), "and then in German");
+    choose_language(&ui, "English");
+}
+
+#[test]
+fn a_spanish_windows_opens_the_app_in_spanish() {
+    let fixture = crate::common::Fixture::new();
+    fixture.set_up().shutdown();
+    let ui = crate::common::Ui::open_in(fixture, Language::from_locale(Some("es-MX")));
+    assert_eq!(ui.session.window.get_language_code(), "es");
+    assert!(shows(&ui, "Inicio") && !shows_text(&ui, "Start with a class"), "the home page is in Spanish");
 }

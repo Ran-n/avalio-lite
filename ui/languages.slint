@@ -1,0 +1,18 @@
+// The languages the app speaks, as the Settings picker lists them; filled from src/i18n.rs, which
+// alone knows them.
+
+export struct LanguageOption {
+    // the folder name under lang/, which choose-language is given
+    code: string,
+    // the language's own name ("Galego", "Deutsch"), never translated
+    name: string,
+    // a small flag of the language
+    flag: image,
+}
+
+export global Languages {
+    in property <[LanguageOption]> list;
+    // the own name of the language in use, which the Settings picker shows
+    in property <string> current-name;
+    in property <image> current-flag;
+}

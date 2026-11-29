@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:31.491228
-//+ Revised: 	2026/11/23 13:00:31.491228
+//+ Revised: 	2026/11/28 23:15:15.324016
 // -----------------------------------------------------------------------------
 
 //! Driving the real window: finding, clicking, typing and reading the controls.
@@ -45,6 +45,14 @@ pub(crate) fn click_element(element: &ElementHandle) {
 
 pub(crate) fn click(ui: &Ui, label: &str) {
     click_element(&find(ui, label));
+}
+
+/// Settings › Language: opens the list of languages and picks the one called `name` (its own name).
+/// The page must be open on the Language card.
+pub(crate) fn choose_language(ui: &Ui, name: &str) {
+    let picker = ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker").next().unwrap();
+    click_element(&picker);
+    click(ui, name);
 }
 
 /// A menu option, told apart from a column header with the same title by its hint.

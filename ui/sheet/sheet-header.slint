@@ -3,6 +3,8 @@ import { Gradebook } from "../gradebook.slint";
 import { ActionButton, ButtonKind, IconActionButton } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
 import { IconKind } from "../components/icons.slint";
+import { Avatar } from "../components/avatar.slint";
+import { KeyboardPress } from "../components/focus.slint";
 
 // Says that the sheet saves by itself, and lights up for a moment after each change that was
 // written: the app has no Save button, so this is where a teacher sees a change was kept.
@@ -84,12 +86,43 @@ component Summary inherits VerticalLayout {
     }
 }
 
+// The open class's round picture (or initials) before its name; a click offers to choose, change or
+// remove it.
+component ClassPicture inherits Rectangle {
+    callback clicked();
+
+    width: 44px;
+    height: 44px;
+    border-radius: self.width / 2;
+    accessible-role: button;
+    accessible-label: @tr("Class picture");
+    Avatar {
+        width: parent.width;
+        picture: Gradebook.class-picture;
+        initials: Gradebook.class-initials;
+    }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.clicked(); }
+    }
+    accessible-action-default => { root.clicked(); }
+    keys := KeyboardPress { pressed => { root.clicked(); } }
+    if keys.has-focus || touch.has-hover: Rectangle {
+        border-radius: root.border-radius;
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+}
+
 // The class name with the sheet's actions beside it, and the summary line underneath. The summary
 // gets its own full-width line so the buttons always fit, even in Galician at the minimum width.
 export component SheetTitle inherits VerticalLayout {
     callback add-pupil();
     callback add-column();
     callback more();
+    callback picture-menu();
+    out property <length> picture-left: picture.absolute-position.x;
+    out property <length> picture-bottom: picture.absolute-position.y + picture.height;
     out property <length> add-column-right: add-column-button.absolute-position.x + add-column-button.width;
     out property <length> more-right: more-button.absolute-position.x + more-button.width;
     out property <length> actions-bottom: add-column-button.absolute-position.y + add-column-button.height;
@@ -97,6 +130,12 @@ export component SheetTitle inherits VerticalLayout {
     spacing: 4px;
     HorizontalLayout {
         spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            picture := ClassPicture {
+                clicked => { root.picture-menu(); }
+            }
+        }
         TextField {
             horizontal-stretch: 1;
             boxed: false;

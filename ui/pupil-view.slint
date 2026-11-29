@@ -4,6 +4,14 @@
 
 import { Tone } from "gradebook.slint";
 
+// When the PIN is asked for, if there is one (Settings › PIN and encryption)
+export enum PinAsked {
+    // before each pupil's grades, and to leave for the sheet
+    each-pupil,
+    // only to leave for the sheet
+    only-to-leave,
+}
+
 export enum PupilViewStage {
     off,
     // the list to pick the next pupil from
@@ -55,6 +63,8 @@ export global PupilView {
     in property <int> wanted-pupil: -1;
     in property <string> wanted-name;
     in-out property <string> pin;
+    in property <PinAsked> pin-asked;
+    callback choose-pin-asked(PinAsked);
     in property <string> pin-error;
 
     callback open();

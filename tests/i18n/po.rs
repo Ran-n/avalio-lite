@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:09.638153
-//+ Revised: 	2026/11/23 00:26:09.638153
+//+ Revised: 	2026/11/28 21:29:10.968677
 // -----------------------------------------------------------------------------
 
 //! The Slint strings: every `@tr` in the UI has a translation in each `.po` file, with no stale
@@ -11,12 +11,14 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use avalio_lite::i18n::Language;
+use avalio_lite::i18n::{LANGUAGES, Language};
 
 use super::manifest_path;
 
-/// English language is the source text in the .slint files; every other language needs a .po file.
-const TRANSLATED: [Language; 1] = [Language::Galician];
+/// English is the source text in the .slint files; every other language needs a .po file.
+fn translated() -> impl Iterator<Item = Language> {
+    LANGUAGES.into_iter().filter(|language| *language != Language::English)
+}
 
 /// Every string passed to @tr(...) in the UI, with plural forms joined as "singular|plural".
 fn ui_strings() -> BTreeSet<String> {
@@ -81,7 +83,7 @@ fn po_entries(language: Language) -> Vec<(String, bool)> {
 fn every_ui_string_is_translated_and_no_stale_entries_remain() {
     let ui = ui_strings();
     assert!(ui.len() > 40, "the extractor found suspiciously few strings: {}", ui.len());
-    for language in TRANSLATED {
+    for language in translated() {
         let entries = po_entries(language);
         let ids: BTreeSet<String> = entries.iter().map(|(id, _)| id.clone()).collect();
         let missing: Vec<_> = ui.difference(&ids).collect();
@@ -102,7 +104,7 @@ fn placeholder_count(block: &str, prefix: &str, placeholder: &str) -> Option<usi
 
 #[test]
 fn placeholders_survive_translation() {
-    for language in TRANSLATED {
+    for language in translated() {
         let source = read_po(language);
         source.split("\n\n").for_each(check_placeholders);
     }

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/28 09:31:17.721797
-//+ Revised: 	2026/11/23 00:26:14.380806
+//+ Revised: 	2026/11/28 21:29:06.994067
 // -----------------------------------------------------------------------------
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation
@@ -15,7 +15,7 @@ mod shortcuts;
 mod spreadsheet;
 mod update;
 
-use super::{Language, english, galician};
+use super::Language;
 use chrono::NaiveDate;
 
 use crate::licence::{Notice, Reminder, SUPPORT_EMAIL};
@@ -88,10 +88,7 @@ pub fn licence_notice(language: Language, notice: &Notice) -> String {
 
 /// The text of `message` in `language`.
 pub fn text(language: Language, message: &Message) -> String {
-    match language {
-        Language::English => english::message(message),
-        Language::Galician => galician::message(message),
-    }
+    (language.words().message)(message)
 }
 
 /// `singular` for exactly one, `plural` otherwise (none included), as English and Galician count.

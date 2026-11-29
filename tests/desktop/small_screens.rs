@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 14:38:03.993460
-//+ Revised: 	2026/11/24 17:54:09.162029
+//+ Revised: 	2026/11/28 23:15:15.024368
 // -----------------------------------------------------------------------------
 
 //! The smallest real-world screen (1366×768 at 125 %, taskbar out: 1092×582 logical, where the app
@@ -65,7 +65,7 @@ fn the_settings_page_fits_a_small_screen() {
     app.theme(false);
     app.click("Settings");
     let image = app.snapshot(&format!("settings-light-{}x{}", SMALL.0, SMALL.1));
-    for control in ["Light", "Dark", "Galego", "English"] {
+    for control in ["Light", "Dark", "Language: English"] {
         assert_on_screen(&image, app.located(control), control);
     }
     app.scroll_main(-10);

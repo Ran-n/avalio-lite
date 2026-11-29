@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 14:38:02.872870
-//+ Revised: 	2026/11/25 11:43:12.507833
+//+ Revised: 	2026/11/28 21:41:42.753393
 // -----------------------------------------------------------------------------
 
 //! The real app in its real window: started through the driver (`examples/app_driver/`) on scratch
@@ -32,6 +32,7 @@ mod column_panel;
 mod first_run;
 mod fixtures;
 mod headers;
+mod home;
 mod keyboard;
 mod licence;
 mod lock;

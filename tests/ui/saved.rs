@@ -1,15 +1,16 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:32.753950
-//+ Revised: 	2026/11/23 13:00:32.753950
+//+ Revised: 	2026/11/28 21:41:44.666733
 // -----------------------------------------------------------------------------
 
-//! The saved acknowledgement: when the sheet says changes are saved, and when it says they are not.
+//! The saved acknowledgement: when the sheet says changes are saved, and when it says they are not,
+//! on the summary line, for Ctrl+S and for the ✓ of a cell being typed in.
 
 use crate::common::{Fixture, Ui};
 use crate::driver::{
-    click, click_element, click_menu_option, count, english, gradebook, key, press_enter, replace_text, shows_text,
-    type_into, type_text, with_control,
+    choose_language, click, click_element, click_menu_option, count, english, gradebook, key, press_enter,
+    replace_text, shows, shows_text, type_into, type_text, with_control,
 };
 use crate::fixtures::{
     encrypted, encrypted_fixture, name_fields, open_folder_settings, open_settings, seeded, unlock, with_keys,
@@ -223,7 +224,7 @@ fn ctrl_s_says_everything_is_saved() {
         english(&Message::Sheet(SheetMessage::EverythingSaved)),
         "in Settings"
     );
-    click(&ui, "Galego");
+    choose_language(&ui, "Galego");
     with_control(&ui, "s");
     assert_eq!(
         ui.session.window.get_status_message(),
@@ -256,4 +257,48 @@ fn a_shortcut_the_user_put_on_ctrl_s_wins() {
     with_control(&ui, "s");
     assert!(ui.session.window.get_locked(), "Ctrl+S locks, as the settings file says");
     assert!(ui.session.window.get_status_message().is_empty());
+}
+
+// ---------------------------------------------------------------------------------------------
+// The ✓ of a cell being typed in
+
+const OK: &str = "OK, saved";
+
+#[test]
+fn a_cell_being_typed_in_has_a_tick_that_finishes_the_edit_and_says_it_is_saved() {
+    let ui = seeded();
+    assert!(!shows(&ui, OK), "no ✓ until a cell is typed in");
+    click(&ui, "Ana, Exam");
+    assert!(shows(&ui, OK), "the cell being typed in has its ✓");
+    type_text(&ui, "7");
+    click(&ui, OK);
+    assert!(!shows(&ui, OK), "the edit is finished: the cell no longer has the focus");
+    assert_eq!(
+        ui.session.window.get_status_message(),
+        english(&Message::Sheet(SheetMessage::EverythingSaved)),
+        "and the sheet says everything is saved"
+    );
+    assert_eq!(count(&ui, "SELECT COUNT(*) FROM cells WHERE value = '7'"), 1, "the mark was saved as it was typed");
+    assert!(shows_text(&ui, SAVED));
+}
+
+#[test]
+fn the_tick_says_so_when_the_last_change_was_not_saved() {
+    let ui = seeded();
+    click(&ui, "Ana, Exam");
+    // as a failed change leaves it (leaving a refused field puts its saved value back, which clears it)
+    gradebook(&ui).set_save_failed(true);
+    click(&ui, OK);
+    assert_eq!(
+        ui.session.window.get_error_message(),
+        english(&Message::Sheet(SheetMessage::LastChangeNotSaved)),
+        "never 'everything is saved' while something isn't"
+    );
+}
+
+#[test]
+fn name_cells_have_no_tick() {
+    let ui = seeded();
+    click_element(&name_fields(&ui, "First name")[0]);
+    assert!(!shows(&ui, OK), "the name cells are fields of their own");
 }

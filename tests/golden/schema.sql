@@ -35,6 +35,11 @@ BEGIN
     SELECT RAISE(ABORT, 'only info and test columns hold typed cells');
 END;
 
+CREATE TABLE class_pictures (
+    class_id  INTEGER PRIMARY KEY REFERENCES classes (id) ON DELETE CASCADE,
+    image     BLOB NOT NULL CHECK (typeof(image) = 'blob' AND length(image) BETWEEN 1 AND 262144)
+);
+
 CREATE TABLE class_pupils (
     class_id  INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
     pupil_id  INTEGER NOT NULL REFERENCES pupils (id) ON DELETE CASCADE,

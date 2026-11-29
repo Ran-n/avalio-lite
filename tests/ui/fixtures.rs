@@ -1,14 +1,14 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:31.754894
-//+ Revised: 	2026/11/23 13:00:31.754894
+//+ Revised: 	2026/11/28 23:15:16.199871
 // -----------------------------------------------------------------------------
 
 //! Fixtures and the Settings navigation the feature modules share: seeded databases, encrypted
 //! files, folders and keys.
 
 use crate::common::{Fixture, Ui};
-use crate::driver::{PIN, click, elements, find, gradebook, key, shows};
+use crate::driver::{PIN, click, elements, gradebook, key, shows};
 use crate::screens::FIRST_MARK;
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{classes, columns, pupils};
@@ -106,7 +106,7 @@ pub(crate) fn unlock(ui: &Ui) {
 
 pub(crate) fn open_settings(ui: &Ui) {
     click(ui, "Settings");
-    assert!(shows(ui, "Galego"), "the settings page is showing");
+    assert!(shows(ui, "Language: English"), "the settings page is showing");
 }
 
 /// The settings page, scrolled from the top a step at a time until a control labelled `label`
@@ -139,8 +139,10 @@ pub(crate) fn scroll_settings_until(ui: &Ui, what: &str, found: impl Fn(&Ui) -> 
 /// The settings page, scrolled down to the PIN card (the shortcuts card sits above it).
 pub(crate) fn open_pin_settings(ui: &Ui) {
     open_settings(ui);
-    find(ui, "Galego").scroll(0.0, -380.0);
-    assert!(shows(ui, "Repeat PIN"), "scrolled to the PIN card");
+    // down to the card's buttons, under its fields
+    scroll_settings_until(ui, "the PIN card", |ui| {
+        shows(ui, "Repeat PIN") && (shows(ui, "Encrypt with this PIN") || shows(ui, "Change PIN"))
+    });
 }
 
 /// The settings page, scrolled until the Database, Backup and Logs cards are all on screen: both

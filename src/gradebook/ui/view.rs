@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 23:00:53.393948
-//+ Revised: 	2026/11/25 11:43:05.209785
+//+ Revised: 	2026/11/29 01:41:21.784138
 // -----------------------------------------------------------------------------
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -14,10 +14,11 @@ mod totals;
 use rusqlite::Connection;
 use slint::{ComponentHandle, Model, SharedString};
 
-use super::avatars::{Size, class_avatars, initials};
-use super::items::{cell_items, column_item, round_sources, row_item, short_class_name};
+use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
+use super::items::{cell_items, column_item, number, round_sources, row_item, short_class_name};
 use super::{panel, pupil_panel, saved};
 use crate::error::Result;
+use crate::gradebook::compute::{DISPLAY_DECIMALS, grade_summary, round_to};
 use crate::gradebook::model::{ClassSummary, Column};
 use crate::gradebook::{classes, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
@@ -41,6 +42,8 @@ pub enum Refresh {
     /// a column was resized: only the widths change, no cell is touched
     Widths,
     Sheet,
+    /// the class list and the home page's figures, without touching the open sheet
+    Classes,
     All {
         select: Option<i64>,
     },
@@ -55,6 +58,7 @@ pub fn apply(window: &AppWindow, connection: &Connection, refresh: Refresh) -> R
         Refresh::Columns => refresh_columns(window, connection),
         Refresh::Widths => refresh_widths(window, connection),
         Refresh::Sheet => show_sheet(window, connection, current_class_id(window)),
+        Refresh::Classes => show_class_list(window, connection).map(|_| ()),
         Refresh::All { select } => show_all(window, connection, select),
     }
 }
@@ -97,17 +101,33 @@ fn show_all(window: &AppWindow, connection: &Connection, select: Option<i64>) ->
 
 fn show_class_list(window: &AppWindow, connection: &Connection) -> Result<Vec<ClassSummary>> {
     let class_list = classes::list_classes(connection)?;
-    let items: Vec<ClassItem> = class_list
-        .iter()
-        .map(|class| ClassItem {
-            id: ui_id(class.id),
-            name: class.name.as_str().into(),
-            short_name: short_class_name(&class.name).into(),
-            pupil_count: i32::try_from(class.pupil_count).unwrap_or(i32::MAX),
-        })
-        .collect();
+    let items = class_list.iter().map(|class| class_item(connection, class)).collect::<Result<Vec<ClassItem>>>()?;
     window.global::<Gradebook>().set_classes(model(items));
     Ok(class_list)
+}
+
+/// One class as the sidebar and the home page show it, with its average and pass / fail counts.
+fn class_item(connection: &Connection, class: &ClassSummary) -> Result<ClassItem> {
+    let loaded = sheet::load_sheet(connection, class.id)?;
+    let values: Vec<Vec<String>> = loaded.rows.iter().map(|row| row.values.clone()).collect();
+    let summary = grade_summary(&loaded.columns, &values);
+    let count = |count: usize| i32::try_from(count).unwrap_or(i32::MAX);
+    Ok(ClassItem {
+        picture: class_avatar(connection, class.id, Size::Card)?,
+        initials: class_initials(&class.name).into(),
+        id: ui_id(class.id),
+        name: class.name.as_str().into(),
+        short_name: short_class_name(&class.name).into(),
+        pupil_count: i32::try_from(class.pupil_count).unwrap_or(i32::MAX),
+        has_summary: summary.is_some(),
+        average: summary
+            .as_ref()
+            .map(|summary| number(round_to(summary.average, DISPLAY_DECIMALS)))
+            .unwrap_or_default()
+            .into(),
+        passing: summary.as_ref().map_or(0, |summary| count(summary.passing)),
+        failing: summary.as_ref().map_or(0, |summary| count(summary.failing)),
+    })
 }
 
 fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Result<()> {
@@ -119,7 +139,10 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
         .collect();
     let gradebook = window.global::<Gradebook>();
     gradebook.set_current_class_id(ui_id(class_id));
-    gradebook.set_class_name(classes::class_name(connection, class_id)?.into());
+    let name = classes::class_name(connection, class_id)?;
+    gradebook.set_class_initials(class_initials(&name).into());
+    gradebook.set_class_name(name.into());
+    gradebook.set_class_picture(class_avatar(connection, class_id, Size::Card)?);
     gradebook.set_columns(model(loaded.columns.iter().map(|column| column_item(column, &loaded.columns)).collect()));
     let mut avatars = class_avatars(connection, class_id, Size::Row)?;
     let rows = loaded.rows.iter().map(|row| {
@@ -140,6 +163,7 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
 fn show_class_name(window: &AppWindow, connection: &Connection) -> Result<()> {
     show_class_list(window, connection)?;
     let name = classes::class_name(connection, current_class_id(window))?;
+    window.global::<Gradebook>().set_class_initials(class_initials(&name).into());
     window.global::<Gradebook>().set_class_name(name.into());
     Ok(())
 }

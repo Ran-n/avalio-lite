@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { ActionButton, ButtonKind } from "../components/buttons.slint";
 import { Card } from "../components/surfaces.slint";
+import { IconKind } from "../components/icons.slint";
 
 // Light or dark.
 export component AppearanceCard inherits Card {
@@ -12,11 +13,15 @@ export component AppearanceCard inherits Card {
         alignment: start;
         ActionButton {
             text: @tr("Light");
+            icon: IconKind.sun;
+            shows-icon: true;
             kind: Theme.dark ? ButtonKind.secondary : ButtonKind.primary;
             clicked => { root.choose-theme(false); }
         }
         ActionButton {
             text: @tr("Dark");
+            icon: IconKind.moon;
+            shows-icon: true;
             kind: Theme.dark ? ButtonKind.primary : ButtonKind.secondary;
             clicked => { root.choose-theme(true); }
         }

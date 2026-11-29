@@ -274,6 +274,7 @@ export component SheetGrid inherits Rectangle {
                             computed: Gradebook.columns[c].kind != ColumnType.info && Gradebook.columns[c].kind != ColumnType.test;
                             numeric: Gradebook.columns[c].kind != ColumnType.info;
                             edited(text) => { Gradebook.cell-edited(r, c, text); }
+                            confirmed => { Gradebook.confirm-saved(); }
                             changed has-focus => {
                                 if (self.has-focus) {
                                     root.reveal(slot.x, slot.width);

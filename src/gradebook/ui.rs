@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 23:00:53.139186
-//+ Revised: 	2026/11/25 11:43:05.550666
+//+ Revised: 	2026/11/28 21:29:03.195598
 // -----------------------------------------------------------------------------
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -44,8 +44,17 @@ pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
         window_view::clear_error(window);
         saved::clear_not_saved(window);
     }));
+    // Ctrl+S and a cell's ✓: what is typed is saved already, so this only says so, or that it wasn't
     window.global::<Gradebook>().on_confirm_saved(with_window(window, |window| {
-        window_view::show_status(window, i18n::text(i18n::current(), &Message::Sheet(SheetMessage::EverythingSaved)));
+        if window.global::<Gradebook>().get_save_failed() {
+            let text = i18n::text(i18n::current(), &Message::Sheet(SheetMessage::LastChangeNotSaved));
+            window_view::show_error_text(window, text);
+        } else {
+            window_view::show_status(
+                window,
+                i18n::text(i18n::current(), &Message::Sheet(SheetMessage::EverythingSaved)),
+            );
+        }
     }));
 }
 

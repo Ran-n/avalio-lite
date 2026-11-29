@@ -11,6 +11,9 @@ export component NavItem inherits Rectangle {
     // the folded sidebar: only `short-label`, centred; screen readers still hear the whole label
     in property <bool> compact;
     in property <string> short-label;
+    // a round picture before the label (a class's); in the folded sidebar it takes the short
+    // label's place
+    in property <image> picture;
     callback clicked();
 
     height: 38px;
@@ -19,7 +22,16 @@ export component NavItem inherits Rectangle {
     accessible-role: button;
     accessible-label: root.label;
     accessible-item-selected: root.selected;
-    if root.compact: Text {
+    if root.compact && root.picture.width > 0: Image {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 26px;
+        height: 26px;
+        source: root.picture;
+        image-fit: fill;
+        accessible-role: none;
+    }
+    if root.compact && root.picture.width == 0: Text {
         text: root.short-label;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -30,6 +42,16 @@ export component NavItem inherits Rectangle {
         padding-left: 12px;
         padding-right: 10px;
         spacing: 10px;
+        if root.picture.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                width: 22px;
+                height: 22px;
+                source: root.picture;
+                image-fit: fill;
+                accessible-role: none;
+            }
+        }
         Text {
             text: root.label;
             vertical-alignment: center;

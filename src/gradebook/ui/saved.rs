@@ -1,11 +1,12 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/14 22:47:09.678780
-//+ Revised: 	2026/11/25 11:43:04.901566
+//+ Revised: 	2026/11/28 21:29:03.985694
 // -----------------------------------------------------------------------------
 
-//! The acknowledgement on the sheet's summary line that changes are saved: the app has no Save
-//! button, so this is where a teacher sees that what they typed was kept (or wasn't).
+//! The acknowledgement on the sheet's summary line that changes are saved: the app saves as you
+//! type, so this (with the ✓ of a cell being typed in, and Ctrl+S) is where a teacher sees that
+//! what they typed was kept (or wasn't).
 
 use slint::ComponentHandle;
 

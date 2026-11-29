@@ -1,0 +1,661 @@
+# Latin translation of the avalio-lite interface.
+# Every @tr() string in ui/*.slint must have an entry here (checked by tests/i18n/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: la\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Weight"
+msgstr "Pondus"
+
+msgid "Out of"
+msgstr "ex"
+
+msgid "Decimals"
+msgstr "Decimales"
+
+msgid "Browse…"
+msgstr "Perlustrare…"
+
+msgid "Browse… ({})"
+msgstr "Perlustrare… ({})"
+
+msgid "not a valid mark"
+msgstr "nota non valida"
+
+msgid "Settings"
+msgstr "Optiones"
+
+msgid "Database"
+msgstr "Tabula datorum"
+
+msgid "Every class, pupil and mark is in this file."
+msgstr "Omnis classis, discipulus et nota in hoc fasciculo continentur."
+
+msgid "Move…"
+msgstr "Movere…"
+
+msgid "Open another database…"
+msgstr "Aperire aliam tabulam datorum…"
+
+msgid "Logs"
+msgstr "Commentarii"
+
+msgid "A record of what the app did, useful when something goes wrong."
+msgstr "Commentarius eorum quae applicatio fecit, utilis cum aliquid male procedit."
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "The language of the app. Names and marks you type stay as they are."
+msgstr "Lingua applicationis. Nomina et notae quas scribis manent ut sunt."
+
+msgid "Where should your marks be kept?"
+msgstr "Ubi notae tuae servandae sunt?"
+
+msgid "Find your data"
+msgstr "Data tua inveni"
+
+msgid "Everything goes in one database file in the folder you choose. You can move it later in Settings."
+msgstr "Omnia in uno fasciculo tabulae datorum in scrinio quod eligis continentur. Postea in Optionibus movere potes."
+
+msgid "The database isn't at {} any more. Open it from where it is now, or start a new one."
+msgstr "Tabula datorum iam non est in {}. Aperi eam ubi nunc est, aut novam incipe."
+
+msgid "The settings file couldn't be read ({}). Choose your folders again."
+msgstr "Fasciculus optionum legi non potuit ({}). Scrinia tua iterum elige."
+
+msgid "The database couldn't be opened ({}). Open another one, or start a new one."
+msgstr "Tabula datorum aperiri non potuit ({}). Alteram aperi, aut novam incipe."
+
+msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
+msgstr "Tabula datorum obserata in {} manet, immutata; eam cum suo PIN quando vis iterum aperi. Sine PIN nemo eam legere potest. Ut de novo incipias, novam tabulam datorum in alio scrinio crea."
+
+msgid "Back to the lock screen"
+msgstr "Ad paginam obserationis redi"
+
+msgid "Database folder"
+msgstr "Scrinium tabulae datorum"
+
+msgid "Log folder"
+msgstr "Scrinium commentariorum"
+
+msgid "Open an existing database…"
+msgstr "Aperire tabulam datorum exsistentem…"
+
+msgid "Create database"
+msgstr "Tabulam datorum crea"
+
+msgid "Remove from this class"
+msgstr "Ex hac classe tolle"
+
+msgid "{n} pupil"
+msgid_plural "{n} pupils"
+msgstr[0] "{n} discipulus"
+msgstr[1] "{n} discipuli"
+
+msgid "Test weights add up to {}%, not 100%"
+msgstr "Pondera probationum summam {} % efficiunt, non 100 %"
+
+msgid "Bonus test"
+msgstr "Probatio additicia"
+
+msgid "Hide weights & scales"
+msgstr "Pondera et scalas occulta"
+
+msgid "Show weights & scales"
+msgstr "Pondera et scalas ostende"
+
+msgid "Export to Excel…"
+msgstr "Exporta in Excel…"
+
+msgid "Import from Excel…"
+msgstr "Importa ex Excel…"
+
+msgid "Delete class"
+msgstr "Classem dele"
+
+msgid "First name"
+msgstr "Praenomen"
+
+msgid "Surname"
+msgstr "Cognomen"
+
+msgid "First name…"
+msgstr "Praenomen…"
+
+msgid "Surname…"
+msgstr "Cognomen…"
+
+msgid "Next, add a column: a test to mark, or an info column for notes."
+msgstr "Nunc columnam adde: probationem ad notandum, aut columnam informationis ad annotationes."
+
+msgid "Test"
+msgstr "Probatio"
+
+msgid "A mark out of a maximum that counts towards the final grade"
+msgstr "Nota ex maximo, quae ad summam notam confertur"
+
+msgid "Info"
+msgstr "Informatio"
+
+msgid "Free text, such as notes"
+msgstr "Textus liber, ut annotationes"
+
+msgid "Final grade"
+msgstr "Nota finalis"
+
+msgid "Adds up the tests by their weights"
+msgstr "Probationes secundum pondera summat"
+
+msgid "Average"
+msgstr "Media"
+
+msgid "Mean of the marked tests"
+msgstr "Media probationum notatarum"
+
+msgid "Rounded"
+msgstr "Rotundata"
+
+msgid "Another column rounded to whole marks or decimals"
+msgstr "Alia columna ad integras notas vel decimales rotundata"
+
+msgid "Start with a class"
+msgstr "Incipe a classe"
+
+msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
+msgstr "Unaquaeque classis suam chartam habet: discipuli ad latus, probationes et annotationes supra."
+
+msgid "Class name, e.g. 2º ESO A"
+msgstr "Nomen classis, ut 2º ESO A"
+
+msgid "Create class"
+msgstr "Classem crea"
+
+msgid "Classes"
+msgstr "Classes"
+
+msgid "New class"
+msgstr "Nova classis"
+
+msgid "+ Add column"
+msgstr "+ Adde columnam"
+
+msgid "+ Add pupil"
+msgstr "+ Adde discipulum"
+
+msgid "+{}% bonus"
+msgstr "+{} % additicium"
+
+msgid "Add from another class…"
+msgstr "Adde ex alia classe…"
+
+msgid "Duplicate class"
+msgstr "Classem duplica"
+
+msgid "Same columns and settings, no pupils"
+msgstr "Eaedem columnae et optiones, sine discipulis"
+
+msgid "Duplicate with pupils"
+msgstr "Duplica cum discipulis"
+
+msgid "Same columns and pupils, empty marks"
+msgstr "Eaedem columnae et discipuli, notae vacuae"
+
+msgid "Duplicate with pupils and marks"
+msgstr "Duplica cum discipulis et notis"
+
+msgid "An exact copy"
+msgstr "Exemplar accuratum"
+
+msgid "Appearance"
+msgstr "Species"
+
+msgid "Average: the mean of the marked tests"
+msgstr "Media: media probationum notatarum"
+
+msgid "Change PIN"
+msgstr "PIN muta"
+
+msgid "Class average {}"
+msgstr "Media classis {}"
+
+msgid "Saves as you type"
+msgstr "Servatur dum scribis"
+
+msgid "✓ Saved"
+msgstr "✓ Servatum"
+
+msgid "Not saved"
+msgstr "Non servatum"
+
+msgid "Close"
+msgstr "Claude"
+
+msgid "Counts on top of the 100%"
+msgstr "Super 100 % computatur"
+
+msgid "Current PIN"
+msgstr "PIN praesens"
+
+msgid "Dark"
+msgstr "Obscurum"
+
+msgid "Dark mode"
+msgstr "Modus obscurus"
+
+msgid "Decimals: {}"
+msgstr "Decimales: {}"
+
+msgid "Delete"
+msgstr "Dele"
+
+msgid "Final grade: adds up the tests by their weights"
+msgstr "Nota finalis: probationes secundum pondera summat"
+
+msgid "Info: free text, such as notes"
+msgstr "Informatio: textus liber, ut annotationes"
+
+msgid "Light"
+msgstr "Lucidum"
+
+msgid "Light mode"
+msgstr "Modus lucidus"
+
+msgid "Lock ({})"
+msgstr "Obsera ({})"
+
+msgid "More actions"
+msgstr "Plures actiones"
+
+msgid "Move right ›"
+msgstr "Ad dextram ›"
+
+msgid "New PIN"
+msgstr "PIN novum"
+
+msgid "PIN"
+msgstr "PIN"
+
+msgid "Repeat PIN"
+msgstr "Iterum PIN scribe"
+
+msgid "Rounded: another column rounded to whole marks or decimals"
+msgstr "Rotundata: alia columna ad integras notas vel decimales rotundata"
+
+msgid "Rounds"
+msgstr "Rotundat"
+
+msgid "Test: a mark out of a maximum that counts towards the final grade"
+msgstr "Probatio: nota ex maximo, quae ad summam notam confertur"
+
+msgid "Text"
+msgstr "Textus"
+
+msgid "The normal tests add up to {}%."
+msgstr "Probationes ordinariae summam {} % efficiunt."
+
+msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
+msgstr "Probationes ordinariae summam {} % efficiunt. Probationes additiciae {} % insuper addunt, usque ad notam maximam."
+
+msgid "Title"
+msgstr "Titulus"
+
+msgid "Type"
+msgstr "Genus"
+
+msgid "avalio lite is locked"
+msgstr "avalio lite obserata est"
+
+msgid "‹ Move left"
+msgstr "‹ Ad sinistram"
+
+msgid "{n} passing"
+msgid_plural "{n} passing"
+msgstr[0] "{n} probatus"
+msgstr[1] "{n} probati"
+
+msgid "{n} failing"
+msgid_plural "{n} failing"
+msgstr[0] "{n} reiectus"
+msgstr[1] "{n} reiecti"
+
+msgid "PIN and encryption"
+msgstr "PIN et cryptatio"
+
+msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
+msgstr "Fasciculus tabulae datorum PIN tuo cryptatur. Applicatio id petit cum aperitur; obsera id quovis tempore cum button Obserare aut {}."
+
+msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
+msgstr "Fasciculum tabulae datorum cum PIN quattuor vel plurium notarum, numerorum vel litterarum crypta. Qui fasciculi exemplar habet, sine fine coniecturas facere potest: PIN breve solum oculos cursores arcet, longum symbolum secretum cum litteris omnes arcet. Si oblitus es, nemo data restituere potest; itaque in loco tuto serva."
+
+msgid "Encrypt with this PIN"
+msgstr "Crypta hoc PIN"
+
+msgid "Remove PIN and encryption"
+msgstr "PIN et cryptationem tolle"
+
+msgid "Erase"
+msgstr "Rade"
+
+msgid "Unlock"
+msgstr "Resera"
+
+msgid "Forgot the PIN?"
+msgstr "Oblitusne es PIN?"
+
+msgid "Letters"
+msgstr "Litterae"
+
+msgid "Numbers"
+msgstr "Numeri"
+
+msgid "Capital letters"
+msgstr "Litterae maiores"
+
+msgid "Space"
+msgstr "Spatium"
+
+msgid "Symbols"
+msgstr "Signa"
+
+msgid "More symbols"
+msgstr "Plura signa"
+
+msgid "Class name"
+msgstr "Nomen classis"
+
+msgid "Keyboard shortcuts"
+msgstr "Compendia claviaturae"
+
+msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
+msgstr "Compendia ubique in hac pagina valent, etiam dum in cella scribis. Preme Muta et deinde novas claves."
+
+msgid "Change"
+msgstr "Muta"
+
+msgid "Cancel"
+msgstr "Irrita"
+
+msgid "Reset"
+msgstr "Restitue"
+
+msgid "Reset all"
+msgstr "Restitue omnia"
+
+msgid "Press the new keys…"
+msgstr "Preme novas claves…"
+
+msgid "Backup"
+msgstr "Exemplar"
+
+msgid "Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it."
+msgstr "Omnia (omnem classem, discipulum, columnam et notam) in uno fasciculo .avalio serva, ut tuto teneas aut ad aliud computatrum feras. Cum PIN, fasciculus eo cryptatur."
+
+msgid "Export everything…"
+msgstr "Omnia exporta…"
+
+msgid "Restore from a backup…"
+msgstr "Ex exemplari restitue…"
+
+msgid "This backup is encrypted. Type the PIN it was made with."
+msgstr "Hoc exemplar cryptatum est. Scribe PIN quo factum est."
+
+msgid "Backup PIN"
+msgstr "PIN exempli"
+
+msgid "Continue"
+msgstr "Perge"
+
+msgid "Add classes from a backup…"
+msgstr "Adde classes ex exemplari…"
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "provisional"
+msgstr "provisoria"
+
+msgid "no class"
+msgstr "sine classe"
+
+msgid "Delete {}"
+msgstr "Dele {}"
+
+msgid "Collapse the sidebar"
+msgstr "Contrahe paginam lateralem"
+
+msgid "Expand the sidebar"
+msgstr "Expande paginam lateralem"
+
+msgid "Previous column (Alt+←)"
+msgstr "Columna antecedens (Alt+←)"
+
+msgid "Next column (Alt+→)"
+msgstr "Columna sequens (Alt+→)"
+
+msgid "Move left (Ctrl+←)"
+msgstr "Ad sinistram move (Ctrl+←)"
+
+msgid "Move right (Ctrl+→)"
+msgstr "Ad dextram move (Ctrl+→)"
+
+msgid "Enter your licence key"
+msgstr "Licentiae clavem tuam insere"
+
+msgid "Licence key"
+msgstr "Clavis licentiae"
+
+msgid "Checking the key…"
+msgstr "Clavis probatur…"
+
+msgid "Activate"
+msgstr "Activa"
+
+msgid "Check again"
+msgstr "Iterum proba"
+
+msgid "Your marks stay safe on this computer while the app is locked."
+msgstr "Notae tuae in hoc computatro tutae manent dum applicatio obserata est."
+
+msgid "Back up my data"
+msgstr "Data mea exempla"
+
+msgid "Licence"
+msgstr "Licentia"
+
+msgid "avalio lite checks its licence once a day when this computer is online."
+msgstr "avalio lite licentiam suam semel in die probat, cum hoc computatrum in interrete est."
+
+msgid "Licensed"
+msgstr "Licentiatum"
+
+msgid "Checking…"
+msgstr "Probatur…"
+
+msgid "Check now"
+msgstr "Nunc proba"
+
+msgid "Hide"
+msgstr "Occulta"
+
+msgid "Updates"
+msgstr "Renovationes"
+
+msgid "Check for updates automatically"
+msgstr "Renovationes sponte quaere"
+
+msgid "Check for updates now"
+msgstr "Renovationes nunc quaere"
+
+msgid "Column width"
+msgstr "Latitudo columnae"
+
+msgid "First name: the same in every class the pupil is in"
+msgstr "Praenomen: idem in omnibus classibus in quibus discipulus est"
+
+msgid "Surname: the same in every class the pupil is in"
+msgstr "Cognomen: idem in omnibus classibus in quibus discipulus est"
+
+msgid "Update and restart"
+msgstr "Renova et reincipe"
+
+msgid "Skip this version"
+msgstr "Hanc versionem omitte"
+
+msgid "Cancel the update"
+msgstr "Renovationem irrita"
+
+msgid "Stop skipping {}"
+msgstr "Desine versionem {} omittere"
+
+msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite novas versiones in GitHub et GitLab semel in die quaerit et te monet, cum una prodit. Nihil de te mittit."
+
+msgid "About"
+msgstr "De"
+
+msgid "Marks, weights and final grades for teachers, kept on this computer."
+msgstr "Notae, pondera et notae finales magistris, in hoc computatro servatae."
+
+msgid "By {}"
+msgstr "A {}"
+
+msgid "Made by Breren"
+msgstr "Factum a Breren"
+
+msgid "Open the Breren website"
+msgstr "Retiacula Breren aperi"
+
+msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite sub PayBack License (PBL) 2.0 est: gratuita hominibus, non ad lucrum. Codice aperto cum suis licentiis constructa est."
+
+msgid "Read the licence"
+msgstr "Licentiam lege"
+
+msgid "Third-party licences"
+msgstr "Licentiae tertiarum partium"
+
+msgid "Source code"
+msgstr "Codex fontis"
+
+msgid "All versions"
+msgstr "Omnes versiones"
+
+msgid "What's new"
+msgstr "Nova"
+
+msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
+msgstr "Problema invenisti aut quaestionem habes? Refer, aut scribe ad support.avalio.lite@breren.com."
+
+msgid "Report a problem"
+msgstr "Problema refer"
+
+msgid "Write to support"
+msgstr "Ad auxilium scribe"
+
+msgid "Show a pupil their grades…"
+msgstr "Discipulo notas eius ostende…"
+
+msgid "Choose a pupil"
+msgstr "Discipulum elige"
+
+msgid "Back to the sheet"
+msgstr "Ad chartam redi"
+
+msgid "This class has no pupils yet."
+msgstr "Haec classis nondum discipulos habet."
+
+msgid "There are no grades in this class yet."
+msgstr "Nondum notae in hac classe sunt."
+
+msgid "no mark yet"
+msgstr "nondum nota"
+
+msgid "Grades marked with ! are provisional: they can still change."
+msgstr "Notae cum ! notatae provisoriae sunt: adhuc mutari possunt."
+
+msgid "Back to the list"
+msgstr "Ad indicem redi"
+
+msgid "Next pupil"
+msgstr "Discipulus sequens"
+
+msgid "Number {}"
+msgstr "Numerus {}"
+
+msgid "Your PIN, to go back to the sheet"
+msgstr "PIN tuum, ad chartam redeundi"
+
+msgid "Your PIN, to show the grades of {}"
+msgstr "PIN tuum, ad notas {} ostendendas"
+
+msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
+msgstr "Quisque discipulus solas suas notas videt. Discipulum ostendere et ad chartam redire PIN tuum petunt."
+
+msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
+msgstr "Quisque discipulus solas suas notas videt. Sine PIN, quisque ad computatrum alios aperire potest; pone PIN in Optionibus ut id arceatur."
+
+msgid "Picture of {}"
+msgstr "Imago {}"
+
+msgid "Number {} in this class, by surname"
+msgstr "Numerus {} in hac classe, secundum cognomen"
+
+msgid "Choose a picture…"
+msgstr "Imaginem elige…"
+
+msgid "Change the picture…"
+msgstr "Imaginem muta…"
+
+msgid "Remove the picture"
+msgstr "Imaginem tolle"
+
+msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
+msgstr "Imago in tabula datorum tua servatur, cryptata PIN tuo si habes, et in omnibus classibus in quibus discipulus est apparet."
+
+msgid "Home"
+msgstr "Domus"
+
+msgid "Your classes"
+msgstr "Classes tuae"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "Classem aperi ut eius chartam videas, aut novam crea."
+
+msgid "No final grades yet"
+msgstr "Nondum notae finales"
+
+msgid "Create a class: type its name in the card below."
+msgstr "Classem crea: scribe eius nomen in tabella infra."
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "In eius charta discipulos et columnas adde: probationes, notam finalem, annotationes."
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "Notas scribe. Omnia servantur dum scribis; hic redi a Domo in pagina laterali."
+
+msgid "OK, saved"
+msgstr "Bene, servatum"
+
+msgid "Showing pupils their grades"
+msgstr "Discipulis notas suas ostendere"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "Rogare tantum ut ad chartam redeas in classe celerius est, sed quisquis ad computatrum est tum notas cuiusvis discipuli spectare potest."
+
+msgid "Ask for the PIN before each pupil"
+msgstr "PIN rogare ante quemque discipulum"
+
+msgid "Only to go back to the sheet"
+msgstr "Tantum ad chartam redire"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "Quisque discipulus solas suas notas videt. Ad chartam redire PIN tuum petit; discipulum ostendere non petit (Optiones › PIN et cryptatio)."
+
+msgid "Language: {}"
+msgstr "Lingua: {}"
+
+msgid "Class picture"
+msgstr "Imago classis"

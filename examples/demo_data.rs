@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 23:00:55.331624
-//+ Revised: 	2026/11/11 17:10:57.805131
+//+ Revised: 	2026/11/28 21:29:02.113290
 // -----------------------------------------------------------------------------
 
 //! Creates a database with sample classes, pupils and marks, for trying the app or taking screenshots.
@@ -31,7 +31,8 @@ const MARKS: [[&str; 3]; 5] =
 /// Marks for the bonus test, out of 1.
 const EXTRA: [&str; 5] = ["1", "", "1", "0,5", "1"];
 
-/// The sample's own words (column titles and notes) in one language.
+/// The sample's own words (column titles and notes) in English or Galician; any other language gets
+/// the English sample, since only its column titles would differ.
 struct Words {
     exam: &'static str,
     lab: &'static str,
@@ -56,6 +57,7 @@ fn words(language: Language) -> Words {
             extra: "Tarefa extra",
             notes: ["Moi participativa", "", "Delegada de clase", "Faltou ao laboratorio", ""],
         },
+        _ => words(Language::English),
     }
 }
 

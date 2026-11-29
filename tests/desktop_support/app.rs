@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 14:38:04.410584
-//+ Revised: 	2026/11/26 12:58:04.074090
+//+ Revised: 	2026/11/28 21:41:43.129493
 // -----------------------------------------------------------------------------
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test
@@ -40,6 +40,9 @@ pub struct App {
     pub scale: f64,
 }
 
+/// What the driver reads to stay on the home page (`examples/app_driver/startup.rs`).
+const ON_HOME_VARIABLE: &str = "AVALIO_DRIVER_ON_HOME";
+
 /// Passes the driver's replies (its `@@`-marked output lines) to the test, until the driver ends.
 fn forward_replies(stdout: ChildStdout, sender: &mpsc::Sender<Value>) {
     let replies = BufReader::new(stdout).lines().map_while(Result::ok);
@@ -70,7 +73,16 @@ impl App {
         Self::start_with(config_dir, language, &["licensed", "source"])
     }
 
+    /// Like `start`, on the page the app really opens on: the home page (others start on the sheet).
+    pub fn start_on_home(config_dir: &Path, language: &str) -> Self {
+        Self::start_with_env(config_dir, language, &[], &[(ON_HOME_VARIABLE, "1")])
+    }
+
     fn start_with(config_dir: &Path, language: &str, extra: &[&str]) -> Self {
+        Self::start_with_env(config_dir, language, extra, &[])
+    }
+
+    fn start_with_env(config_dir: &Path, language: &str, extra: &[&str], env: &[(&str, &str)]) -> Self {
         let log_path = config_dir.with_extension("driver.log");
         let log = std::fs::File::create(&log_path).unwrap();
         let mut child = Command::new(driver_exe())
@@ -81,6 +93,7 @@ impl App {
             // the relative paths of the test settings start (so screens don't show a random path)
             .env(CONFIG_DIR_ENV, config_dir)
             .env(VERSION_VARIABLE, SHOWN_VERSION)
+            .envs(env.iter().copied())
             .current_dir(config_dir.parent().unwrap())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

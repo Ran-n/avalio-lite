@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:09.757616
-//+ Revised: 	2026/11/25 11:43:15.393700
+//+ Revised: 	2026/11/28 21:29:11.332574
 // -----------------------------------------------------------------------------
 
 //! The sheet's texts: one of each, checked in both languages.
@@ -20,7 +20,8 @@ pub fn every_sheet_message() -> Vec<Message<'static>> {
         SheetMessage::ConfirmDeletePupil { pupil: "Ana" },
         SheetMessage::UntitledColumn { letter: "D" },
         SheetMessage::EverythingSaved,
-        SheetMessage::ConfirmRemovePicture { pupil: "Ana" },
+        SheetMessage::LastChangeNotSaved,
+        SheetMessage::ConfirmRemovePicture { name: "Ana" },
         SheetMessage::PictureFileType,
         SheetMessage::PupilViewWhileUpdating,
         SheetMessage::PupilNotInClass,
@@ -33,6 +34,7 @@ pub fn every_sheet_message() -> Vec<Message<'static>> {
             | SheetMessage::ConfirmDeletePupil { .. }
             | SheetMessage::UntitledColumn { .. }
             | SheetMessage::EverythingSaved
+            | SheetMessage::LastChangeNotSaved
             | SheetMessage::ConfirmRemovePicture { .. }
             | SheetMessage::PictureFileType
             | SheetMessage::PupilViewWhileUpdating

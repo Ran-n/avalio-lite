@@ -8,7 +8,7 @@ import { IconNavItem, NavItem } from "components/navigation.slint";
 import { Shortcuts } from "shortcuts.slint";
 
 // Which page the shell shows.
-export enum Section { sheet, settings }
+export enum Section { home, sheet, settings }
 
 // The button folding the sidebar to its icon rail, or opening it again.
 component SidebarToggle inherits Rectangle {
@@ -95,6 +95,18 @@ export component Sidebar inherits Rectangle {
                 }
             }
         }
+        IconNavItem {
+            icon: IconKind.home;
+            label: @tr("Home");
+            compact: root.collapsed;
+            selected: root.section == Section.home;
+            clicked => {
+                root.navigating();
+                root.section = Section.home;
+            }
+        }
+        // Home stands apart from the classes under it
+        Rectangle { height: 8px; }
         if !root.collapsed: Text {
             text: @tr("Classes");
             font-size: Theme.text-s;
@@ -110,6 +122,7 @@ export component Sidebar inherits Rectangle {
                 detail: class.pupil-count;
                 compact: root.collapsed;
                 short-label: class.short-name;
+                picture: class.picture;
                 selected: root.section == Section.sheet && Gradebook.current-class-id == class.id;
                 clicked => {
                     root.navigating();

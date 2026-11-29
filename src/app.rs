@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 22:32:31.224094
-//+ Revised: 	2026/11/25 11:43:01.935625
+//+ Revised: 	2026/11/28 23:15:17.673063
 // -----------------------------------------------------------------------------
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
@@ -66,8 +66,10 @@ pub fn open(
     let preferences = saved_preferences(&store);
     let state = Rc::new(RefCell::new(AppState::new(store, logger)));
     let window = AppWindow::new().map_err(|error| error.to_string())?;
+    language::list(&window);
     language::apply(&window, preferences.language.unwrap_or(system_language));
     theme::apply_preference(&window, &preferences);
+    pupil_view::ui::show_pin_choice(&window, preferences.pupil_view_pin);
     setup::wire(&window, &state, &dialogs);
     let updater = Updater::new(&state, updates);
     wire_features(&window, &state, &dialogs, settings_reword(&updater, &licence));

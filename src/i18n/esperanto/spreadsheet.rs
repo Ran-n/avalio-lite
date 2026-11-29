@@ -1,0 +1,61 @@
+// -----------------------------------------------------------------------------
+//+ Authors: 	Ran# <ran.hash@proton.me>
+//+ Created: 	2026/11/28 21:27:38.854056
+//+ Revised: 	2026/11/28 21:27:38.854056
+// -----------------------------------------------------------------------------
+
+//! The texts about Excel exports and imports, in Esperanto.
+
+use crate::i18n::messages::{SpreadsheetMessage, plural};
+
+/// A spreadsheet text in Esperanto.
+pub(super) fn message(message: &SpreadsheetMessage) -> String {
+    match message {
+        SpreadsheetMessage::SheetExported { class, path } => format!("Konservis {class} en {path}"),
+        SpreadsheetMessage::SpreadsheetFileType => "Excel-laborlibro".to_owned(),
+        SpreadsheetMessage::ExportWeightsWarning { total } => {
+            format!("La pezoj de la testoj sumiĝas al {total} %, ne 100 %: la finaj taksoj estas provizoraj.")
+        }
+        SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
+            let what = plural(*count, "noton aŭ komenton", "notojn aŭ komentojn");
+            format!("Importado anstataŭigas {count} {what} jam en {class}. Daŭrigi?")
+        }
+        SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
+            import_done(*pupils, *new_pupils, *marks, class)
+        }
+        SpreadsheetMessage::ImportLeftOut { headers, count } => {
+            format!("{}: {headers}.", plural(*count, "Preterlasita", "Preterlasitaj"))
+        }
+        SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
+        SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The summary after an import: the pupils and marks it brought in.
+fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> String {
+    let added =
+        if new_pupils > 0 { format!(" ({new_pupils} {})", plural(new_pupils, "nova", "novaj")) } else { String::new() };
+    format!(
+        "Importis {pupils} {}{added} kaj {marks} {} en {class}.",
+        plural(pupils, "lernanton", "lernantojn"),
+        plural(marks, "noton aŭ komenton", "notojn aŭ komentojn")
+    )
+}
+
+/// The cells an import skipped because Excel showed an error in them.
+fn error_cells(count: usize) -> String {
+    if count == 1 {
+        "Preterlasis 1 ĉelon kun eraro de Excel.".to_owned()
+    } else {
+        format!("Preterlasis {count} ĉelojn kun eraroj de Excel.")
+    }
+}
+
+/// The rows an import skipped because they have no first name.
+fn unnamed_rows(count: usize) -> String {
+    if count == 1 {
+        "Preterlasis 1 vicon sen antaŭnomo.".to_owned()
+    } else {
+        format!("Preterlasis {count} vicojn sen antaŭnomo.")
+    }
+}

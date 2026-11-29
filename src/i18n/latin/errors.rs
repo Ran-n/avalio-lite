@@ -1,0 +1,205 @@
+// -----------------------------------------------------------------------------
+//+ Authors: 	Ran# <ran.hash@proton.me>
+//+ Created: 	2026/11/28 21:28:16.834531
+//+ Revised: 	2026/11/28 21:28:16.834531
+// -----------------------------------------------------------------------------
+
+//! The error texts in Latin, grouped by what went wrong: the database, files and folders, the
+//! fields and PIN, and keyboard shortcuts.
+
+use crate::error::{AppError, Folder, NumberField};
+use crate::i18n::Language;
+use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
+use crate::i18n::shortcuts::{action_label, display};
+use crate::shortcuts::ShortcutError;
+
+/// An error in Latin, as `error_message` describes. Each arm is sent to its group's function;
+/// the groups match only their own errors, which this routing guarantees.
+pub(in crate::i18n) fn error(error: &AppError) -> String {
+    match error {
+        AppError::Database(_)
+        | AppError::NewerSchema { .. }
+        | AppError::IntegrityCheckFailed(_)
+        | AppError::NotADatabase(_)
+        | AppError::OpenDatabaseAsBackup(_)
+        | AppError::KeptAside { .. }
+        | AppError::NoDatabaseOpen => database(error),
+        AppError::Io { .. }
+        | AppError::ConfigParse { .. }
+        | AppError::ConfigSerialize(_)
+        | AppError::NoConfigDir
+        | AppError::EmptyPath(_)
+        | AppError::RelativePath(_)
+        | AppError::NotFound(_)
+        | AppError::AlreadyExists(_)
+        | AppError::SpreadsheetWrite { .. }
+        | AppError::SpreadsheetRead { .. }
+        | AppError::PictureRead { .. }
+        | AppError::NoPupilsInFile(_)
+        | AppError::DuplicatePupilInFile(_) => files(error),
+        AppError::EmptyName
+        | AppError::DuplicateClassName(_)
+        | AppError::InvalidNumber { .. }
+        | AppError::NotEditable
+        | AppError::InvalidRoundSource
+        | AppError::InvalidPin
+        | AppError::PinMismatch
+        | AppError::WrongPin
+        | AppError::PinWait { .. } => fields(error),
+        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
+    }
+}
+
+/// The database errors.
+fn database(error: &AppError) -> String {
+    match error {
+        AppError::Database(source) => database_problem(source),
+        AppError::NewerSchema { found, supported } => format!(
+            "Haec tabula datorum a recentiore versione avalio lite facta est (schema {found}; haec versio usque ad {supported} legit). Applicationem renova, ut eam aperias."
+        ),
+        AppError::IntegrityCheckFailed(path) => format!("Tabula datorum ad {} laesa est.", path.display()),
+        AppError::NotADatabase(path) => {
+            format!("{} neque exemplar neque tabula datorum avalio lite est.", path.display())
+        }
+        AppError::OpenDatabaseAsBackup(path) => format!(
+            "{} est tabula datorum, quam applicatio nunc utitur, non exemplar. Elige fasciculum exempli.",
+            path.display()
+        ),
+        AppError::KeptAside { kept, path } => {
+            let (kept, path) = (kept.display(), path.display());
+            format!(
+                "Id non successit, et data tua in locum suum reponi non potuerunt. Salva sunt in {kept}. Applicatione clausa, move ex {path} quidquid est, et deinde da exemplari salvo illud nomen, ut iterum utaris."
+            )
+        }
+        AppError::NoDatabaseOpen => "Nulla tabula datorum aperta est.".to_owned(),
+        _ => unreachable!("error() sends only database errors to database()"),
+    }
+}
+
+/// What went wrong with the database, in words the user can act on.
+fn database_problem(source: &rusqlite::Error) -> String {
+    match DatabaseProblem::of(source) {
+        DatabaseProblem::Busy => "Alius programmatis tabulam datorum utitur. Claude et iterum conare.".to_owned(),
+        DatabaseProblem::Damaged => {
+            "Fasciculus tabulae datorum laesus est, aut tabula datorum avalio lite non est.".to_owned()
+        }
+        DatabaseProblem::Full => {
+            "Non satis spatii liberi est pro tabula datorum. Spatium libera et iterum conare.".to_owned()
+        }
+        DatabaseProblem::Other => {
+            "Aliquid cum tabula datorum male procedit. Iterum conare; commentarius rationes continet.".to_owned()
+        }
+    }
+}
+
+/// The errors about files, folders, the settings file and spreadsheets.
+fn files(error: &AppError) -> String {
+    match error {
+        AppError::Io { path, source } => io_problem(path, source),
+        AppError::ConfigParse { path, .. } => {
+            format!("Fasciculus optionum {} laesus est et legi non potest.", path.display())
+        }
+        AppError::ConfigSerialize(_) => {
+            "Optiones tuae servari non potuerunt. Iterum conare; commentarius rationes continet.".to_owned()
+        }
+        AppError::NoConfigDir => "Scrinium optionum tuarum inveniri non potuit.".to_owned(),
+        AppError::EmptyPath(Folder::Database) => "Elige scrinium pro tabula datorum.".to_owned(),
+        AppError::EmptyPath(Folder::Logs) => "Elige scrinium pro commentariis.".to_owned(),
+        AppError::RelativePath(Folder::Database) => {
+            r"Scrinium tabulae datorum plene indica, cum sua unitate, ut D:\Notae.".to_owned()
+        }
+        AppError::RelativePath(Folder::Logs) => {
+            r"Scrinium commentariorum plene indica, cum sua unitate, ut D:\Notae.".to_owned()
+        }
+        AppError::NotFound(path) => format!("{} non est.", path.display()),
+        AppError::AlreadyExists(path) => format!("{} iam est.", path.display()),
+        AppError::SpreadsheetWrite { path, .. } => format!(
+            "{} servari non potuit. Recognosce num in Excel apertum non sit et num ibi servare possis.",
+            path.display()
+        ),
+        AppError::SpreadsheetRead { path, .. } => format!(
+            "{} liber legi non potest. Recognosce num fasciculus Excel .xlsx sit et num laesus non sit.",
+            path.display()
+        ),
+        AppError::PictureRead { path, .. } => {
+            format!("{} imago legi non potest. Elige fasciculum JPEG, PNG aut WebP non laesum.", path.display())
+        }
+        AppError::NoPupilsInFile(path) => format!(
+            "{} discipulos non habet: primus eius ordo titulum Praenomen (aut nomina in prima columna) requirit, cum uno discipulo in quoque ordine infra.",
+            path.display()
+        ),
+        AppError::DuplicatePupilInFile(name) => {
+            format!("Fasciculus «{name}» bis habet; quisque discipulus in eo semel tantum esse potest.")
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// What went wrong with a file, in words the user can act on.
+fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
+    let path = path.display();
+    match IoProblem::of(source) {
+        IoProblem::NotFound => format!("{path} non inventum est."),
+        IoProblem::Denied => {
+            format!("avalio lite {path} uti non licet. Alium locum elige, aut iura eius recognosce.")
+        }
+        IoProblem::InUse => format!("Alius programmatis {path} utitur. Claude et iterum conare."),
+        IoProblem::Full => {
+            format!("Non satis spatii liberi est pro {path}. Spatium libera aut alium locum elige.")
+        }
+        IoProblem::Other => {
+            format!("{path} accedi non potuit. Recognosce num adsit et iterum conare; commentarius rationes continet.")
+        }
+    }
+}
+
+/// The errors about a value typed into a field: a name, a number, a rounding source or a PIN.
+fn fields(error: &AppError) -> String {
+    match error {
+        AppError::EmptyName => "Nomen vacuum esse non potest.".to_owned(),
+        AppError::DuplicateClassName(name) => format!("Iam classis «{name}» est."),
+        AppError::InvalidNumber { field: NumberField::Weight, value } => {
+            format!("«{value}» pondus validum non est. Numerum a 0 usque ad 1000 usurpa.")
+        }
+        AppError::InvalidNumber { field: NumberField::MaxScore, value } => {
+            format!("«{value}» maximum validum non est. Numerum maiorem quam 0 et usque ad 10000 usurpa.")
+        }
+        AppError::InvalidNumber { field: NumberField::Decimals, value } => {
+            format!("«{value}» numerus decimalium validus non est. Usurpa 0, 1, 2 aut 3.")
+        }
+        AppError::NotEditable => "Id valorem emendari non potest.".to_owned(),
+        AppError::InvalidRoundSource => {
+            "Columna rotundata tantum probationem, notam finalem aut medium eiusdem classis rotundare potest."
+                .to_owned()
+        }
+        AppError::InvalidPin => "PIN ex 4 ad 128 notas constat: numeros, litteras, spatia aut signa.".to_owned(),
+        AppError::PinMismatch => "Duo PIN non congruunt. Eundem PIN bis scribe.".to_owned(),
+        AppError::WrongPin => "PIN falsus.".to_owned(),
+        AppError::PinWait { seconds } => format!("Nimis multi PIN falsi. Iterum conare post {seconds} s."),
+        _ => unreachable!("error() sends only field errors to fields()"),
+    }
+}
+
+/// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
+fn shortcuts(error: &AppError) -> String {
+    match error {
+        AppError::InvalidShortcuts(problems) => format!(
+            "Quaedam compendia claviaturae in config.toml invalida erant et sua initialia usurpant: {}.",
+            entries(problems)
+        ),
+        AppError::Shortcut(ShortcutError::UnknownKey) => "Ea clavis compendio uti non potest.".to_owned(),
+        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+            "Adde Ctrl aut Alt: littera simplex in cellam scriberetur.".to_owned()
+        }
+        AppError::Shortcut(ShortcutError::CtrlAlt) => {
+            "Ctrl+Alt in multis claviaturis clavis AltGr est, itaque uti non potest.".to_owned()
+        }
+        AppError::Shortcut(ShortcutError::EditingKey(letter)) => {
+            format!("Ctrl+{letter} ad textum emendandum adhibetur.")
+        }
+        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
+            format!("{} iam ad {} adhibetur.", display(Language::Latin, keys), action_label(Language::Latin, *taken_by))
+        }
+        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+    }
+}

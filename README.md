@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/10/27 19:34:10.260648 )
-[//]: # (+ Revised: 	2026/11/26 05:25:10.996603 )
+[//]: # (+ Revised: 	2026/11/29 01:41:19.483860 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 <div align="center">
@@ -29,7 +29,7 @@ A gradebook for teachers that works like a spreadsheet, does the maths for you, 
 <p align="center">
   <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/Ran-n/avalio-lite?label=version&color=2f54d6" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/platform-Windows-555" alt="Platform: Windows">
-  <img src="https://img.shields.io/badge/languages-Galego_·_English-555" alt="Languages: Galician and English">
+  <img src="https://img.shields.io/badge/languages-14-555" alt="Languages: 14, Galician, English and Spanish among them">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PBL_v2.0-555" alt="License: PayBack License v2.0"></a>
 </p>
 
@@ -53,14 +53,14 @@ A gradebook for teachers that works like a spreadsheet, does the maths for you, 
 
 ## Why avalio lite?
 
-- **As easy as a spreadsheet.** Each class is one sheet: pupils down the side, your tests and notes across the top. Type a mark and you're done. There's no Save button, because everything saves as you type, and the sheet tells you so.
+- **As easy as a spreadsheet.** Each class is one sheet: pupils down the side, your tests and notes across the top. Type a mark and you're done. Everything saves as you type, and the sheet tells you so; the ✓ beside a mark you are typing confirms it.
 - **The maths is done for you.** Give each test a weight and a maximum, and the app works out final grades, averages and roundings straight away. Extra-credit tests are supported, and passing and failing marks are colour-coded.
 - **Private by design.** No cloud, no tracking. Your marks live in one file in a folder you choose; add a PIN and the file is encrypted. The app goes online only to check its licence and to look for a new version.
 - **Show a pupil their grades.** Let a pupil come to the computer: the whole window shows only their own grades, and your PIN guards everyone else's.
-- **Pupils' pictures.** Give each pupil a picture, kept with your data and encrypted with your PIN.
+- **Pictures.** Give each pupil and each class a picture, kept with your data and encrypted with your PIN.
 - **Works with Excel.** Export a class to Excel, or bring pupils and marks in from a spreadsheet.
 - **Easy to back up.** Save everything to a single file, then restore it later or on another computer.
-- **Feels at home.** Available in Galician and English, with light and dark themes and keyboard shortcuts.
+- **Feels at home.** Opens on a home page with all your classes, in 14 languages (Galician, English, Spanish, Catalan, Basque, Portuguese, French, Italian, German, Russian, Chinese and more), with light and dark themes and keyboard shortcuts.
 
 ---
 

@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:09.493117
-//+ Revised: 	2026/11/23 00:26:09.493117
+//+ Revised: 	2026/11/29 14:39:49.178474
 // -----------------------------------------------------------------------------
 
 //! The language itself: its codes and names, the system's locale, numbers, and the words of the
@@ -19,7 +19,8 @@ fn language_codes_round_trip() {
     for language in LANGUAGES {
         assert_eq!(Language::from_code(language.code()), Some(language));
     }
-    assert_eq!(Language::from_code("fr"), None);
+    assert_eq!(Language::from_code("xx"), None);
+    assert_eq!(Language::from_code("ES"), None, "codes are lower case, as the folders under lang/");
 }
 
 /// Kills the mutant that makes `native_name` return a made-up name.
@@ -27,6 +28,20 @@ fn language_codes_round_trip() {
 fn each_language_is_named_in_itself() {
     assert_eq!(Language::English.native_name(), "English");
     assert_eq!(Language::Galician.native_name(), "Galego");
+    assert_eq!(Language::Spanish.native_name(), "Español");
+    assert_eq!(Language::German.native_name(), "Deutsch");
+    let mut names: Vec<_> = LANGUAGES.iter().map(|language| language.native_name()).collect();
+    names.dedup();
+    assert_eq!(names.len(), LANGUAGES.len(), "every language has a name of its own");
+}
+
+/// Every language has its .po file, so choosing it translates the whole interface.
+#[test]
+fn every_language_but_english_has_a_po_file() {
+    for language in LANGUAGES.into_iter().filter(|language| *language != Language::English) {
+        let path = format!("{}/lang/{}/LC_MESSAGES/avalio-lite.po", env!("CARGO_MANIFEST_DIR"), language.code());
+        assert!(std::path::Path::new(&path).is_file(), "{path} is missing");
+    }
 }
 
 /// The only test in this binary that touches the process-wide language, so none races it. Kills
@@ -48,11 +63,20 @@ fn the_system_language_follows_the_windows_locale() {
 }
 
 #[test]
-fn windows_locale_picks_galician_only_for_galician() {
+fn windows_locale_picks_its_language_in_any_region_and_english_otherwise() {
     assert_eq!(Language::from_locale(Some("gl-ES")), Language::Galician);
     assert_eq!(Language::from_locale(Some("GL")), Language::Galician);
-    assert_eq!(Language::from_locale(Some("es-ES")), Language::English);
+    assert_eq!(Language::from_locale(Some("es-ES")), Language::Spanish);
+    assert_eq!(Language::from_locale(Some("es-MX")), Language::Spanish);
+    assert_eq!(Language::from_locale(Some("ca_ES")), Language::Catalan);
+    assert_eq!(Language::from_locale(Some("pt-BR")), Language::Portuguese);
+    assert_eq!(Language::from_locale(Some("zh-Hans-CN")), Language::Chinese);
+    assert_eq!(Language::from_locale(Some("ja-JP")), Language::English);
+    assert_eq!(Language::from_locale(Some("")), Language::English);
     assert_eq!(Language::from_locale(Some("en-GB")), Language::English);
+    for language in LANGUAGES {
+        assert_eq!(Language::from_locale(Some(language.code())), language, "{language:?}");
+    }
     assert_eq!(Language::from_locale(None), Language::English);
 }
 
@@ -61,6 +85,8 @@ fn galician_numbers_use_a_decimal_comma() {
     assert_eq!(localize_number(Language::Galician, "7.65"), "7,65");
     assert_eq!(localize_number(Language::English, "7.65"), "7.65");
     assert_eq!(localize_number(Language::Galician, "8"), "8");
+    assert_eq!(localize_number(Language::German, "7.65"), "7,65");
+    assert_eq!(localize_number(Language::Chinese, "7.65"), "7.65");
 }
 
 #[test]
@@ -79,6 +105,27 @@ fn default_column_titles_exist_in_every_language() {
     }
 }
 
+/// Every language names every column kind, as an export's columns tab lists them, each differently.
+#[test]
+fn every_language_names_every_column_kind() {
+    let kinds = [
+        ColumnType::FirstName,
+        ColumnType::Surname,
+        ColumnType::Info,
+        ColumnType::Test,
+        ColumnType::Weighted,
+        ColumnType::Average,
+        ColumnType::Round,
+    ];
+    for language in LANGUAGES {
+        let mut names: Vec<_> = kinds.iter().map(|kind| column_type_name(language, *kind)).collect();
+        assert!(names.iter().all(|name| !name.trim().is_empty()), "{language:?}: {names:?}");
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), kinds.len(), "{language:?} gives two kinds one name");
+    }
+}
+
 /// The file dialogs filter by kind: a spreadsheet opens from any program, but is saved as .xlsx.
 #[test]
 fn file_kinds_have_extensions_and_translated_filters() {
@@ -88,8 +135,11 @@ fn file_kinds_have_extensions_and_translated_filters() {
     assert_eq!(FileKind::Database.open_extensions(), ["db"]);
     assert_eq!(FileKind::Backup.save_extensions(), ["avalio"]);
     for kind in [FileKind::Database, FileKind::Spreadsheet, FileKind::Backup] {
-        let (english, galician) = (kind.filter_name(Language::English), kind.filter_name(Language::Galician));
-        assert!(!english.is_empty() && english != galician, "{kind:?}: {english} / {galician}");
+        let english = kind.filter_name(Language::English);
+        for language in LANGUAGES.into_iter().filter(|language| *language != Language::English) {
+            let translated = kind.filter_name(language);
+            assert!(!english.is_empty() && english != translated, "{kind:?} in {language:?}: {translated}");
+        }
     }
     assert_eq!(FileKind::Spreadsheet.filter_name(Language::Galician), "Libro de Excel");
 }
@@ -101,8 +151,12 @@ fn export_words_are_translated() {
     assert_ne!(english.surname, galician.surname);
     assert_eq!(
         avalio_lite::i18n::surname_headers().collect::<Vec<_>>(),
-        [english.surname, galician.surname],
+        LANGUAGES.map(|language| export_labels(language).surname),
         "an import knows the surname header of every language"
+    );
+    assert_eq!(
+        avalio_lite::i18n::first_name_headers().collect::<Vec<_>>(),
+        LANGUAGES.map(|language| export_labels(language).first_name)
     );
     assert_ne!(english.sheet, galician.sheet);
     assert_ne!(english.columns_tab, galician.columns_tab);
@@ -133,6 +187,10 @@ fn shift_is_maius_in_galician() {
     assert_eq!(key_names(Language::English, &combo), ["Ctrl", "Shift", "D"]);
     assert_eq!(key_names(Language::Galician, &combo), ["Ctrl", "Maiús", "D"]);
     assert_eq!(display(Language::Galician, &combo), "Ctrl+Maiús+D");
+    assert_eq!(display(Language::Spanish, &combo), "Ctrl+Mayús+D");
+    for language in LANGUAGES {
+        assert_eq!(key_names(language, &combo).len(), 3, "{language:?}");
+    }
 }
 
 proptest::proptest! {
@@ -152,7 +210,7 @@ proptest::proptest! {
 #[test]
 fn language_names_columns_like_default_column_title() {
     let types = [ColumnType::Info, ColumnType::Test, ColumnType::Weighted, ColumnType::Average, ColumnType::Round];
-    for language in [Language::English, Language::Galician] {
+    for language in LANGUAGES {
         for column_type in types {
             for number in 1..=3 {
                 assert_eq!(
@@ -162,5 +220,17 @@ fn language_names_columns_like_default_column_title() {
                 );
             }
         }
+    }
+}
+
+/// Every language has a flag the picker can draw, each its own.
+#[test]
+fn every_language_has_a_flag_that_draws() {
+    let mut drawings: Vec<&[u8]> = Vec::new();
+    for language in LANGUAGES {
+        let flag = slint::Image::load_from_svg_data(language.flag_svg()).unwrap();
+        assert!(flag.size().width > 0, "{language:?}'s flag draws");
+        assert!(!drawings.contains(&language.flag_svg()), "{language:?} has a flag of its own");
+        drawings.push(language.flag_svg());
     }
 }

@@ -8,13 +8,16 @@ import { Theme } from "theme.slint";
 import { ShortcutAction, ShortcutItem, Shortcuts } from "shortcuts.slint";
 import { Backup } from "backup.slint";
 import { Update, UpdateBanner } from "update.slint";
+import { UpdateBar } from "update-bar.slint";
+import { LanguageOption, Languages } from "languages.slint";
 import { About, AboutLink } from "about.slint";
-import { GradeItem, PupilCard, PupilView, PupilViewStage } from "pupil-view.slint";
+import { GradeItem, PinAsked, PupilCard, PupilView, PupilViewStage } from "pupil-view.slint";
 import { PupilGradesPage } from "pupil-view/grades-page.slint";
 import { PupilMenuPage } from "pupil-view/menu-page.slint";
 
 export { SetupNotice, Section, AddablePupil, CellItem, ClassItem, ColumnItem, ColumnType, ColumnWidths, DuplicateContents, Gradebook, RowItem, Tone, Theme }
-export { ShortcutAction, ShortcutItem, Shortcuts, Backup, Licence, Update, UpdateBanner, About, AboutLink, GradeItem, PupilCard, PupilPanelItem, PupilView, PupilViewStage }
+export { LanguageOption, Languages }
+export { ShortcutAction, ShortcutItem, Shortcuts, Backup, Licence, Update, UpdateBanner, About, AboutLink, GradeItem, PinAsked, PupilCard, PupilPanelItem, PupilView, PupilViewStage }
 
 export component AppWindow inherits Window {
     in property <bool> setup-required: true;
@@ -30,8 +33,9 @@ export component AppWindow inherits Window {
     in property <string> language-code: "en";
 
     in property <bool> locked;
-    // the main area's page; the window switches it for the Settings and class shortcuts
-    in-out property <Section> section: Section.sheet;
+    // the main area's page; the app opens on the home page, and the window switches it for the
+    // Settings and class shortcuts
+    in-out property <Section> section: Section.home;
     in property <bool> pin-set;
     in-out property <string> unlock-pin;
     in property <string> unlock-error;
@@ -71,7 +75,9 @@ export component AppWindow inherits Window {
     // Windows draws the title bar and taskbar itself, so they always get the light variant
     icon: @image-url("../assets/logo.svg");
     background: Theme.canvas;
-    default-font-family: "Segoe UI";
+    // Segoe UI has no Chinese, and Windows' fallback for it is a Japanese font that lacks simplified
+    // characters (简), so Chinese gets Microsoft YaHei UI, which has Latin letters too
+    default-font-family: root.language-code == "zh" ? "Microsoft YaHei UI" : "Segoe UI";
     default-font-size: 15px;
     // the minimum size; src/app/placement.rs lowers it on a screen too small for it (and keeps
     // these numbers and the preferred size in its constants)
@@ -195,65 +201,74 @@ export component AppWindow inherits Window {
             return accept;
         }
 
-        if root.setup-required: SetupPage {
-            notice: root.setup-notice;
-            notice-detail: root.setup-notice-detail;
-            error-message: root.error-message;
-            database-folder <=> root.setup-database-folder;
-            log-folder <=> root.setup-log-folder;
-            browse-database-folder => { root.browse-setup-database-folder(); }
-            browse-log-folder => { root.browse-setup-log-folder(); }
-            create-database => { root.create-database(); }
-            open-existing-database => { root.open-existing-database(); }
-            back-to-lock => { root.back-to-lock(); }
-        }
-        if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.menu: PupilMenuPage {
-            error-message: root.error-message;
-            pin-set: root.pin-set;
-        }
-        if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.grades: PupilGradesPage { }
-        if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.pin: LockPage {
-            title: PupilView.wanted-pupil < 0 ? @tr("Your PIN, to go back to the sheet") : @tr("Your PIN, to show the grades of {}", PupilView.wanted-name);
-            way-back: @tr("Back to the list");
-            back => { PupilView.back-to-list(); }
-            pin <=> PupilView.pin;
-            error-message: PupilView.pin-error;
-            unlock(pin) => { PupilView.unlock(pin); }
-            erase => { PupilView.pin = PupilView.pin == "" ? "" : root.erase-last(PupilView.pin); }
-        }
-        if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.off: Shell {
-            section <=> root.section;
-            database-path: root.database-path;
-            log-folder: root.log-folder;
-            error-message <=> root.error-message;
-            status-message <=> root.status-message;
-            language-code: root.language-code;
-            pin-set: root.pin-set;
-            pin-current <=> root.pin-current;
-            pin-new <=> root.pin-new;
-            pin-repeat <=> root.pin-repeat;
-            move-database => { root.move-database(); }
-            move-logs => { root.move-logs(); }
-            switch-database => { root.switch-database(); }
-            choose-language(code) => { root.choose-language(code); }
-            choose-theme(dark) => { root.choose-theme(dark); }
-            lock-now => { root.lock-now(); }
-            navigated => { shortcuts.focus(); }
-            set-pin => { root.set-pin(); }
-            change-pin => { root.change-pin(); }
-            remove-pin => { root.remove-pin(); }
-        }
-        if !root.setup-required && !root.locked && !Licence.licensed: LicencePage {
-            error-message: root.error-message;
-            status-message: root.status-message;
-            back-up => { Backup.export-everything(); }
-        }
-        if !root.setup-required && root.locked: LockPage {
-            pin <=> root.unlock-pin;
-            error-message: root.unlock-error;
-            unlock(pin) => { root.unlock(pin); }
-            erase => { root.unlock-pin = root.unlock-pin == "" ? "" : root.erase-last(root.unlock-pin); }
-            forgot-pin => { root.forgot-pin(); }
+        // A new version: a strip across the very top of the window, above every screen (setup, the
+        // lock and licence screens, the sidebar and pages), so a check shows it at once wherever the
+        // user is. Never while a pupil is at the computer: they could restart the app.
+        VerticalLayout {
+            if Update.banner != UpdateBanner.hidden && root.stage == PupilViewStage.off: UpdateBar { }
+            Rectangle {
+                vertical-stretch: 1;
+                if root.setup-required: SetupPage {
+                    notice: root.setup-notice;
+                    notice-detail: root.setup-notice-detail;
+                    error-message: root.error-message;
+                    database-folder <=> root.setup-database-folder;
+                    log-folder <=> root.setup-log-folder;
+                    browse-database-folder => { root.browse-setup-database-folder(); }
+                    browse-log-folder => { root.browse-setup-log-folder(); }
+                    create-database => { root.create-database(); }
+                    open-existing-database => { root.open-existing-database(); }
+                    back-to-lock => { root.back-to-lock(); }
+                }
+                if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.menu: PupilMenuPage {
+                    error-message: root.error-message;
+                    pin-set: root.pin-set;
+                }
+                if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.grades: PupilGradesPage { }
+                if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.pin: LockPage {
+                    title: PupilView.wanted-pupil < 0 ? @tr("Your PIN, to go back to the sheet") : @tr("Your PIN, to show the grades of {}", PupilView.wanted-name);
+                    way-back: @tr("Back to the list");
+                    back => { PupilView.back-to-list(); }
+                    pin <=> PupilView.pin;
+                    error-message: PupilView.pin-error;
+                    unlock(pin) => { PupilView.unlock(pin); }
+                    erase => { PupilView.pin = PupilView.pin == "" ? "" : root.erase-last(PupilView.pin); }
+                }
+                if !root.setup-required && !root.locked && Licence.licensed && root.stage == PupilViewStage.off: Shell {
+                    section <=> root.section;
+                    database-path: root.database-path;
+                    log-folder: root.log-folder;
+                    error-message <=> root.error-message;
+                    status-message <=> root.status-message;
+                    language-code: root.language-code;
+                    pin-set: root.pin-set;
+                    pin-current <=> root.pin-current;
+                    pin-new <=> root.pin-new;
+                    pin-repeat <=> root.pin-repeat;
+                    move-database => { root.move-database(); }
+                    move-logs => { root.move-logs(); }
+                    switch-database => { root.switch-database(); }
+                    choose-language(code) => { root.choose-language(code); }
+                    choose-theme(dark) => { root.choose-theme(dark); }
+                    lock-now => { root.lock-now(); }
+                    navigated => { shortcuts.focus(); }
+                    set-pin => { root.set-pin(); }
+                    change-pin => { root.change-pin(); }
+                    remove-pin => { root.remove-pin(); }
+                }
+                if !root.setup-required && !root.locked && !Licence.licensed: LicencePage {
+                    error-message: root.error-message;
+                    status-message: root.status-message;
+                    back-up => { Backup.export-everything(); }
+                }
+                if !root.setup-required && root.locked: LockPage {
+                    pin <=> root.unlock-pin;
+                    error-message: root.unlock-error;
+                    unlock(pin) => { root.unlock(pin); }
+                    erase => { root.unlock-pin = root.unlock-pin == "" ? "" : root.erase-last(root.unlock-pin); }
+                    forgot-pin => { root.forgot-pin(); }
+                }
+            }
         }
     }
 

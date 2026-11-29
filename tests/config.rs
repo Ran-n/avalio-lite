@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 22:32:31.961496
-//+ Revised: 	2026/11/24 16:26:03.379178
+//+ Revised: 	2026/11/28 21:29:09.641575
 // -----------------------------------------------------------------------------
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in.
@@ -294,6 +294,7 @@ proptest::proptest! {
                 language,
                 theme,
                 sidebar_collapsed: collapsed,
+                pupil_view_pin: avalio_lite::platform::config::PupilViewPin::EachPupil,
                 check_automatically,
                 last_check,
                 skipped_version: skipped.clone(),

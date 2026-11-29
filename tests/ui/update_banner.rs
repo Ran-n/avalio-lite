@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:33.279437
-//+ Revised: 	2026/11/24 17:54:11.542294
+//+ Revised: 	2026/11/28 21:41:45.352931
 // -----------------------------------------------------------------------------
 
 //! The update banner and Settings › Updates: what each check result shows.
@@ -291,4 +291,34 @@ fn a_version_that_cannot_be_unskipped_says_so_and_stays_skipped() {
     assert!(!ui.session.window.get_error_message().is_empty());
     assert_eq!(ui.releases.calls(), asked, "no check");
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
+}
+
+#[test]
+fn the_banner_is_across_the_top_of_the_lock_screen_too() {
+    let ui = Ui::open(crate::fixtures::encrypted_fixture());
+    assert!(ui.session.window.get_locked());
+    ui.releases.set(Ok(release(&next_version())));
+    automatic_check(&ui);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    assert!(shows(&ui, "Update and restart"), "a new version shows wherever the user is");
+}
+
+#[test]
+fn the_banner_is_across_the_top_of_the_licence_screen_too() {
+    let ui = crate::screens::unlicensed();
+    ui.releases.set(Ok(release(&next_version())));
+    automatic_check(&ui);
+    assert!(shows(&ui, "Update and restart"));
+}
+
+#[test]
+fn a_pupil_never_sees_the_banner() {
+    let ui = seeded();
+    ui.releases.set(Ok(release(&next_version())));
+    automatic_check(&ui);
+    click(&ui, "1A");
+    crate::pupil_screens::open(&ui);
+    assert!(!shows(&ui, "Update and restart"), "a pupil could restart the app");
+    click(&ui, "Back to the sheet");
+    assert!(shows(&ui, "Update and restart"), "it is back with the teacher");
 }

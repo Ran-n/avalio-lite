@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 14:38:01.790097
-//+ Revised: 	2026/11/24 17:54:03.728621
+//+ Revised: 	2026/11/28 21:41:43.513342
 // -----------------------------------------------------------------------------
 
 //! The driver's start: its options from the command line, and the session the window runs on (a
@@ -17,7 +17,7 @@ use avalio_lite::app::{self, Ports, placement};
 use avalio_lite::i18n::Language;
 use avalio_lite::platform::config::ConfigStore;
 use avalio_lite::platform::logging;
-use avalio_lite::ui::AppWindow;
+use avalio_lite::ui::{AppWindow, Section};
 use avalio_lite::update::source::SharedSource;
 use avalio_lite::update::target::Build;
 use avalio_lite::window::worker::{InlineWorker, ThreadWorker};
@@ -27,6 +27,9 @@ use crate::common;
 use crate::common::FakeDialogs;
 use crate::common::licence::FakeLicence;
 use crate::{DRIVEN, LICENCE, releases};
+
+/// Set by a test that wants the run on the page the app really opens on, the home page.
+const ON_HOME_VARIABLE: &str = "AVALIO_DRIVER_ON_HOME";
 
 const USAGE: &str = "usage: app_driver <settings folder> [en|gl] [licensed|unlicensed|offline-soon] [source]";
 
@@ -91,6 +94,11 @@ pub fn open(options: Options) -> Result<AppWindow, String> {
     let session = app::open(ConfigStore::in_dir(&config_dir), logger, ports, language)
         .map_err(|reason| format!("the window failed: {reason}"))?;
     let window = session.window.clone_strong();
+    // the app opens on the home page; most screens under test are the sheet's, so the run starts
+    // where clicking the open class would take it, unless the test is about the home page
+    if std::env::var_os(ON_HOME_VARIABLE).is_none() {
+        window.set_section(Section::Sheet);
+    }
     // the app opens on the monitor under the mouse; the tests pin it to the primary one, so the display
     // scale under test is the one set there, wherever the user's mouse is
     placement::apply_with(&window, placement::work_area_at(placement::PRIMARY_SCREEN));

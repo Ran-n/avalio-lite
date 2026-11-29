@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 14:38:03.369463
-//+ Revised: 	2026/11/24 17:54:08.762361
+//+ Revised: 	2026/11/29 00:22:39.553541
 // -----------------------------------------------------------------------------
 
 //! The Settings page: its looks in English and Galician (the top, the shortcuts, a row recording its
@@ -44,7 +44,7 @@ fn the_settings_page_looks_right() {
     let mut app = App::start(&config(&fixture), "en");
     app.click("Settings");
     every_look(&mut app, "settings", |app, image, _, size| {
-        for control in ["Light", "Dark", "Galego", "English"] {
+        for control in ["Light", "Dark", "Language: English"] {
             assert_on_screen(image, app.located(control), control);
         }
         // the page scrolls; in the smallest window the shortcuts card ends below the fold
@@ -54,6 +54,18 @@ fn the_settings_page_looks_right() {
             }
         }
     });
+    // the language list, open over the page
+    every_look_after(
+        &mut app,
+        "settings-languages",
+        |app| app.click("Language: English"),
+        |app, image, _, _| {
+            for name in ["English", "Galego", "Español", "中文", "Valyrio"] {
+                assert_on_screen(image, app.located(name), name);
+            }
+            app.click("English");
+        },
+    );
     every_look_after(
         &mut app,
         "settings-pin",
@@ -112,10 +124,10 @@ fn the_settings_page_in_galician() {
     let mut app = App::start(&config(&fixture), "gl");
     app.click("Axustes");
     let image = galician_look(&mut app, "settings");
-    for control in ["Claro", "Escuro", "Galego", "English"] {
+    for control in ["Claro", "Escuro", "Idioma: Galego"] {
         assert_on_screen(&image, app.located(control), control);
     }
-    app.scroll("Galego", -4);
+    app.scroll("Idioma: Galego", -4);
     let image = galician_look(&mut app, "settings-shortcuts");
     for row in ["Bloquear", "Cambiar entre claro e escuro", "Amosar ou agochar pesos e escalas", "Clase anterior"] {
         assert_on_screen(&image, app.located(row), row);
@@ -132,7 +144,7 @@ fn a_row_recording_its_keys_in_galician() {
     app.click("Axustes");
     // the window the Galician looks leave is the one the row is clicked at, and it is scrolled first
     galician_window(&mut app);
-    app.scroll("Galego", -4);
+    app.scroll("Idioma: Galego", -4);
     app.click_nth("Cambiar", 1);
     let image = galician_look(&mut app, "settings-recording");
     assert_on_screen(&image, app.located("Cancelar"), "Cancelar");

@@ -1,0 +1,661 @@
+# High Valyrian translation of the avalio-lite interface.
+# Every @tr() string in ui/*.slint must have an entry here (checked by tests/i18n/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hval\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Weight"
+msgstr "Pēsa"
+
+msgid "Out of"
+msgstr "Ex"
+
+msgid "Decimals"
+msgstr "Desimāli"
+
+msgid "Browse…"
+msgstr "Ēkhi…"
+
+msgid "Browse… ({})"
+msgstr "Ēkhi… ({})"
+
+msgid "not a valid mark"
+msgstr "nē valida nota"
+
+msgid "Settings"
+msgstr "Tōrhys"
+
+msgid "Database"
+msgstr "Databāsa"
+
+msgid "Every class, pupil and mark is in this file."
+msgstr "Ōmi hanōri, zȳrāi ja notai ir ēsse fayla."
+
+msgid "Move…"
+msgstr "Dāvi…"
+
+msgid "Open another database…"
+msgstr "Ōvi anōn databāsa…"
+
+msgid "Logs"
+msgstr "Rekordi"
+
+msgid "A record of what the app did, useful when something goes wrong."
+msgstr "Rekor dō aplikāsa dāmi; jaqi, kiḫ ēs nē kōria."
+
+msgid "Language"
+msgstr "Lēkon"
+
+msgid "The language of the app. Names and marks you type stay as they are."
+msgstr "Lēkon dō aplikāsa. Ñoma ja notai ke tajpis, ōmi kepa."
+
+msgid "Where should your marks be kept?"
+msgstr "Ūdar ōmi notai ō savi?"
+
+msgid "Find your data"
+msgstr "Ēkhi datā"
+
+msgid "Everything goes in one database file in the folder you choose. You can move it later in Settings."
+msgstr "Ōmi ir ēnu databāsa fayla ēsse ōrdi ke kūdī. Dāvi ēdra ir Tōrhys."
+
+msgid "The database isn't at {} any more. Open it from where it is now, or start a new one."
+msgstr "Databāsa nē ir {} īlaghi. Ōvi ō dōva ir ūbā, pe nūvi sōnda."
+
+msgid "The settings file couldn't be read ({}). Choose your folders again."
+msgstr "Tōrhys fayla nē legē ({}). Kūdī ōrdi anōn."
+
+msgid "The database couldn't be opened ({}). Open another one, or start a new one."
+msgstr "Databāsa nē ōvi ({}). Ōvi anōn, pe nūvi sōnda."
+
+msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
+msgstr "Lōrvi databāsa jaqi ir {}, nē dāvi; ōvi anōn ke ēs PIN kiri vōmi. Sōvgon PIN nēmen lēs. Ke dōvi ōdan, nūvi databāsa ir anā ōrdi."
+
+msgid "Back to the lock screen"
+msgstr "Ōdan ō lōrvi tabā"
+
+msgid "Database folder"
+msgstr "Databāsa ōrdi"
+
+msgid "Log folder"
+msgstr "Rekordi ōrdi"
+
+msgid "Open an existing database…"
+msgstr "Ōvi azantī databāsa…"
+
+msgid "Create database"
+msgstr "Nūvi databāsa"
+
+msgid "Remove from this class"
+msgstr "Dōvi ir ēsse hanōr"
+
+msgid "{n} pupil"
+msgid_plural "{n} pupils"
+msgstr[0] "{n} zȳrā"
+msgstr[1] "{n} zȳrāi"
+
+msgid "Test weights add up to {}%, not 100%"
+msgstr "Tēstai pēsa sūmi {} %, nē 100 %"
+
+msgid "Bonus test"
+msgstr "Bonus tēsta"
+
+msgid "Hide weights & scales"
+msgstr "Ōdi pēsai ja skalai"
+
+msgid "Show weights & scales"
+msgstr "Sōvi pēsai ja skalai"
+
+msgid "Export to Excel…"
+msgstr "Exporti ir Excel…"
+
+msgid "Import from Excel…"
+msgstr "Importi ex Excel…"
+
+msgid "Delete class"
+msgstr "Dōvi hanōr"
+
+msgid "First name"
+msgstr "Ñoma"
+
+msgid "Surname"
+msgstr "Hōrdon"
+
+msgid "First name…"
+msgstr "Ñoma…"
+
+msgid "Surname…"
+msgstr "Hōrdon…"
+
+msgid "Next, add a column: a test to mark, or an info column for notes."
+msgstr "Nēxt, nūvi kolūmna: tēsta ke notat, pe anōta kolūmna ke anōtai."
+
+msgid "Test"
+msgstr "Tēsta"
+
+msgid "A mark out of a maximum that counts towards the final grade"
+msgstr "Nota ex maximon ke ōmi ir fīnal notai"
+
+msgid "Info"
+msgstr "Anōta"
+
+msgid "Free text, such as notes"
+msgstr "Sōnda lēbon, kōmo anōtai"
+
+msgid "Final grade"
+msgstr "Fīnal nota"
+
+msgid "Adds up the tests by their weights"
+msgstr "Sūmi tēstai laq pēsai"
+
+msgid "Average"
+msgstr "Mezzon"
+
+msgid "Mean of the marked tests"
+msgstr "Mezzon dō notait tēstai"
+
+msgid "Rounded"
+msgstr "Rōndit"
+
+msgid "Another column rounded to whole marks or decimals"
+msgstr "Anōn kolūmna rōndit ir nōtiv notai pe desimāli"
+
+msgid "Start with a class"
+msgstr "Ōvi ja hanōr"
+
+msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
+msgstr "Ēnu hanōr ōmi ēsse papyrā: zȳrāi kūdōn, tēstai ja anōtai sōvi ōmar."
+
+msgid "Class name, e.g. 2º ESO A"
+msgstr "Hanōr ñoma, kōmo 2º ESO A"
+
+msgid "Create class"
+msgstr "Nūvi hanōr"
+
+msgid "Classes"
+msgstr "Hanōri"
+
+msgid "New class"
+msgstr "Nūvi hanōr"
+
+msgid "+ Add column"
+msgstr "+ Nūvi kolūmna"
+
+msgid "+ Add pupil"
+msgstr "+ Nūvi zȳrā"
+
+msgid "+{}% bonus"
+msgstr "+{} % bonus"
+
+msgid "Add from another class…"
+msgstr "Nūvi ir anōn hanōr…"
+
+msgid "Duplicate class"
+msgstr "Kopia dō hanōr"
+
+msgid "Same columns and settings, no pupils"
+msgstr "Ōmi kolūmnai ja tōrhys, nē zȳrāi"
+
+msgid "Duplicate with pupils"
+msgstr "Kopia ja zȳrāi"
+
+msgid "Same columns and pupils, empty marks"
+msgstr "Ōmi kolūmnai ja zȳrāi, nē notai"
+
+msgid "Duplicate with pupils and marks"
+msgstr "Kopia ja zȳrāi ja notai"
+
+msgid "An exact copy"
+msgstr "Ōdan kopia"
+
+msgid "Appearance"
+msgstr "Aspēkton"
+
+msgid "Average: the mean of the marked tests"
+msgstr "Mezzon: mezzon dō notait tēstai"
+
+msgid "Change PIN"
+msgstr "Dāvi PIN"
+
+msgid "Class average {}"
+msgstr "Hanōr mezzon {}"
+
+msgid "Saves as you type"
+msgstr "Savi ir tajpis"
+
+msgid "✓ Saved"
+msgstr "✓ Savi"
+
+msgid "Not saved"
+msgstr "Nē savi"
+
+msgid "Close"
+msgstr "Lōrvi"
+
+msgid "Counts on top of the 100%"
+msgstr "Sūmi īs 100 %"
+
+msgid "Current PIN"
+msgstr "Nūn PIN"
+
+msgid "Dark"
+msgstr "Dōrkon"
+
+msgid "Dark mode"
+msgstr "Dōrkon mōdo"
+
+msgid "Decimals: {}"
+msgstr "Desimāli: {}"
+
+msgid "Delete"
+msgstr "Dōvi"
+
+msgid "Final grade: adds up the tests by their weights"
+msgstr "Fīnal nota: sūmi tēstai laq pēsai"
+
+msgid "Info: free text, such as notes"
+msgstr "Anōta: sōnda lēbon, kōmo anōtai"
+
+msgid "Light"
+msgstr "Lūkson"
+
+msgid "Light mode"
+msgstr "Lūkson mōdo"
+
+msgid "Lock ({})"
+msgstr "Lōrvi ({})"
+
+msgid "More actions"
+msgstr "Anōn ōmi"
+
+msgid "Move right ›"
+msgstr "Ir dōrōn ›"
+
+msgid "New PIN"
+msgstr "Nūvi PIN"
+
+msgid "PIN"
+msgstr "PIN"
+
+msgid "Repeat PIN"
+msgstr "Tōvi PIN"
+
+msgid "Rounded: another column rounded to whole marks or decimals"
+msgstr "Rōndit: anōn kolūmna rōndit ir nōtiv notai pe desimāli"
+
+msgid "Rounds"
+msgstr "Rōndi"
+
+msgid "Test: a mark out of a maximum that counts towards the final grade"
+msgstr "Tēsta: nota ex maximon ke ōmi ir fīnal notai"
+
+msgid "Text"
+msgstr "Lēbon"
+
+msgid "The normal tests add up to {}%."
+msgstr "Tēstai ōdi sūmi {} %."
+
+msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
+msgstr "Tēstai ōdi sūmi {} %. Bonus tēstai ōmi {} % īs, ītas maximal nōta."
+
+msgid "Title"
+msgstr "Nōmi"
+
+msgid "Type"
+msgstr "Gēnis"
+
+msgid "avalio lite is locked"
+msgstr "avalio lite ir lōrvi"
+
+msgid "‹ Move left"
+msgstr "‹ Dāvi sinistron"
+
+msgid "{n} passing"
+msgid_plural "{n} passing"
+msgstr[0] "{n} trapasan"
+msgstr[1] "{n} trapasai"
+
+msgid "{n} failing"
+msgid_plural "{n} failing"
+msgstr[0] "{n} nē trapasan"
+msgstr[1] "{n} nē trapasai"
+
+msgid "PIN and encryption"
+msgstr "PIN ja kryptōn"
+
+msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
+msgstr "Databāsa fayla ir kryptat ke ēs PIN. Aplikāsa ēs petit ke ōvi; lōrvi ēs kiḫ ir knopa Lōrvi, ō {}."
+
+msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
+msgstr "Kryptat databāsa fayla ke PIN dō 4 ō ēnkor sōnda, nōmer ō lēbon. Ñuha ke kōpi ēs ir mōre kōria sōvgon limit prōva: kōnun PIN solin dōdi; lōnga pasvōrd ke lēbon dōvi ōmon. Ke ēs ñōvi, nēmen nē kōria dātāi; kepa ēs sekūr."
+
+msgid "Encrypt with this PIN"
+msgstr "Kryptat ke ēs PIN"
+
+msgid "Remove PIN and encryption"
+msgstr "Dōvi PIN ja kryptōn"
+
+msgid "Erase"
+msgstr "Vōsi"
+
+msgid "Unlock"
+msgstr "Ōvi"
+
+msgid "Forgot the PIN?"
+msgstr "PIN ñōvi?"
+
+msgid "Letters"
+msgstr "Litteron"
+
+msgid "Numbers"
+msgstr "Nōmer"
+
+msgid "Capital letters"
+msgstr "Ōrd litteron"
+
+msgid "Space"
+msgstr "Spāca"
+
+msgid "Symbols"
+msgstr "Simbōl"
+
+msgid "More symbols"
+msgstr "Anōn simbōl"
+
+msgid "Class name"
+msgstr "Hanōr ñoma"
+
+msgid "Keyboard shortcuts"
+msgstr "Kessa-kōri"
+
+msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
+msgstr "Kessa-kōri ōmi laq ēnu tabā, pe dum tajpis cella. Preme Dāvi, pe nūvi kessai."
+
+msgid "Change"
+msgstr "Dāvi"
+
+msgid "Cancel"
+msgstr "Rōsi"
+
+msgid "Reset"
+msgstr "Zirāni"
+
+msgid "Reset all"
+msgstr "Zirāni ōmi"
+
+msgid "Press the new keys…"
+msgstr "Preme nūvi kessai…"
+
+msgid "Backup"
+msgstr "Kopia"
+
+msgid "Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it."
+msgstr "Savi ōmi (ēnu hanōr, zȳrā, kolūmna ja nota) ēsse .avalio fayla, sekūr ōdi, pe lōvi ēs anōn kōmpūtar. Ke PIN, fayla ir kryptat ke ēs."
+
+msgid "Export everything…"
+msgstr "Exporti ōmi…"
+
+msgid "Restore from a backup…"
+msgstr "Zirāni ex kopia…"
+
+msgid "This backup is encrypted. Type the PIN it was made with."
+msgstr "Ēs kopia ir kryptat. Tajpis PIN ke ir ēs dōva."
+
+msgid "Backup PIN"
+msgstr "Kopia PIN"
+
+msgid "Continue"
+msgstr "Jaqi"
+
+msgid "Add classes from a backup…"
+msgstr "Nūvi hanōri ex kopia…"
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "provisional"
+msgstr "tēmpōr"
+
+msgid "no class"
+msgstr "nē hanōr"
+
+msgid "Delete {}"
+msgstr "Dōvi {}"
+
+msgid "Collapse the sidebar"
+msgstr "Lōrvi sīdbār"
+
+msgid "Expand the sidebar"
+msgstr "Ōvi sīdbār"
+
+msgid "Previous column (Alt+←)"
+msgstr "Ōdan kolūmna (Alt+←)"
+
+msgid "Next column (Alt+→)"
+msgstr "Nēxt kolūmna (Alt+→)"
+
+msgid "Move left (Ctrl+←)"
+msgstr "Dāvi sinistron (Ctrl+←)"
+
+msgid "Move right (Ctrl+→)"
+msgstr "Dāvi dōrōn (Ctrl+→)"
+
+msgid "Enter your licence key"
+msgstr "Tajpis ēs lisensa kessa"
+
+msgid "Licence key"
+msgstr "Lisensa kessa"
+
+msgid "Checking the key…"
+msgstr "Ēkhi kessa…"
+
+msgid "Activate"
+msgstr "Aktivi"
+
+msgid "Check again"
+msgstr "Ēkhi anōn"
+
+msgid "Your marks stay safe on this computer while the app is locked."
+msgstr "Ēs notai ir sekūr ēsse kōmpūtar dum aplikāsa ir lōrvi."
+
+msgid "Back up my data"
+msgstr "Kopia mē datā"
+
+msgid "Licence"
+msgstr "Lisensa"
+
+msgid "avalio lite checks its licence once a day when this computer is online."
+msgstr "avalio lite ēkhi ēs lisensa ēnu dās dum ēs kōmpūtar ir ōnlain."
+
+msgid "Licensed"
+msgstr "Lisensat"
+
+msgid "Checking…"
+msgstr "Ēkhi…"
+
+msgid "Check now"
+msgstr "Ēkhi nūn"
+
+msgid "Hide"
+msgstr "Ōdi"
+
+msgid "Updates"
+msgstr "Nūvis"
+
+msgid "Check for updates automatically"
+msgstr "Ēkhi nūvis ōtomātik"
+
+msgid "Check for updates now"
+msgstr "Ēkhi nūvis nūn"
+
+msgid "Column width"
+msgstr "Kolūmna lāri"
+
+msgid "First name: the same in every class the pupil is in"
+msgstr "Ñoma: ōmi ir ēnu hanōr dum zȳrā ir ēsse"
+
+msgid "Surname: the same in every class the pupil is in"
+msgstr "Hōrdon: ōmi ir ēnu hanōr dum zȳrā ir ēsse"
+
+msgid "Update and restart"
+msgstr "Nūvi ja ōvi anōn"
+
+msgid "Skip this version"
+msgstr "Ōdi ēs versīa"
+
+msgid "Cancel the update"
+msgstr "Rōsi nūvi"
+
+msgid "Stop skipping {}"
+msgstr "Nē ōdi versīa {}"
+
+msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite ēkhi nūvi versīai ir GitHub ja GitLab ēnu dās, pe sōvi ēs ir ōvi. Nēmen nē sōvi dō ēs."
+
+msgid "About"
+msgstr "Pār"
+
+msgid "Marks, weights and final grades for teachers, kept on this computer."
+msgstr "Notai, pēsai ja fīnal notai dō ōdāvan, ir ēs kōmpūtar."
+
+msgid "By {}"
+msgstr "Dō {}"
+
+msgid "Made by Breren"
+msgstr "Dōmi dō Breren"
+
+msgid "Open the Breren website"
+msgstr "Ōvi Breren ēnet"
+
+msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite ir ōdan PayBack License (PBL) 2.0: valar ōdi, nē dō lūkros. Ōmi ir ēsse kōdi ōpen, kepa ēs ōdi lisensai."
+
+msgid "Read the licence"
+msgstr "Lēgi lisensa"
+
+msgid "Third-party licences"
+msgstr "Lisensai dō ñōvi valar"
+
+msgid "Source code"
+msgstr "Fōns kōdi"
+
+msgid "All versions"
+msgstr "Ōmi versīai"
+
+msgid "What's new"
+msgstr "Nūvi ōdi?"
+
+msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
+msgstr "Ñōvi problēma ja ñōvi kwēstion? Rēporti, pe skriv ā support.avalio.lite@breren.com."
+
+msgid "Report a problem"
+msgstr "Rēporti problēma"
+
+msgid "Write to support"
+msgstr "Skriv ā support"
+
+msgid "Show a pupil their grades…"
+msgstr "Sōvi zȳrā ēs notai…"
+
+msgid "Choose a pupil"
+msgstr "Ēkhi zȳrā"
+
+msgid "Back to the sheet"
+msgstr "Ōdan ō papyrā"
+
+msgid "This class has no pupils yet."
+msgstr "Ēs hanōr ir nē zȳrāi sōnda."
+
+msgid "There are no grades in this class yet."
+msgstr "Nē notai ir ēsse hanōr sōnda."
+
+msgid "no mark yet"
+msgstr "nē nota sōnda"
+
+msgid "Grades marked with ! are provisional: they can still change."
+msgstr "Notai ke ! ir ōdi tēmpōr: ōmi kepa dāvi."
+
+msgid "Back to the list"
+msgstr "Ōdan ō lista"
+
+msgid "Next pupil"
+msgstr "Zȳrā nēxt"
+
+msgid "Number {}"
+msgstr "Nōmer {}"
+
+msgid "Your PIN, to go back to the sheet"
+msgstr "Ēs PIN, ō ōdan ō papyrā"
+
+msgid "Your PIN, to show the grades of {}"
+msgstr "Ēs PIN, ō sōvi notai dō {}"
+
+msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
+msgstr "Ōmi zȳrāi sōvi ēs notai sōnda. Sōvi zȳrā, pe ōdan ō papyrā, ēkhi ēs PIN."
+
+msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
+msgstr "Ōmi zȳrāi sōvi ēs notai sōnda. Nē PIN, ōmi sōvi kiḫ ir kōmpūtar ōvi kōwā; dōvi PIN ir Tōrhys ō ōdi ēs."
+
+msgid "Picture of {}"
+msgstr "Imāj dō {}"
+
+msgid "Number {} in this class, by surname"
+msgstr "Nōmer {} ir ēsse hanōr, dō hōrdon"
+
+msgid "Choose a picture…"
+msgstr "Ēkhi imāj…"
+
+msgid "Change the picture…"
+msgstr "Dāvi imāj…"
+
+msgid "Remove the picture"
+msgstr "Dōvi imāj"
+
+msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
+msgstr "Imāj ir kipt ir ēs databāsa, kryptat ke ēs PIN ke ir, pe sōvi ir ōmi hanōr dum zȳrā ir ēsse."
+
+msgid "Home"
+msgstr "Hōma"
+
+msgid "Your classes"
+msgstr "Ēs hanōri"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "Ōvi hanōr ke sōvi ēs papyrā, ja nūvi ōmi."
+
+msgid "No final grades yet"
+msgstr "Nē fīnal notai sōnda"
+
+msgid "Create a class: type its name in the card below."
+msgstr "Nūvi hanōr: tajpis ēs nōma ir ēs kārta ō dōdi."
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "Ir ēs papyrā, nūvi zȳrāi ja kolūmnai: tēstai, fīnal nota, anōtai."
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "Tajpis notai. Ōmi ir savi dum tajpis; ōdan hēr dō Hōma ir sīdbār."
+
+msgid "OK, saved"
+msgstr "Ōjī, savi"
+
+msgid "Showing pupils their grades"
+msgstr "Sōvi zȳrāi ēs notai"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "PIN ēkhi nūr ke ōdan ō papyrā ir ōvi klasi; pe kiḫ ir kōmpūtar pōte sōvi notai dō ōmi zȳrāi."
+
+msgid "Ask for the PIN before each pupil"
+msgstr "Ēkhi PIN ēnkōr zȳrā"
+
+msgid "Only to go back to the sheet"
+msgstr "Nūr ke ōdan ō papyrā"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "Ōmi zȳrāi sōvi ēs notai sōnda. Ōdan ō papyrā ēkhi ēs PIN; sōvi zȳrā nē ēkhi (Tōrhys › PIN ja kryptōn)."
+
+msgid "Language: {}"
+msgstr "Lēkon: {}"
+
+msgid "Class picture"
+msgstr "Hanōr imāj"

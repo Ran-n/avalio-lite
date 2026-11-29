@@ -1,13 +1,14 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:31.666070
-//+ Revised: 	2026/11/23 13:00:31.666070
+//+ Revised: 	2026/11/28 23:15:15.618132
 // -----------------------------------------------------------------------------
 
 //! Fields from the keyboard: Enter in the PIN and name fields, and refused values put back.
 
 use crate::driver::{
-    PIN, click, click_element, english, error_text, gradebook, press_enter, replace_text, shows_text, type_into,
+    PIN, choose_language, click, click_element, english, error_text, gradebook, press_enter, replace_text, shows_text,
+    type_into,
 };
 use crate::fixtures::{name_fields, open_pin_settings, open_settings, seeded, with_second_class};
 use crate::screens::{error_on_screen, field_text};
@@ -110,7 +111,7 @@ fn regression_the_weight_tag_follows_each_languages_percent_style() {
     let ui = seeded();
     assert!(shows_text(&ui, "100%"));
     open_settings(&ui);
-    click(&ui, "Galego");
+    choose_language(&ui, "Galego");
     click(&ui, "1A");
     assert!(shows_text(&ui, "100 %"));
     assert!(!shows_text(&ui, "100%"));

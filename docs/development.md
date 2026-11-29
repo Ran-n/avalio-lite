@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/11/01 21:11:24.728640 )
-[//]: # (+ Revised: 	2026/11/26 16:43:15.256275 )
+[//]: # (+ Revised: 	2026/11/28 21:29:01.248089 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # Developing avalio-lite
@@ -140,7 +140,7 @@ tests/          integration tests, one file per module; the binaries too big for
 
 ## Translations and schema changes
 
-Any text added to the UI with `@tr("…")` needs an entry in every `lang/*/…/avalio-lite.po`, and any text built in Rust needs a translation in every `src/i18n/<language>/<topic>.rs`, where the topic is the one whose enum in `src/i18n/messages/<topic>.rs` holds the text (`sheet`, `data`, `spreadsheet`, `shortcuts`, `licence`, `update`, `app`). Error texts are in `src/i18n/<language>/errors.rs`. `tests/i18n/` (its `main.rs` and one module per topic in the same folder) fails until both are complete. The golden copies `tests/golden/messages-en.txt` and `messages-gl.txt` hold every message and error in both languages: after a deliberate change of wording, run `AVALIO_UPDATE_GOLDEN=1 cargo test --test i18n` and review the diff.
+A new language is one folder `src/i18n/<language>/` (copy a language's files, `labels.rs` included), its `lang/<code>/LC_MESSAGES/avalio-lite.po`, a variant of `Language` with one arm in `Language::profile` and its `Profile` in `src/i18n/words.rs` (code, own name, decimal separator). Any text added to the UI with `@tr("…")` needs an entry in every `lang/*/…/avalio-lite.po`, and any text built in Rust needs a translation in every `src/i18n/<language>/<topic>.rs`, where the topic is the one whose enum in `src/i18n/messages/<topic>.rs` holds the text (`sheet`, `data`, `spreadsheet`, `shortcuts`, `licence`, `update`, `app`). Error texts are in `src/i18n/<language>/errors.rs`. `tests/i18n/` (its `main.rs` and one module per topic in the same folder) fails until both are complete. The golden copies `tests/golden/messages-<code>.txt` hold every message and error in each language: after a deliberate change of wording, run `AVALIO_UPDATE_GOLDEN=1 cargo test --test i18n` and review the diff.
 
 Schema changes go in a new `migrations/NNN_*.sql` file, added to the list in `src/platform/db/migrations.rs`. Shipped migrations are never edited. Migrations run with foreign keys off (a table rebuild would otherwise cascade-delete the rows pointing at it), each in its own transaction, which is committed only once `PRAGMA foreign_key_check` finds no dangling reference; the runner turns foreign keys back on afterwards, also when a migration fails. Before rewriting the golden samples for a new migration, copy `tests/golden/db-current.db` to `db-v<previous version>.db` and add an upgrade test for that sample in `tests/golden.rs`, so files users already have stay covered.
 

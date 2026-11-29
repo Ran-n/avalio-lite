@@ -1,0 +1,662 @@
+# Basque translation of the avalio-lite interface.
+# Every @tr() string in ui/*.slint must have an entry here (checked by tests/i18n/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: eu\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Weight"
+msgstr "Pisua"
+
+msgid "Out of"
+msgstr "Gehienez"
+
+msgid "Decimals"
+msgstr "Hamartarrak"
+
+msgid "Browse…"
+msgstr "Arakatu…"
+
+msgid "Browse… ({})"
+msgstr "Arakatu… ({})"
+
+msgid "not a valid mark"
+msgstr "ez da baliozko nota bat"
+
+msgid "Settings"
+msgstr "Ezarpenak"
+
+msgid "Database"
+msgstr "Datu-basea"
+
+msgid "Every class, pupil and mark is in this file."
+msgstr "Klase, ikasle eta nota guztiak fitxategi honetan daude."
+
+msgid "Move…"
+msgstr "Mugitu…"
+
+msgid "Open another database…"
+msgstr "Ireki beste datu-base bat…"
+
+msgid "Logs"
+msgstr "Erregistroak"
+
+msgid "A record of what the app did, useful when something goes wrong."
+msgstr "Aplikazioak egin duenaren erregistroa, zerbait gaizki ateratzen denean baliagarria."
+
+msgid "Language"
+msgstr "Hizkuntza"
+
+msgid "The language of the app. Names and marks you type stay as they are."
+msgstr "Aplikazioaren hizkuntza. Idazten dituzun izenak eta notak bere horretan geratzen dira."
+
+msgid "Where should your marks be kept?"
+msgstr "Non gorde nahi dituzu notak?"
+
+msgid "Find your data"
+msgstr "Aurkitu zure datuak"
+
+msgid "Everything goes in one database file in the folder you choose. You can move it later in Settings."
+msgstr "Dena datu-basearen fitxategi bakar batean gordetzen da, aukeratzen duzun karpetan. Geroago ere mugi dezakezu Ezarpenetan."
+
+msgid "The database isn't at {} any more. Open it from where it is now, or start a new one."
+msgstr "Datu-basea ez dago jada {}-n. Ireki orain dagoen tokitik, edo sortu berri bat."
+
+msgid "The settings file couldn't be read ({}). Choose your folders again."
+msgstr "Ezarpen-fitxategia ezin izan da irakurri ({}). Aukeratu berriro karpetak."
+
+msgid "The database couldn't be opened ({}). Open another one, or start a new one."
+msgstr "Datu-basea ezin izan da ireki ({}). Ireki beste bat, edo sortu berri bat."
+
+msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
+msgstr "Blokeatutako datu-basea {}-n geratzen da, aldaketarik gabe; ireki berriro bere PINarekin noiznahi nahi duzunean. PINik gabe inork ezin du irakurri. Berriro hasteko, sortu datu-base berri bat beste karpeta batean."
+
+msgid "Back to the lock screen"
+msgstr "Itzuli blokeo-pantailara"
+
+msgid "Database folder"
+msgstr "Datu-basearen karpeta"
+
+msgid "Log folder"
+msgstr "Erregistroen karpeta"
+
+msgid "Open an existing database…"
+msgstr "Ireki existitzen den datu-base bat…"
+
+msgid "Create database"
+msgstr "Sortu datu-basea"
+
+msgid "Remove from this class"
+msgstr "Kendu klase honetatik"
+
+msgid "{n} pupil"
+msgid_plural "{n} pupils"
+msgstr[0] "{n} ikasle"
+msgstr[1] "{n} ikasle"
+
+msgid "Test weights add up to {}%, not 100%"
+msgstr "Proben pisuen batura {} %, ez 100 %"
+
+msgid "Bonus test"
+msgstr "Proba gehigarria"
+
+msgid "Hide weights & scales"
+msgstr "Ezkutatu pisuak eta eskalak"
+
+msgid "Show weights & scales"
+msgstr "Erakutsi pisuak eta eskalak"
+
+msgid "Export to Excel…"
+msgstr "Esportatu Excel-era…"
+
+msgid "Import from Excel…"
+msgstr "Inportatu Excel-etik…"
+
+msgid "Delete class"
+msgstr "Ezabatu klasea"
+
+msgid "First name"
+msgstr "Izena"
+
+msgid "Surname"
+msgstr "Abizenak"
+
+msgid "First name…"
+msgstr "Izena…"
+
+msgid "Surname…"
+msgstr "Abizenak…"
+
+msgid "Next, add a column: a test to mark, or an info column for notes."
+msgstr "Orain, gehitu zutabe bat: kalifikatzeko proba bat, edo oharretarako informazio-zutabe bat."
+
+msgid "Test"
+msgstr "Proba"
+
+msgid "A mark out of a maximum that counts towards the final grade"
+msgstr "Gehienezko balio batez emandako nota, azken notan kontatzen dena"
+
+msgid "Info"
+msgstr "Informazioa"
+
+msgid "Free text, such as notes"
+msgstr "Testu librea, oharrak bezala"
+
+msgid "Final grade"
+msgstr "Azken nota"
+
+msgid "Adds up the tests by their weights"
+msgstr "Probak pisuaren arabera batzen ditu"
+
+msgid "Average"
+msgstr "Batezbestekoa"
+
+msgid "Mean of the marked tests"
+msgstr "Kalifikatutako probena batezbestekoa"
+
+msgid "Rounded"
+msgstr "Biribildua"
+
+msgid "Another column rounded to whole marks or decimals"
+msgstr "Beste zutabe bat, osoko edo hamartar zenbakietara biribildua"
+
+msgid "Start with a class"
+msgstr "Hasi klase batekin"
+
+msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
+msgstr "Klase bakoitzak bere orria du: ikasleak ilaretan, eta probak eta oharrak zutabeetan, goialdean."
+
+msgid "Class name, e.g. 2º ESO A"
+msgstr "Klasearen izena, adib. 2º ESO A"
+
+msgid "Create class"
+msgstr "Sortu klasea"
+
+msgid "Classes"
+msgstr "Klaseak"
+
+msgid "New class"
+msgstr "Klase berria"
+
+msgid "+ Add column"
+msgstr "+ Gehitu zutabea"
+
+msgid "+ Add pupil"
+msgstr "+ Gehitu ikaslea"
+
+msgid "+{}% bonus"
+msgstr "+{} % gehigarria"
+
+msgid "Add from another class…"
+msgstr "Gehitu beste klase batetik…"
+
+msgid "Duplicate class"
+msgstr "Bikoiztu klasea"
+
+msgid "Same columns and settings, no pupils"
+msgstr "Zutabe eta ezarpen berdinak, ikaslerik gabe"
+
+msgid "Duplicate with pupils"
+msgstr "Bikoiztu ikasleekin"
+
+msgid "Same columns and pupils, empty marks"
+msgstr "Zutabe eta ikasle berdinak, notarik gabe"
+
+msgid "Duplicate with pupils and marks"
+msgstr "Bikoiztu ikasleekin eta notekin"
+
+msgid "An exact copy"
+msgstr "Kopia zehatza"
+
+msgid "Appearance"
+msgstr "Itxura"
+
+msgid "Average: the mean of the marked tests"
+msgstr "Batezbestekoa: kalifikatutako probena batezbestekoa"
+
+msgid "Change PIN"
+msgstr "Aldatu PINa"
+
+msgid "Class average {}"
+msgstr "Klasearen batezbestekoa {}"
+
+msgid "Saves as you type"
+msgstr "Idaztean gordetzen da"
+
+msgid "✓ Saved"
+msgstr "✓ Gordeta"
+
+msgid "Not saved"
+msgstr "Gorde gabe"
+
+msgid "Close"
+msgstr "Itxi"
+
+msgid "Counts on top of the 100%"
+msgstr "100 %-tik gora kontatzen du"
+
+msgid "Current PIN"
+msgstr "Uneko PINa"
+
+msgid "Dark"
+msgstr "Iluna"
+
+msgid "Dark mode"
+msgstr "Modu iluna"
+
+msgid "Decimals: {}"
+msgstr "Hamartarrak: {}"
+
+msgid "Delete"
+msgstr "Ezabatu"
+
+msgid "Final grade: adds up the tests by their weights"
+msgstr "Azken nota: probak pisuaren arabera batzen ditu"
+
+msgid "Info: free text, such as notes"
+msgstr "Informazioa: testu librea, oharrak bezala"
+
+msgid "Light"
+msgstr "Argia"
+
+msgid "Light mode"
+msgstr "Modu argia"
+
+msgid "Lock ({})"
+msgstr "Blokeatu ({})"
+
+msgid "More actions"
+msgstr "Ekintza gehiago"
+
+msgid "Move right ›"
+msgstr "Eskuinera ›"
+
+msgid "New PIN"
+msgstr "PIN berria"
+
+msgid "PIN"
+msgstr "PIN"
+
+msgid "Repeat PIN"
+msgstr "Errepikatu PINa"
+
+msgid "Rounded: another column rounded to whole marks or decimals"
+msgstr "Biribildua: beste zutabe bat, osoko edo hamartar zenbakietara biribildua"
+
+msgid "Rounds"
+msgstr "Biribilduz"
+
+msgid "Test: a mark out of a maximum that counts towards the final grade"
+msgstr "Proba: gehienezko balio batez emandako nota, azken notan kontatzen dena"
+
+msgid "Text"
+msgstr "Testua"
+
+msgid "The normal tests add up to {}%."
+msgstr "Proba arruntak {} % batzen dira."
+
+msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
+msgstr "Proba arruntak {} % batzen dira. Proba gehigarriek beste {} % gehitzen dute, gehienezko notara arte."
+
+msgid "Title"
+msgstr "Izenburua"
+
+msgid "Type"
+msgstr "Mota"
+
+msgid "avalio lite is locked"
+msgstr "avalio lite blokeatuta dago"
+
+msgid "‹ Move left"
+msgstr "‹ Ezkerrera"
+
+msgid "{n} passing"
+msgid_plural "{n} passing"
+msgstr[0] "{n} gainditu"
+msgstr[1] "{n} gainditu"
+
+msgid "{n} failing"
+msgid_plural "{n} failing"
+msgstr[0] "{n} suspentso"
+msgstr[1] "{n} suspentso"
+
+
+msgid "PIN and encryption"
+msgstr "PIN eta zifratzea"
+
+msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
+msgstr "Datu-basearen fitxategia zure PINarekin dago zifratuta. Aplikazioak eskatzen du irekitzean; blokeatu noiznahi Blokeatu botoiarekin edo {} erabiliz."
+
+msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
+msgstr "Zifratu datu-basearen fitxategia 4 karaktere edo gehiagoko PIN batekin, zenbakiekin edo letrekin. Fitxategiaren kopia duenak mugarik gabe proba dezake: PIN labur batek begirada azkar bat bakarrik geldiarazten du; letra dituen pasahitz luze batek guztiak geldiarazten ditu. Ahazten baduzu, inork ezin ditu datuak berreskuratu, beraz, gorde toki seguru batean."
+
+msgid "Encrypt with this PIN"
+msgstr "Zifratu PIN honekin"
+
+msgid "Remove PIN and encryption"
+msgstr "Kendu PINa eta zifratzea"
+
+msgid "Erase"
+msgstr "Garbitu"
+
+msgid "Unlock"
+msgstr "Desblokeatu"
+
+msgid "Forgot the PIN?"
+msgstr "Ahaztu duzu PINa?"
+
+msgid "Letters"
+msgstr "Letrak"
+
+msgid "Numbers"
+msgstr "Zenbakiak"
+
+msgid "Capital letters"
+msgstr "Maiuskulak"
+
+msgid "Space"
+msgstr "Espazioa"
+
+msgid "Symbols"
+msgstr "Ikurrak"
+
+msgid "More symbols"
+msgstr "Ikur gehiago"
+
+msgid "Class name"
+msgstr "Klasearen izena"
+
+msgid "Keyboard shortcuts"
+msgstr "Teklatuko lasterbideak"
+
+msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
+msgstr "Lasterbideak pantaila honetako edozein tokitan funtzionatzen dute, baita gelaxka batean idazten ari zarenean ere. Sakatu Aldatu eta gero tekla berriak."
+
+msgid "Change"
+msgstr "Aldatu"
+
+msgid "Cancel"
+msgstr "Utzi"
+
+msgid "Reset"
+msgstr "Berrezarri"
+
+msgid "Reset all"
+msgstr "Berrezarri dena"
+
+msgid "Press the new keys…"
+msgstr "Sakatu tekla berriak…"
+
+msgid "Backup"
+msgstr "Babeskopia"
+
+msgid "Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it."
+msgstr "Gorde dena (klase, ikasle, zutabe eta nota guztiak) .avalio fitxategi bakar batean, segur edukitzeko edo beste ordenagailu batera eramateko. PIN batekin, fitxategia PIN horrekin zifratzen da."
+
+msgid "Export everything…"
+msgstr "Esportatu dena…"
+
+msgid "Restore from a backup…"
+msgstr "Berreskuratu babeskopia bat…"
+
+msgid "This backup is encrypted. Type the PIN it was made with."
+msgstr "Babeskopia hau zifratuta dago. Idatzi egin zen PINa."
+
+msgid "Backup PIN"
+msgstr "Babeskopiaren PINa"
+
+msgid "Continue"
+msgstr "Jarraitu"
+
+msgid "Add classes from a backup…"
+msgstr "Gehitu klaseak babeskopia batetik…"
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "provisional"
+msgstr "behin-behinekoa"
+
+msgid "no class"
+msgstr "klaserik gabe"
+
+msgid "Delete {}"
+msgstr "Ezabatu {}"
+
+msgid "Collapse the sidebar"
+msgstr "Tolestu alboko barra"
+
+msgid "Expand the sidebar"
+msgstr "Zabaldu alboko barra"
+
+msgid "Previous column (Alt+←)"
+msgstr "Aurreko zutabea (Alt+←)"
+
+msgid "Next column (Alt+→)"
+msgstr "Hurrengo zutabea (Alt+→)"
+
+msgid "Move left (Ctrl+←)"
+msgstr "Mugitu ezkerrera (Ctrl+←)"
+
+msgid "Move right (Ctrl+→)"
+msgstr "Mugitu eskuinera (Ctrl+→)"
+
+msgid "Enter your licence key"
+msgstr "Idatzi zure lizentzia-gakoa"
+
+msgid "Licence key"
+msgstr "Lizentzia-gakoa"
+
+msgid "Checking the key…"
+msgstr "Gakoa egiaztatzen…"
+
+msgid "Activate"
+msgstr "Aktibatu"
+
+msgid "Check again"
+msgstr "Egiaztatu berriro"
+
+msgid "Your marks stay safe on this computer while the app is locked."
+msgstr "Zure notak segur daude ordenagailu honetan, aplikazioa blokeatuta dagoen bitartean."
+
+msgid "Back up my data"
+msgstr "Egin nire datuen babeskopia"
+
+msgid "Licence"
+msgstr "Lizentzia"
+
+msgid "avalio lite checks its licence once a day when this computer is online."
+msgstr "avalio lite-k bere lizentzia egunean behin egiaztatzen du, ordenagailu hau konektatuta dagoenean."
+
+msgid "Licensed"
+msgstr "Lizentziarekin"
+
+msgid "Checking…"
+msgstr "Egiaztatzen…"
+
+msgid "Check now"
+msgstr "Egiaztatu orain"
+
+msgid "Hide"
+msgstr "Ezkutatu"
+
+msgid "Updates"
+msgstr "Eguneratzeak"
+
+msgid "Check for updates automatically"
+msgstr "Bilatu eguneratzeak automatikoki"
+
+msgid "Check for updates now"
+msgstr "Bilatu eguneratzeak orain"
+
+msgid "Column width"
+msgstr "Zutabearen zabalera"
+
+msgid "First name: the same in every class the pupil is in"
+msgstr "Izena: berdina ikaslearen klase guztietan"
+
+msgid "Surname: the same in every class the pupil is in"
+msgstr "Abizenak: berdinak ikaslearen klase guztietan"
+
+msgid "Update and restart"
+msgstr "Eguneratu eta berrabiarazi"
+
+msgid "Skip this version"
+msgstr "Saltatu bertsio hau"
+
+msgid "Cancel the update"
+msgstr "Utzi eguneratzea"
+
+msgid "Stop skipping {}"
+msgstr "Utzi {} bertsioa saltatzeari"
+
+msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite bertsio berriak bilatzen ditu GitHub eta GitLab-en egunean behin, eta jakinarazten dizu bat argitaratzen denean. Ez du zuri buruzko ezer bidaltzen."
+
+msgid "About"
+msgstr "Honi buruz"
+
+msgid "Marks, weights and final grades for teachers, kept on this computer."
+msgstr "Irakasleentzako notak, pisuak eta azken notak, ordenagailu honetan gordeta."
+
+msgid "By {}"
+msgstr "Egilea: {}"
+
+msgid "Made by Breren"
+msgstr "Breren-ek egina"
+
+msgid "Open the Breren website"
+msgstr "Ireki Breren-en webgunea"
+
+msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite PayBack License (PBL) 2.0 lizentziapean dago: pertsonentzat librea, irabazi asmorik gabe. Kode irekiarekin egina dago, bere lizentzia propioen pean."
+
+msgid "Read the licence"
+msgstr "Irakurri lizentzia"
+
+msgid "Third-party licences"
+msgstr "Hirugarrenen lizentziak"
+
+msgid "Source code"
+msgstr "Iturburu-kodea"
+
+msgid "All versions"
+msgstr "Bertsio guztiak"
+
+msgid "What's new"
+msgstr "Berriak"
+
+msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
+msgstr "Arazo bat aurkitu duzu edo galdera bat duzu? Jakinarazi, edo idatzi support.avalio.lite@breren.com helbidera."
+
+msgid "Report a problem"
+msgstr "Jakinarazi arazo bat"
+
+msgid "Write to support"
+msgstr "Idatzi laguntzara"
+
+msgid "Show a pupil their grades…"
+msgstr "Erakutsi notak ikasle bati…"
+
+msgid "Choose a pupil"
+msgstr "Aukeratu ikasle bat"
+
+msgid "Back to the sheet"
+msgstr "Itzuli orrira"
+
+msgid "This class has no pupils yet."
+msgstr "Klase honek oraindik ez du ikaslerik."
+
+msgid "There are no grades in this class yet."
+msgstr "Oraindik ez dago notarik klase honetan."
+
+msgid "no mark yet"
+msgstr "oraindik notarik ez"
+
+msgid "Grades marked with ! are provisional: they can still change."
+msgstr "! ikurrarekin markatutako notak behin-behinekoak dira: oraindik alda daitezke."
+
+msgid "Back to the list"
+msgstr "Itzuli zerrendara"
+
+msgid "Next pupil"
+msgstr "Hurrengo ikaslea"
+
+msgid "Number {}"
+msgstr "{} zenbakia"
+
+msgid "Your PIN, to go back to the sheet"
+msgstr "Zure PINa, orrira itzultzeko"
+
+msgid "Your PIN, to show the grades of {}"
+msgstr "Zure PINa, {}-ren notak erakusteko"
+
+msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
+msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. Ikasle bati notak erakustean eta orrira itzultzean zure PINa eskatzen da."
+
+msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
+msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. PINik ezarri gabe, ordenagailuan dagoen edozeinek besteenak ireki ditzake; ezarri PIN bat Ezarpenetan hori saihesteko."
+
+msgid "Picture of {}"
+msgstr "{}-ren argazkia"
+
+msgid "Number {} in this class, by surname"
+msgstr "{} zenbakia klase honetan, abizenen arabera"
+
+msgid "Choose a picture…"
+msgstr "Aukeratu argazki bat…"
+
+msgid "Change the picture…"
+msgstr "Aldatu argazkia…"
+
+msgid "Remove the picture"
+msgstr "Kendu argazkia"
+
+msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
+msgstr "Argazkia zure datu-basean gordetzen da, zure PINarekin zifratuta baduzu, eta ikaslea dagoen klase guztietan agertzen da."
+
+msgid "Home"
+msgstr "Hasiera"
+
+msgid "Your classes"
+msgstr "Zure klaseak"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "Ireki klase bat bere orria ikusteko, edo sortu berri bat."
+
+msgid "No final grades yet"
+msgstr "Oraindik ez dago azken notarik"
+
+msgid "Create a class: type its name in the card below."
+msgstr "Sortu klase bat: idatzi izena beheko txartelean."
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "Bere orrian, gehitu ikasleak eta zutabeak: probak, azken nota, oharrak."
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "Idatzi notak. Dena idaztean gordetzen da; itzuli hona Hasieratik alboko barran."
+
+msgid "OK, saved"
+msgstr "Ados, gordeta"
+
+msgid "Showing pupils their grades"
+msgstr "Ikasleei notak erakustea"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "Orrira itzultzeko soilik galdetzea azkarragoa da klasean, baina ordenagailuan dagoenak edozein ikaslearen notak ikus ditzake orduan."
+
+msgid "Ask for the PIN before each pupil"
+msgstr "Galdetu PINa ikasle bakoitzaren aurretik"
+
+msgid "Only to go back to the sheet"
+msgstr "Orrira itzultzeko soilik"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. Orrira itzultzeak zure PINa eskatzen du; ikasle bat erakustea ez (Ezarpenak › PIN eta zifratzea)."
+
+msgid "Language: {}"
+msgstr "Hizkuntza: {}"
+
+msgid "Class picture"
+msgstr "Klasearen argazkia"

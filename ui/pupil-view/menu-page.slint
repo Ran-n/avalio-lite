@@ -1,7 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { Gradebook } from "../gradebook.slint";
-import { PupilCard, PupilView } from "../pupil-view.slint";
+import { PinAsked, PupilCard, PupilView } from "../pupil-view.slint";
 import { ActionButton } from "../components/buttons.slint";
 import { Avatar } from "../components/avatar.slint";
 import { FocusRing, KeyboardPress } from "../components/focus.slint";
@@ -104,7 +104,9 @@ export component PupilMenuPage inherits Rectangle {
             is-error: true;
         }
         Text {
-            text: root.pin-set ? @tr("Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN.")
+            text: root.pin-set && PupilView.pin-asked == PinAsked.only-to-leave
+                ? @tr("Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption).")
+                : root.pin-set ? @tr("Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN.")
                 : @tr("Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it.");
             wrap: word-wrap;
             color: root.pin-set ? Theme.muted : Theme.warn;

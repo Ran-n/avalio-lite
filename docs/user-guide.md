@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/11/01 21:11:24.661079 )
-[//]: # (+ Revised: 	2026/11/25 11:43:01.059580 )
+[//]: # (+ Revised: 	2026/11/29 01:41:19.861680 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # avalio lite user guide
@@ -16,7 +16,7 @@ Everything the app does, screen by screen. To download and install it, see the [
 
 1. **Choose your folders.** On first launch the app asks where to keep the database and the logs (both default to `Documents\avalio-lite`; see [Your data](#your-data)). The window opens centred on the screen you started it from, sized to fit; on small screens it opens maximised.
 2. **Enter your licence key.** Type the `BRN-…` key you received by email and press **Activate** (see [Licence](#licence)).
-3. **Add a class.** Type a name in **+ New class** in the sidebar and press Enter.
+3. **Add a class.** The app opens on the **Home** page: type a name in the **New class** card and press Enter (or use **+ New class** in the sidebar). The class's sheet opens.
 4. **Add pupils.** In the last row of the sheet, type a first name, press Enter, type the surname and press Enter again.
 5. **Add columns.** Use **+ Add column**, for example two tests and a final grade, then click a header to set its weight and maximum.
 6. **Type marks.** The final grade and the pass/fail count under the class name update as you type.
@@ -24,9 +24,13 @@ Everything the app does, screen by screen. To download and install it, see the [
 
 ## Using it
 
+### Home
+
+The app opens on **Home**, and **Home** at the top of the sidebar brings you back to it from anywhere. It shows a card for each class with its number of pupils, the class average of its final grade and how many pass and fail (or *No final grades yet*); click a card to open its sheet. The last card, **New class**, creates a class and opens it. With no class yet, Home explains in three steps how to start.
+
 ### Classes and pupils
 
-- **Classes** are listed on the left. Type a name in **+ New class** and press Enter.
+- **Classes** are listed on the left, under **Home**. Type a name in **+ New class** and press Enter. Deleting the last class goes back to Home.
 - **Pupils** are the rows of a class's sheet. Each has a **first name** and a **surname**, in two columns of their own. To add one, type the first name in the last row (or click **+ Add pupil**), press Enter to go to the surname, and press Enter again: the pupil is added and the first-name field is ready for the next one. The surname may be left empty; the first name can't. Pupils from before surnames existed that were typed surname first, as in "Pérez López, Ana", are split into the two columns when you update (also in older backups you restore or add from); the others keep their whole name as the first name, to fix by hand. A pupil can be in several classes (**⋯ → Add from another class**, which lists pupils as "Surname, First name", sorted by surname). Renaming a pupil renames them everywhere. Removing them from one class (the × at the start of their row) deletes only their marks in that class.
 - Under the class name you see the number of pupils, the class average of the final grade, and how many pass and fail.
 - Classes, and lists of pupils to pick from, are sorted alphabetically, ignoring accents and case (Álvaro goes with the A's; Ñ comes after N). The rows of a sheet stay in the order the pupils were added. A pupil's **number** is their place in the class by surname, so it changes when someone before them joins or leaves.
@@ -55,11 +59,17 @@ A test's weight can be anything from 0 to 1000 %, and its maximum anything above
 
 ### Marks
 
-Everything saves as you type; there is no Save button. The line under the class name says so: **Saves as you type** at first, then **✓ Saved**, which lights up green for a moment after each change that was written. If a change couldn't be saved, it says **Not saved** in red until the next change that is, and the message above the sheet says why. Pressing Ctrl+S, by habit, answers *Everything is saved*.
+Everything saves as you type. The line under the class name says so: **Saves as you type** at first, then **✓ Saved**, which lights up green for a moment after each change that was written. If a change couldn't be saved, it says **Not saved** in red until the next change that is, and the message above the sheet says why.
+
+While you type in a mark or info cell, a blue **✓** sits at its right end. Pressing it finishes the edit (like Enter, but staying in the row) and answers *Everything is saved*, or, if the last change failed, that it wasn't. Pressing Ctrl+S, by habit, answers the same.
 
 - Scores can be typed as `7.5` or `7,5`: digits with one decimal point or comma (`1e1` and `+5` aren't accepted). A score that isn't a number in the test's range is shaded red and left out of the calculations.
 - Press Enter to go to the same column in the next pupil's row, with its mark selected so typing replaces it; after the last pupil Enter leaves the sheet.
 - Calculated marks are shown to two decimals, rounded half up. They show as green pills when the shown mark is half the maximum or more (5 out of 10), and as rose pills below that. Failing test scores are shown in rose too.
+
+### Class pictures
+
+A class can have a picture too. Click the round button before the class name on its sheet: **Choose a picture…** (JPEG, PNG or WebP), **Change the picture…** or **Remove the picture**, which asks first. The picture shows there, on the class's card on **Home** and beside its name in the sidebar; without one, the button and the card show the class's initials. It is kept like pupils' pictures (below): small, inside the database, encrypted with your PIN and in backups. **Duplicate class** copies it, and adding a backup's classes brings theirs.
 
 ### Pupils' pictures
 
@@ -76,7 +86,7 @@ The app keeps the middle square of the photo, made small, inside the database: y
 3. **Next pupil** goes on to the next number, and **Back to the list** clears the grades so you can pick anyone.
 4. **Back to the sheet**, in the list, leaves the mode.
 
-With a [PIN](#pin-and-encryption), it is asked **before each pupil's grades** (picked or next) and **before going back to the sheet**. It isn't asked to open the list or to go back to it, so at most you type it once per pupil. The page that asks names the pupil it is for, and **Back to the list** gives up. Wrong PINs count together with those on the lock screen.
+With a [PIN](#pin-and-encryption), it is asked **before each pupil's grades** (picked or next) and **before going back to the sheet**. It isn't asked to open the list or to go back to it, so at most you type it once per pupil. To go faster in class, **Settings → PIN and encryption → Showing pupils their grades → Only to go back to the sheet** asks for it only when you leave: pupils can then be shown one after another without it, but whoever is at the computer can look at any pupil's grades. **Ask for the PIN before each pupil** is the default and puts it back. The page that asks names the pupil it is for, and **Back to the list** gives up. Wrong PINs count together with those on the lock screen.
 
 Without a PIN nothing is asked, so a pupil could open someone else's grades (the list says so). Set one in **Settings → PIN** to prevent it. Locking ends the mode, so unlocking shows the sheet. Closing and reopening the app does too: with a PIN it opens on the lock screen, without one on the sheet. The mode doesn't start while an update is downloading, because the update restarts the app.
 
@@ -92,7 +102,7 @@ To back up all classes at once, use a [backup](#backups) instead.
 - **Light and dark:** use the moon / sun button at the bottom of the sidebar, or **Settings → Appearance**. The app follows the Windows setting until you pick one.
 - **Narrow sidebar:** the arrow button at the top of the sidebar (or Ctrl+B) folds it to a strip of icons, giving the sheet more room; the same button opens it again. The app remembers which you chose.
 - **Window:** the app opens where it was when you last closed it, at the same size, and maximised if it was. If that place is no longer on any screen (a second monitor unplugged), it opens in the middle of the screen.
-- **Language:** the app comes in **Galician** and **English**. It follows the Windows language until you pick one in **Settings → Language**. In Galician, calculated marks use a decimal comma (8,5).
+- **Language:** the app comes in English, Galician, Spanish, Catalan, Basque, Portuguese, French, Italian, German, Russian, Chinese (simplified), Esperanto, Latin and High Valyrian. **Settings → Language** shows the language in use with its flag; click it for the list, where each language is written in itself, beside its flag (Latin has the Holy See's colours; High Valyrian, which has no real flag, a red flame). It follows the Windows language (any region of it: Spanish for Mexico too) until you pick one in **Settings → Language**, and uses English when Windows is in another. Most languages show calculated marks with a decimal comma (8,5); English, Chinese and High Valyrian use a point. The translations other than English and Galician were made with an AI and are yet to be reviewed by native speakers.
 
 ### Keyboard
 
@@ -186,7 +196,7 @@ What the licence screen can say:
 
 ## Updates
 
-- **Looking for a new version:** about a minute after the app opens, and then once a day, it asks GitHub and GitLab for the latest release. When a newer version is out, a bar across the top of the window says *avalio-lite X.Y.Z is available.*
+- **Looking for a new version:** about a minute after the app opens, and then once a day, it asks GitHub and GitLab for the latest release. When a newer version is out, a bar across the very top of the window, above every screen (the lock and licence screens too, but never the pupil view), says *avalio-lite X.Y.Z is available.*
 - **Update and restart** downloads the new version, checks that it is the developer's (each release is signed in minisign's format; the app checks the signature before it downloads anything, then the file's checksum and the signature over the file before it uses it), puts it in place of the running program and opens it again. Everything you typed is already saved. The next start says *Updated to avalio-lite X.Y.Z.* While it downloads, the bar shows how far it has come, and **Cancel** stops it.
 - **Skip this version** hides the bar until a newer version is out. **Hide** (×) hides it until you open the app again.
 - **Settings → Updates** shows the version you are running and what the last check found (*avalio-lite is up to date (checked 14:02).*). **Check for updates automatically** turns the daily check on or off (it starts on). **Check now** looks straight away. **Stop skipping X.Y.Z** offers a version you skipped again. **Update and restart** is there too.

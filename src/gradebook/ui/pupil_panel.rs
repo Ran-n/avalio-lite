@@ -57,7 +57,7 @@ fn wire_remove_picture(window: &AppWindow, state: &SharedState, dialogs: &Shared
     window.global::<Gradebook>().on_remove_picture(with_window1(window, move |window, pupil_id| {
         let name: SharedString =
             shown(window).filter(|pupil| pupil.id == pupil_id).map(|pupil| pupil.full_name).unwrap_or_default();
-        let question = Message::Sheet(SheetMessage::ConfirmRemovePicture { pupil: &name });
+        let question = Message::Sheet(SheetMessage::ConfirmRemovePicture { name: &name });
         if !dialogs.confirm(&i18n::text(i18n::current(), &question)) {
             return;
         }

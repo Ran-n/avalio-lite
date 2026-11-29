@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/25 09:47:18.501182
-//+ Revised: 	2026/11/25 11:43:10.815175
+//+ Revised: 	2026/11/29 01:41:25.057969
 // -----------------------------------------------------------------------------
 
 //! Pupils' pictures in backups: exported and restored with everything else, encrypted with the PIN,
@@ -92,4 +92,19 @@ fn a_backup_without_pictures_removes_none() {
     with_ana(&target, "2B", Some(ANAS));
     backup::add_classes(&target, &source).unwrap();
     assert_eq!(all_pictures(&target), [ANAS]);
+}
+
+#[test]
+fn added_classes_bring_their_own_pictures() {
+    let fixture = Fixture::new();
+    let (source, target) = (database(&fixture, "source.db"), database(&fixture, "target.db"));
+    with_ana(&source, "1A", None);
+    let class = classes::list_classes(&source).unwrap()[0].id;
+    pictures::set_class_picture(&source, class, b"the class").unwrap();
+    with_ana(&target, "1A", None);
+    let summary = backup::add_classes(&target, &source).unwrap();
+    let added = summary.class_ids[0];
+    assert_eq!(pictures::class_picture(&target, added).unwrap().as_deref(), Some(&b"the class"[..]), "as 1A (2)");
+    let here = classes::list_classes(&target).unwrap().iter().find(|class| class.name == "1A").unwrap().id;
+    assert_eq!(pictures::class_picture(&target, here).unwrap(), None, "the class here keeps having none");
 }

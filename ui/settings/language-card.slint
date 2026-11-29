@@ -1,26 +1,53 @@
 import { ActionButton, ButtonKind } from "../components/buttons.slint";
+import { MenuSurface } from "../components/menu.slint";
 import { Card } from "../components/surfaces.slint";
+import { Languages } from "../languages.slint";
 
-// The interface language.
-export component LanguageCard inherits Card {
+// The interface language: a button naming the language in use, with its flag, which opens the list of every
+// language, each by its own name (never translated), two to a row. The list is a popup beside the
+// card, not inside its layout.
+export component LanguageCard inherits Rectangle {
     in property <string> language-code;
     callback choose-language(string);
 
-    title: @tr("Language");
-    description: @tr("The language of the app. Names and marks you type stay as they are.");
-    HorizontalLayout {
-        spacing: 8px;
-        alignment: start;
-        // language names are written in their own language, so they are not translated
-        ActionButton {
-            text: "Galego";
-            kind: root.language-code == "gl" ? ButtonKind.primary : ButtonKind.secondary;
-            clicked => { root.choose-language("gl"); }
+    property <length> option-width: 160px;
+    property <length> option-pitch: 44px;
+
+    card := Card {
+        title: @tr("Language");
+        description: @tr("The language of the app. Names and marks you type stay as they are.");
+        HorizontalLayout {
+            alignment: start;
+            picker := ActionButton {
+                text: Languages.current-name;
+                leading-image: Languages.current-flag;
+                opens-list: true;
+                spoken-label: @tr("Language: {}", Languages.current-name);
+                clicked => { list.show(); }
+            }
         }
-        ActionButton {
-            text: "English";
-            kind: root.language-code == "en" ? ButtonKind.primary : ButtonKind.secondary;
-            clicked => { root.choose-language("en"); }
+    }
+
+    list := PopupWindow {
+        x: 20px;
+        y: root.height - 12px;
+        width: 2 * root.option-width + 8px + 16px;
+        height: ceil(Languages.list.length / 2) * root.option-pitch + 8px;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        MenuSurface {
+            for language[index] in Languages.list: ActionButton {
+                x: 8px + mod(index, 2) * (root.option-width + 8px);
+                y: 8px + floor(index / 2) * root.option-pitch;
+                width: root.option-width;
+                text: language.name;
+                leading-image: language.flag;
+                kind: root.language-code == language.code ? ButtonKind.primary : ButtonKind.ghost;
+                // chosen before the list closes, which takes this button away
+                clicked => {
+                    root.choose-language(language.code);
+                    list.close();
+                }
+            }
         }
     }
 }

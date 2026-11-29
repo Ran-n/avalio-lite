@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/03 11:13:31.077103
-//+ Revised: 	2026/11/11 17:10:59.726530
+//+ Revised: 	2026/11/28 21:29:06.674627
 // -----------------------------------------------------------------------------
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles.
@@ -25,24 +25,7 @@ pub struct ExportLabels {
 }
 
 pub fn export_labels(language: Language) -> ExportLabels {
-    match language {
-        Language::English => ExportLabels {
-            first_name: "First name",
-            surname: "Surname",
-            sheet: "Sheet",
-            columns_tab: "Columns",
-            column_headers: ["Column", "Kind", "Weight %", "Maximum", "Bonus", "Rounds", "Decimals"],
-            yes: "Yes",
-        },
-        Language::Galician => ExportLabels {
-            first_name: "Nome",
-            surname: "Apelidos",
-            sheet: "Folla",
-            columns_tab: "Columnas",
-            column_headers: ["Columna", "Tipo", "Peso %", "Máximo", "Extra", "Redondea", "Decimais"],
-            yes: "Si",
-        },
-    }
+    language.words().export.clone()
 }
 
 /// The surname header of every language, which an import recognises in column B whatever the
@@ -70,20 +53,7 @@ pub fn name_column_title(language: Language, column_type: ColumnType) -> Option<
 
 /// A column kind's name, as the columns tab of an export lists it.
 pub fn column_type_name(language: Language, column_type: ColumnType) -> &'static str {
-    match (language, column_type) {
-        (_, ColumnType::FirstName) => export_labels(language).first_name,
-        (_, ColumnType::Surname) => export_labels(language).surname,
-        (Language::English, ColumnType::Info) => "Info",
-        (Language::English, ColumnType::Test) => "Test",
-        (Language::English, ColumnType::Weighted) => "Final grade",
-        (Language::English, ColumnType::Average) => "Average",
-        (Language::English, ColumnType::Round) => "Rounded",
-        (Language::Galician, ColumnType::Info) => "Información",
-        (Language::Galician, ColumnType::Test) => "Proba",
-        (Language::Galician, ColumnType::Weighted) => "Nota final",
-        (Language::Galician, ColumnType::Average) => "Media",
-        (Language::Galician, ColumnType::Round) => "Redondeo",
-    }
+    (language.words().kind_name)(column_type)
 }
 
 /// The interface language words the titles the gradebook gives new columns.
@@ -95,17 +65,5 @@ impl ColumnTitles for Language {
 
 /// Title given to a new column; `number` counts tests ("Test 3"). A name column's is its header.
 pub fn default_column_title(language: Language, column_type: ColumnType, number: usize) -> String {
-    match (language, column_type) {
-        (_, ColumnType::FirstName | ColumnType::Surname) => column_type_name(language, column_type).to_owned(),
-        (Language::English, ColumnType::Info) => "Notes".to_owned(),
-        (Language::English, ColumnType::Test) => format!("Test {number}"),
-        (Language::English, ColumnType::Weighted) => "Final grade".to_owned(),
-        (Language::English, ColumnType::Average) => "Average".to_owned(),
-        (Language::English, ColumnType::Round) => "Rounded".to_owned(),
-        (Language::Galician, ColumnType::Info) => "Observacións".to_owned(),
-        (Language::Galician, ColumnType::Test) => format!("Proba {number}"),
-        (Language::Galician, ColumnType::Weighted) => "Nota final".to_owned(),
-        (Language::Galician, ColumnType::Average) => "Media".to_owned(),
-        (Language::Galician, ColumnType::Round) => "Redondeo".to_owned(),
-    }
+    (language.words().new_column_title)(column_type, number)
 }

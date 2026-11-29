@@ -1,16 +1,14 @@
 import { Theme } from "theme.slint";
 import { Gradebook } from "gradebook.slint";
-import { NoClassPage } from "sheet/no-class-page.slint";
+import { HomePage } from "home/home-page.slint";
 import { SheetPage } from "sheet/sheet-page.slint";
 import { SettingsPage } from "settings/settings-page.slint";
 import { Section, Sidebar } from "sidebar.slint";
-import { UpdateBar } from "update-bar.slint";
-import { Update, UpdateBanner } from "update.slint";
 
 export { Section } from "sidebar.slint";
 
 export component Shell inherits Rectangle {
-    in-out property <Section> section: Section.sheet;
+    in-out property <Section> section: Section.home;
     in property <string> database-path;
     in property <string> log-folder;
     // the message of the last action, shown on whichever page is open and dropped when the page changes
@@ -36,9 +34,6 @@ export component Shell inherits Rectangle {
     changed section => { root.navigated(); }
     background: Theme.canvas;
     VerticalLayout {
-        // a new version: shown across the top of the window whichever page is open, so a check from
-        // Settings shows it at once
-        if Update.banner != UpdateBanner.hidden: UpdateBar { }
         HorizontalLayout {
             vertical-stretch: 1;
             Sidebar {
@@ -57,9 +52,11 @@ export component Shell inherits Rectangle {
                     error-message: root.error-message;
                     status-message: root.status-message;
                 }
-                if root.section == Section.sheet && Gradebook.current-class-id < 0: NoClassPage {
+                // the sheet of a class that is gone (or of none yet) falls back to the home page
+                if root.section == Section.home || (root.section == Section.sheet && Gradebook.current-class-id < 0): HomePage {
                     error-message: root.error-message;
                     status-message: root.status-message;
+                    opened => { root.section = Section.sheet; }
                 }
                 if root.section == Section.settings: SettingsPage {
                     database-path: root.database-path;

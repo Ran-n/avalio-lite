@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/10/27 19:34:10.315159 )
-[//]: # (+ Revised: 	2026/11/26 12:32:03.540045 )
+[//]: # (+ Revised: 	2026/11/29 13:48:27.578973 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # Changelog
@@ -11,6 +11,24 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- A **Home** page, where the app now opens: a card for each class with its pupils, class average and how many pass or fail, and a **New class** card. With no classes yet, it shows three steps to get started. **Home** is always at the top of the sidebar
+- Classes can have a picture: the round button before the class name on the sheet chooses, changes or removes it. It shows on the class's Home card and in the sidebar, and the class's initials show when there is none. Class pictures are kept in the database like pupils' pictures, are copied when a class is duplicated, and come along when classes are added from a backup
+- A **✓** button on the cell being typed in finishes the edit and says everything is saved, or that the last change wasn't
+- **Settings → PIN and encryption → Showing pupils their grades**: ask for the PIN before each pupil (as before), or only to go back to the sheet
+- Spanish, Catalan, Basque, Portuguese, French, Italian, German, Russian, Chinese, Esperanto, Latin and High Valyrian. The new translations are machine-made and await review by native speakers
+- **Settings → Language** opens a list of the languages, each with its flag
+- The **Light** and **Dark** buttons in Settings show a sun and a moon
+
+### Changed
+
+- The update bar is at the very top of the window, above every screen
+
+### Removed
+
+- The "no class" page; Home takes its place
 
 ## [0.11.0] - 2026-11-26
 

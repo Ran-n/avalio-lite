@@ -1,11 +1,11 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:09.903872
-//+ Revised: 	2026/11/23 00:26:09.903872
+//+ Revised: 	2026/11/29 14:39:48.898657
 // -----------------------------------------------------------------------------
 
-//! The spreadsheet texts: exports, imports and what an import left out; one of each, checked in
-//! both languages.
+//! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
+//! singular and plural forms), checked in every language.
 
 use avalio_lite::i18n::{DataMessage, Language, Message, SpreadsheetMessage, text};
 
@@ -19,11 +19,15 @@ pub fn every_spreadsheet_message() -> Vec<Message<'static>> {
         SpreadsheetMessage::SpreadsheetFileType,
         SpreadsheetMessage::ExportWeightsWarning { total: "boom" },
         SpreadsheetMessage::ConfirmImportOverwrite { count: 2, class: "1A" },
+        SpreadsheetMessage::ConfirmImportOverwrite { count: 1, class: "1A" },
         SpreadsheetMessage::ImportDone { pupils: 2, new_pupils: 1, marks: 3, class: "1A" },
+        SpreadsheetMessage::ImportDone { pupils: 1, new_pupils: 0, marks: 1, class: "1A" },
         SpreadsheetMessage::ImportLeftOut { headers: "Phone", count: 1 },
         SpreadsheetMessage::ImportErrorCells { count: 2 },
+        SpreadsheetMessage::ImportErrorCells { count: 1 },
         SpreadsheetMessage::ImportUnnamedRows { count: 1 },
         SpreadsheetMessage::ImportUnnamedRows { count: 3 },
+        SpreadsheetMessage::ImportUnnamedRows { count: 5 },
     ];
     for message in &all {
         match message {

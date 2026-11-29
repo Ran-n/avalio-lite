@@ -12,6 +12,13 @@ export component ActionButton inherits Rectangle {
     in property <string> spoken-label: root.text;
     in property <ButtonKind> kind: ButtonKind.secondary;
     in property <bool> enabled: true;
+    // a ⌄ after the text, for a button that opens a list
+    in property <bool> opens-list;
+    // a small picture before the text (a language's flag), when given
+    in property <image> leading-image;
+    // a drawn icon before the text, when `shows-icon`
+    in property <IconKind> icon;
+    in property <bool> shows-icon;
     callback clicked();
 
     // buttons keep their natural width instead of stretching to fill a row
@@ -31,6 +38,37 @@ export component ActionButton inherits Rectangle {
     HorizontalLayout {
         padding-left: 14px;
         padding-right: 14px;
+        if root.leading-image.width > 0: VerticalLayout {
+            alignment: center;
+            padding-right: 8px;
+            Rectangle {
+                width: 21px;
+                height: 14px;
+                border-radius: 2px;
+                clip: true;
+                Image {
+                    width: parent.width;
+                    height: parent.height;
+                    source: root.leading-image;
+                    image-fit: fill;
+                    accessible-role: none;
+                }
+                // white flags keep an edge on a white button
+                Rectangle {
+                    border-radius: 2px;
+                    border-width: 1px;
+                    border-color: Theme.line;
+                }
+            }
+        }
+        if root.shows-icon: VerticalLayout {
+            alignment: center;
+            padding-right: 8px;
+            Icon {
+                kind: root.icon;
+                color: root.kind == ButtonKind.primary ? Theme.on-accent : Theme.muted;
+            }
+        }
         Text {
             text: root.text;
             vertical-alignment: center;
@@ -41,6 +79,17 @@ export component ActionButton inherits Rectangle {
                 : root.kind == ButtonKind.primary ? Theme.on-accent
                 : root.kind == ButtonKind.danger ? Theme.fail
                 : Theme.text;
+        }
+        // drawn, so it never depends on what the font contains
+        if root.opens-list: VerticalLayout {
+            alignment: center;
+            padding-left: 6px;
+            Icon {
+                kind: IconKind.chevron-down;
+                width: 16px;
+                height: 16px;
+                color: Theme.muted;
+            }
         }
     }
     touch := TouchArea {

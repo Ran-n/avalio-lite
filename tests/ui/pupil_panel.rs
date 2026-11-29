@@ -75,7 +75,7 @@ fn a_picture_is_chosen_changed_and_removed() {
     assert!(has_picture(&ui, 0), "not without a yes");
     ui.dialogs.answer_next(true);
     click(&ui, "Remove the picture");
-    let question = english(&Message::Sheet(SheetMessage::ConfirmRemovePicture { pupil: "Ana" }));
+    let question = english(&Message::Sheet(SheetMessage::ConfirmRemovePicture { name: "Ana" }));
     assert_eq!(*ui.dialogs.questions.borrow(), [question.clone(), question]);
     assert!(!has_picture(&ui, 0));
     assert!(shows(&ui, "Choose a picture…"));

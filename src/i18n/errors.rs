@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/28 09:31:17.615582
-//+ Revised: 	2026/11/23 16:34:34.645712
+//+ Revised: 	2026/11/28 21:29:05.692297
 // -----------------------------------------------------------------------------
 
 //! What an error says in the interface language, and which texts the causes of a file or database failure
@@ -9,7 +9,7 @@
 
 use std::io;
 
-use super::{Language, english, galician};
+use super::Language;
 use crate::error::AppError;
 use crate::shortcuts::ShortcutProblem;
 
@@ -17,10 +17,7 @@ use crate::shortcuts::ShortcutProblem;
 /// system's own error text never is (it is English and technical): errors from files, the
 /// database and the settings are worded by what went wrong, and their details go to the log.
 pub fn error_message(language: Language, error: &AppError) -> String {
-    match language {
-        Language::English => english::error(error),
-        Language::Galician => galician::error(error),
-    }
+    (language.words().error)(error)
 }
 
 /// The ignored entries as written in `config.toml`, the same in every language.

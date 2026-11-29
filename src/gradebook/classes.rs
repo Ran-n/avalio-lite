@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/27 23:00:53.782114
-//+ Revised: 	2026/11/23 16:34:33.886856
+//+ Revised: 	2026/11/29 01:41:20.830332
 // -----------------------------------------------------------------------------
 
 //! Classes: listing, adding, renaming, duplicating and deleting them. A class's columns are in `columns`,
@@ -11,7 +11,7 @@ use rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE;
 use rusqlite::{Connection, params};
 
 use super::model::{ClassSummary, DuplicateContents, clean_name, name_sort_key};
-use super::{cells, columns, pupils, sheet, update_one};
+use super::{cells, columns, pictures, pupils, sheet, update_one};
 use crate::error::{AppError, Result};
 
 pub fn list_classes(connection: &Connection) -> Result<Vec<ClassSummary>> {
@@ -75,6 +75,10 @@ pub fn duplicate_class(connection: &Connection, class_id: i64, contents: Duplica
     let original = sheet::load_sheet(&transaction, class_id)?;
 
     let column_ids = columns::copy_columns(&transaction, new_id, &original.columns)?;
+    // the copy looks like the class it came from
+    if let Some(picture) = pictures::class_picture(&transaction, class_id)? {
+        pictures::set_class_picture(&transaction, new_id, &picture)?;
+    }
 
     if contents != DuplicateContents::Columns {
         // enrolling appends, so this keeps the row order

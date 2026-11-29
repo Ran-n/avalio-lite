@@ -1,0 +1,658 @@
+# Simplified Chinese translation of the avalio-lite interface.
+# Every @tr() string in ui/*.slint must have an entry here (checked by tests/i18n/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Weight"
+msgstr "权重"
+
+msgid "Out of"
+msgstr "满分"
+
+msgid "Decimals"
+msgstr "小数位数"
+
+msgid "Browse…"
+msgstr "浏览……"
+
+msgid "Browse… ({})"
+msgstr "浏览……（{}）"
+
+msgid "not a valid mark"
+msgstr "不是有效的成绩"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Database"
+msgstr "数据库"
+
+msgid "Every class, pupil and mark is in this file."
+msgstr "每个班级、每位学生和每项成绩都保存在这个文件中。"
+
+msgid "Move…"
+msgstr "移动……"
+
+msgid "Open another database…"
+msgstr "打开其他数据库……"
+
+msgid "Logs"
+msgstr "日志"
+
+msgid "A record of what the app did, useful when something goes wrong."
+msgstr "记录程序做过的操作，出问题时很有用。"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "The language of the app. Names and marks you type stay as they are."
+msgstr "程序的语言。您输入的姓名和成绩保持不变。"
+
+msgid "Where should your marks be kept?"
+msgstr "成绩保存在哪里？"
+
+msgid "Find your data"
+msgstr "找到您的数据"
+
+msgid "Everything goes in one database file in the folder you choose. You can move it later in Settings."
+msgstr "所有内容都保存在您所选文件夹中的一个数据库文件里。以后可以在设置中移动它。"
+
+msgid "The database isn't at {} any more. Open it from where it is now, or start a new one."
+msgstr "数据库已不在 {}。请从它现在所在的位置打开，或新建一个。"
+
+msgid "The settings file couldn't be read ({}). Choose your folders again."
+msgstr "无法读取设置文件（{}）。请重新选择文件夹。"
+
+msgid "The database couldn't be opened ({}). Open another one, or start a new one."
+msgstr "无法打开数据库（{}）。请打开其他数据库，或新建一个。"
+
+msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
+msgstr "已锁定的数据库保留在 {}，内容不变；您随时可以用它的 PIN码重新打开。没有 PIN码，任何人都无法读取。要重新开始，请在另一个文件夹中新建数据库。"
+
+msgid "Back to the lock screen"
+msgstr "返回锁定屏幕"
+
+msgid "Database folder"
+msgstr "数据库文件夹"
+
+msgid "Log folder"
+msgstr "日志文件夹"
+
+msgid "Open an existing database…"
+msgstr "打开现有数据库……"
+
+msgid "Create database"
+msgstr "新建数据库"
+
+msgid "Remove from this class"
+msgstr "从本班级移除"
+
+msgid "{n} pupil"
+msgid_plural "{n} pupils"
+msgstr[0] "{n} 名学生"
+
+msgid "Test weights add up to {}%, not 100%"
+msgstr "测验权重合计 {}%，而不是 100%"
+
+msgid "Bonus test"
+msgstr "加分测验"
+
+msgid "Hide weights & scales"
+msgstr "隐藏权重和比例"
+
+msgid "Show weights & scales"
+msgstr "显示权重和比例"
+
+msgid "Export to Excel…"
+msgstr "导出到 Excel……"
+
+msgid "Import from Excel…"
+msgstr "从 Excel 导入……"
+
+msgid "Delete class"
+msgstr "删除班级"
+
+msgid "First name"
+msgstr "名"
+
+msgid "Surname"
+msgstr "姓"
+
+msgid "First name…"
+msgstr "名……"
+
+msgid "Surname…"
+msgstr "姓……"
+
+msgid "Next, add a column: a test to mark, or an info column for notes."
+msgstr "接下来添加一列：一项要打分的测验，或用于备注的信息列。"
+
+msgid "Test"
+msgstr "测验"
+
+msgid "A mark out of a maximum that counts towards the final grade"
+msgstr "按满分计的成绩，计入总评成绩"
+
+msgid "Info"
+msgstr "信息"
+
+msgid "Free text, such as notes"
+msgstr "自由文本，例如备注"
+
+msgid "Final grade"
+msgstr "总评成绩"
+
+msgid "Adds up the tests by their weights"
+msgstr "按权重汇总各项测验"
+
+msgid "Average"
+msgstr "平均分"
+
+msgid "Mean of the marked tests"
+msgstr "已打分测验的平均分"
+
+msgid "Rounded"
+msgstr "取整"
+
+msgid "Another column rounded to whole marks or decimals"
+msgstr "另一列，按整数或小数取整"
+
+msgid "Start with a class"
+msgstr "从一个班级开始"
+
+msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
+msgstr "每个班级都有自己的工作表：学生在左侧纵向排列，测验和备注在顶部横向排列。"
+
+msgid "Class name, e.g. 2º ESO A"
+msgstr "班级名称，例如 初二（1）班"
+
+msgid "Create class"
+msgstr "新建班级"
+
+msgid "Classes"
+msgstr "班级"
+
+msgid "New class"
+msgstr "新建班级"
+
+msgid "+ Add column"
+msgstr "+ 添加列"
+
+msgid "+ Add pupil"
+msgstr "+ 添加学生"
+
+msgid "+{}% bonus"
+msgstr "+{}% 加分"
+
+msgid "Add from another class…"
+msgstr "从其他班级添加……"
+
+msgid "Duplicate class"
+msgstr "复制班级"
+
+msgid "Same columns and settings, no pupils"
+msgstr "相同的列和设置，没有学生"
+
+msgid "Duplicate with pupils"
+msgstr "复制学生"
+
+msgid "Same columns and pupils, empty marks"
+msgstr "相同的列和学生，成绩为空"
+
+msgid "Duplicate with pupils and marks"
+msgstr "复制学生和成绩"
+
+msgid "An exact copy"
+msgstr "完全相同的副本"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Average: the mean of the marked tests"
+msgstr "平均分：已打分测验的平均分"
+
+msgid "Change PIN"
+msgstr "更改 PIN码"
+
+msgid "Class average {}"
+msgstr "班级平均分 {}"
+
+msgid "Saves as you type"
+msgstr "输入时自动保存"
+
+msgid "✓ Saved"
+msgstr "✓ 已保存"
+
+msgid "Not saved"
+msgstr "未保存"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Counts on top of the 100%"
+msgstr "超出 100% 的部分也计入"
+
+msgid "Current PIN"
+msgstr "当前 PIN码"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Dark mode"
+msgstr "深色模式"
+
+msgid "Decimals: {}"
+msgstr "小数位数：{}"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Final grade: adds up the tests by their weights"
+msgstr "总评成绩：按权重汇总各项测验"
+
+msgid "Info: free text, such as notes"
+msgstr "信息：自由文本，例如备注"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Light mode"
+msgstr "浅色模式"
+
+msgid "Lock ({})"
+msgstr "锁定（{}）"
+
+msgid "More actions"
+msgstr "更多操作"
+
+msgid "Move right ›"
+msgstr "右移 ›"
+
+msgid "New PIN"
+msgstr "新 PIN码"
+
+msgid "PIN"
+msgstr "PIN码"
+
+msgid "Repeat PIN"
+msgstr "再次输入 PIN码"
+
+msgid "Rounded: another column rounded to whole marks or decimals"
+msgstr "取整：另一列，按整数或小数取整"
+
+msgid "Rounds"
+msgstr "取整"
+
+msgid "Test: a mark out of a maximum that counts towards the final grade"
+msgstr "测验：按满分计的成绩，计入总评成绩"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "The normal tests add up to {}%."
+msgstr "普通测验合计 {}%。"
+
+msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
+msgstr "普通测验合计 {}%。加分测验另外增加 {}%，但总成绩不超过满分。"
+
+msgid "Title"
+msgstr "标题"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "avalio lite is locked"
+msgstr "avalio lite 已锁定"
+
+msgid "‹ Move left"
+msgstr "‹ 左移"
+
+msgid "{n} passing"
+msgid_plural "{n} passing"
+msgstr[0] "{n} 人及格"
+
+msgid "{n} failing"
+msgid_plural "{n} failing"
+msgstr[0] "{n} 人不及格"
+
+msgid "PIN and encryption"
+msgstr "PIN码与加密"
+
+msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
+msgstr "数据库文件已用您的 PIN码加密。程序打开时会要求输入；您可以随时点击“锁定”按钮或按 {} 锁定。"
+
+msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
+msgstr "请用 4 位或更多字符（数字或字母）的 PIN码加密数据库文件。拿到文件副本的人可以无限次尝试猜测：短 PIN码只能挡住匆匆一瞥，包含字母的长密码才能挡住所有人。如果忘记，任何人都无法恢复数据，因此请妥善保存。"
+
+msgid "Encrypt with this PIN"
+msgstr "用此 PIN码加密"
+
+msgid "Remove PIN and encryption"
+msgstr "删除 PIN码和加密"
+
+msgid "Erase"
+msgstr "清除"
+
+msgid "Unlock"
+msgstr "解锁"
+
+msgid "Forgot the PIN?"
+msgstr "忘记 PIN码了？"
+
+msgid "Letters"
+msgstr "字母"
+
+msgid "Numbers"
+msgstr "数字"
+
+msgid "Capital letters"
+msgstr "大写字母"
+
+msgid "Space"
+msgstr "空格"
+
+msgid "Symbols"
+msgstr "符号"
+
+msgid "More symbols"
+msgstr "更多符号"
+
+msgid "Class name"
+msgstr "班级名称"
+
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
+msgstr "快捷键在本界面任何地方都有效，即使在单元格中输入时也一样。请点击“更改”，然后按下新的按键。"
+
+msgid "Change"
+msgstr "更改"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Reset all"
+msgstr "全部重置"
+
+msgid "Press the new keys…"
+msgstr "请按下新的按键……"
+
+msgid "Backup"
+msgstr "备份"
+
+msgid "Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it."
+msgstr "将所有内容（每个班级、学生、列和成绩）保存到一个 .avalio 文件中，便于妥善保管或带到另一台电脑上。设置了 PIN码时，文件会用它加密。"
+
+msgid "Export everything…"
+msgstr "导出全部……"
+
+msgid "Restore from a backup…"
+msgstr "从备份恢复……"
+
+msgid "This backup is encrypted. Type the PIN it was made with."
+msgstr "此备份已加密。请输入创建备份时使用的 PIN码。"
+
+msgid "Backup PIN"
+msgstr "备份 PIN码"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Add classes from a backup…"
+msgstr "从备份添加班级……"
+
+msgid "{}%"
+msgstr "{}%"
+
+msgid "provisional"
+msgstr "暂定"
+
+msgid "no class"
+msgstr "无班级"
+
+msgid "Delete {}"
+msgstr "删除 {}"
+
+msgid "Collapse the sidebar"
+msgstr "收起侧边栏"
+
+msgid "Expand the sidebar"
+msgstr "展开侧边栏"
+
+msgid "Previous column (Alt+←)"
+msgstr "上一列（Alt+←）"
+
+msgid "Next column (Alt+→)"
+msgstr "下一列（Alt+→）"
+
+msgid "Move left (Ctrl+←)"
+msgstr "左移（Ctrl+←）"
+
+msgid "Move right (Ctrl+→)"
+msgstr "右移（Ctrl+→）"
+
+msgid "Enter your licence key"
+msgstr "请输入您的许可证密钥"
+
+msgid "Licence key"
+msgstr "许可证密钥"
+
+msgid "Checking the key…"
+msgstr "正在检查密钥……"
+
+msgid "Activate"
+msgstr "激活"
+
+msgid "Check again"
+msgstr "重新检查"
+
+msgid "Your marks stay safe on this computer while the app is locked."
+msgstr "程序锁定期间，您的成绩安全地保存在这台电脑上。"
+
+msgid "Back up my data"
+msgstr "备份我的数据"
+
+msgid "Licence"
+msgstr "许可证"
+
+msgid "avalio lite checks its licence once a day when this computer is online."
+msgstr "电脑联网时，avalio lite 每天检查一次许可证。"
+
+msgid "Licensed"
+msgstr "已授权"
+
+msgid "Checking…"
+msgstr "正在检查……"
+
+msgid "Check now"
+msgstr "立即检查"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "Check for updates automatically"
+msgstr "自动检查更新"
+
+msgid "Check for updates now"
+msgstr "立即检查更新"
+
+msgid "Column width"
+msgstr "列宽"
+
+msgid "First name: the same in every class the pupil is in"
+msgstr "名：在学生所在的每个班级中都相同"
+
+msgid "Surname: the same in every class the pupil is in"
+msgstr "姓：在学生所在的每个班级中都相同"
+
+msgid "Update and restart"
+msgstr "更新并重启"
+
+msgid "Skip this version"
+msgstr "跳过此版本"
+
+msgid "Cancel the update"
+msgstr "取消更新"
+
+msgid "Stop skipping {}"
+msgstr "不再跳过版本 {}"
+
+msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite 每天在 GitHub 和 GitLab 上查找一次新版本，有新版本时会通知您。它不会发送任何关于您的信息。"
+
+msgid "About"
+msgstr "关于"
+
+msgid "Marks, weights and final grades for teachers, kept on this computer."
+msgstr "供教师使用的成绩、权重和总评成绩，保存在这台电脑上。"
+
+msgid "By {}"
+msgstr "作者：{}"
+
+msgid "Made by Breren"
+msgstr "由 Breren 制作"
+
+msgid "Open the Breren website"
+msgstr "打开 Breren 网站"
+
+msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite 采用 PayBack License（PBL）2.0 授权：个人可免费使用，不得用于营利。它基于开源代码构建，并遵循各自的许可证。"
+
+msgid "Read the licence"
+msgstr "阅读许可证"
+
+msgid "Third-party licences"
+msgstr "第三方许可证"
+
+msgid "Source code"
+msgstr "源代码"
+
+msgid "All versions"
+msgstr "所有版本"
+
+msgid "What's new"
+msgstr "更新内容"
+
+msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
+msgstr "遇到问题或有疑问？请报告，或写信至 support.avalio.lite@breren.com。"
+
+msgid "Report a problem"
+msgstr "报告问题"
+
+msgid "Write to support"
+msgstr "联系支持"
+
+msgid "Show a pupil their grades…"
+msgstr "向学生展示成绩……"
+
+msgid "Choose a pupil"
+msgstr "选择学生"
+
+msgid "Back to the sheet"
+msgstr "返回工作表"
+
+msgid "This class has no pupils yet."
+msgstr "这个班级还没有学生。"
+
+msgid "There are no grades in this class yet."
+msgstr "这个班级还没有成绩。"
+
+msgid "no mark yet"
+msgstr "尚无成绩"
+
+msgid "Grades marked with ! are provisional: they can still change."
+msgstr "标有 ! 的成绩为暂定：仍可能更改。"
+
+msgid "Back to the list"
+msgstr "返回列表"
+
+msgid "Next pupil"
+msgstr "下一位学生"
+
+msgid "Number {}"
+msgstr "编号 {}"
+
+msgid "Your PIN, to go back to the sheet"
+msgstr "输入您的 PIN码以返回工作表"
+
+msgid "Your PIN, to show the grades of {}"
+msgstr "输入您的 PIN码以显示 {} 的成绩"
+
+msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
+msgstr "每位学生只能看到自己的成绩。向学生展示成绩以及返回工作表时都需要输入您的 PIN码。"
+
+msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
+msgstr "每位学生只能看到自己的成绩。未设置 PIN码时，电脑前的任何人都能打开别人的成绩；请在设置中设置 PIN码以防止这种情况。"
+
+msgid "Picture of {}"
+msgstr "{} 的照片"
+
+msgid "Number {} in this class, by surname"
+msgstr "本班第 {} 号，按姓排序"
+
+msgid "Choose a picture…"
+msgstr "选择照片……"
+
+msgid "Change the picture…"
+msgstr "更换照片……"
+
+msgid "Remove the picture"
+msgstr "删除照片"
+
+msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
+msgstr "照片保存在您的数据库中；如果设置了 PIN码，则用它加密，并显示在学生所在的每个班级中。"
+
+msgid "Home"
+msgstr "首页"
+
+msgid "Your classes"
+msgstr "您的班级"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "打开一个班级查看其工作表，或新建一个班级。"
+
+msgid "No final grades yet"
+msgstr "尚无总评成绩"
+
+msgid "Create a class: type its name in the card below."
+msgstr "新建班级：在下方的卡片中输入班级名称。"
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "在其工作表中添加学生和列：测验、总评成绩、备注。"
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "输入成绩。输入时即自动保存；如需返回这里，请点击侧边栏中的“首页”。"
+
+msgid "OK, saved"
+msgstr "好，已保存"
+
+msgid "Showing pupils their grades"
+msgstr "向学生展示成绩"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "只在返回工作表时询问 PIN码，课堂上更快，但坐在电脑前的人随后可以查看任何学生的成绩。"
+
+msgid "Ask for the PIN before each pupil"
+msgstr "每位学生前都询问 PIN码"
+
+msgid "Only to go back to the sheet"
+msgstr "仅在返回工作表时"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "每位学生只能看到自己的成绩。返回工作表时需要输入您的 PIN码；展示学生成绩时则不需要（设置 › PIN码与加密）。"
+
+msgid "Language: {}"
+msgstr "语言：{}"
+
+msgid "Class picture"
+msgstr "班级照片"

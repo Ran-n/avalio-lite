@@ -3,6 +3,7 @@ import { ActionButton, ButtonKind } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
 import { Card } from "../components/surfaces.slint";
 import { Shortcuts } from "../shortcuts.slint";
+import { PinAsked, PupilView } from "../pupil-view.slint";
 
 export component PinField inherits VerticalLayout {
     in property <string> label;
@@ -69,6 +70,35 @@ export component PinCard inherits Card {
             text: @tr("Remove PIN and encryption");
             kind: ButtonKind.danger;
             clicked => { root.remove-pin(); }
+        }
+    }
+    // how often the pupil view asks for the PIN; only there is a PIN to ask for
+    if root.pin-set: VerticalLayout {
+        spacing: 8px;
+        padding-top: 6px;
+        Text {
+            text: @tr("Showing pupils their grades");
+            font-weight: 600;
+            color: Theme.text;
+        }
+        Text {
+            text: @tr("Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades.");
+            wrap: word-wrap;
+            color: Theme.muted;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            ActionButton {
+                text: @tr("Ask for the PIN before each pupil");
+                kind: PupilView.pin-asked == PinAsked.each-pupil ? ButtonKind.primary : ButtonKind.secondary;
+                clicked => { PupilView.choose-pin-asked(PinAsked.each-pupil); }
+            }
+            ActionButton {
+                text: @tr("Only to go back to the sheet");
+                kind: PupilView.pin-asked == PinAsked.only-to-leave ? ButtonKind.primary : ButtonKind.secondary;
+                clicked => { PupilView.choose-pin-asked(PinAsked.only-to-leave); }
+            }
         }
     }
 }

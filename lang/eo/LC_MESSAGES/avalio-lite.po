@@ -1,0 +1,661 @@
+# Esperanto translation of the avalio-lite interface.
+# Every @tr() string in ui/*.slint must have an entry here (checked by tests/i18n/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: eo\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Weight"
+msgstr "Pezo"
+
+msgid "Out of"
+msgstr "el"
+
+msgid "Decimals"
+msgstr "Decimaloj"
+
+msgid "Browse…"
+msgstr "Foliumi…"
+
+msgid "Browse… ({})"
+msgstr "Foliumi… ({})"
+
+msgid "not a valid mark"
+msgstr "ne valida noto"
+
+msgid "Settings"
+msgstr "Agordoj"
+
+msgid "Database"
+msgstr "Datumbazo"
+
+msgid "Every class, pupil and mark is in this file."
+msgstr "Ĉiu klaso, lernanto kaj noto troviĝas en ĉi tiu dosiero."
+
+msgid "Move…"
+msgstr "Movi…"
+
+msgid "Open another database…"
+msgstr "Malfermi alian datumbazon…"
+
+msgid "Logs"
+msgstr "Protokoloj"
+
+msgid "A record of what the app did, useful when something goes wrong."
+msgstr "Protokolo de tio, kion faris la aplikaĵo; utila kiam io malsukcesas."
+
+msgid "Language"
+msgstr "Lingvo"
+
+msgid "The language of the app. Names and marks you type stay as they are."
+msgstr "La lingvo de la aplikaĵo. Nomoj kaj notoj, kiujn vi tajpas, restas tiaj kiaj ili estas."
+
+msgid "Where should your marks be kept?"
+msgstr "Kie oni konservu viajn notojn?"
+
+msgid "Find your data"
+msgstr "Trovu viajn datumojn"
+
+msgid "Everything goes in one database file in the folder you choose. You can move it later in Settings."
+msgstr "Ĉio enhavatas en unu datumbaza dosiero en la dosierujo, kiun vi elektas. Poste vi povas movi ĝin en Agordoj."
+
+msgid "The database isn't at {} any more. Open it from where it is now, or start a new one."
+msgstr "La datumbazo jam ne troviĝas ĉe {}. Malfermu ĝin el la loko kie ĝi nun estas, aŭ kreu novan."
+
+msgid "The settings file couldn't be read ({}). Choose your folders again."
+msgstr "La agorda dosiero ne legeblis ({}). Elektu denove viajn dosierujojn."
+
+msgid "The database couldn't be opened ({}). Open another one, or start a new one."
+msgstr "La datumbazo ne malfermiĝis ({}). Malfermu alian, aŭ kreu novan."
+
+msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
+msgstr "La ŝlosita datumbazo restas ĉe {}, neŝanĝita; malfermu ĝin denove per ĝia PIN kiam ajn vi volas. Sen la PIN neniu povas legi ĝin. Por komenci de nova, kreu novan datumbazon en alia dosierujo."
+
+msgid "Back to the lock screen"
+msgstr "Reen al la ŝlosekrano"
+
+msgid "Database folder"
+msgstr "Datumbaza dosierujo"
+
+msgid "Log folder"
+msgstr "Protokola dosierujo"
+
+msgid "Open an existing database…"
+msgstr "Malfermi ekzistantan datumbazon…"
+
+msgid "Create database"
+msgstr "Krei datumbazon"
+
+msgid "Remove from this class"
+msgstr "Forigi el ĉi tiu klaso"
+
+msgid "{n} pupil"
+msgid_plural "{n} pupils"
+msgstr[0] "{n} lernanto"
+msgstr[1] "{n} lernantoj"
+
+msgid "Test weights add up to {}%, not 100%"
+msgstr "La pezoj de la testoj sumiĝas al {} %, ne 100 %"
+
+msgid "Bonus test"
+msgstr "Bonusa testo"
+
+msgid "Hide weights & scales"
+msgstr "Kaŝi pezojn kaj skalojn"
+
+msgid "Show weights & scales"
+msgstr "Montri pezojn kaj skalojn"
+
+msgid "Export to Excel…"
+msgstr "Eksporti al Excel…"
+
+msgid "Import from Excel…"
+msgstr "Importi el Excel…"
+
+msgid "Delete class"
+msgstr "Forigi klason"
+
+msgid "First name"
+msgstr "Antaŭnomo"
+
+msgid "Surname"
+msgstr "Familinomo"
+
+msgid "First name…"
+msgstr "Antaŭnomo…"
+
+msgid "Surname…"
+msgstr "Familinomo…"
+
+msgid "Next, add a column: a test to mark, or an info column for notes."
+msgstr "Nun aldonu kolumnon: teston por taksi, aŭ informan kolumnon por notoj."
+
+msgid "Test"
+msgstr "Testo"
+
+msgid "A mark out of a maximum that counts towards the final grade"
+msgstr "Noto el maksimumo, kiu kalkuliĝas en la fina takso"
+
+msgid "Info"
+msgstr "Informo"
+
+msgid "Free text, such as notes"
+msgstr "Libera teksto, ekzemple notoj"
+
+msgid "Final grade"
+msgstr "Fina takso"
+
+msgid "Adds up the tests by their weights"
+msgstr "Sumigas la testojn laŭ iliaj pezoj"
+
+msgid "Average"
+msgstr "Meznombro"
+
+msgid "Mean of the marked tests"
+msgstr "Meznombro de la notitaj testoj"
+
+msgid "Rounded"
+msgstr "Rondigita"
+
+msgid "Another column rounded to whole marks or decimals"
+msgstr "Alia kolumno rondigita al tutaj notoj aŭ decimaloj"
+
+msgid "Start with a class"
+msgstr "Komencu per klaso"
+
+msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
+msgstr "Ĉiu klaso havas propran folion: lernantoj laŭ la maldekstra rando, testoj kaj notoj laŭ la supra rando."
+
+msgid "Class name, e.g. 2º ESO A"
+msgstr "Klasnomo, ekz. 2º ESO A"
+
+msgid "Create class"
+msgstr "Krei klason"
+
+msgid "Classes"
+msgstr "Klasoj"
+
+msgid "New class"
+msgstr "Nova klaso"
+
+msgid "+ Add column"
+msgstr "+ Aldoni kolumnon"
+
+msgid "+ Add pupil"
+msgstr "+ Aldoni lernanton"
+
+msgid "+{}% bonus"
+msgstr "+{} % bonusa"
+
+msgid "Add from another class…"
+msgstr "Aldoni el alia klaso…"
+
+msgid "Duplicate class"
+msgstr "Duobligi klason"
+
+msgid "Same columns and settings, no pupils"
+msgstr "Samaj kolumnoj kaj agordoj, sen lernantoj"
+
+msgid "Duplicate with pupils"
+msgstr "Duobligi kun lernantoj"
+
+msgid "Same columns and pupils, empty marks"
+msgstr "Samaj kolumnoj kaj lernantoj, malplenaj notoj"
+
+msgid "Duplicate with pupils and marks"
+msgstr "Duobligi kun lernantoj kaj notoj"
+
+msgid "An exact copy"
+msgstr "Ekzakta kopio"
+
+msgid "Appearance"
+msgstr "Aspekto"
+
+msgid "Average: the mean of the marked tests"
+msgstr "Meznombro: la meznombro de la notitaj testoj"
+
+msgid "Change PIN"
+msgstr "Ŝanĝi PIN"
+
+msgid "Class average {}"
+msgstr "Klasa meznombro {}"
+
+msgid "Saves as you type"
+msgstr "Konserviĝas dum vi tajpas"
+
+msgid "✓ Saved"
+msgstr "✓ Konservita"
+
+msgid "Not saved"
+msgstr "Ne konservita"
+
+msgid "Close"
+msgstr "Fermi"
+
+msgid "Counts on top of the 100%"
+msgstr "Kalkuliĝas krom la 100 %"
+
+msgid "Current PIN"
+msgstr "Nuna PIN"
+
+msgid "Dark"
+msgstr "Malhela"
+
+msgid "Dark mode"
+msgstr "Malhela reĝimo"
+
+msgid "Decimals: {}"
+msgstr "Decimaloj: {}"
+
+msgid "Delete"
+msgstr "Forigi"
+
+msgid "Final grade: adds up the tests by their weights"
+msgstr "Fina takso: sumigas la testojn laŭ iliaj pezoj"
+
+msgid "Info: free text, such as notes"
+msgstr "Informo: libera teksto, ekzemple notoj"
+
+msgid "Light"
+msgstr "Hela"
+
+msgid "Light mode"
+msgstr "Hela reĝimo"
+
+msgid "Lock ({})"
+msgstr "Ŝlosi ({})"
+
+msgid "More actions"
+msgstr "Pliaj agoj"
+
+msgid "Move right ›"
+msgstr "Al dekstre ›"
+
+msgid "New PIN"
+msgstr "Nova PIN"
+
+msgid "PIN"
+msgstr "PIN"
+
+msgid "Repeat PIN"
+msgstr "Ripetu la PIN"
+
+msgid "Rounded: another column rounded to whole marks or decimals"
+msgstr "Rondigita: alia kolumno rondigita al tutaj notoj aŭ decimaloj"
+
+msgid "Rounds"
+msgstr "Rondigas"
+
+msgid "Test: a mark out of a maximum that counts towards the final grade"
+msgstr "Testo: noto el maksimumo, kiu kalkuliĝas en la fina takso"
+
+msgid "Text"
+msgstr "Teksto"
+
+msgid "The normal tests add up to {}%."
+msgstr "La normalaj testoj sumiĝas al {} %."
+
+msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
+msgstr "La normalaj testoj sumiĝas al {} %. Bonusaj testoj aldonas {} % krome, ĝis la maksimuma takso."
+
+msgid "Title"
+msgstr "Titolo"
+
+msgid "Type"
+msgstr "Speco"
+
+msgid "avalio lite is locked"
+msgstr "avalio lite estas ŝlosita"
+
+msgid "‹ Move left"
+msgstr "‹ Al maldekstre"
+
+msgid "{n} passing"
+msgid_plural "{n} passing"
+msgstr[0] "{n} trapasinta"
+msgstr[1] "{n} trapasintaj"
+
+msgid "{n} failing"
+msgid_plural "{n} failing"
+msgstr[0] "{n} malsukcesinta"
+msgstr[1] "{n} malsukcesintaj"
+
+msgid "PIN and encryption"
+msgstr "PIN kaj ĉifrado"
+
+msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
+msgstr "La datumbaza dosiero estas ĉifrita per via PIN. La aplikaĵo ĝin demandas kiam ĝi malfermiĝas; ŝlosu ĝin iam ajn per la butono Ŝlosi aŭ per {}."
+
+msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
+msgstr "Ĉifru la datumbazan dosieron per PIN de 4 aŭ pli da signoj, ciferoj aŭ literoj. Iu, kiu havas kopion de la dosiero, povas provi diveni senlime: mallonga PIN nur haltigas rapidan rigardon, longa pasvorto kun literoj haltigas ĉiujn. Se vi ĝin forgesas, neniu povas restarigi la datumojn, do konservu ĝin en sekura loko."
+
+msgid "Encrypt with this PIN"
+msgstr "Ĉifri per ĉi tiu PIN"
+
+msgid "Remove PIN and encryption"
+msgstr "Forigi la PIN kaj la ĉifradon"
+
+msgid "Erase"
+msgstr "Viŝi"
+
+msgid "Unlock"
+msgstr "Malŝlosi"
+
+msgid "Forgot the PIN?"
+msgstr "Ĉu vi forgesis la PIN?"
+
+msgid "Letters"
+msgstr "Literoj"
+
+msgid "Numbers"
+msgstr "Ciferoj"
+
+msgid "Capital letters"
+msgstr "Majusklaj literoj"
+
+msgid "Space"
+msgstr "Spaco"
+
+msgid "Symbols"
+msgstr "Simboloj"
+
+msgid "More symbols"
+msgstr "Pliaj simboloj"
+
+msgid "Class name"
+msgstr "Klasnomo"
+
+msgid "Keyboard shortcuts"
+msgstr "Klavaraj mallongigoj"
+
+msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
+msgstr "La mallongigoj funkcias ĉie en ĉi tiu ekrano, eĉ dum vi tajpas en ĉelo. Premu Ŝanĝi kaj poste la novajn klavojn."
+
+msgid "Change"
+msgstr "Ŝanĝi"
+
+msgid "Cancel"
+msgstr "Nuligi"
+
+msgid "Reset"
+msgstr "Restarigi"
+
+msgid "Reset all"
+msgstr "Restarigi ĉion"
+
+msgid "Press the new keys…"
+msgstr "Premu la novajn klavojn…"
+
+msgid "Backup"
+msgstr "Savkopio"
+
+msgid "Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it."
+msgstr "Konservu ĉion (ĉiun klason, lernanton, kolumnon kaj noton) en unu .avalio-dosiero, por sekure teni ĝin aŭ porti ĝin al alia komputilo. Kun PIN, la dosiero estas ĉifrita per ĝi."
+
+msgid "Export everything…"
+msgstr "Eksporti ĉion…"
+
+msgid "Restore from a backup…"
+msgstr "Restarigi el savkopio…"
+
+msgid "This backup is encrypted. Type the PIN it was made with."
+msgstr "Ĉi tiu savkopio estas ĉifrita. Tajpu la PIN per kiu ĝi estis farita."
+
+msgid "Backup PIN"
+msgstr "PIN de la savkopio"
+
+msgid "Continue"
+msgstr "Daŭrigi"
+
+msgid "Add classes from a backup…"
+msgstr "Aldoni klasojn el savkopio…"
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "provisional"
+msgstr "provizora"
+
+msgid "no class"
+msgstr "sen klaso"
+
+msgid "Delete {}"
+msgstr "Forigi {}"
+
+msgid "Collapse the sidebar"
+msgstr "Faldi la flankan panelon"
+
+msgid "Expand the sidebar"
+msgstr "Etendi la flankan panelon"
+
+msgid "Previous column (Alt+←)"
+msgstr "Antaŭa kolumno (Alt+←)"
+
+msgid "Next column (Alt+→)"
+msgstr "Sekva kolumno (Alt+→)"
+
+msgid "Move left (Ctrl+←)"
+msgstr "Movi maldekstren (Ctrl+←)"
+
+msgid "Move right (Ctrl+→)"
+msgstr "Movi dekstren (Ctrl+→)"
+
+msgid "Enter your licence key"
+msgstr "Enigu vian licencan ŝlosilon"
+
+msgid "Licence key"
+msgstr "Licenca ŝlosilo"
+
+msgid "Checking the key…"
+msgstr "Kontrolas la ŝlosilon…"
+
+msgid "Activate"
+msgstr "Aktivigi"
+
+msgid "Check again"
+msgstr "Kontroli denove"
+
+msgid "Your marks stay safe on this computer while the app is locked."
+msgstr "Viaj notoj restas sekure en ĉi tiu komputilo dum la aplikaĵo estas ŝlosita."
+
+msgid "Back up my data"
+msgstr "Savkopii miajn datumojn"
+
+msgid "Licence"
+msgstr "Licenco"
+
+msgid "avalio lite checks its licence once a day when this computer is online."
+msgstr "avalio lite kontrolas sian licencon unufoje tage, kiam ĉi tiu komputilo estas en interreto."
+
+msgid "Licensed"
+msgstr "Licencita"
+
+msgid "Checking…"
+msgstr "Kontrolas…"
+
+msgid "Check now"
+msgstr "Kontroli nun"
+
+msgid "Hide"
+msgstr "Kaŝi"
+
+msgid "Updates"
+msgstr "Ĝisdatigoj"
+
+msgid "Check for updates automatically"
+msgstr "Serĉi ĝisdatigojn aŭtomate"
+
+msgid "Check for updates now"
+msgstr "Serĉi ĝisdatigojn nun"
+
+msgid "Column width"
+msgstr "Kolumnolarĝo"
+
+msgid "First name: the same in every class the pupil is in"
+msgstr "Antaŭnomo: la sama en ĉiuj klasoj, en kiuj la lernanto troviĝas"
+
+msgid "Surname: the same in every class the pupil is in"
+msgstr "Familinomo: la sama en ĉiuj klasoj, en kiuj la lernanto troviĝas"
+
+msgid "Update and restart"
+msgstr "Ĝisdatigi kaj rekomenci"
+
+msgid "Skip this version"
+msgstr "Preterpasi ĉi tiun version"
+
+msgid "Cancel the update"
+msgstr "Nuligi la ĝisdatigon"
+
+msgid "Stop skipping {}"
+msgstr "Ĉesi preterpasi version {}"
+
+msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite serĉas novajn versiojn en GitHub kaj GitLab unufoje tage kaj diras al vi, kiam unu eliras. Ĝi sendas nenion pri vi."
+
+msgid "About"
+msgstr "Pri"
+
+msgid "Marks, weights and final grades for teachers, kept on this computer."
+msgstr "Notoj, pezoj kaj finaj taksoj por instruistoj, konservitaj en ĉi tiu komputilo."
+
+msgid "By {}"
+msgstr "De {}"
+
+msgid "Made by Breren"
+msgstr "Farita de Breren"
+
+msgid "Open the Breren website"
+msgstr "Malfermi la retejon de Breren"
+
+msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite estas sub la PayBack License (PBL) 2.0: libera por homoj, ne por profito. Ĝi estas farita per malfermitkoda kodo sub siaj propraj licencoj."
+
+msgid "Read the licence"
+msgstr "Legi la licencon"
+
+msgid "Third-party licences"
+msgstr "Licencoj de triaj partoj"
+
+msgid "Source code"
+msgstr "Fontkodo"
+
+msgid "All versions"
+msgstr "Ĉiuj versioj"
+
+msgid "What's new"
+msgstr "Novaĵoj"
+
+msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
+msgstr "Ĉu vi trovis problemon aŭ havas demandon? Raportu ĝin, aŭ skribu al support.avalio.lite@breren.com."
+
+msgid "Report a problem"
+msgstr "Raporti problemon"
+
+msgid "Write to support"
+msgstr "Skribi al subteno"
+
+msgid "Show a pupil their grades…"
+msgstr "Montri al lernanto liajn notojn…"
+
+msgid "Choose a pupil"
+msgstr "Elektu lernanton"
+
+msgid "Back to the sheet"
+msgstr "Reen al la folio"
+
+msgid "This class has no pupils yet."
+msgstr "Ĉi tiu klaso ankoraŭ havas neniun lernanton."
+
+msgid "There are no grades in this class yet."
+msgstr "Ankoraŭ ne estas notoj en ĉi tiu klaso."
+
+msgid "no mark yet"
+msgstr "ankoraŭ sen noto"
+
+msgid "Grades marked with ! are provisional: they can still change."
+msgstr "Notoj markitaj per ! estas provizoraj: ili ankoraŭ povas ŝanĝiĝi."
+
+msgid "Back to the list"
+msgstr "Reen al la listo"
+
+msgid "Next pupil"
+msgstr "Sekva lernanto"
+
+msgid "Number {}"
+msgstr "Numero {}"
+
+msgid "Your PIN, to go back to the sheet"
+msgstr "Via PIN, por reveni al la folio"
+
+msgid "Your PIN, to show the grades of {}"
+msgstr "Via PIN, por montri la notojn de {}"
+
+msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
+msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Montri lernanton kaj reveni al la folio demandas vian PIN."
+
+msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
+msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Sen PIN, ĉiu ĉe la komputilo povas malfermi la aliajn; agordu PIN en Agordoj por malhelpi tion."
+
+msgid "Picture of {}"
+msgstr "Bildo de {}"
+
+msgid "Number {} in this class, by surname"
+msgstr "Numero {} en ĉi tiu klaso, laŭ familinomo"
+
+msgid "Choose a picture…"
+msgstr "Elekti bildon…"
+
+msgid "Change the picture…"
+msgstr "Ŝanĝi la bildon…"
+
+msgid "Remove the picture"
+msgstr "Forigi la bildon"
+
+msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
+msgstr "La bildo konserviĝas en via datumbazo, ĉifrita per via PIN se vi havas unu, kaj montriĝas en ĉiu klaso, en kiu la lernanto troviĝas."
+
+msgid "Home"
+msgstr "Hejmo"
+
+msgid "Your classes"
+msgstr "Viaj klasoj"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "Malfermu klason por vidi ĝian folion, aŭ kreu novan."
+
+msgid "No final grades yet"
+msgstr "Ankoraŭ neniuj finaj taksoj"
+
+msgid "Create a class: type its name in the card below."
+msgstr "Kreu klason: tajpu ĝian nomon en la kartaĵo malsupre."
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "En ĝia folio aldonu lernantojn kaj kolumnojn: testojn, finan takson, notojn."
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "Tajpu la notojn. Ĉio konserviĝas dum vi tajpas; revenu ĉi tien de Hejmo en la flanka panelo."
+
+msgid "OK, saved"
+msgstr "Bone, konservita"
+
+msgid "Showing pupils their grades"
+msgstr "Montri al lernantoj iliajn notojn"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "Peti nur por reveni al la folio estas pli rapida en la klaso, sed kiu ajn estas ĉe la komputilo povas tiam vidi la notojn de ĉiu lernanto."
+
+msgid "Ask for the PIN before each pupil"
+msgstr "Peti la PIN antaŭ ĉiu lernanto"
+
+msgid "Only to go back to the sheet"
+msgstr "Nur por reveni al la folio"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Reveni al la folio demandas vian PIN; montri lernanton ne (Agordoj › PIN kaj ĉifrado)."
+
+msgid "Language: {}"
+msgstr "Lingvo: {}"
+
+msgid "Class picture"
+msgstr "Foto de la klaso"

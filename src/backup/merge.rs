@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/03 11:39:46.853714
-//+ Revised: 	2026/11/25 11:43:02.216749
+//+ Revised: 	2026/11/29 01:41:21.173790
 // -----------------------------------------------------------------------------
 
 //! Adding a backup's classes to the open database, keeping all that is there.
@@ -28,7 +28,7 @@ pub struct AddSummary {
     pub renamed: Vec<(String, String)>,
 }
 
-/// Copies every class of `source` (columns, pupils with their pictures, and typed marks) into `target`, keeping all
+/// Copies every class of `source` (its picture, columns, pupils with their pictures, and typed marks) into `target`, keeping all
 /// that is there. A taken class name gets the lowest free " (n)". A backup pupil joins the one
 /// pupil already here with the same full name; with none or several, a new pupil is made. A pupil the
 /// backup shares between classes stays one pupil. All or nothing: one transaction.
@@ -36,7 +36,10 @@ pub fn add_classes(target: &Connection, source: &Connection) -> Result<AddSummar
     let transaction = target.unchecked_transaction()?;
     let mut adding = Adding { here: pupils::pupils_by_name(&transaction)?, ..Adding::default() };
     for class in classes::list_classes(source)? {
-        adding.add_class(&transaction, &class.name, &sheet::load_sheet(source, class.id)?)?;
+        let added = adding.add_class(&transaction, &class.name, &sheet::load_sheet(source, class.id)?)?;
+        if let Some(picture) = pictures::class_picture(source, class.id)? {
+            pictures::set_class_picture(&transaction, added, &picture)?;
+        }
     }
     copy_pictures(&transaction, source, &adding.pupils)?;
     transaction.commit()?;

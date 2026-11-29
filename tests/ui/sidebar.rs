@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 13:00:33.093362
-//+ Revised: 	2026/11/23 13:00:33.093362
+//+ Revised: 	2026/11/28 23:15:16.495347
 // -----------------------------------------------------------------------------
 
 //! The sidebar: collapsing and expanding it, and remembering that across starts.
@@ -95,8 +95,8 @@ fn tab_reaches_the_folded_rail_and_enter_or_space_presses_it() {
     let ui = seeded();
     click(&ui, "Collapse the sidebar");
     let theme = ui.session.window.global::<Theme>();
-    // the rail in order: expand, the class, New class, the theme, Settings
-    for _ in 0..4 {
+    // the rail in order: expand, Home, the class, New class, the theme, Settings
+    for _ in 0..5 {
         key(&ui, Key::Tab);
     }
     press_enter(&ui);

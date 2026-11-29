@@ -1,10 +1,10 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/10/28 09:31:18.136173
-//+ Revised: 	2026/11/23 13:00:37.699964
+//+ Revised: 	2026/11/28 21:29:10.644229
 // -----------------------------------------------------------------------------
 
-//! Translations. Every message and error is checked in both languages, and every copy of a text is
+//! Translations. Every message and error is checked in every language, and every copy of a text is
 //! compared with its golden file in `tests/golden/`. The fixtures and the tests of each topic live
 //! in `tests/i18n/`.
 
@@ -23,7 +23,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use avalio_lite::error::AppError;
-use avalio_lite::i18n::{Language, Message, error_message, text};
+use avalio_lite::i18n::{LANGUAGES, Language, Message, error_message, text};
 
 /// The details a message keeps in every language: names, paths and the value it was given.
 const MESSAGE_DETAILS: [&str; 6] = ["1A", "Ana", "Exam", "D:\\x", "D:\\y", "boom"];
@@ -35,30 +35,55 @@ fn manifest_path(relative: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative)
 }
 
-/// Every message is translated in both languages and keeps the details it was given.
+/// Every language but English, the source the others are translated from.
+fn translations() -> impl Iterator<Item = Language> {
+    LANGUAGES.into_iter().filter(|language| *language != Language::English)
+}
+
+/// Every message is translated in every language and keeps the details it was given.
 fn assert_messages_translated(messages: &[Message<'static>]) {
     for message in messages {
-        let (english, galician) = (text(Language::English, message), text(Language::Galician, message));
-        assert_ne!(english, galician, "untranslated: {message:?}");
-        for detail in MESSAGE_DETAILS {
-            assert_eq!(english.contains(detail), galician.contains(detail), "{detail} lost in {galician}");
+        let english = text(Language::English, message);
+        for language in translations() {
+            let translated = text(language, message);
+            // one word may be the same in both ("Permanent" in Catalan); a sentence never is
+            assert!(english != translated || !english.contains(' '), "untranslated in {language:?}: {message:?}");
+            for detail in MESSAGE_DETAILS {
+                assert_eq!(english.contains(detail), translated.contains(detail), "{detail} lost in {translated}");
+            }
         }
     }
 }
 
-/// Every error is translated in both languages and keeps the details it was given. Galician quotes
-/// with « » where English uses " ".
+/// Every error is translated in every language and keeps the details it was given. A quoted detail
+/// may change its quotes ("x" is «x» in Galician, „x“ in German), never what is inside them.
 fn assert_errors_translated(errors: &[AppError]) {
     for error in errors {
-        let (english, galician) = (error_message(Language::English, error), error_message(Language::Galician, error));
-        assert_ne!(english, galician, "untranslated: {error:?}");
-        for detail in ERROR_DETAILS {
-            let galician_form =
-                detail.strip_prefix('"').and_then(|rest| rest.strip_suffix('"')).map(|inner| format!("«{inner}»"));
-            let in_galician = galician.contains(detail) || galician_form.is_some_and(|form| galician.contains(&form));
-            assert_eq!(english.contains(detail), in_galician, "{detail} lost in {galician}");
+        let english = error_message(Language::English, error);
+        for language in translations() {
+            let translated = error_message(language, error);
+            assert_ne!(english, translated, "untranslated in {language:?}: {error:?}");
+            for detail in ERROR_DETAILS {
+                assert_eq!(english.contains(detail), keeps(&translated, detail), "{detail} lost in {translated}");
+            }
         }
     }
+}
+
+/// The quotes languages put around a name: " " « » „ “ ” ‘ ’ 「 」.
+const QUOTES: [char; 10] = ['"', '«', '»', '„', '“', '”', '‘', '’', '「', '」'];
+
+/// Whether `translated` has `detail`; a quoted detail (`"x"`) may be in any language's quotes, with
+/// French spaces inside them (« x »).
+fn keeps(translated: &str, detail: &str) -> bool {
+    let Some(inner) = detail.strip_prefix('"').and_then(|rest| rest.strip_suffix('"')) else {
+        return translated.contains(detail);
+    };
+    translated.match_indices(inner).any(|(at, _)| {
+        let before = translated[..at].trim_end().chars().next_back();
+        let after = translated[at + inner.len()..].trim_start().chars().next();
+        before.is_some_and(|quote| QUOTES.contains(&quote)) && after.is_some_and(|quote| QUOTES.contains(&quote))
+    })
 }
 
 /// One of each message, from every topic.
@@ -105,7 +130,8 @@ fn rendered_texts(language: Language) -> String {
 #[test]
 fn every_message_and_error_matches_its_golden_copy() {
     let update = std::env::var_os("AVALIO_UPDATE_GOLDEN").is_some();
-    for (language, file) in [(Language::English, "messages-en.txt"), (Language::Galician, "messages-gl.txt")] {
+    for language in LANGUAGES {
+        let file = format!("messages-{}.txt", language.code());
         let path = manifest_path(&format!("tests/golden/{file}"));
         let actual = rendered_texts(language);
         if update {

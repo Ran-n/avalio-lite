@@ -2,7 +2,7 @@
 
 import { Theme } from "../theme.slint";
 
-export enum IconKind { moon, sun, lock, more, gear, chevron-left, chevron-right }
+export enum IconKind { moon, sun, lock, more, gear, chevron-left, chevron-right, chevron-down, home }
 
 // Line icons drawn as shapes (24 x 24 grid), so they never depend on what the font contains.
 export component Icon inherits Path {
@@ -22,6 +22,8 @@ export component Icon inherits Path {
         : root.kind == IconKind.more ? "M 5 10.5 A 1.5 1.5 0 1 1 4.99 10.5 Z M 12 10.5 A 1.5 1.5 0 1 1 11.99 10.5 Z M 19 10.5 A 1.5 1.5 0 1 1 18.99 10.5 Z"
         : root.kind == IconKind.chevron-left ? "M 15 5 L 8 12 L 15 19"
         : root.kind == IconKind.chevron-right ? "M 9 5 L 16 12 L 9 19"
+        : root.kind == IconKind.chevron-down ? "M 6 9 L 12 15 L 18 9"
+        : root.kind == IconKind.home ? "M 3.5 11 L 12 4 L 20.5 11 M 6 9 L 6 20 L 18 20 L 18 9 M 10 20 L 10 14 L 14 14 L 14 20"
         : "M 12 9 A 3 3 0 1 1 11.99 9 Z M 12 2.5 L 13.5 5 L 16.4 4.4 L 17 7.3 L 19.6 8.8 L 18.5 11.5 L 19.6 14.2 L 17 15.7 L 16.4 18.6 L 13.5 18 L 12 20.5 L 10.5 18 L 7.6 18.6 L 7 15.7 L 4.4 14.2 L 5.5 11.5 L 4.4 8.8 L 7 7.3 L 7.6 4.4 L 10.5 5 Z";
 }
 

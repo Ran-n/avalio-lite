@@ -1,7 +1,7 @@
 // -----------------------------------------------------------------------------
 //+ Authors: 	Ran# <ran.hash@proton.me>
 //+ Created: 	2026/11/23 00:26:07.075111
-//+ Revised: 	2026/11/25 11:43:07.542487
+//+ Revised: 	2026/11/29 01:41:23.203874
 // -----------------------------------------------------------------------------
 
 //! The sheet topic of `Message`. Its texts are in `english/sheet.rs` and `galician/sheet.rs`.
@@ -30,8 +30,11 @@ pub enum SheetMessage<'a> {
     },
     /// the answer to Ctrl+S: there is nothing to save, since every change is saved as it is typed
     EverythingSaved,
+    /// the same answer (Ctrl+S, or a cell's ✓) while the last change failed to save
+    LastChangeNotSaved,
+    /// a pupil's or a class's picture, by their name
     ConfirmRemovePicture {
-        pupil: &'a str,
+        name: &'a str,
     },
     /// the filter's name in the dialog a pupil's picture is chosen in
     PictureFileType,

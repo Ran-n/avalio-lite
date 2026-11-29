@@ -1,0 +1,664 @@
+# Russian translation of the avalio-lite interface.
+# Every @tr() string in ui/*.slint must have an entry here (checked by tests/i18n/).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Weight"
+msgstr "Вес"
+
+msgid "Out of"
+msgstr "из"
+
+msgid "Decimals"
+msgstr "Знаков после запятой"
+
+msgid "Browse…"
+msgstr "Обзор…"
+
+msgid "Browse… ({})"
+msgstr "Обзор… ({})"
+
+msgid "not a valid mark"
+msgstr "это не допустимая оценка"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Database"
+msgstr "База данных"
+
+msgid "Every class, pupil and mark is in this file."
+msgstr "Все классы, ученики и оценки хранятся в этом файле."
+
+msgid "Move…"
+msgstr "Переместить…"
+
+msgid "Open another database…"
+msgstr "Открыть другую базу данных…"
+
+msgid "Logs"
+msgstr "Журналы"
+
+msgid "A record of what the app did, useful when something goes wrong."
+msgstr "Запись действий программы; полезна, если что-то пошло не так."
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "The language of the app. Names and marks you type stay as they are."
+msgstr "Язык программы. Введённые вами имена и оценки не меняются."
+
+msgid "Where should your marks be kept?"
+msgstr "Где хранить оценки?"
+
+msgid "Find your data"
+msgstr "Найдите свои данные"
+
+msgid "Everything goes in one database file in the folder you choose. You can move it later in Settings."
+msgstr "Всё хранится в одном файле базы данных в выбранной папке. Переместить его можно позже в настройках."
+
+msgid "The database isn't at {} any more. Open it from where it is now, or start a new one."
+msgstr "База данных больше не находится в {}. Откройте её там, где она сейчас, или создайте новую."
+
+msgid "The settings file couldn't be read ({}). Choose your folders again."
+msgstr "Не удалось прочитать файл настроек ({}). Выберите папки заново."
+
+msgid "The database couldn't be opened ({}). Open another one, or start a new one."
+msgstr "Не удалось открыть базу данных ({}). Откройте другую или создайте новую."
+
+msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
+msgstr "Заблокированная база данных остаётся в {} без изменений; открыть её можно в любой момент, введя PIN-код. Без PIN-кода её никто не прочитает. Чтобы начать заново, создайте новую базу данных в другой папке."
+
+msgid "Back to the lock screen"
+msgstr "Вернуться к экрану блокировки"
+
+msgid "Database folder"
+msgstr "Папка базы данных"
+
+msgid "Log folder"
+msgstr "Папка журналов"
+
+msgid "Open an existing database…"
+msgstr "Открыть существующую базу данных…"
+
+msgid "Create database"
+msgstr "Создать базу данных"
+
+msgid "Remove from this class"
+msgstr "Удалить из этого класса"
+
+msgid "{n} pupil"
+msgid_plural "{n} pupils"
+msgstr[0] "{n} ученик"
+msgstr[1] "{n} ученика"
+msgstr[2] "{n} учеников"
+
+msgid "Test weights add up to {}%, not 100%"
+msgstr "Веса контрольных в сумме дают {} %, а не 100 %"
+
+msgid "Bonus test"
+msgstr "Бонусная контрольная"
+
+msgid "Hide weights & scales"
+msgstr "Скрыть веса и шкалы"
+
+msgid "Show weights & scales"
+msgstr "Показать веса и шкалы"
+
+msgid "Export to Excel…"
+msgstr "Экспорт в Excel…"
+
+msgid "Import from Excel…"
+msgstr "Импорт из Excel…"
+
+msgid "Delete class"
+msgstr "Удалить класс"
+
+msgid "First name"
+msgstr "Имя"
+
+msgid "Surname"
+msgstr "Фамилия"
+
+msgid "First name…"
+msgstr "Имя…"
+
+msgid "Surname…"
+msgstr "Фамилия…"
+
+msgid "Next, add a column: a test to mark, or an info column for notes."
+msgstr "Теперь добавьте столбец: контрольную работу для оценки или информационный столбец для заметок."
+
+msgid "Test"
+msgstr "Контрольная"
+
+msgid "A mark out of a maximum that counts towards the final grade"
+msgstr "Оценка из максимального балла, которая входит в итоговую оценку"
+
+msgid "Info"
+msgstr "Информация"
+
+msgid "Free text, such as notes"
+msgstr "Свободный текст, например заметки"
+
+msgid "Final grade"
+msgstr "Итоговая оценка"
+
+msgid "Adds up the tests by their weights"
+msgstr "Суммирует контрольные с учётом их веса"
+
+msgid "Average"
+msgstr "Среднее"
+
+msgid "Mean of the marked tests"
+msgstr "Среднее арифметическое оценённых контрольных"
+
+msgid "Rounded"
+msgstr "Округление"
+
+msgid "Another column rounded to whole marks or decimals"
+msgstr "Ещё один столбец, округлённый до целых оценок или до знаков после запятой"
+
+msgid "Start with a class"
+msgstr "Начните с класса"
+
+msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
+msgstr "У каждого класса свой лист: ученики в строках слева, контрольные и заметки в столбцах сверху."
+
+msgid "Class name, e.g. 2º ESO A"
+msgstr "Название класса, например 7 «А»"
+
+msgid "Create class"
+msgstr "Создать класс"
+
+msgid "Classes"
+msgstr "Классы"
+
+msgid "New class"
+msgstr "Новый класс"
+
+msgid "+ Add column"
+msgstr "+ Добавить столбец"
+
+msgid "+ Add pupil"
+msgstr "+ Добавить ученика"
+
+msgid "+{}% bonus"
+msgstr "+{} % бонуса"
+
+msgid "Add from another class…"
+msgstr "Добавить из другого класса…"
+
+msgid "Duplicate class"
+msgstr "Копировать класс"
+
+msgid "Same columns and settings, no pupils"
+msgstr "Те же столбцы и настройки, без учеников"
+
+msgid "Duplicate with pupils"
+msgstr "Копировать с учениками"
+
+msgid "Same columns and pupils, empty marks"
+msgstr "Те же столбцы и ученики, оценки пустые"
+
+msgid "Duplicate with pupils and marks"
+msgstr "Копировать с учениками и оценками"
+
+msgid "An exact copy"
+msgstr "Точная копия"
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid "Average: the mean of the marked tests"
+msgstr "Среднее: среднее арифметическое оценённых контрольных"
+
+msgid "Change PIN"
+msgstr "Изменить PIN-код"
+
+msgid "Class average {}"
+msgstr "Средний балл класса: {}"
+
+msgid "Saves as you type"
+msgstr "Сохраняется при вводе"
+
+msgid "✓ Saved"
+msgstr "✓ Сохранено"
+
+msgid "Not saved"
+msgstr "Не сохранено"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Counts on top of the 100%"
+msgstr "Учитывается сверх 100 %"
+
+msgid "Current PIN"
+msgstr "Текущий PIN-код"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Dark mode"
+msgstr "Тёмная тема"
+
+msgid "Decimals: {}"
+msgstr "Знаков после запятой: {}"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Final grade: adds up the tests by their weights"
+msgstr "Итоговая оценка: суммирует контрольные с учётом их веса"
+
+msgid "Info: free text, such as notes"
+msgstr "Информация: свободный текст, например заметки"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Light mode"
+msgstr "Светлая тема"
+
+msgid "Lock ({})"
+msgstr "Заблокировать ({})"
+
+msgid "More actions"
+msgstr "Другие действия"
+
+msgid "Move right ›"
+msgstr "Вправо ›"
+
+msgid "New PIN"
+msgstr "Новый PIN-код"
+
+msgid "PIN"
+msgstr "PIN-код"
+
+msgid "Repeat PIN"
+msgstr "Повторите PIN-код"
+
+msgid "Rounded: another column rounded to whole marks or decimals"
+msgstr "Округление: ещё один столбец, округлённый до целых оценок или знаков после запятой"
+
+msgid "Rounds"
+msgstr "Округление"
+
+msgid "Test: a mark out of a maximum that counts towards the final grade"
+msgstr "Контрольная: оценка из максимального балла, которая входит в итоговую оценку"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "The normal tests add up to {}%."
+msgstr "Обычные контрольные в сумме дают {} %."
+
+msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
+msgstr "Обычные контрольные в сумме дают {} %. Бонусные контрольные добавляют сверху ещё {} %, но не выше максимальной оценки."
+
+msgid "Title"
+msgstr "Название"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "avalio lite is locked"
+msgstr "avalio lite заблокирован"
+
+msgid "‹ Move left"
+msgstr "‹ Влево"
+
+msgid "{n} passing"
+msgid_plural "{n} passing"
+msgstr[0] "{n} успевающий"
+msgstr[1] "{n} успевающих"
+msgstr[2] "{n} успевающих"
+
+msgid "{n} failing"
+msgid_plural "{n} failing"
+msgstr[0] "{n} неуспевающий"
+msgstr[1] "{n} неуспевающих"
+msgstr[2] "{n} неуспевающих"
+
+msgid "PIN and encryption"
+msgstr "PIN-код и шифрование"
+
+msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
+msgstr "Файл базы данных зашифрован вашим PIN-кодом. Программа запрашивает его при открытии; заблокировать её можно в любой момент кнопкой «Заблокировать» или сочетанием {}."
+
+msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
+msgstr "Зашифруйте файл базы данных PIN-кодом из 4 и более символов: цифр или букв. Тот, у кого есть копия файла, может подбирать код без ограничений: короткий PIN-код защищает только от беглого взгляда, а длинный пароль из букв защищает от всех. Если вы его забудете, восстановить данные никто не сможет, поэтому храните его в надёжном месте."
+
+msgid "Encrypt with this PIN"
+msgstr "Зашифровать этим PIN-кодом"
+
+msgid "Remove PIN and encryption"
+msgstr "Удалить PIN-код и шифрование"
+
+msgid "Erase"
+msgstr "Очистить"
+
+msgid "Unlock"
+msgstr "Разблокировать"
+
+msgid "Forgot the PIN?"
+msgstr "Забыли PIN-код?"
+
+msgid "Letters"
+msgstr "Буквы"
+
+msgid "Numbers"
+msgstr "Цифры"
+
+msgid "Capital letters"
+msgstr "Заглавные буквы"
+
+msgid "Space"
+msgstr "Пробел"
+
+msgid "Symbols"
+msgstr "Символы"
+
+msgid "More symbols"
+msgstr "Другие символы"
+
+msgid "Class name"
+msgstr "Название класса"
+
+msgid "Keyboard shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
+msgstr "Сочетания клавиш работают на любом участке этого экрана, даже когда вы вводите текст в ячейку. Нажмите «Изменить», а затем новые клавиши."
+
+msgid "Change"
+msgstr "Изменить"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Reset all"
+msgstr "Сбросить всё"
+
+msgid "Press the new keys…"
+msgstr "Нажмите новые клавиши…"
+
+msgid "Backup"
+msgstr "Резервная копия"
+
+msgid "Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it."
+msgstr "Сохраняет всё (каждый класс, ученика, столбец и оценку) в один файл .avalio, чтобы хранить его в безопасности или перенести на другой компьютер. С PIN-кодом файл шифруется им."
+
+msgid "Export everything…"
+msgstr "Экспортировать всё…"
+
+msgid "Restore from a backup…"
+msgstr "Восстановить из резервной копии…"
+
+msgid "This backup is encrypted. Type the PIN it was made with."
+msgstr "Эта копия зашифрована. Введите PIN-код, с которым она была создана."
+
+msgid "Backup PIN"
+msgstr "PIN-код копии"
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Add classes from a backup…"
+msgstr "Добавить классы из резервной копии…"
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "provisional"
+msgstr "предварительная"
+
+msgid "no class"
+msgstr "без класса"
+
+msgid "Delete {}"
+msgstr "Удалить: {}"
+
+msgid "Collapse the sidebar"
+msgstr "Свернуть боковую панель"
+
+msgid "Expand the sidebar"
+msgstr "Развернуть боковую панель"
+
+msgid "Previous column (Alt+←)"
+msgstr "Предыдущий столбец (Alt+←)"
+
+msgid "Next column (Alt+→)"
+msgstr "Следующий столбец (Alt+→)"
+
+msgid "Move left (Ctrl+←)"
+msgstr "Переместить влево (Ctrl+←)"
+
+msgid "Move right (Ctrl+→)"
+msgstr "Переместить вправо (Ctrl+→)"
+
+msgid "Enter your licence key"
+msgstr "Введите ключ лицензии"
+
+msgid "Licence key"
+msgstr "Ключ лицензии"
+
+msgid "Checking the key…"
+msgstr "Проверка ключа…"
+
+msgid "Activate"
+msgstr "Активировать"
+
+msgid "Check again"
+msgstr "Проверить снова"
+
+msgid "Your marks stay safe on this computer while the app is locked."
+msgstr "Пока программа заблокирована, ваши оценки в сохранности на этом компьютере."
+
+msgid "Back up my data"
+msgstr "Сделать копию моих данных"
+
+msgid "Licence"
+msgstr "Лицензия"
+
+msgid "avalio lite checks its licence once a day when this computer is online."
+msgstr "avalio lite проверяет лицензию раз в сутки, когда компьютер подключён к интернету."
+
+msgid "Licensed"
+msgstr "Лицензия действует"
+
+msgid "Checking…"
+msgstr "Проверка…"
+
+msgid "Check now"
+msgstr "Проверить сейчас"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+msgid "Updates"
+msgstr "Обновления"
+
+msgid "Check for updates automatically"
+msgstr "Автоматически проверять обновления"
+
+msgid "Check for updates now"
+msgstr "Проверить обновления сейчас"
+
+msgid "Column width"
+msgstr "Ширина столбца"
+
+msgid "First name: the same in every class the pupil is in"
+msgstr "Имя: одинаковое во всех классах, в которых учится ученик"
+
+msgid "Surname: the same in every class the pupil is in"
+msgstr "Фамилия: одинаковая во всех классах, в которых учится ученик"
+
+msgid "Update and restart"
+msgstr "Обновить и перезапустить"
+
+msgid "Skip this version"
+msgstr "Пропустить эту версию"
+
+msgid "Cancel the update"
+msgstr "Отменить обновление"
+
+msgid "Stop skipping {}"
+msgstr "Больше не пропускать версию {}"
+
+msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite раз в сутки ищет новые версии на GitHub и GitLab и сообщает, когда они выходят. О вас оно ничего не отправляет."
+
+msgid "About"
+msgstr "О программе"
+
+msgid "Marks, weights and final grades for teachers, kept on this computer."
+msgstr "Оценки, веса и итоговые оценки для учителей, хранятся на этом компьютере."
+
+msgid "By {}"
+msgstr "Автор: {}"
+
+msgid "Made by Breren"
+msgstr "Разработано Breren"
+
+msgid "Open the Breren website"
+msgstr "Открыть сайт Breren"
+
+msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite распространяется по лицензии PayBack License (PBL) 2.0: бесплатно для людей, но не для извлечения прибыли. Программа создана на основе открытого кода по собственным лицензиям."
+
+msgid "Read the licence"
+msgstr "Читать лицензию"
+
+msgid "Third-party licences"
+msgstr "Лицензии сторонних компонентов"
+
+msgid "Source code"
+msgstr "Исходный код"
+
+msgid "All versions"
+msgstr "Все версии"
+
+msgid "What's new"
+msgstr "Что нового"
+
+msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
+msgstr "Нашли проблему или есть вопрос? Сообщите о ней или напишите на support.avalio.lite@breren.com."
+
+msgid "Report a problem"
+msgstr "Сообщить о проблеме"
+
+msgid "Write to support"
+msgstr "Написать в поддержку"
+
+msgid "Show a pupil their grades…"
+msgstr "Показать ученику его оценки…"
+
+msgid "Choose a pupil"
+msgstr "Выберите ученика"
+
+msgid "Back to the sheet"
+msgstr "Назад к таблице"
+
+msgid "This class has no pupils yet."
+msgstr "В этом классе пока нет учеников."
+
+msgid "There are no grades in this class yet."
+msgstr "В этом классе пока нет оценок."
+
+msgid "no mark yet"
+msgstr "оценки пока нет"
+
+msgid "Grades marked with ! are provisional: they can still change."
+msgstr "Оценки с отметкой ! предварительные: они ещё могут измениться."
+
+msgid "Back to the list"
+msgstr "Назад к списку"
+
+msgid "Next pupil"
+msgstr "Следующий ученик"
+
+msgid "Number {}"
+msgstr "Номер {}"
+
+msgid "Your PIN, to go back to the sheet"
+msgstr "Ваш PIN-код, чтобы вернуться к таблице"
+
+msgid "Your PIN, to show the grades of {}"
+msgstr "Ваш PIN-код, чтобы показать оценки: {}"
+
+msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
+msgstr "Каждый ученик видит только свои оценки. При показе ученика и возврате к таблице запрашивается ваш PIN-код."
+
+msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
+msgstr "Каждый ученик видит только свои оценки. Без PIN-кода любой за компьютером может открыть чужие; задайте PIN-код в настройках, чтобы этого не допустить."
+
+msgid "Picture of {}"
+msgstr "Фото: {}"
+
+msgid "Number {} in this class, by surname"
+msgstr "Номер {} в этом классе, по фамилии"
+
+msgid "Choose a picture…"
+msgstr "Выбрать фото…"
+
+msgid "Change the picture…"
+msgstr "Изменить фото…"
+
+msgid "Remove the picture"
+msgstr "Удалить фото"
+
+msgid "The picture is kept in your database, encrypted with your PIN if you have one, and shows in every class the pupil is in."
+msgstr "Фото хранится в вашей базе данных, шифруется вашим PIN-кодом, если он задан, и показывается во всех классах, в которых учится ученик."
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Your classes"
+msgstr "Ваши классы"
+
+msgid "Open a class to see its sheet, or create a new one."
+msgstr "Откройте класс, чтобы увидеть его таблицу, или создайте новый."
+
+msgid "No final grades yet"
+msgstr "Итоговых оценок пока нет"
+
+msgid "Create a class: type its name in the card below."
+msgstr "Создайте класс: введите его название в карточке ниже."
+
+msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
+msgstr "В его таблице добавьте учеников и столбцы: контрольные, итоговую оценку, заметки."
+
+msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
+msgstr "Вводите оценки. Всё сохраняется при вводе; вернуться сюда можно через «Главная» на боковой панели."
+
+msgid "OK, saved"
+msgstr "ОК, сохранено"
+
+msgid "Showing pupils their grades"
+msgstr "Показ оценок ученикам"
+
+msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
+msgstr "Запрос PIN-кода только для возврата к таблице быстрее на уроке, но тот, кто сидит за компьютером, сможет тогда посмотреть оценки любого ученика."
+
+msgid "Ask for the PIN before each pupil"
+msgstr "Запрашивать PIN-код перед каждым учеником"
+
+msgid "Only to go back to the sheet"
+msgstr "Только для возврата к таблице"
+
+msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
+msgstr "Каждый ученик видит только свои оценки. При возврате к таблице запрашивается ваш PIN-код; при показе ученика — нет (Настройки › PIN-код и шифрование)."
+
+msgid "Language: {}"
+msgstr "Язык: {}"
+
+msgid "Class picture"
+msgstr "Фото класса"
