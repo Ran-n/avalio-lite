@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 03:55:27.464308
-//+ Revised: 	2026/11/23 23:19:31.504179
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 03:55:27.464308
++ Revised: 	2026/11/23 23:19:31.504179
+*/
 
 //! Update and restart: the download on its own thread, the verified file put in place of the
 //! program, the window closed as every quit closes it, and the new version started. A failure at

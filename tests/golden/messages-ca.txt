@@ -18,6 +18,7 @@
 "Descarregant avalio lite 0.12.0…"
 "El teu últim canvi no s'ha desat. Torna-l'hi a escriure; si torna a fallar, el missatge diu per què."
 "Eliminar Ana? No és a cap classe; no es pot desfer."
+"Eliminar el grup «Projects»?\n\nLes seves parts es queden, amb les notes, com a proves que pesen un 0 %."
 "Eliminar la columna «Exam» i tot el que s'hi ha escrit?"
 "Eliminar la foto de Ana?"
 "Els pesos de les proves sumen boom %, no el 100 %: les notes finals són provisionals."

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 09:42:12.732824
-//+ Revised: 	2026/11/24 17:54:04.546844
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 09:42:12.732824
++ Revised: 	2026/11/24 17:54:04.546844
+*/
 
 //! `.avalio` backup files: a complete copy of the database, in the same SQLite format and with its
 //! schema version, so the tested export, verification and migrations do the work. The extension

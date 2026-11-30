@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:54.747058
-//+ Revised: 	2026/11/23 16:34:35.345916
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:54.747058
++ Revised: 	2026/11/23 16:34:35.345916
+*/
 
 //! Grade calculation: numbers, weights, bonuses, rounding, tones and a class's summary.
 

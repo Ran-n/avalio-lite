@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 21:29:16.206680
-//+ Revised: 	2026/11/22 21:06:18.343858
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 21:29:16.206680
++ Revised: 	2026/11/22 21:06:18.343858
+*/
 
 //! Settings › About: who makes the app, its licence, and where to read more. The card's words are in
 //! `ui/settings/about-card.slint`; the addresses its links open are here, in one place.

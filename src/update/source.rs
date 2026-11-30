@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.826099
-//+ Revised: 	2026/11/24 17:54:06.419485
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.826099
++ Revised: 	2026/11/24 17:54:06.419485
+*/
 
 //! Where releases are read from: GitHub and GitLab, both asked on every check (`check`), and one
 //! HTTP client for everything the updater fetches. Sources are a strategy, so tests use fakes.

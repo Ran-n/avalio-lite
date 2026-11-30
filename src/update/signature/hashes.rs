@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/22 21:06:22.997040
-//+ Revised: 	2026/11/22 21:06:22.997040
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/22 21:06:22.997040
++ Revised: 	2026/11/22 21:06:22.997040
+*/
 
 //! The two hashes a release file is checked with, made in one pass: BLAKE3 (the `.b3` line and the
 //! signed statement) and BLAKE2b-512 (what minisign's prehashed mode signs).

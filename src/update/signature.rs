@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.751522
-//+ Revised: 	2026/11/22 21:06:11.268819
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.751522
++ Revised: 	2026/11/22 21:06:11.268819
+*/
 
 //! Release signatures. Every asset is published with `<asset>.b3` (its BLAKE3 hash, one `b3sum`
 //! line) and `<asset>.minisig` (a signature in minisign's format, `minisign`). The updater checks

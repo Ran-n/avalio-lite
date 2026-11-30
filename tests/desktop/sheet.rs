@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.462388
-//+ Revised: 	2026/11/26 05:25:10.912424
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.462388
++ Revised: 	2026/11/26 05:25:10.912424
+*/
 
 //! The class sheet: how it looks in light and dark, and in Galician, and a mark typed into it.
 

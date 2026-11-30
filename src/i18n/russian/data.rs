@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:34.831957
-//+ Revised: 	2026/11/28 21:28:34.831957
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:34.831957
++ Revised: 	2026/11/28 21:28:34.831957
+*/
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Russian.
 

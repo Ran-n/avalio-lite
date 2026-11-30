@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/26 05:25:10.768901
-//+ Revised: 	2026/11/26 05:30:38.191383
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/26 05:25:10.768901
++ Revised: 	2026/11/26 05:30:38.191383
+*/
 
 //! The README's screenshots follow the reader's light or dark mode, on every forge. GitLab and Codeberg
 //! strip `<picture>`, so each screenshot is one SVG (`assets/screenshots/`) holding the desktop tests'

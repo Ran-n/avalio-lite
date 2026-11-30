@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.606999
-//+ Revised: 	2026/11/24 17:54:06.167129
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.606999
++ Revised: 	2026/11/24 17:54:06.167129
+*/
 
 //! Putting a verified download in place of the running program, starting the new one, and
 //! cleaning up what earlier updates left. Installed and portable copies are the same binary and

@@ -7,6 +7,7 @@
 "Databāsa mōzi ō D:\\x"
 "Databāsa mōzi ō D:\\x, pe ōdi kopia ir C:\\old nē pōte dōvi. Dōvi ēs ipse, ke nēmen anōn programi ēsse lōnas."
 "Dāvi ōmi ir aplikāsa ke kopia Exam (4 hanōri, 1 zȳrā)?\n\nOmi hanōri, zȳrāi ja notai ke ir nūn ir aplikāsa, ōmi dāvi. Nē pōte ōdi. Savi kopia ēdra, ke ēs ñōvi kōria ōmi."
+"Dōvi grūpa «Projects»?\n\nPāri ēza tegot, kesīr notai, hen tēsta pēsa 0 %."
 "Dōvi hanōr «1A» ja ōmi ēs kolūmnai ja notai?\n\nZȳrāi ēs ir ōdi hanōri nē dāvi."
 "Dōvi imāj dō Ana?"
 "Dōvi kolūmna «Exam» ja ōmi ke tajpat ir ēs?"

@@ -87,6 +87,7 @@
 "avalio lite se ha actualizado, pero no se pudo volver a abrir solo. Ábrelo de nuevo desde el menú Inicio o desde su carpeta."
 "columna D (sin título)"
 "¿Eliminar a Ana? No está en ninguna clase; no se puede deshacer."
+"¿Eliminar el grupo «Projects»?\n\nSus partes se quedan, con sus notas, como pruebas que pesan un 0 %."
 "¿Eliminar la clase «1A» con todas sus columnas y notas?\n\nSus alumnos siguen en las otras clases."
 "¿Eliminar la columna «Exam» y todo lo que se escribió en ella?"
 "¿Eliminar la foto de Ana?"

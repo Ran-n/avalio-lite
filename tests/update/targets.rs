@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:34.258250
-//+ Revised: 	2026/11/26 13:24:01.423390
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:34.258250
++ Revised: 	2026/11/26 13:24:01.423390
+*/
 
 //! Asset and file names per version and target, and which builds can update themselves.
 

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 17:41:59.052384
-//+ Revised: 	2026/11/24 17:54:06.017003
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 17:41:59.052384
++ Revised: 	2026/11/24 17:54:06.017003
+*/
 
 //! The check: every source asked at once, the newest version any of them reports considered, and
 //! the decision what to offer. Also when the next automatic check is due. No window, no clock of

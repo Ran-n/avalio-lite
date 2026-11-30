@@ -1,7 +1,8 @@
 // Data and actions of the classes and their sheets, shared by every screen that needs them.
 
 // the pupil's names are columns too, which move and resize like the others
-export enum ColumnType { first-name, surname, info, test, weighted, average, round }
+// a group's mark is the mean of its parts', and it counts like a test; a part counts only through its group
+export enum ColumnType { first-name, surname, info, test, group, part, weighted, average, round }
 // what a duplicated class brings along (gradebook::model::DuplicateContents)
 export enum DuplicateContents { columns, columns-and-pupils, everything }
 
@@ -32,6 +33,11 @@ export struct ColumnItem {
     source-index: int,
     decimals: string,
     bonus: bool,
+    // a group: its parts are folded out of the sheet, and how many it has
+    parts-hidden: bool,
+    part-count: int,
+    // a part: its group's title
+    group-title: string,
     // the width the user dragged the column to, in logical pixels; 0 for its kind's default
     width: int,
 }
@@ -162,6 +168,10 @@ export global Gradebook {
     callback set-max-score(int, string);
     callback set-round-source(int, int);
     callback set-decimals(int, string);
+    // group id: adds a part right before the group
+    callback add-part(int);
+    // group id, hidden: folds the group's parts out of the sheet, or shows them again
+    callback set-parts-hidden(int, bool);
     // column id, step (-1 left, 1 right)
     callback move-column(int, int);
     // column id, the place it goes to (from 0, counted with the column taken out): a dropped header

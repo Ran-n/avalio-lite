@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:15.933016
-//+ Revised: 	2026/11/28 21:29:08.188184
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:15.933016
++ Revised: 	2026/11/28 21:29:08.188184
+*/
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
 //! runs, and the rules that read older settings files (renamed keys, dates written as text, a

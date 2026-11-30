@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:07.485818
-//+ Revised: 	2026/11/24 17:54:10.149409
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:07.485818
++ Revised: 	2026/11/24 17:54:10.149409
+*/
 
 //! The desktop test harness: the real app started through the driver (`examples/app_driver/`), its
 //! window driven through Win32 (`window`), and its pixels checked against theme colours and reviewed

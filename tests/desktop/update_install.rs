@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:04.307458
-//+ Revised: 	2026/11/24 17:54:09.497384
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:04.307458
++ Revised: 	2026/11/24 17:54:09.497384
+*/
 
 //! Installing an update: a download that replaces the program, a download refused for a wrong signature
 //! or checksum, a download cancelled or quit mid-way, and nothing left behind in the downloads folder.

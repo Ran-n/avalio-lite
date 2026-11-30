@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 17:09:13.447115
-//+ Revised: 	2026/11/23 17:29:56.073010
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 17:09:13.447115
++ Revised: 	2026/11/30 11:17:45.911079
+*/
 
 //! Migration 11, the rounding links: a version 10 file keeps each link and its decimals, a link the
 //! new rules refuse is dropped with a logged warning, and every other trigger and index stays.
@@ -79,7 +79,7 @@ fn rounded_columns(connection: &Connection) -> Vec<(i64, ColumnKind)> {
 }
 
 /// The triggers and indexes of the file, by kind and name.
-fn schema_objects(connection: &Connection) -> BTreeSet<String> {
+pub(crate) fn schema_objects(connection: &Connection) -> BTreeSet<String> {
     let mut statement = connection
         .prepare("SELECT type || ' ' || name FROM sqlite_master WHERE type IN ('trigger', 'index') AND name NOT LIKE 'sqlite_%'")
         .unwrap();
@@ -147,7 +147,8 @@ fn migration_11_keeps_every_other_trigger_and_index() {
     let dir = tempfile::tempdir().unwrap();
     let mut connection = version_ten_file(&dir);
     let before = schema_objects(&connection);
-    migrations::migrate(&mut connection).unwrap();
+    // to 11 only: later migrations add objects of their own (014: the group links)
+    migrations::migrate_to(&mut connection, 11).unwrap();
     let replaced =
         ["trigger round_source_on_insert", "trigger round_source_on_update", "index idx_sheet_columns_source"];
     let added = [

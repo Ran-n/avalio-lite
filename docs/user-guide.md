@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/11/01 21:11:24.661079 )
-[//]: # (+ Revised: 	2026/11/29 01:41:19.861680 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/01 21:11:24.661079
++ Revised: 	2026/11/30 11:58:53.073915
+-->
 
 # avalio lite user guide
 
@@ -31,13 +31,13 @@ The app opens on **Home**, and **Home** at the top of the sidebar brings you bac
 ### Classes and pupils
 
 - **Classes** are listed on the left, under **Home**. Type a name in **+ New class** and press Enter. Deleting the last class goes back to Home.
-- **Pupils** are the rows of a class's sheet. Each has a **first name** and a **surname**, in two columns of their own. To add one, type the first name in the last row (or click **+ Add pupil**), press Enter to go to the surname, and press Enter again: the pupil is added and the first-name field is ready for the next one. The surname may be left empty; the first name can't. Pupils from before surnames existed that were typed surname first, as in "Pérez López, Ana", are split into the two columns when you update (also in older backups you restore or add from); the others keep their whole name as the first name, to fix by hand. A pupil can be in several classes (**⋯ → Add from another class**, which lists pupils as "Surname, First name", sorted by surname). Renaming a pupil renames them everywhere. Removing them from one class (the × at the start of their row) deletes only their marks in that class.
+- **Pupils** are the rows of a class's sheet. Each has a **first name** and a **surname**, in two columns of their own. To add one, type the first name in the last row (or click **+ Add pupil**), press Enter to go to the surname, and press Enter again (or click the **✓** at the start of the row, shown once a name is typed): the pupil is added and the first-name field is ready for the next one. The surname may be left empty; the first name can't. Pupils from before surnames existed that were typed surname first, as in "Pérez López, Ana", are split into the two columns when you update (also in older backups you restore or add from); the others keep their whole name as the first name, to fix by hand. A pupil can be in several classes (**⋯ → Add from another class**, which lists pupils as "Surname, First name", sorted by surname). Renaming a pupil renames them everywhere. Removing them from one class (the × at the start of their row) deletes only their marks in that class.
 - Under the class name you see the number of pupils, the class average of the final grade, and how many pass and fail.
 - Classes, and lists of pupils to pick from, are sorted alphabetically, ignoring accents and case (Álvaro goes with the A's; Ñ comes after N). The rows of a sheet stay in the order the pupils were added. A pupil's **number** is their place in the class by surname, so it changes when someone before them joins or leaves.
 
 ### Columns
 
-Add columns with **+ Add column**. Click a column's header to open its settings on the right: title, weight, maximum, bonus, rounding, move left / right, and delete. Esc closes the panel. ‹ and › at the top of the panel (or Alt+← and Alt+→) open the settings of the column to the left or right, and Ctrl+← and Ctrl+→ move the column while its panel is open. The header shows the title and small tags such as `50%` and `/10`. **⋯ → Hide weights & scales** hides those tags, and the app remembers the choice.
+Add columns with **+ Add column**. Click a column's header to open its settings on the right: title, weight, maximum, bonus, rounding, move left / right, and delete. In a small window the settings scroll (the bottom fades out while more are below), and Move and Delete stay in view. Esc closes the panel. ‹ and › at the top of the panel (or Alt+← and Alt+→) open the settings of the column to the left or right, and Ctrl+← and Ctrl+→ move the column while its panel is open. The header shows the title and small tags such as `50%` and `/10`. **⋯ → Hide weights & scales** hides those tags, and the app remembers the choice.
 
 Drag a column's header to move it: a line shows where it will land, and it moves when you let go (a click without dragging still opens its settings). The panel's Move buttons and Ctrl+← / Ctrl+→ still move it one place. Dragging near the edge of the sheet scrolls it, so a column can go to a place off screen.
 
@@ -50,12 +50,15 @@ Drag the right edge of a column's header to change its width (double-click the e
 | Column | Holds |
 |---|---|
 | Test | A score you type, out of the test's maximum (e.g. 10 or 5), counting a set % towards the final grade. Tick **Bonus** for extra credit: its % counts on top of the normal tests' 100 % |
+| Group | Several parts, e.g. projects, each marked out of its own maximum (one out of 10, another out of 100). The group's mark is the mean of the marked parts, each as score / maximum, shown out of the group's own maximum: 8/10 and 50/100 make 6.5 out of 10. The group counts towards the final grade with its own % (and can be a bonus) like a test; its parts count only through it |
 | Info | Any text, e.g. notes |
-| Final grade | The sum of each test's weight × score / maximum (bonus tests included), shown out of its own maximum and never above it. Ungraded tests count as 0. It stays blank until a test has a mark. While the normal tests' weights don't add up to 100 %, a warning shows under the class name and final grades turn grey with a "!" |
-| Average | Mean of the graded normal tests (each as score / maximum), shown out of its own maximum; bonus tests are left out |
-| Rounded | Another numeric column rounded to 0–3 decimals (half up: 7.45 → 7.5) |
+| Final grade | The sum of each test's and group's weight × score / maximum (bonus ones included), shown out of its own maximum and never above it. Ungraded tests count as 0. It stays blank until a test has a mark. While the normal tests' weights don't add up to 100 %, a warning shows under the class name and final grades turn grey with a "!" |
+| Average | Mean of the graded normal tests and groups (each as score / maximum), shown out of its own maximum; bonus ones and a group's parts are left out |
+| Rounded | A test, group, final grade or average rounded to 0–3 decimals (half up: 7.45 → 7.5) |
 
 A test's weight can be anything from 0 to 1000 %, and its maximum anything above 0 up to 10 000.
+
+**Groups.** **+ Add column → Group** adds a group with its first part to its left. In the group's settings, **+ Add part** adds one more right before the group, with the same maximum as the last one; change each part's maximum in its own settings. Turn off **Show the parts** to fold the parts away, so the sheet shows only the group (its header then says *Parts hidden*); turn it on to see and type in them again. The app remembers it for each group. Deleting a group keeps its parts and their marks, as tests weighing 0 %, so the final grade doesn't change.
 
 ### Marks
 

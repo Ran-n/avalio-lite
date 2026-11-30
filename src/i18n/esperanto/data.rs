@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:33.347627
-//+ Revised: 	2026/11/28 21:27:33.347627
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:33.347627
++ Revised: 	2026/11/28 21:27:33.347627
+*/
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Esperanto.
 

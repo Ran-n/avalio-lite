@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 09:31:17.826999
-//+ Revised: 	2026/11/29 01:41:22.617997
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 09:31:17.826999
++ Revised: 	2026/11/29 01:41:22.617997
+*/
 
 //! Interface language. Slint strings are translated from `lang/<code>/LC_MESSAGES/avalio-lite.po`;
 //! text produced in Rust (errors, questions, default titles) is translated here, one `match`

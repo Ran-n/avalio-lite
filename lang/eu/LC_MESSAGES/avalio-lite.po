@@ -660,3 +660,38 @@ msgstr "Hizkuntza: {}"
 
 msgid "Class picture"
 msgstr "Klasearen argazkia"
+
+msgid "Group"
+msgstr "Taldea"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "Bakoitza bere gehienekoaren gainean kalifikatutako zatiak, proba baten moduan kontatzen duen nota batean batez bestekotuta"
+
+msgid "Parts hidden"
+msgstr "Ezkutuan"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "Taldea: bere zatien batez bestekoa, bakoitza bere gehienekoaren gainean; proba baten moduan kontatzen da"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "Zatia: gehieneko baten gaineko nota; ez da inongo talderena, beraz ez da inon kontatzen"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "«{}» taldearen zatia: gehieneko baten gaineko nota, bere taldearen bidez bakarrik kontatzen dena"
+
+msgid "Bonus group"
+msgstr "Talde gehigarria"
+
+msgid "Show the parts"
+msgstr "Erakutsi zatiak"
+
+msgid "+ Add part"
+msgstr "+ Gehitu zatia"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} zati"
+msgstr[1] "{n} zati"
+
+msgid "OK, add the pupil"
+msgstr "Ados, gehitu ikaslea"

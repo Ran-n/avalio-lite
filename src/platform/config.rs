@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:30.062570
-//+ Revised: 	2026/11/28 21:29:07.900164
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:30.062570
++ Revised: 	2026/11/28 21:29:07.900164
+*/
 
 //! `config.toml`: where the data lives and the view preferences. `preferences` holds the settings
 //! themselves, `store` reads and writes the file, `place` finds the folder it lives in, and

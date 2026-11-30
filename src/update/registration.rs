@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 17:41:59.111885
-//+ Revised: 	2026/11/22 21:06:18.931634
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 17:41:59.111885
++ Revised: 	2026/11/22 21:06:18.931634
+*/
 
 //! The system's record of the installed app (Windows: the installer's uninstall entry under
 //! `HKCU`). An in-app update only swaps the binary, so at the next start the new version brings the

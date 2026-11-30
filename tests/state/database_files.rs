@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:37.096257
-//+ Revised: 	2026/11/23 13:00:37.096257
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:37.096257
++ Revised: 	2026/11/23 13:00:37.096257
+*/
 
 //! The database file: a missing, unreadable or foreign file, and copies kept by an update.
 

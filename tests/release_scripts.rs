@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/26 16:43:15.193171
-//+ Revised: 	2026/11/26 16:43:15.193171
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/26 16:43:15.193171
++ Revised: 	2026/11/26 16:43:15.193171
+*/
 
 //! The release scripts run in Windows PowerShell 5.1, as the maintainer runs them: every script
 //! parses, and the rule for freeing Codeberg's quota (`scripts/codeberg-quota.ps1`) chooses what it

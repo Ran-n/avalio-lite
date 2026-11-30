@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:09.411982
-//+ Revised: 	2026/11/25 11:43:15.065149
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:09.411982
++ Revised: 	2026/11/25 11:43:15.065149
+*/
 
 //! The error texts, grouped as the translations group them (database, files and folders, fields and
 //! PIN, keyboard shortcuts), each one checked in both languages.

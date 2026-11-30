@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 03:55:27.534111
-//+ Revised: 	2026/11/23 03:55:27.534111
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 03:55:27.534111
++ Revised: 	2026/11/23 03:55:27.534111
+*/
 
 //! What the banner and Settings › Updates show, as the updater stands, in the current language.
 //! Every change of the updater ends in `show`, which redraws both: the settings lines first, then

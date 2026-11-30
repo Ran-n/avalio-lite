@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:53.266960
-//+ Revised: 	2026/11/23 16:34:34.503636
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:53.266960
++ Revised: 	2026/11/23 16:34:34.503636
+*/
 
 //! The pupils on the sheet: adding, renaming, taking out of the class, and deleting one who is in no class,
 //! the last two after asking. The rules are in `gradebook::pupils`.

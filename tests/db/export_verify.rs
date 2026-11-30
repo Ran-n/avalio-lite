@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.908595
-//+ Revised: 	2026/11/23 13:00:35.908595
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.908595
++ Revised: 	2026/11/23 13:00:35.908595
+*/
 
 //! Export, verification and removing files: a verified copy, its key, the names Windows refuses,
 //! and the reports when a folder or file cannot be used.

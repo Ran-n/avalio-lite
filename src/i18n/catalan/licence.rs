@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:05.034014
-//+ Revised: 	2026/11/28 21:27:05.034014
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:05.034014
++ Revised: 	2026/11/28 21:27:05.034014
+*/
 
 //! The licence texts in Catalan: the licence screen's notices, the sheet's warnings and the Settings
 //! card.

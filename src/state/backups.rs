@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/02 22:29:57.566701
-//+ Revised: 	2026/11/14 17:16:20.174319
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/02 22:29:57.566701
++ Revised: 	2026/11/14 17:16:20.174319
+*/
 
 //! Backups of the open database: exporting one, and opening one to restore or add classes from.
 

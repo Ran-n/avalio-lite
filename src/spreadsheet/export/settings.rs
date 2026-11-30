@@ -1,12 +1,12 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:15.861001
-//+ Revised: 	2026/11/23 11:49:15.861001
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:15.861001
++ Revised: 	2026/11/30 08:21:10.446207
+*/
 
 //! The export's second tab: one row per column with its title, kind and the settings that kind has
-//! (weight, maximum, bonus, rounding source and decimals), so the workbook says how the marks were
-//! calculated.
+//! (weight, maximum, bonus, rounding source, decimals and a part's group), so the workbook says how
+//! the marks were calculated.
 
 use rust_xlsxwriter::{ColNum, Worksheet, XlsxError};
 
@@ -21,6 +21,7 @@ const MAXIMUM: ColNum = 3;
 const BONUS: ColNum = 4;
 const ROUNDS: ColNum = 5;
 const DECIMALS: ColNum = 6;
+const PART_OF: ColNum = 7;
 
 /// One row per column: its kind, and the settings that kind has.
 pub(super) fn write_settings(
@@ -44,15 +45,21 @@ pub(super) fn write_settings(
 }
 
 /// The settings `column`'s kind has, each with its settings column, as the values to write. A
-/// rounded column names its source by title, so a source that is gone is left blank.
+/// rounded column names its source by title, and a part its group, so one that is gone is left blank.
 fn settings_values<'a>(column: &'a Column, columns: &'a [Column], yes: &'a str) -> Vec<(ColNum, Value<'a>)> {
     match column.kind {
         ColumnKind::FirstName | ColumnKind::Surname | ColumnKind::Info => Vec::new(),
-        ColumnKind::Test { weight, max_score, bonus } => {
+        ColumnKind::Test { weight, max_score, bonus } | ColumnKind::Group { weight, max_score, bonus, .. } => {
             let mut values = vec![(WEIGHT, Value::Number(weight)), (MAXIMUM, Value::Number(max_score))];
             if bonus {
                 values.push((BONUS, Value::Text(yes)));
             }
+            values
+        }
+        ColumnKind::Part { max_score, group } => {
+            let group = columns.iter().find(|candidate| Some(candidate.id) == group);
+            let mut values = vec![(MAXIMUM, Value::Number(max_score))];
+            values.extend(group.map(|group| (PART_OF, Value::Text(&group.title))));
             values
         }
         ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => {

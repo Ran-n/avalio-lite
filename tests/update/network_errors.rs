@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 21:04:22.409695
-//+ Revised: 	2026/11/24 16:26:03.051397
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 21:04:22.409695
++ Revised: 	2026/11/24 16:26:03.051397
+*/
 
 //! The short reasons a failed request is shown with, from every kind of failure ureq reports.
 

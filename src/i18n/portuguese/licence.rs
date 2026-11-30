@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:27.459064
-//+ Revised: 	2026/11/28 21:28:27.459064
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:27.459064
++ Revised: 	2026/11/28 21:28:27.459064
+*/
 
 //! The licence texts in Portuguese: the licence screen's notices, the sheet's warnings and the Settings
 //! card.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:08.673886
-//+ Revised: 	2026/11/25 11:43:06.810933
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:08.673886
++ Revised: 	2026/11/25 11:43:06.810933
+*/
 
 //! The error texts in Galician, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.

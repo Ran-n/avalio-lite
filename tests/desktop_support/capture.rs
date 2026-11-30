@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:04.574422
-//+ Revised: 	2026/11/24 17:54:09.806151
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:04.574422
++ Revised: 	2026/11/24 17:54:09.806151
+*/
 
 //! Captures of the window, and their checks against the reviewed baselines in
 //! `tests/desktop/baselines/`. A capture waits until the picture has settled and is taken as the

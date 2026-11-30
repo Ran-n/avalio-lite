@@ -1,11 +1,11 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.591355
-//+ Revised: 	2026/11/29 00:22:38.643512
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.591355
++ Revised: 	2026/11/30 13:06:51.221851
+*/
 
 //! Editing the sheet: the name columns dragged wider, a long note read to its end, Enter moving down
-//! a column, and the "✓ Saved" indicator fading back to grey after a change.
+//! a column, the "✓ Saved" indicator fading back to grey after a change, and the ✓ that adds a pupil.
 
 use std::time::{Duration, Instant};
 
@@ -203,11 +203,39 @@ fn a_mark_being_typed_shows_its_tick() {
         "sheet-typing",
         |app| app.type_into("Daniel Souto, Exam 1", "9"),
         |app, image, _, _| {
+            // the ✓ shows only while the cell has focus, and focus needs the active window
+            let was = app.send(json!({ "cmd": "activate", "active": true }))["was"].clone();
             super::screens::assert_on_screen(image, app.located("OK, saved"), "the ✓");
+            app.send(json!({ "cmd": "activate", "active": was }));
         },
     );
+    app.send(json!({ "cmd": "activate", "active": true }));
     app.click("OK, saved");
     let state = app.state();
     assert_eq!(state["status"], "Everything is saved. avalio lite saves each change as you type.", "{state}");
+    app.quit();
+}
+
+/// The ✓ in the add row once a name is typed, in every look; a real click on it adds the pupil.
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn a_name_being_added_shows_its_tick() {
+    let _turn = crate::desktop_support::turn();
+    let fixture = super::fixtures::with_sample_class();
+    let mut app = crate::desktop_support::App::start(&super::fixtures::config(&fixture), "en");
+    super::screens::every_look_after(
+        &mut app,
+        "sheet-adding-pupil",
+        |app| app.type_into("First name…", "Brais"),
+        |app, image, _, _| {
+            super::screens::assert_on_screen(image, app.located("OK, add the pupil"), "the ✓");
+        },
+    );
+    let before = app.state()["rows"].as_array().unwrap().len();
+    app.click("OK, add the pupil");
+    let state = app.state();
+    let rows = state["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), before + 1, "a real click added the pupil");
+    assert!(rows.iter().any(|row| row["name"] == "Brais"), "{state}");
     app.quit();
 }

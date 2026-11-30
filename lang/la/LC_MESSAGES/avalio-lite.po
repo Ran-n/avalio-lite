@@ -659,3 +659,38 @@ msgstr "Lingua: {}"
 
 msgid "Class picture"
 msgstr "Imago classis"
+
+msgid "Group"
+msgstr "Coetus"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "Partes, quaeque ad suum maximum notatae, in unam notam mediatae quae ut probatio valet"
+
+msgid "Parts hidden"
+msgstr "Celatae"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "Coetus: media partium eius, quaeque ad suum maximum; ut probatio valet"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "Pars: nota ad maximum; nulli coetui pertinet, itaque nusquam valet"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "Pars coetus «{}»: nota ad maximum quae per coetum suum solum valet"
+
+msgid "Bonus group"
+msgstr "Coetus additicius"
+
+msgid "Show the parts"
+msgstr "Partes ostendere"
+
+msgid "+ Add part"
+msgstr "+ Partem addere"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} pars"
+msgstr[1] "{n} partes"
+
+msgid "OK, add the pupil"
+msgstr "Bene, discipulum addere"

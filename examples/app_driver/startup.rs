@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:01.790097
-//+ Revised: 	2026/11/28 21:41:43.513342
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:01.790097
++ Revised: 	2026/11/28 21:41:43.513342
+*/
 
 //! The driver's start: its options from the command line, and the session the window runs on (a
 //! scratch settings folder, a fake licence, a fake forge and fake dialogs). The window is hidden

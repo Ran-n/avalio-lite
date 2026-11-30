@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.101138
-//+ Revised: 	2026/11/24 17:54:08.448158
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.101138
++ Revised: 	2026/11/24 17:54:08.448158
+*/
 
 //! The pupil menu, which a pupil in no class is offered from the sheet's "⋯" menu: how it looks at
 //! each size, deleting the pupil from it, and how it looks in Galician.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:05.162958
-//+ Revised: 	2026/11/24 17:54:10.013015
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:05.162958
++ Revised: 	2026/11/24 17:54:10.013015
+*/
 
 //! Finding controls on screen, in physical pixels: the controls with a label (`locate`), the plain
 //! texts showing a text (`locate_text`), and the controls of an open popup menu (`locate_in_menu`,

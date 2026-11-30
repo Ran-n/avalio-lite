@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 12:17:33.982538
-//+ Revised: 	2026/11/24 17:54:11.896491
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 12:17:33.982538
++ Revised: 	2026/11/24 17:54:11.896491
+*/
 
 //! The app's real worker and its daily licence check: work runs on its own thread, and its result
 //! comes back to the window through the event loop. In a binary of its own, with one test: it

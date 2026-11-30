@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:31.224094
-//+ Revised: 	2026/11/28 23:15:17.673063
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:31.224094
++ Revised: 	2026/11/28 23:15:17.673063
+*/
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
 //! Settings screens live here; each feature's own wiring is in its `ui` module. The process around

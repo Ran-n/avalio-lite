@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 01:29:26.658046
-//+ Revised: 	2026/11/24 17:54:04.295333
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 01:29:26.658046
++ Revised: 	2026/11/24 17:54:04.295333
+*/
 
 //! What the window's place keeps for the next start: how the window is shown as the app closes,
 //! and the place it is noted as. A maximised or minimised window keeps the place it last had in

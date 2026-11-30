@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 12:31:54.388040
-//+ Revised: 	2026/11/24 17:54:06.721157
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 12:31:54.388040
++ Revised: 	2026/11/30 10:55:27.865623
+*/
 
 //! The module dependency rules of decision D4 (docs/design-decisions.md): logic never depends on
 //! the UI, only the entry point uses the composition root, core logic doesn't know the interface
@@ -119,7 +119,10 @@ fn every_source_file_says_what_it_is_for() {
 fn every_source_file_has_one_header() {
     let wrong: Vec<String> = rust_files(&["src", "tests", "examples", "build.rs"])
         .into_iter()
-        .filter(|(_, text)| text.lines().filter(|line| line.starts_with("//+ Authors:")).count() != 1)
+        // the header opens the file, as `metadata` writes it: `/*`, then `+ Authors:` and its dates
+        .filter(|(_, text)| {
+            !text.starts_with("/*") || text.lines().filter(|line| line.starts_with("+ Authors:")).count() != 1
+        })
         .map(|(path, _)| path)
         .collect();
     assert!(wrong.is_empty(), "one `metadata` header, no more and no fewer, in:\n{}", wrong.join("\n"));

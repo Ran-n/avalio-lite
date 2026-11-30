@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/22 21:06:23.753690
-//+ Revised: 	2026/11/24 17:54:11.158124
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/22 21:06:23.753690
++ Revised: 	2026/11/24 17:54:11.158124
+*/
 
 //! The guard against personal data on screen (src/platform/personal.rs) and the scratch folders
 //! that rely on it (tests/common/scratch.rs).

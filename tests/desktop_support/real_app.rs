@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:05.327359
-//+ Revised: 	2026/11/26 12:13:04.406383
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:05.327359
++ Revised: 	2026/11/26 12:13:04.406383
+*/
 
 //! The app as users run it: the shipped exe, with no driver, so its real Windows dialogs open and
 //! its window is the only handle the test has. Its window's clicks are real, through `window`. Only

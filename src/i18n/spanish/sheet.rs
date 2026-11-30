@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:50.549892
-//+ Revised: 	2026/11/28 21:28:50.549892
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:50.549892
++ Revised: 	2026/11/30 08:21:10.050626
+*/
 
 //! The sheet's texts in Spanish: the confirmations and the note on Ctrl+S.
 
@@ -20,6 +20,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
         SheetMessage::ConfirmDeleteColumn { column } => {
             format!("¿Eliminar la columna «{column}» y todo lo que se escribió en ella?")
         }
+        SheetMessage::ConfirmDeleteGroup { column } => format!(
+            "¿Eliminar el grupo «{column}»?\n\nSus partes se quedan, con sus notas, como pruebas que pesan un 0 %."
+        ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("¿Eliminar a {pupil}? No está en ninguna clase; no se puede deshacer.")
         }

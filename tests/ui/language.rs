@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:31.847939
-//+ Revised: 	2026/11/28 21:41:45.011522
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:31.847939
++ Revised: 	2026/11/28 21:41:45.011522
+*/
 
 //! Settings › language and theme, and the keyboard and screen-reader reach of those controls.
 

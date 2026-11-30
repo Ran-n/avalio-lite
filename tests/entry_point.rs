@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:06.842742
-//+ Revised: 	2026/11/15 12:17:29.223312
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:06.842742
++ Revised: 	2026/11/15 12:17:29.223312
+*/
 
 //! `app::run_with`, the whole app as `main` starts it: on Slint's headless backend with a real
 //! event loop, pointed at a scratch settings folder. One test per file, since that backend can

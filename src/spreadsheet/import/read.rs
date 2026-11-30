@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:39:46.470617
-//+ Revised: 	2026/11/23 11:49:20.163034
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:39:46.470617
++ Revised: 	2026/11/23 11:49:20.163034
+*/
 
 //! Reading the workbook's first tab into text cells, as the sheet would show them: the headers
 //! of its first row, the names' columns among them, and one row per pupil below.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 21:04:22.255451
-//+ Revised: 	2026/11/24 07:24:32.926872
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 21:04:22.255451
++ Revised: 	2026/11/24 07:24:32.926872
+*/
 
 //! Update and restart while the download is still under way: Cancel, quit and a second click.
 //! The worker holds the download's result back, as if its thread hadn't ended yet.

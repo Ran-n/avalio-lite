@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:32.920452
-//+ Revised: 	2026/11/25 11:43:19.440841
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:32.920452
++ Revised: 	2026/11/25 11:43:19.440841
+*/
 
 //! Focus scrolling: the focused cell is scrolled whole into view, and long text in a field.
 

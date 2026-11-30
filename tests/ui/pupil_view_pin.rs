@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:47:19.228698
-//+ Revised: 	2026/11/28 21:41:45.733789
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:47:19.228698
++ Revised: 	2026/11/28 21:41:45.733789
+*/
 
 //! What asks for the PIN in the pupil view, and what doesn't, in either setting of Settings › PIN and
 //! encryption.

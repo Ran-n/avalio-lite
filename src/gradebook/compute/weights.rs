@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:39:46.380621
-//+ Revised: 	2026/11/24 17:54:04.934252
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:39:46.380621
++ Revised: 	2026/11/30 08:21:07.588564
+*/
 
 //! The weight rules: what the tests add up to, and when grades are only provisional.
 
@@ -10,12 +10,12 @@ use crate::gradebook::model::{Column, ColumnKind};
 
 pub const FULL_WEIGHT: f64 = 100.0;
 
-/// Sum of the normal (non-bonus) tests' weights; this is what has to reach 100 %.
+/// Sum of the normal (non-bonus) tests' and groups' weights; this is what has to reach 100 %.
 pub fn weight_total(columns: &[Column]) -> f64 {
     test_weights(columns, Counted::WithinTheHundred)
 }
 
-/// Sum of the bonus tests' weights, which count on top of the 100 %.
+/// Sum of the bonus tests' and groups' weights, which count on top of the 100 %.
 pub fn bonus_weight_total(columns: &[Column]) -> f64 {
     test_weights(columns, Counted::OnTop)
 }
@@ -34,7 +34,9 @@ fn test_weights(columns: &[Column], counted: Counted) -> f64 {
     columns
         .iter()
         .filter_map(|column| match column.kind {
-            ColumnKind::Test { weight, bonus, .. } if bonus == wanted => Some(weight),
+            ColumnKind::Test { weight, bonus, .. } | ColumnKind::Group { weight, bonus, .. } if bonus == wanted => {
+                Some(weight)
+            }
             _ => None,
         })
         .sum()

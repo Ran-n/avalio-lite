@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:12:06.556897
-//+ Revised: 	2026/11/25 11:43:18.137887
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:12:06.556897
++ Revised: 	2026/11/25 11:43:18.137887
+*/
 
 //! The pupil view's menu: the pupils it lists, by mouse and keyboard, and the way back to the sheet.
 

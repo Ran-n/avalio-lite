@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:53.393948
-//+ Revised: 	2026/11/29 01:41:21.784138
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:53.393948
++ Revised: 	2026/11/30 08:21:08.036635
+*/
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
 //! column headers are in `headers`, the weight total in `totals`; converting to the window's types is in
@@ -15,7 +15,7 @@ use rusqlite::Connection;
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
-use super::items::{cell_items, column_item, number, round_sources, row_item, short_class_name};
+use super::items::{cell_items, column_items, number, round_sources, row_item, short_class_name};
 use super::{panel, pupil_panel, saved};
 use crate::error::Result;
 use crate::gradebook::compute::{DISPLAY_DECIMALS, grade_summary, round_to};
@@ -143,7 +143,7 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
     gradebook.set_class_initials(class_initials(&name).into());
     gradebook.set_class_name(name.into());
     gradebook.set_class_picture(class_avatar(connection, class_id, Size::Card)?);
-    gradebook.set_columns(model(loaded.columns.iter().map(|column| column_item(column, &loaded.columns)).collect()));
+    gradebook.set_columns(model(column_items(&loaded.columns)));
     let mut avatars = class_avatars(connection, class_id, Size::Row)?;
     let rows = loaded.rows.iter().map(|row| {
         let avatar = avatars.remove(&row.pupil.id).unwrap_or_default();

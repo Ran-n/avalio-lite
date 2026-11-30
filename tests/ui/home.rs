@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:59.900702
-//+ Revised: 	2026/11/28 21:41:44.308888
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:59.900702
++ Revised: 	2026/11/28 21:41:44.308888
+*/
 
 //! The home page: where the app opens, a card per class with how it is doing, the card that
 //! creates a class, the guide shown while there is none, and Home in the sidebar.

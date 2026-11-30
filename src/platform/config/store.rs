@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:16.008960
-//+ Revised: 	2026/11/23 11:49:16.008960
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:16.008960
++ Revised: 	2026/11/23 11:49:16.008960
+*/
 
 //! Reading and writing `config.toml` safely: the save goes through a temporary file, and a settings
 //! file that failed to load is kept as a copy before it is replaced.

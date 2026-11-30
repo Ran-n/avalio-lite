@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:09.903872
-//+ Revised: 	2026/11/29 14:39:48.898657
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:09.903872
++ Revised: 	2026/11/29 14:39:48.898657
+*/
 
 //! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
 //! singular and plural forms), checked in every language.

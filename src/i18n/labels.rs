@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:13:31.077103
-//+ Revised: 	2026/11/28 21:29:06.674627
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:13:31.077103
++ Revised: 	2026/11/30 08:21:09.424781
+*/
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles.
 
@@ -18,8 +18,8 @@ pub struct ExportLabels {
     /// the sheet tab's name when the class name leaves nothing usable
     pub sheet: &'static str,
     pub columns_tab: &'static str,
-    /// the columns tab's header: column, kind, weight %, maximum, bonus, rounds, decimals
-    pub column_headers: [&'static str; 7],
+    /// the columns tab's header: column, kind, weight %, maximum, bonus, rounds, decimals, part of
+    pub column_headers: [&'static str; 8],
     /// what the bonus column says for a bonus test
     pub yes: &'static str,
 }

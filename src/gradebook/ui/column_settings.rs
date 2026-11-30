@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 01:29:26.244187
-//+ Revised: 	2026/11/24 17:54:05.040697
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 01:29:26.244187
++ Revised: 	2026/11/24 17:54:05.040697
+*/
 
 //! Wires the callbacks that change a column's settings: its width, bonus, title, weight, maximum
 //! score, decimals and the column it rounds. Adding, moving and deleting columns are in `columns`.

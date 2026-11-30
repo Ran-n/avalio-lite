@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.993460
-//+ Revised: 	2026/11/28 23:15:15.024368
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.993460
++ Revised: 	2026/11/28 23:15:15.024368
+*/
 
 //! The smallest real-world screen (1366×768 at 125 %, taskbar out: 1092×582 logical, where the app
 //! opens maximised with its minimum lowered): every screen's controls stay reachable, and the sheet,

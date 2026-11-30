@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:06.976695
-//+ Revised: 	2026/11/23 16:34:35.814258
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:06.976695
++ Revised: 	2026/11/23 16:34:35.814258
+*/
 
 //! The licence topic of `Message`. Its texts are in `english/licence.rs` and `galician/licence.rs`.
 

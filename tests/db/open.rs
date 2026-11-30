@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:36.268631
-//+ Revised: 	2026/11/29 01:41:24.106749
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:36.268631
++ Revised: 	2026/11/30 11:17:45.862889
+*/
 
 //! Opening and creating a database: the schema, WAL and foreign keys, a locked or unreadable file,
 //! a damaged plain file, and the encryption key.
@@ -17,6 +17,7 @@ const TABLES: &[&str] = &[
     "class_pictures",
     "class_pupils",
     "classes",
+    "group_parts",
     "pupil_pictures",
     "pupils",
     "round_sources",

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.263873
-//+ Revised: 	2026/11/24 17:54:07.502924
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.263873
++ Revised: 	2026/11/30 08:21:10.720638
+*/
 
 //! The column panel that opens from a column's header: how it looks, its steps between columns, moving
 //! a column with it, Escape closing it, and the window's look while it has lost the focus.
@@ -48,7 +48,7 @@ fn the_column_panel_in_galician() {
     app.click(&crate::common::galician("Close"));
     app.click(&crate::common::galician("+ Add column"));
     let image = galician_look(&mut app, "add-column-menu");
-    for english in ["Test", "Info", "Final grade", "Average", "Rounded"] {
+    for english in ["Test", "Group", "Info", "Final grade", "Average", "Rounded"] {
         let label = crate::common::galician(english);
         let found = app.locate_in_menu(&label);
         assert_eq!(found.len(), 1, "{label}");

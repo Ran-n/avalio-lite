@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:09.493117
-//+ Revised: 	2026/11/29 14:39:49.178474
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:09.493117
++ Revised: 	2026/11/30 14:07:26.296457
+*/
 
 //! The language itself: its codes and names, the system's locale, numbers, and the words of the
 //! columns, exports, shortcuts and file dialogs in each language.
@@ -92,9 +92,15 @@ fn galician_numbers_use_a_decimal_comma() {
 #[test]
 fn default_column_titles_exist_in_every_language() {
     for language in LANGUAGES {
-        for column_type in
-            [ColumnType::Info, ColumnType::Test, ColumnType::Weighted, ColumnType::Average, ColumnType::Round]
-        {
+        for column_type in [
+            ColumnType::Info,
+            ColumnType::Test,
+            ColumnType::Group,
+            ColumnType::Part,
+            ColumnType::Weighted,
+            ColumnType::Average,
+            ColumnType::Round,
+        ] {
             assert!(!default_column_title(language, column_type, 1).is_empty());
         }
         assert!(default_column_title(language, ColumnType::Test, 3).ends_with('3'));
@@ -113,6 +119,8 @@ fn every_language_names_every_column_kind() {
         ColumnType::Surname,
         ColumnType::Info,
         ColumnType::Test,
+        ColumnType::Group,
+        ColumnType::Part,
         ColumnType::Weighted,
         ColumnType::Average,
         ColumnType::Round,
@@ -164,9 +172,15 @@ fn export_words_are_translated() {
     for (english, galician) in english.column_headers.iter().zip(galician.column_headers) {
         assert_ne!(*english, galician);
     }
-    for column_type in
-        [ColumnType::Info, ColumnType::Test, ColumnType::Weighted, ColumnType::Average, ColumnType::Round]
-    {
+    for column_type in [
+        ColumnType::Info,
+        ColumnType::Test,
+        ColumnType::Group,
+        ColumnType::Part,
+        ColumnType::Weighted,
+        ColumnType::Average,
+        ColumnType::Round,
+    ] {
         assert_ne!(column_type_name(Language::English, column_type), column_type_name(Language::Galician, column_type));
     }
 }
@@ -209,7 +223,15 @@ proptest::proptest! {
 
 #[test]
 fn language_names_columns_like_default_column_title() {
-    let types = [ColumnType::Info, ColumnType::Test, ColumnType::Weighted, ColumnType::Average, ColumnType::Round];
+    let types = [
+        ColumnType::Info,
+        ColumnType::Test,
+        ColumnType::Group,
+        ColumnType::Part,
+        ColumnType::Weighted,
+        ColumnType::Average,
+        ColumnType::Round,
+    ];
     for language in LANGUAGES {
         for column_type in types {
             for number in 1..=3 {

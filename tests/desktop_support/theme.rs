@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:05.491051
-//+ Revised: 	2026/11/24 17:54:10.697954
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:05.491051
++ Revised: 	2026/11/24 17:54:10.697954
+*/
 
 //! The theme's colour tokens, read from `ui/theme.slint` itself, so a test checks the colour a
 //! screen should show by the token's name, in light or dark, and never by a copied hex value.

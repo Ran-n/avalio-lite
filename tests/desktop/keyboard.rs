@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.614966
-//+ Revised: 	2026/11/24 17:54:07.922925
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.614966
++ Revised: 	2026/11/24 17:54:07.922925
+*/
 
 //! The keyboard moves the focus through a screen's controls, and Enter presses the focused one: the
 //! focus ring is drawn in the accent colour, at each theme.

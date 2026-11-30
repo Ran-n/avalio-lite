@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:53.513140
-//+ Revised: 	2026/11/28 21:27:53.513140
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:53.513140
++ Revised: 	2026/11/28 21:27:53.513140
+*/
 
 //! The update texts in French: the Settings status lines, the banner and the note after an update.
 

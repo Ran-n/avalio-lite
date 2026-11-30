@@ -662,3 +662,39 @@ msgstr "Язык: {}"
 
 msgid "Class picture"
 msgstr "Фото класса"
+
+msgid "Group"
+msgstr "Группа"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "Части, каждая со своим максимумом, усреднённые в одну оценку, которая считается как работа"
+
+msgid "Parts hidden"
+msgstr "Скрыты"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "Группа: среднее её частей, каждой по своему максимуму; учитывается как работа"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "Часть: оценка из максимума; она не входит ни в одну группу и поэтому нигде не учитывается"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "Часть группы «{}»: оценка из максимума, которая учитывается только через свою группу"
+
+msgid "Bonus group"
+msgstr "Бонусная группа"
+
+msgid "Show the parts"
+msgstr "Показывать части"
+
+msgid "+ Add part"
+msgstr "+ Добавить часть"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} часть"
+msgstr[1] "{n} части"
+msgstr[2] "{n} частей"
+
+msgid "OK, add the pupil"
+msgstr "ОК, добавить ученика"

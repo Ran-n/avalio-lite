@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:32.370989
-//+ Revised: 	2026/11/29 01:41:25.671096
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:32.370989
++ Revised: 	2026/11/30 08:21:11.141158
+*/
 
 //! The real window, wired as in the app, driven on Slint's headless backend: elements are found
 //! by their accessible labels and clicked with pointer events, and text is typed as key events.
@@ -28,6 +28,7 @@ mod driver;
 mod excel;
 mod fields;
 mod fixtures;
+mod groups;
 mod home;
 mod language;
 mod layout;

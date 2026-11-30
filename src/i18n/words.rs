@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:59.459445
-//+ Revised: 	2026/11/29 01:41:22.341697
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:59.459445
++ Revised: 	2026/11/29 01:41:22.341697
+*/
 
 //! Each language's table: its code, its own name, its decimal separator, and the functions and fixed
 //! words its module provides, so the shared code finds a language's texts without a `match` of

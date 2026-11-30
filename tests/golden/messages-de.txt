@@ -32,6 +32,7 @@
 "Exam ist jetzt boom."
 "Excel-Arbeitsmappe"
 "Foto von Ana löschen?"
+"Gruppe „Projects“ löschen?\n\nIhre Teile bleiben mit ihren Noten erhalten, als Prüfungen mit 0 % Gewicht."
 "Hinzugefügt wurde 1 Klasse und 2 Schüler (1 war schon vorhanden) aus Exam."
 "Hinzugefügt wurden 2 Klassen und 2 Schüler aus Exam."
 "Hinzugefügt wurden 3 Klassen und 1 Schüler (2 waren schon vorhanden) aus Exam."

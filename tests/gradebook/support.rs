@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.723640
-//+ Revised: 	2026/11/23 13:00:35.723640
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.723640
++ Revised: 	2026/11/23 13:00:35.723640
+*/
 
 //! Helpers shared by the gradebook tests: fixtures, titles and numbered columns.
 

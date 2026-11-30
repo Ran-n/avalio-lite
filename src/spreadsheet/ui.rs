@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 10:48:30.870291
-//+ Revised: 	2026/11/23 00:26:15.862804
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 10:48:30.870291
++ Revised: 	2026/11/23 00:26:15.862804
+*/
 
 //! The sheet's Excel menu entries: export the open class to a workbook, and import pupils and
 //! marks from one.

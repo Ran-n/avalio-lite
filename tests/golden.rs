@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:06.706242
-//+ Revised: 	2026/11/29 01:41:24.423719
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:06.706242
++ Revised: 	2026/11/30 08:21:10.858142
+*/
 
 //! Files that outlive an app version, pinned as checked-in samples in `tests/golden/`: the settings
 //! file and the database, in every format a user may still have, and the Excel export. Each is built from fixed data,
@@ -16,6 +16,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use avalio_lite::error::AppError;
+use avalio_lite::gradebook::compute::evaluate_row;
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::gradebook::{cells, classes, columns, pictures, pupils, sheet};
 use avalio_lite::i18n::Language;
@@ -146,6 +147,39 @@ fn fill_current(connection: &Connection) {
     columns::set_column_width(connection, names[1].id, Some(180)).unwrap();
     // the surname after the exam, as a teacher may move it
     columns::move_column_to(connection, names[1].id, 2).unwrap();
+    fill_group_class(connection);
+}
+
+/// Class "3C": Ana in a group "Projects" (100 %) with parts out of 10 and out of 100, hidden.
+fn fill_group_class(connection: &Connection) {
+    let class = classes::create_class(connection, "3C").unwrap();
+    let ana = pupils::list_class_pupils(connection, classes::list_classes(connection).unwrap()[0].id).unwrap()[0].id;
+    pupils::add_existing_pupil(connection, class, ana).unwrap();
+    let group = columns::add_column(connection, class, ColumnType::Group, Language::English).unwrap();
+    columns::rename_column(connection, group, "Projects").unwrap();
+    let second = columns::add_part(connection, group).unwrap();
+    columns::set_max_score(connection, second, "100").unwrap();
+    let first = columns::parts_of(&columns::list_columns(connection, class).unwrap(), group).next().unwrap().id;
+    cells::set_cell(connection, first, ana, "8").unwrap();
+    cells::set_cell(connection, second, ana, "50").unwrap();
+    columns::set_parts_hidden(connection, group, true).unwrap();
+}
+
+/// What the current samples show for class "3C": the group of two parts, hidden, and Ana's marks.
+fn assert_group_class(connection: &Connection) {
+    let class = classes::list_classes(connection).unwrap().into_iter().find(|class| class.name == "3C").unwrap().id;
+    let loaded = sheet::load_sheet(connection, class).unwrap();
+    let group = loaded.columns.iter().find(|column| column.title == "Projects").unwrap();
+    assert_eq!(group.kind, ColumnKind::Group { weight: 100.0, max_score: 10.0, bonus: false, parts_hidden: true });
+    let parts: Vec<f64> = columns::parts_of(&loaded.columns, group.id)
+        .map(|part| match part.kind {
+            ColumnKind::Part { max_score, .. } => max_score,
+            other => panic!("{other:?}"),
+        })
+        .collect();
+    assert_eq!(parts, [10.0, 100.0]);
+    let shown = evaluate_row(&loaded.columns, &loaded.rows[0].values);
+    assert_eq!(shown.iter().map(|cell| cell.text.as_str()).collect::<Vec<_>>()[2..], ["8", "50", "6.5"]);
 }
 
 /// Ana's picture in the samples; the database doesn't look inside a picture.
@@ -216,6 +250,7 @@ fn the_current_database_sample_opens_with_its_data() {
     let ana = &pupils::list_class_pupils(&connection, class).unwrap()[0];
     assert_eq!(ana.surname, "Pérez");
     assert_eq!(pictures::picture(&connection, ana.id).unwrap().as_deref(), Some(PICTURE));
+    assert_group_class(&connection);
 }
 
 #[test]
@@ -229,6 +264,7 @@ fn the_encrypted_database_sample_opens_with_its_pin_only() {
     assert!(matches!(db::open_existing(&path, Some("1357")), Err(AppError::WrongPin)));
     let connection = db::open_existing(&path, Some(PIN)).unwrap();
     assert_current_sheet(&connection);
+    assert_group_class(&connection);
 }
 
 #[test]
@@ -410,6 +446,30 @@ fn a_version_12_database_upgrades_with_all_its_data() {
     assert_current_sheet(&connection);
     let class = classes::list_classes(&connection).unwrap()[0].id;
     assert_eq!(pictures::class_picture(&connection, class).unwrap(), None, "no picture from before they existed");
+}
+
+/// The v13 sample is the current one of the day migration 14 (grouped tests) was written.
+#[test]
+fn a_version_13_database_upgrades_with_all_its_data() {
+    let (_dir, path) = scratch_copy("db-v13.db");
+    let old = Connection::open(&path).unwrap();
+    assert_eq!(migrations::schema_version(&old).unwrap(), 13, "the sample really is version 13");
+    drop(old);
+    let connection = db::open(&path, None).unwrap();
+    assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
+    assert_current_sheet(&connection);
+    assert_eq!(column_order(&connection), "FmSmmm", "the order is kept through the rebuilt table");
+    assert_eq!(sheet_widths(&connection), [Some(260), None, Some(180), None, None, Some(300)], "and the widths");
+    let class = classes::list_classes(&connection).unwrap()[0].id;
+    let loaded = sheet::load_sheet(&connection, class).unwrap();
+    let project = loaded.columns.iter().find(|column| column.title == "Project").unwrap();
+    assert_eq!(
+        project.kind,
+        ColumnKind::Test { weight: 10.0, max_score: 10.0, bonus: true },
+        "the bonus test stays one"
+    );
+    let groups: i64 = connection.query_row("SELECT COUNT(*) FROM group_parts", [], |row| row.get(0)).unwrap();
+    assert_eq!(groups, 0, "no groups from before they existed");
 }
 
 #[test]

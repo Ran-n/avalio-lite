@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:35.096644
-//+ Revised: 	2026/11/23 13:00:37.783265
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:35.096644
++ Revised: 	2026/11/23 13:00:37.783265
+*/
 
 //! The fixture release server: a tiny HTTP server on 127.0.0.1 with canned replies per route, for
 //! the updater tests. A reply can declare another length than its body (a cut connection), send its

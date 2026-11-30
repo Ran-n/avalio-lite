@@ -659,3 +659,38 @@ msgstr "Lingvo: {}"
 
 msgid "Class picture"
 msgstr "Foto de la klaso"
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "Partoj taksitaj ĉiu laŭ sia propra maksimumo, averaĝitaj en unu noton, kiu kalkuliĝas kiel provo"
+
+msgid "Parts hidden"
+msgstr "Kaŝitaj"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "Grupo: la averaĝo de ĝiaj partoj, ĉiu laŭ sia propra maksimumo; ĝi kalkuliĝas kiel provo"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "Parto: noto el maksimumo; ĝi apartenas al neniu grupo, do ĝi nenie kalkuliĝas"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "Parto de «{}»: noto el maksimumo, kiu kalkuliĝas nur per sia grupo"
+
+msgid "Bonus group"
+msgstr "Kroma grupo"
+
+msgid "Show the parts"
+msgstr "Montri la partojn"
+
+msgid "+ Add part"
+msgstr "+ Aldoni parton"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} parto"
+msgstr[1] "{n} partoj"
+
+msgid "OK, add the pupil"
+msgstr "Bone, aldoni la lernanton"

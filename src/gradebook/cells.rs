@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:53.654243
-//+ Revised: 	2026/11/23 16:34:33.815130
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:53.654243
++ Revised: 	2026/11/30 08:21:07.229237
+*/
 
 //! The marks typed in a sheet: storing one, and copying a pupil's. Reading a whole sheet is in `sheet`;
 //! what the marks add up to is in `compute`.
@@ -34,13 +34,13 @@ pub fn copy_row_marks(
     Ok(())
 }
 
-/// Stores what was typed in an info or test cell; an empty value clears the cell.
+/// Stores what was typed in an info, test or part cell; an empty value clears the cell.
 /// Calculated columns can't be typed into, and only pupils of the column's class have cells.
 pub fn set_cell(connection: &Connection, column_id: i64, pupil_id: i64, value: &str) -> Result<()> {
     let kind: Option<String> = connection
         .query_row("SELECT kind FROM sheet_columns WHERE id = ?1", [column_id], |row| row.get(0))
         .optional()?;
-    if !matches!(kind.as_deref(), Some("info" | "test")) {
+    if !matches!(kind.as_deref(), Some("info" | "test" | "part")) {
         return Err(AppError::NotEditable);
     }
     if value.trim().is_empty() {

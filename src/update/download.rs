@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.534581
-//+ Revised: 	2026/11/23 11:49:20.805997
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.534581
++ Revised: 	2026/11/23 11:49:20.805997
+*/
 
 //! The verified download. Order matters: the `.b3` and the `.minisig` are fetched and the
 //! signature's statement checked for this version and asset name before one byte of the asset is

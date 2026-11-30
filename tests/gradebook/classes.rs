@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.095449
-//+ Revised: 	2026/11/23 13:00:35.095449
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.095449
++ Revised: 	2026/11/23 13:00:35.095449
+*/
 
 //! Classes and pupils: listing, names, deleting, sharing pupils between classes.
 

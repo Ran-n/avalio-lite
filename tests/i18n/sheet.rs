@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:09.757616
-//+ Revised: 	2026/11/28 21:29:11.332574
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:09.757616
++ Revised: 	2026/11/30 08:21:11.005717
+*/
 
 //! The sheet's texts: one of each, checked in both languages.
 
@@ -17,6 +17,7 @@ pub fn every_sheet_message() -> Vec<Message<'static>> {
         SheetMessage::ConfirmDeleteClass { class: "1A" },
         SheetMessage::ConfirmRemovePupil { pupil: "Ana", class: "1A" },
         SheetMessage::ConfirmDeleteColumn { column: "Exam" },
+        SheetMessage::ConfirmDeleteGroup { column: "Projects" },
         SheetMessage::ConfirmDeletePupil { pupil: "Ana" },
         SheetMessage::UntitledColumn { letter: "D" },
         SheetMessage::EverythingSaved,
@@ -31,6 +32,7 @@ pub fn every_sheet_message() -> Vec<Message<'static>> {
             SheetMessage::ConfirmDeleteClass { .. }
             | SheetMessage::ConfirmRemovePupil { .. }
             | SheetMessage::ConfirmDeleteColumn { .. }
+            | SheetMessage::ConfirmDeleteGroup { .. }
             | SheetMessage::ConfirmDeletePupil { .. }
             | SheetMessage::UntitledColumn { .. }
             | SheetMessage::EverythingSaved

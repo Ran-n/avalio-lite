@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:34.081540
-//+ Revised: 	2026/11/24 16:26:02.908578
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:34.081540
++ Revised: 	2026/11/24 16:26:02.908578
+*/
 
 //! The signing tool: the formats it writes, its keys and the refusals it makes.
 

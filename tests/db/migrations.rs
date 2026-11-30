@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:36.084891
-//+ Revised: 	2026/11/23 13:00:36.084891
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:36.084891
++ Revised: 	2026/11/23 13:00:36.084891
+*/
 
 //! The migration steps: each version upgrades the data it must, and a copy is kept before an update.
 

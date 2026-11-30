@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:18.476431
-//+ Revised: 	2026/11/28 21:28:18.476431
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:18.476431
++ Revised: 	2026/11/30 08:21:09.494790
+*/
 
 //! The fixed words in Latin: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
 
@@ -16,7 +16,7 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Cognomen",
     sheet: "Charta",
     columns_tab: "Columnae",
-    column_headers: ["Columna", "Genus", "Pondus %", "Maximum", "Additicium", "Rotundat", "Decimales"],
+    column_headers: ["Columna", "Genus", "Pondus %", "Maximum", "Additicium", "Rotundat", "Decimales", "Pars ex"],
     yes: "Ita",
 };
 
@@ -30,6 +30,8 @@ pub(in crate::i18n) fn kind_name(column_type: ColumnType) -> &'static str {
         ColumnType::Surname => EXPORT.surname,
         ColumnType::Info => "Annotatio",
         ColumnType::Test => "Probatio",
+        ColumnType::Group => "Coetus",
+        ColumnType::Part => "Pars",
         ColumnType::Weighted => "Nota finalis",
         ColumnType::Average => "Media",
         ColumnType::Round => "Rotundata",
@@ -42,6 +44,8 @@ pub(in crate::i18n) fn new_column_title(column_type: ColumnType, number: usize) 
         ColumnType::FirstName | ColumnType::Surname => kind_name(column_type).to_owned(),
         ColumnType::Info => "Annotationes".to_owned(),
         ColumnType::Test => format!("Probatio {number}"),
+        ColumnType::Group => "Coetus".to_owned(),
+        ColumnType::Part => format!("Pars {number}"),
         ColumnType::Weighted => "Nota finalis".to_owned(),
         ColumnType::Average => "Media".to_owned(),
         ColumnType::Round => "Rotundata".to_owned(),

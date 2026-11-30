@@ -14,6 +14,7 @@ export component ColumnMenuContent inherits MenuSurface {
     Menu {
         entries: [
             { id: 0, title: @tr("Test"), hint: @tr("A mark out of a maximum that counts towards the final grade") },
+            { id: 5, title: @tr("Group"), hint: @tr("Parts marked out of their own maximums, averaged into one mark that counts like a test") },
             { id: 1, title: @tr("Info"), hint: @tr("Free text, such as notes") },
             { id: 2, title: @tr("Final grade"), hint: @tr("Adds up the tests by their weights") },
             { id: 3, title: @tr("Average"), hint: @tr("Mean of the marked tests") },
@@ -23,7 +24,8 @@ export component ColumnMenuContent inherits MenuSurface {
         chosen(id) => {
             root.close();
             Gradebook.add-column(id == 0 ? ColumnType.test : id == 1 ? ColumnType.info
-                : id == 2 ? ColumnType.weighted : id == 3 ? ColumnType.average : ColumnType.round);
+                : id == 2 ? ColumnType.weighted : id == 3 ? ColumnType.average
+                : id == 5 ? ColumnType.group : ColumnType.round);
         }
     }
 }

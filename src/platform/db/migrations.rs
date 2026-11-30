@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:31.660497
-//+ Revised: 	2026/11/29 01:41:23.492706
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:31.660497
++ Revised: 	2026/11/30 08:21:10.251466
+*/
 
 //! Brings a database up to the current schema, one numbered file of `migrations/` at a time, each in its own
 //! transaction. Opening and closing the database is in the parent module.
@@ -31,6 +31,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../../migrations/011_round_sources.sql"),
     include_str!("../../../migrations/012_pupil_pictures.sql"),
     include_str!("../../../migrations/013_class_pictures.sql"),
+    include_str!("../../../migrations/014_test_groups.sql"),
 ];
 
 pub fn latest_version() -> usize {

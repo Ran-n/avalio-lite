@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:31.403817
-//+ Revised: 	2026/11/23 13:00:31.403817
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:31.403817
++ Revised: 	2026/11/23 13:00:31.403817
+*/
 
 //! Column widths: the stored width, dragging an edge, double-clicking it, and the width keys.
 

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 02:27:41.465293
-//+ Revised: 	2026/11/24 17:54:03.973289
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 02:27:41.465293
++ Revised: 	2026/11/24 17:54:03.973289
+*/
 
 //! Turns the logo SVGs into the files Windows and the README use, and previews to look at.
 //! Usage: cargo run --example render_logo -- <preview folder>

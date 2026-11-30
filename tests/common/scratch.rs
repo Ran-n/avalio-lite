@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/22 21:06:23.677307
-//+ Revised: 	2026/11/22 21:06:23.677307
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/22 21:06:23.677307
++ Revised: 	2026/11/22 21:06:23.677307
+*/
 
 //! Scratch folders for tests whose files can reach the screen. They live under the shared profile,
 //! `%PUBLIC%\avalio-lite-tests\`, never under the user's own profile, so no path a test shows or

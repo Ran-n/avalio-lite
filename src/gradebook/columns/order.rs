@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:16.590060
-//+ Revised: 	2026/11/23 11:49:16.590060
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:16.590060
++ Revised: 	2026/11/23 11:49:16.590060
+*/
 
 //! The order of a class's columns: moving one column a place, or to a place, and numbering the places
 //! again. Each move is one transaction, so the order is never half-moved.

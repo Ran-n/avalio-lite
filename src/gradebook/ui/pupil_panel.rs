@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:47:16.851540
-//+ Revised: 	2026/11/25 11:43:04.599745
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:47:16.851540
++ Revised: 	2026/11/25 11:43:04.599745
+*/
 
 //! The pupil panel: one pupil's picture, name and number in the open class. Opened from the start of
 //! their row, it takes the place of the column panel and the other way round.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:46.986787
-//+ Revised: 	2026/11/28 21:28:46.986787
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:46.986787
++ Revised: 	2026/11/28 21:28:46.986787
+*/
 
 //! The errors about values typed into fields, in Spanish: names, numbers, rounding sources and PINs.
 

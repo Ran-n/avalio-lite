@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.960717
-//+ Revised: 	2026/11/15 17:42:01.032100
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.960717
++ Revised: 	2026/11/15 17:42:01.032100
+*/
 
 //! What updating needs from Windows: the installer's uninstall entry under `HKCU`, read and
 //! written for `registration`.

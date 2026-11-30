@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:22.398565
-//+ Revised: 	2026/11/28 21:27:22.398565
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:22.398565
++ Revised: 	2026/11/30 08:21:08.445878
+*/
 
 //! The fixed words in Chinese: an exported workbook's headers, column kinds, new columns' titles
 //! and the shortcuts' actions.
@@ -17,7 +17,7 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "姓",
     sheet: "工作表",
     columns_tab: "列",
-    column_headers: ["列", "类型", "权重 %", "满分", "加分", "取整", "小数位数"],
+    column_headers: ["列", "类型", "权重 %", "满分", "加分", "取整", "小数位数", "所属分组"],
     yes: "是",
 };
 
@@ -31,6 +31,8 @@ pub(in crate::i18n) fn kind_name(column_type: ColumnType) -> &'static str {
         ColumnType::Surname => EXPORT.surname,
         ColumnType::Info => "信息",
         ColumnType::Test => "测验",
+        ColumnType::Group => "分组",
+        ColumnType::Part => "部分",
         ColumnType::Weighted => "总评成绩",
         ColumnType::Average => "平均分",
         ColumnType::Round => "取整",
@@ -43,6 +45,8 @@ pub(in crate::i18n) fn new_column_title(column_type: ColumnType, number: usize) 
         ColumnType::FirstName | ColumnType::Surname => kind_name(column_type).to_owned(),
         ColumnType::Info => "备注".to_owned(),
         ColumnType::Test => format!("测验 {number}"),
+        ColumnType::Group => "分组".to_owned(),
+        ColumnType::Part => format!("部分 {number}"),
         ColumnType::Weighted => "总评成绩".to_owned(),
         ColumnType::Average => "平均分".to_owned(),
         ColumnType::Round => "取整".to_owned(),

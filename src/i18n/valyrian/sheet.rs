@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:56.934347
-//+ Revised: 	2026/11/28 21:28:56.934347
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:56.934347
++ Revised: 	2026/11/30 08:21:10.184844
+*/
 
 //! The sheet's texts in High Valyrian: the confirmations and the note on Ctrl+S.
 
@@ -19,6 +19,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
         }
         SheetMessage::ConfirmDeleteColumn { column } => {
             format!("Dōvi kolūmna «{column}» ja ōmi ke tajpat ir ēs?")
+        }
+        SheetMessage::ConfirmDeleteGroup { column } => {
+            format!("Dōvi grūpa «{column}»?\n\nPāri ēza tegot, kesīr notai, hen tēsta pēsa 0 %.")
         }
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("Dōvi zȳrā {pupil}? Nē ir ēsse hanōr; nē pōte ōdi.")

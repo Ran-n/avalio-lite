@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/10/27 19:34:10.315159 )
-[//]: # (+ Revised: 	2026/11/29 17:17:19.298123 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 19:34:10.315159
++ Revised: 	2026/11/30 13:13:58.846627
+-->
 
 # Changelog
 
@@ -11,6 +11,15 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- **Group** columns, for marks made of several parts such as projects: each part is marked out of its own maximum (one out of 10, another out of 100), and the group's mark is the mean of the marked parts, shown out of the group's own maximum. Only the group counts towards the final grade, with the % you give it, like a test (it can be a bonus too). **+ Add part** in the group's settings adds one more next to it, and **Show the parts** folds them away so the sheet shows only the group. Deleting a group keeps its parts and their marks as tests weighing 0 %. Excel exports list each part's group
+- A **✓** button at the start of the row for adding a pupil, shown once a name is typed: it adds the pupil as Enter in the surname does
+
+### Changed
+
+- In a window too low for all of a column's settings, the settings panel scrolls them and fades out at the bottom; **Move** and **Delete** stay in view
 
 ## [0.12.0] - 2026-11-29
 

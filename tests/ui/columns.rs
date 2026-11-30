@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:31.070703
-//+ Revised: 	2026/11/23 13:00:31.070703
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:31.070703
++ Revised: 	2026/11/23 13:00:31.070703
+*/
 
 //! Columns: adding them from the menu, opening their settings, weights and moving them.
 

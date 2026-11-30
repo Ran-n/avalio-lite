@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:36.583684
-//+ Revised: 	2026/11/24 17:54:06.822182
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:36.583684
++ Revised: 	2026/11/24 17:54:06.822182
+*/
 
 //! Adding the classes of a backup: columns, pupils matched by name, and the names taken.
 

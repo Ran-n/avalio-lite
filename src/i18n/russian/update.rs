@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:40.865906
-//+ Revised: 	2026/11/28 21:28:40.865906
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:40.865906
++ Revised: 	2026/11/28 21:28:40.865906
+*/
 
 //! The update texts in Russian: the Settings status lines, the banner and the note after an update.
 

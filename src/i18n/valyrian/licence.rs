@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:56.168988
-//+ Revised: 	2026/11/28 21:28:56.168988
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:56.168988
++ Revised: 	2026/11/28 21:28:56.168988
+*/
 
 //! The licence texts in High Valyrian: the licence screen's notices, the sheet's warnings and the Settings
 //! card.

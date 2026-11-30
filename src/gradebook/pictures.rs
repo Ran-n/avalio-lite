@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:47:16.033581
-//+ Revised: 	2026/11/29 01:41:20.488689
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:47:16.033581
++ Revised: 	2026/11/29 01:41:20.488689
+*/
 
 //! Pupils' and classes' pictures: turning a photo into the small square the database keeps, storing it, and reading
 //! it back as the pixels of a round avatar. What a photo carries besides its pixels (where it was

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:53.139186
-//+ Revised: 	2026/11/28 21:29:03.195598
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:53.139186
++ Revised: 	2026/11/30 08:21:07.724194
+*/
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
 //! an action on the open database and showing its result or its failure). The rules are in the parent.
@@ -17,6 +17,7 @@ mod panel;
 mod pupil_panel;
 mod pupils;
 pub mod saved;
+mod shown;
 pub mod view;
 
 use rusqlite::Connection;

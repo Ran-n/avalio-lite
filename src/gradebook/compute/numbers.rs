@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:39:46.297306
-//+ Revised: 	2026/11/12 14:39:52.174842
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:39:46.297306
++ Revised: 	2026/11/12 14:39:52.174842
+*/
 
 //! Reading and showing marks: decimal commas, rounding, and the float noise in between.
 

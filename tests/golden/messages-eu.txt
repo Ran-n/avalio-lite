@@ -92,6 +92,7 @@
 "avalio lite-ko datu-basea"
 "«1A» klasea eta bere zutabe eta nota guztiak ezabatu?\n\nIkasleak beste klaseetan jarraituko dute."
 "«Exam» zutabea eta bertan idatzitako guztia ezabatu?"
+"«Projects» taldea ezabatu?\n\nBere zatiak geratzen dira, notekin, % 0 pisatzen duten proba gisa."
 "Adierazi datu-basearen karpeta osoa, bere unitatearekin, adibidez D:\\Notak."
 "Adierazi erregistroen karpeta osoa, bere unitatearekin, adibidez D:\\Notak."
 "Aukeratu karpeta bat datu-basearentzat."

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:12:05.804233
-//+ Revised: 	2026/11/28 23:15:17.375521
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:12:05.804233
++ Revised: 	2026/11/28 23:15:17.375521
+*/
 
 //! Wires the pupil view: the list of pupils, one pupil's grades over the whole window, and the PIN
 //! between them. With a PIN, leaving for the sheet asks for it, and so does showing a pupil (picked

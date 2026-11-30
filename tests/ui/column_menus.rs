@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:31.236032
-//+ Revised: 	2026/11/25 11:43:16.309501
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:31.236032
++ Revised: 	2026/11/30 11:20:16.444122
+*/
 
 //! The column menus and the column panel from the keyboard, and the panel closing with the page.
 
@@ -53,11 +53,17 @@ fn regression_deleting_the_last_class_closes_the_column_panel() {
 fn regression_the_add_column_menu_works_from_the_keyboard() {
     let ui = seeded();
     click(&ui, "+ Add column");
+    // Test, Group, then Info
+    key(&ui, Key::DownArrow);
     key(&ui, Key::DownArrow);
     press_enter(&ui);
     let columns = gradebook(&ui).get_columns();
     assert_eq!(columns.row_count(), 5);
-    assert_eq!(columns.row_data(FIRST_MARK + 2).unwrap().kind, avalio_lite::ui::ColumnType::Info, "Down moved to Info");
+    assert_eq!(
+        columns.row_data(FIRST_MARK + 2).unwrap().kind,
+        avalio_lite::ui::ColumnType::Info,
+        "two Downs moved to Info"
+    );
     assert!(!shows(&ui, "Rounded"), "choosing closes the menu");
 
     click(&ui, "+ Add column");

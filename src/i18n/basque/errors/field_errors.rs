@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:41.624131
-//+ Revised: 	2026/11/28 21:26:41.624131
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:41.624131
++ Revised: 	2026/11/28 21:26:41.624131
+*/
 
 //! The errors about values typed into fields, in Basque: names, numbers, rounding sources and PINs.
 

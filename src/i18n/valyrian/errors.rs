@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:54.946786
-//+ Revised: 	2026/11/28 21:28:54.946786
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:54.946786
++ Revised: 	2026/11/28 21:28:54.946786
+*/
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.

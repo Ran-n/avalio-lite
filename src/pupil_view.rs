@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:12:05.667334
-//+ Revised: 	2026/11/25 11:43:09.641377
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:12:05.667334
++ Revised: 	2026/11/30 08:21:10.316196
+*/
 
 //! What one pupil is shown of a class: their own marks and grades, and nothing else. Info columns
 //! are left out (they hold the teacher's notes), and so is a typed score that isn't a valid mark.
@@ -13,7 +13,7 @@ pub mod ui;
 use crate::gradebook::compute::{Tone, depends_on_weights, evaluate_row, scale, weights_add_up};
 use crate::gradebook::model::{Column, ColumnKind, Sheet};
 
-/// A test's share of the final grade; a bonus test's counts on top of the others' 100 %.
+/// A test's or group's share of the final grade; a bonus one's counts on top of the others' 100 %.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Weight {
     pub percent: f64,
@@ -30,7 +30,7 @@ pub struct Grade {
     pub computed: bool,
     /// What the mark is out of; `None` for a rounded column that rounds nothing yet.
     pub max_score: Option<f64>,
-    /// `None` for a calculated grade.
+    /// `None` for a calculated grade other than a group, and for a part (it counts through its group).
     pub weight: Option<Weight>,
     pub tone: Tone,
     /// A final grade while the tests' weights don't add up to 100 %.
@@ -62,6 +62,8 @@ pub fn pupil_grades(sheet: &Sheet, pupil_id: i64) -> Option<Vec<Grade>> {
 fn is_grade(kind: ColumnKind) -> bool {
     match kind {
         ColumnKind::Test { .. }
+        | ColumnKind::Group { .. }
+        | ColumnKind::Part { .. }
         | ColumnKind::Weighted { .. }
         | ColumnKind::Average { .. }
         | ColumnKind::Round { .. } => true,
@@ -71,7 +73,9 @@ fn is_grade(kind: ColumnKind) -> bool {
 
 fn weight(column: &Column) -> Option<Weight> {
     match column.kind {
-        ColumnKind::Test { weight, bonus, .. } => Some(Weight { percent: weight, bonus }),
+        ColumnKind::Test { weight, bonus, .. } | ColumnKind::Group { weight, bonus, .. } => {
+            Some(Weight { percent: weight, bonus })
+        }
         _ => None,
     }
 }

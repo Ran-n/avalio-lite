@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.463651
-//+ Revised: 	2026/11/23 00:26:15.488199
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.463651
++ Revised: 	2026/11/23 00:26:15.488199
+*/
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
 //! key or checking again on the worker, so the window never waits for the network, the Settings

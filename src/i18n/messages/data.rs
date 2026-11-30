@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:06.881387
-//+ Revised: 	2026/11/23 16:34:35.750781
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:06.881387
++ Revised: 	2026/11/23 16:34:35.750781
+*/
 
 //! The data topic of `Message`. Its texts are in `english/data.rs` and `galician/data.rs`.
 

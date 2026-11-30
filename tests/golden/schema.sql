@@ -24,15 +24,15 @@ BEGIN
 END;
 
 CREATE TRIGGER cells_only_in_typed_columns_on_insert BEFORE INSERT ON cells
-WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test'))
+WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test', 'part'))
 BEGIN
-    SELECT RAISE(ABORT, 'only info and test columns hold typed cells');
+    SELECT RAISE(ABORT, 'only info, test and part columns hold typed cells');
 END;
 
 CREATE TRIGGER cells_only_in_typed_columns_on_update BEFORE UPDATE OF column_id ON cells
-WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test'))
+WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test', 'part'))
 BEGIN
-    SELECT RAISE(ABORT, 'only info and test columns hold typed cells');
+    SELECT RAISE(ABORT, 'only info, test and part columns hold typed cells');
 END;
 
 CREATE TABLE class_pictures (
@@ -97,9 +97,42 @@ BEGIN
     SELECT RAISE(ABORT, 'a column other than the names needs a title');
 END;
 
+CREATE TABLE group_parts (
+    column_id        INTEGER PRIMARY KEY REFERENCES sheet_columns (id) ON DELETE CASCADE,
+    group_column_id  INTEGER NOT NULL REFERENCES sheet_columns (id) ON DELETE CASCADE
+);
+
+CREATE TRIGGER group_parts_keep_their_columns BEFORE UPDATE OF class_id, kind ON sheet_columns
+WHEN (NEW.class_id <> OLD.class_id OR NEW.kind <> OLD.kind) AND EXISTS (
+    SELECT 1 FROM group_parts WHERE column_id = OLD.id OR group_column_id = OLD.id
+)
+BEGIN
+    SELECT RAISE(ABORT, 'a part and its group stay in their class and keep their kinds');
+END;
+
+CREATE TRIGGER group_parts_on_insert BEFORE INSERT ON group_parts
+WHEN NOT EXISTS (
+    SELECT 1 FROM sheet_columns p JOIN sheet_columns g ON g.class_id = p.class_id
+    WHERE p.id = NEW.column_id AND p.kind = 'part' AND g.id = NEW.group_column_id AND g.kind = 'group'
+)
+BEGIN
+    SELECT RAISE(ABORT, 'a part must belong to a group of its own class');
+END;
+
+CREATE TRIGGER group_parts_on_update BEFORE UPDATE OF column_id, group_column_id ON group_parts
+WHEN NOT EXISTS (
+    SELECT 1 FROM sheet_columns p JOIN sheet_columns g ON g.class_id = p.class_id
+    WHERE p.id = NEW.column_id AND p.kind = 'part' AND g.id = NEW.group_column_id AND g.kind = 'group'
+)
+BEGIN
+    SELECT RAISE(ABORT, 'a part must belong to a group of its own class');
+END;
+
 CREATE INDEX idx_cells_pupil ON cells (pupil_id);
 
 CREATE INDEX idx_class_pupils_pupil ON class_pupils (pupil_id);
+
+CREATE INDEX idx_group_parts_group ON group_parts (group_column_id);
 
 CREATE INDEX idx_round_sources_source ON round_sources (source_column_id);
 
@@ -159,7 +192,7 @@ CREATE TRIGGER round_sources_keep_their_columns BEFORE UPDATE OF class_id, kind 
 WHEN (NEW.class_id <> OLD.class_id OR NEW.kind <> OLD.kind) AND (
     EXISTS (SELECT 1 FROM round_sources WHERE column_id = OLD.id)
     OR (EXISTS (SELECT 1 FROM round_sources WHERE source_column_id = OLD.id)
-        AND (NEW.class_id <> OLD.class_id OR NEW.kind NOT IN ('test', 'weighted', 'average')))
+        AND (NEW.class_id <> OLD.class_id OR NEW.kind NOT IN ('test', 'group', 'weighted', 'average')))
 )
 BEGIN
     SELECT RAISE(ABORT, 'a rounded column and its source stay in their class, and keep the kinds their link needs');
@@ -169,20 +202,20 @@ CREATE TRIGGER round_sources_on_insert BEFORE INSERT ON round_sources
 WHEN NOT EXISTS (
     SELECT 1 FROM sheet_columns r JOIN sheet_columns s ON s.class_id = r.class_id
     WHERE r.id = NEW.column_id AND r.kind = 'round'
-      AND s.id = NEW.source_column_id AND s.kind IN ('test', 'weighted', 'average')
+      AND s.id = NEW.source_column_id AND s.kind IN ('test', 'group', 'weighted', 'average')
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a rounded column must round a test, final grade or average of its own class');
+    SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own class');
 END;
 
 CREATE TRIGGER round_sources_on_update BEFORE UPDATE OF column_id, source_column_id ON round_sources
 WHEN NOT EXISTS (
     SELECT 1 FROM sheet_columns r JOIN sheet_columns s ON s.class_id = r.class_id
     WHERE r.id = NEW.column_id AND r.kind = 'round'
-      AND s.id = NEW.source_column_id AND s.kind IN ('test', 'weighted', 'average')
+      AND s.id = NEW.source_column_id AND s.kind IN ('test', 'group', 'weighted', 'average')
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a rounded column must round a test, final grade or average of its own class');
+    SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own class');
 END;
 
 CREATE TABLE "sheet_columns" (
@@ -191,12 +224,14 @@ CREATE TABLE "sheet_columns" (
     position          INTEGER NOT NULL,
     title             TEXT NOT NULL,
     kind              TEXT NOT NULL
-        CHECK (kind IN ('first_name', 'surname', 'info', 'test', 'weighted', 'average', 'round')),
+        CHECK (kind IN ('first_name', 'surname', 'info', 'test', 'group', 'part', 'weighted', 'average', 'round')),
     weight            REAL,
     max_score         REAL,
     decimals          INTEGER,
-    bonus             INTEGER NOT NULL DEFAULT 0 CHECK (bonus IN (0, 1) AND (bonus = 0 OR kind = 'test')),
+    bonus             INTEGER NOT NULL DEFAULT 0
+        CHECK (bonus IN (0, 1) AND (bonus = 0 OR kind IN ('test', 'group'))),
     width             INTEGER CHECK (width IS NULL OR width BETWEEN 72 AND 640),
+    parts_hidden      INTEGER NOT NULL DEFAULT 0 CHECK (parts_hidden IN (0, 1) AND (parts_hidden = 0 OR kind = 'group')),
     CHECK (CASE kind
         WHEN 'first_name' THEN title = '' AND weight IS NULL AND max_score IS NULL
             AND decimals IS NULL
@@ -205,6 +240,9 @@ CREATE TABLE "sheet_columns" (
         WHEN 'info' THEN weight IS NULL AND max_score IS NULL
             AND decimals IS NULL
         WHEN 'test' THEN weight IS NOT NULL AND weight >= 0
+            AND max_score IS NOT NULL AND max_score > 0
+            AND decimals IS NULL
+        WHEN 'group' THEN weight IS NOT NULL AND weight >= 0
             AND max_score IS NOT NULL AND max_score > 0
             AND decimals IS NULL
         WHEN 'round' THEN weight IS NULL AND max_score IS NULL

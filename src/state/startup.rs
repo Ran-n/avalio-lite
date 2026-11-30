@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/02 22:29:57.490512
-//+ Revised: 	2026/11/23 11:49:20.381304
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/02 22:29:57.490512
++ Revised: 	2026/11/23 11:49:20.381304
+*/
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
 //! and the check that an existing file is an avalio-lite database before anything opens it.

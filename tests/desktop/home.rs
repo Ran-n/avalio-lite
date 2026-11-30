@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:41:42.383888
-//+ Revised: 	2026/11/29 00:22:39.263968
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:41:42.383888
++ Revised: 	2026/11/29 00:22:39.263968
+*/
 
 //! The home page in the real window: its class cards and the new-class card in light and dark, at
 //! both sizes and in Galician, with no class yet too, and a card clicked for real.

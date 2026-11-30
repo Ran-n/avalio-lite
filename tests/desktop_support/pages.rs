@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:05.236066
-//+ Revised: 	2026/11/24 17:54:10.253122
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:05.236066
++ Revised: 	2026/11/24 17:54:10.253122
+*/
 
 //! Page-level moves the tests repeat: scrolling a card of Settings into view, opening the sheet's menus,
 //! and clicking a button of the update banner. Each is a scroll or a click a user would make, and

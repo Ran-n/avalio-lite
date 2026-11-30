@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 21:04:22.178711
-//+ Revised: 	2026/11/23 21:04:22.178711
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 21:04:22.178711
++ Revised: 	2026/11/23 21:04:22.178711
+*/
 
 //! Running Slint's testing event loop until something has happened, for the tests with real threads.
 //! Each is a binary of its own with one test: the loop belongs to one thread.

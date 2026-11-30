@@ -656,3 +656,37 @@ msgstr "语言：{}"
 
 msgid "Class picture"
 msgstr "班级照片"
+
+msgid "Group"
+msgstr "分组"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "各部分按各自的满分评分，取平均后得出一个像测验一样计入的分数"
+
+msgid "Parts hidden"
+msgstr "已隐藏"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "分组：其各部分的平均分，每部分按各自的满分计算；像测验一样计入"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "部分：按满分评定的分数；它不属于任何分组，因此不计入任何地方"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "“{}”的部分：按满分评定的分数，只通过其所属分组计入"
+
+msgid "Bonus group"
+msgstr "加分分组"
+
+msgid "Show the parts"
+msgstr "显示各部分"
+
+msgid "+ Add part"
+msgstr "+ 添加部分"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} 个部分"
+
+msgid "OK, add the pupil"
+msgstr "好，添加学生"

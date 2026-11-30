@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 08:27:15.129951
-//+ Revised: 	2026/11/22 21:06:22.927461
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 08:27:15.129951
++ Revised: 	2026/11/22 21:06:22.927461
+*/
 
 //! Plumbing every feature uses: the settings file, the database, the log file, safe file moves.
 

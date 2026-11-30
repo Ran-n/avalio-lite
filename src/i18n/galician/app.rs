@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:08.456865
-//+ Revised: 	2026/11/23 00:26:08.456865
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:08.456865
++ Revised: 	2026/11/23 00:26:08.456865
+*/
 
 //! The texts the whole app shows when something outside a screen fails, in Galician.
 

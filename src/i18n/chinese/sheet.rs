@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:25.076937
-//+ Revised: 	2026/11/28 21:27:25.076937
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:25.076937
++ Revised: 	2026/11/30 08:21:08.515234
+*/
 
 //! The sheet's texts in Chinese: the confirmations and the note on Ctrl+S.
 
@@ -18,6 +18,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
             format!("从 {class} 中移除 {pupil}？\n\n其在本班级的成绩将被删除，该学生仍保留在其他班级中。")
         }
         SheetMessage::ConfirmDeleteColumn { column } => format!("删除列“{column}”及其中的所有内容？"),
+        SheetMessage::ConfirmDeleteGroup { column } => {
+            format!("删除分组“{column}”？\n\n其各部分及其分数会保留，成为权重为 0% 的测验。")
+        }
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("删除 {pupil}？该学生不在任何班级中；此操作无法撤销。")
         }

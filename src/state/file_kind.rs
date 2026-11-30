@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:16.224174
-//+ Revised: 	2026/11/23 11:49:16.224174
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:16.224174
++ Revised: 	2026/11/23 11:49:16.224174
+*/
 
 //! What an existing database file is, and whether it may be opened at all. Opening runs the
 //! migrations, which would turn an empty or foreign file into an avalio-lite database, so this check

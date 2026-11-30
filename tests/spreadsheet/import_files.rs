@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:34.543974
-//+ Revised: 	2026/11/23 13:00:34.543974
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:34.543974
++ Revised: 	2026/11/23 13:00:34.543974
+*/
 
 //! Import of whole files: a sheet not at A1, a file with the wrong extension, a failure
 //! part-way, and ODS tables.

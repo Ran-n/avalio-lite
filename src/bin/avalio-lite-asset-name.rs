@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 17:41:58.926129
-//+ Revised: 	2026/11/15 17:41:58.926129
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 17:41:58.926129
++ Revised: 	2026/11/15 17:41:58.926129
+*/
 
 //! Prints an asset's name, made by the same function the updater uses (src/update/target.rs), so
 //! the release workflow never spells one out itself.

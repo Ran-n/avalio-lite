@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:58.865637
-//+ Revised: 	2026/11/28 21:28:58.865637
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:58.865637
++ Revised: 	2026/11/28 21:28:58.865637
+*/
 
 //! The update texts in High Valyrian: the Settings status lines, the banner and the note after an update.
 

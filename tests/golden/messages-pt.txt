@@ -29,6 +29,7 @@
 "Eliminar a coluna «Exam» e tudo o que lá está escrito?"
 "Eliminar a foto de Ana?"
 "Eliminar a turma «1A» com todas as suas colunas e notas?\n\nOs seus alunos continuam nas outras turmas."
+"Eliminar o grupo «Projects»?\n\nAs suas partes ficam, com as notas, como provas que pesam 0 %."
 "Essa chave não é válida para o avalio lite. Verifica-a e tenta de novo."
 "Esse aluno já não está nesta turma."
 "Esta chave já está a ser usada noutro computador. Para a passar para este, escreve para a@b.c."

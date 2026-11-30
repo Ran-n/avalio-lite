@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:54.468773
-//+ Revised: 	2026/11/25 11:43:03.457747
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:54.468773
++ Revised: 	2026/11/25 11:43:03.457747
+*/
 
 //! Pupils and which class they are in: listing, adding, renaming, moving out of a class and deleting. How
 //! a name is cleaned, matched and sorted is in `model::names`.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 17:41:59.418192
-//+ Revised: 	2026/11/24 17:54:07.076955
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 17:41:59.418192
++ Revised: 	2026/11/24 17:54:07.076955
+*/
 
 //! Releases published on the fixture server for the updater tests: the asset this build updates
 //! from, its `.b3` and `.minisig` made with the tests' key, and both forges' answers naming them.

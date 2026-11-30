@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:07.790620
-//+ Revised: 	2026/11/24 17:54:10.391505
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:07.790620
++ Revised: 	2026/11/24 17:54:10.391505
+*/
 
 //! Captured screens: finding controls by their exact theme colours, and comparing whole screens
 //! with reviewed baselines.

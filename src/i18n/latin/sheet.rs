@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:20.350413
-//+ Revised: 	2026/11/28 21:28:20.350413
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:20.350413
++ Revised: 	2026/11/30 08:21:09.564733
+*/
 
 //! The sheet's texts in Latin: the confirmations and the note on Ctrl+S.
 
@@ -20,6 +20,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
         SheetMessage::ConfirmDeleteColumn { column } => {
             format!("Delere columnam «{column}» et omnia, quae in ea scripta sunt?")
         }
+        SheetMessage::ConfirmDeleteGroup { column } => format!(
+            "Delere coetum «{column}»?\n\nPartes eius cum notis manent, ut probationes ponderis 0 %."
+        ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("Delere {pupil}? In nulla classe est; hoc revocari non potest.")
         }

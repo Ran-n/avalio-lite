@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:31.491228
-//+ Revised: 	2026/11/28 23:15:15.324016
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:31.491228
++ Revised: 	2026/11/28 23:15:15.324016
+*/
 
 //! Driving the real window: finding, clicking, typing and reading the controls.
 

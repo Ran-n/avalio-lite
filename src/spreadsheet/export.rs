@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 10:48:30.700090
-//+ Revised: 	2026/11/23 11:49:20.309032
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 10:48:30.700090
++ Revised: 	2026/11/30 08:21:10.381986
+*/
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
 //! each column's settings. The numbers come from `compute`, the same code the screen uses.
@@ -66,11 +66,12 @@ fn exported_value<'a>(kind: ColumnKind, raw: &'a str, shown: &Evaluated) -> Valu
     match kind {
         ColumnKind::FirstName | ColumnKind::Surname | ColumnKind::Info if raw.is_empty() => Value::Empty,
         ColumnKind::FirstName | ColumnKind::Surname | ColumnKind::Info => Value::Text(raw),
-        ColumnKind::Test { .. } if shown.is_invalid => Value::Text(raw),
-        ColumnKind::Test { .. } => parse_number(raw).map_or(Value::Empty, Value::Number),
-        ColumnKind::Weighted { .. } | ColumnKind::Average { .. } | ColumnKind::Round { .. } => {
-            parse_number(&shown.text).map_or(Value::Empty, Value::Number)
-        }
+        ColumnKind::Test { .. } | ColumnKind::Part { .. } if shown.is_invalid => Value::Text(raw),
+        ColumnKind::Test { .. } | ColumnKind::Part { .. } => parse_number(raw).map_or(Value::Empty, Value::Number),
+        ColumnKind::Group { .. }
+        | ColumnKind::Weighted { .. }
+        | ColumnKind::Average { .. }
+        | ColumnKind::Round { .. } => parse_number(&shown.text).map_or(Value::Empty, Value::Number),
     }
 }
 

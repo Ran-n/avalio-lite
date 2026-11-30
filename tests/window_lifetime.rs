@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 04:09:17.087739
-//+ Revised: 	2026/11/03 08:27:20.468905
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 04:09:17.087739
++ Revised: 	2026/11/03 08:27:20.468905
+*/
 
 //! A UI callback that fires after its window is gone does nothing and says so in the debug log.
 //! A test binary of its own: the logger reads its level from `LOG_LEVEL` once per process, and

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:57.175635
-//+ Revised: 	2026/11/28 21:27:57.175635
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:57.175635
++ Revised: 	2026/11/28 21:27:57.175635
+*/
 
 //! The error texts in German, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.

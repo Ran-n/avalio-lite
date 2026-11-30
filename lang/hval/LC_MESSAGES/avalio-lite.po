@@ -659,3 +659,38 @@ msgstr "Lēkon: {}"
 
 msgid "Class picture"
 msgstr "Hanōr imāj"
+
+msgid "Group"
+msgstr "Grūpa"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "Pāri ūndat sesīr maximon ēza, mezzon hen ēlot nota ke dīnot hen tēsta"
+
+msgid "Parts hidden"
+msgstr "Ūndegon"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "Grūpa: mezzon pāri ēza, ōmi sesīr maximon ēza; dīnot hen tēsta"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "Pār: nota hen maximon; daor grūpa, sīr daor dīnot"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "Pār hen «{}»: nota hen maximon ke dīnot hen grūpa ēza"
+
+msgid "Bonus group"
+msgstr "Bonus grūpa"
+
+msgid "Show the parts"
+msgstr "Ūndegon pāri"
+
+msgid "+ Add part"
+msgstr "+ Pār kostagon"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} pār"
+msgstr[1] "{n} pāri"
+
+msgid "OK, add the pupil"
+msgstr "Ōjī, kostagon lēda"

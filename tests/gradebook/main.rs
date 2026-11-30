@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.519994
-//+ Revised: 	2026/11/25 11:43:13.910560
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.519994
++ Revised: 	2026/11/30 08:21:10.931493
+*/
 
 //! The gradebook model: classes, columns and their settings, cells, names and the storage errors.
 //! One module per topic.
@@ -15,6 +15,8 @@ mod column_widths;
 #[path = "../common/mod.rs"]
 mod common;
 mod errors;
+mod group_links;
+mod groups;
 mod names;
 mod pictures;
 mod refused_pictures;

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:52.404943
-//+ Revised: 	2026/11/28 21:28:52.404943
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:52.404943
++ Revised: 	2026/11/28 21:28:52.404943
+*/
 
 //! The update texts in Spanish: the Settings status lines, the banner and the note after an update.
 

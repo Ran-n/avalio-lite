@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 17:41:58.992511
-//+ Revised: 	2026/11/24 17:54:04.786487
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 17:41:58.992511
++ Revised: 	2026/11/24 17:54:04.786487
+*/
 
 //! Signs release assets with the avalio-lite release key and checks their signatures; the updater
 //! checks the same signatures (src/update/signature.rs). docs/development.md, Releases, has the

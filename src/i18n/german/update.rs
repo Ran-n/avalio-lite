@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:03.980196
-//+ Revised: 	2026/11/28 21:28:03.980196
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:03.980196
++ Revised: 	2026/11/28 21:28:03.980196
+*/
 
 //! The update texts in German: the Settings status lines, the banner and the note after an update.
 

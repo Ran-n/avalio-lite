@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 02:27:41.714987
-//+ Revised: 	2026/10/29 02:27:41.922359
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 02:27:41.714987
++ Revised: 	2026/10/29 02:27:41.922359
+*/
 
 //! Renders the logo SVGs in `assets/`. Shared by `examples/render_logo.rs`, which writes the icon
 //! files from them, and `tests/logo.rs`, which checks those files are up to date.

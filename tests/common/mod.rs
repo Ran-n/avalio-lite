@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:06.324440
-//+ Revised: 	2026/11/28 21:41:43.919835
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:06.324440
++ Revised: 	2026/11/28 21:41:43.919835
+*/
 
 //! Helpers shared by the integration tests. Each test binary uses only some of them.
 #![expect(dead_code, reason = "every test binary includes this module and uses only some of its helpers")]

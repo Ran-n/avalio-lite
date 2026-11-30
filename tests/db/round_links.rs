@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 17:09:13.361779
-//+ Revised: 	2026/11/24 17:54:07.191279
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 17:09:13.361779
++ Revised: 	2026/11/30 11:17:45.887488
+*/
 
 //! The rounding links as the file keeps them: refused when they cross classes, name a column that
 //! can't be rounded, or leave a column that isn't rounded, and removed with either column they join.
@@ -39,7 +39,7 @@ fn refusal(connection: &Connection, sql: &str) -> String {
     error.to_string()
 }
 
-const REFUSED_LINK: &str = "a rounded column must round a test, final grade or average of its own class";
+const REFUSED_LINK: &str = "a rounded column must round a test, group, final grade or average of its own class";
 
 #[test]
 fn a_link_refuses_a_source_of_another_class_on_insert_and_update() {

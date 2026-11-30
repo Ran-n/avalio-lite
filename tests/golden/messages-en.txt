@@ -17,6 +17,7 @@
 "Delete Ana? They're in no class; this can't be undone."
 "Delete the class \"1A\" with all its columns and marks?\n\nIts pupils stay in their other classes."
 "Delete the column \"Exam\" and everything typed in it?"
+"Delete the group \"Projects\"?\n\nIts parts stay, with their marks, as tests weighing 0 %."
 "Delete the picture of Ana?"
 "Downloading avalio lite 0.12.0… 3.0 MiB"
 "Downloading avalio lite 0.12.0… 42 %"

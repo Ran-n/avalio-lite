@@ -6,6 +6,7 @@
 "Commentarii moti ad D:\\y"
 "Delere Ana? In nulla classe est; hoc revocari non potest."
 "Delere classem «1A» cum omnibus columnis et notis?\n\nEius discipuli in aliis classibus manent."
+"Delere coetum «Projects»?\n\nPartes eius cum notis manent, ut probationes ponderis 0 %."
 "Delere columnam «Exam» et omnia, quae in ea scripta sunt?"
 "Descensio avalio lite 0.12.0 cum sua summa probationis non congruebat, itaque non insitum est."
 "Descensio avalio lite 0.12.0 non signata est clave publicationis avalio lite, itaque non insitum est."

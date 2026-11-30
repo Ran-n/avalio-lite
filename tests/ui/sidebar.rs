@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:33.093362
-//+ Revised: 	2026/11/28 23:15:16.495347
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:33.093362
++ Revised: 	2026/11/28 23:15:16.495347
+*/
 
 //! The sidebar: collapsing and expanding it, and remembering that across starts.
 

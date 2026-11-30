@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/29 01:41:18.817272
-//+ Revised: 	2026/11/29 01:41:18.817272
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 01:41:18.817272
++ Revised: 	2026/11/29 01:41:18.817272
+*/
 
 //! Migration 13: the classes' pictures table, what the file itself refuses, and the data from before.
 

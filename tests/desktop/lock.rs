@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.787489
-//+ Revised: 	2026/11/29 00:22:38.925701
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.787489
++ Revised: 	2026/11/29 00:22:38.925701
+*/
 
 //! The lock screen: its keypads (numbers, letters, symbols) in English and Galician, the Forgot the
 //! PIN screen and going back from it, and unlocking with the PIN and locking again.

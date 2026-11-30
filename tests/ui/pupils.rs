@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:32.566425
-//+ Revised: 	2026/11/23 13:00:32.566425
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:32.566425
++ Revised: 	2026/11/30 10:42:45.865133
+*/
 
 //! Pupils: adding, renaming and removing them, and pupils from other classes or with no class.
 
@@ -214,6 +214,31 @@ fn enter_in_the_surname_adds_the_pupil_and_refocuses_the_first_name() {
     assert_eq!(stored_names(&ui, added.pupil_id), ("Ana".to_owned(), "Pérez López".to_owned()));
     assert_eq!((field_text(&ui, "First name…"), field_text(&ui, "Surname…")), (String::new(), String::new()));
     assert_eq!(focused_label(&ui).as_deref(), Some("First name…"), "ready for the next pupil");
+}
+
+#[test]
+fn the_ok_button_shows_once_a_name_is_typed_and_adds_the_pupil() {
+    let ui = seeded();
+    assert!(!shows(&ui, "OK, add the pupil"), "nothing typed, nothing to add");
+    type_into(&ui, "First name…", "Ana");
+    type_into(&ui, "Surname…", "Pérez");
+    click(&ui, "OK, add the pupil");
+    let rows = gradebook(&ui).get_rows();
+    assert_eq!(rows.row_count(), 3);
+    assert_eq!(rows.row_data(2).unwrap().full_name, "Ana Pérez");
+    assert_eq!((field_text(&ui, "First name…"), field_text(&ui, "Surname…")), (String::new(), String::new()));
+    assert!(!shows(&ui, "OK, add the pupil"), "gone with the emptied fields");
+    assert_eq!(focused_label(&ui).as_deref(), Some("First name…"), "ready for the next pupil");
+}
+
+#[test]
+fn the_ok_button_refuses_a_surname_alone_like_enter() {
+    let ui = seeded();
+    type_into(&ui, "Surname…", "Otero");
+    click(&ui, "OK, add the pupil");
+    assert_eq!(ui.session.window.get_error_message(), error_text(&AppError::EmptyName));
+    assert_eq!(gradebook(&ui).get_rows().row_count(), 2, "nobody added");
+    assert_eq!(field_text(&ui, "Surname…"), "Otero", "the typed surname is kept");
 }
 
 #[test]

@@ -33,6 +33,8 @@ export component SheetGrid inherits Rectangle {
     property <bool> surname-wanted: false;
     property <bool> first-name-focused;
     property <bool> surname-focused;
+    // something is typed in the add row, so its ✓ can add the pupil
+    property <bool> has-new-name: root.new-first-name != "" || root.new-surname != "";
 
     // A header being dragged to another place (-1 for none), where the pointer is (in the grid's
     // coordinates), and the gap it would land in: gap g is before column g, gap n after the last.
@@ -57,7 +59,8 @@ export component SheetGrid inherits Rectangle {
         }
         return Gradebook.columns[c].kind == ColumnType.first-name ? ColumnWidths.first-name-default
             : Gradebook.columns[c].kind == ColumnType.surname ? ColumnWidths.surname-default
-            : Gradebook.columns[c].kind == ColumnType.info ? ColumnWidths.wide-default
+            // a group's header also says when its parts are hidden
+            : Gradebook.columns[c].kind == ColumnType.info || Gradebook.columns[c].kind == ColumnType.group ? ColumnWidths.wide-default
             : ColumnWidths.cell-default;
     }
 
@@ -65,8 +68,8 @@ export component SheetGrid inherits Rectangle {
         root.first-name-wanted = true;
     }
 
-    // The add row's surname field: adds the pupil with both names, then empties both fields and
-    // goes back to the first name for the next pupil. Refused (no first name), the surname stays
+    // The add row's surname field and its ✓: adds the pupil with both names, then empties both
+    // fields and goes back to the first name for the next pupil. Refused (no first name), the surname stays
     // and the first name is where to type.
     function add-pupil() {
         if (Gradebook.add-new-pupil(root.new-first-name, root.new-surname)) {
@@ -271,7 +274,8 @@ export component SheetGrid inherits Rectangle {
                             invalid: cell.invalid;
                             tone: cell.tone;
                             provisional: cell.provisional;
-                            computed: Gradebook.columns[c].kind != ColumnType.info && Gradebook.columns[c].kind != ColumnType.test;
+                            computed: Gradebook.columns[c].kind != ColumnType.info && Gradebook.columns[c].kind != ColumnType.test
+                                && Gradebook.columns[c].kind != ColumnType.part;
                             numeric: Gradebook.columns[c].kind != ColumnType.info;
                             edited(text) => { Gradebook.cell-edited(r, c, text); }
                             confirmed => { Gradebook.confirm-saved(); }
@@ -309,7 +313,7 @@ export component SheetGrid inherits Rectangle {
                         width: ColumnWidths.row-strip + 1px;
                         height: Theme.row-height;
                         background: Theme.surface;
-                        Text {
+                        if !root.has-new-name: Text {
                             width: ColumnWidths.row-strip;
                             height: parent.height;
                             horizontal-alignment: center;
@@ -317,6 +321,30 @@ export component SheetGrid inherits Rectangle {
                             text: "+";
                             font-size: Theme.text-l;
                             color: root.first-name-focused || root.surname-focused ? Theme.accent : Theme.faint;
+                        }
+                        // ✓ OK once a name is typed: adds the pupil as Enter in the surname does,
+                        // for whoever looks for a button to press
+                        if root.has-new-name: Rectangle {
+                            x: (ColumnWidths.row-strip - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            width: 26px;
+                            height: 26px;
+                            border-radius: Theme.radius-s - 2px;
+                            background: add-ok.pressed ? Theme.accent.darker(0.1) : add-ok.has-hover ? Theme.accent-hover : Theme.accent;
+                            accessible-role: button;
+                            accessible-label: @tr("OK, add the pupil");
+                            accessible-action-default => { root.add-pupil(); }
+                            Text {
+                                text: "✓";
+                                color: Theme.on-accent;
+                                font-weight: 700;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                            add-ok := TouchArea {
+                                mouse-cursor: MouseCursor.pointer;
+                                clicked => { root.add-pupil(); }
+                            }
                         }
                     }
                     for column[c] in Gradebook.columns: add-slot := Rectangle {

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:53.782114
-//+ Revised: 	2026/11/29 01:41:20.830332
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:53.782114
++ Revised: 	2026/11/29 01:41:20.830332
+*/
 
 //! Classes: listing, adding, renaming, duplicating and deleting them. A class's columns are in `columns`,
 //! its pupils in `pupils`.

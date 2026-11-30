@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:07.228225
-//+ Revised: 	2026/11/22 21:06:21.409097
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:07.228225
++ Revised: 	2026/11/22 21:06:21.409097
+*/
 
 //! The version lives in one place, `Cargo.toml`; everything that shows or ships it must follow.
 

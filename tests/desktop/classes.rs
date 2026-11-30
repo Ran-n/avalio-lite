@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.185892
-//+ Revised: 	2026/11/24 17:54:07.402923
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.185892
++ Revised: 	2026/11/24 17:54:07.402923
+*/
 
 //! Creating the first class: how the screen with no class looks, the Create button, and the sidebar's
 //! field that makes a second class on Enter.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:10.659616
-//+ Revised: 	2026/11/23 11:49:10.659616
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:10.659616
++ Revised: 	2026/11/23 11:49:10.659616
+*/
 
 //! One cell of the workbook as the text typing it would store: numbers, dates, durations and
 //! booleans, the same from .xlsx, .xls and .ods.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/22 21:06:23.514646
-//+ Revised: 	2026/11/22 21:06:23.514646
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/22 21:06:23.514646
++ Revised: 	2026/11/22 21:06:23.514646
+*/
 
 //! A guard for the desktop tests: what they capture becomes committed baselines and README
 //! pictures, and no text scanner reads pixels, so nothing on screen may name the Windows user.

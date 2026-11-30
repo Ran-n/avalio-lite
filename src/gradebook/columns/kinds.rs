@@ -1,11 +1,12 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:16.449464
-//+ Revised: 	2026/11/23 17:29:49.130915
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:16.449464
++ Revised: 	2026/11/30 14:07:26.232323
+*/
 
 //! Each column kind's storage and defaults: a column's fields in the database and back, and the
-//! settings and title a new column of a type starts with.
+//! settings and title a new column of a type starts with (a part's title is its group's, numbered:
+//! `part_title`).
 
 use rusqlite::Row;
 use rusqlite::types::Type;
@@ -24,6 +25,14 @@ pub(super) fn default_kind(column_type: ColumnType, existing: &[Column]) -> Colu
             max_score: DEFAULT_MAX_SCORE,
             bonus: false,
         },
+        ColumnType::Group => ColumnKind::Group {
+            weight: (FULL_WEIGHT - weight_total(existing)).max(0.0),
+            max_score: DEFAULT_MAX_SCORE,
+            bonus: false,
+            parts_hidden: false,
+        },
+        // linked to its group once it is added (`add_part`)
+        ColumnType::Part => ColumnKind::Part { max_score: DEFAULT_MAX_SCORE, group: None },
         ColumnType::Weighted => ColumnKind::Weighted { max_score: DEFAULT_MAX_SCORE },
         ColumnType::Average => ColumnKind::Average { max_score: DEFAULT_MAX_SCORE },
         ColumnType::Round => ColumnKind::Round {
@@ -53,14 +62,45 @@ pub(super) fn default_title(column_type: ColumnType, existing: &[Column], titles
         .unwrap_or_default()
 }
 
-/// The fields `sheet_columns` stores for a kind: weight, maximum score and decimals. A rounded
-/// column's source is not among them: it is stored in `round_sources` (`round_source`).
+/// A new part's title: its group's, numbered on from how many parts the group has, skipping a
+/// title in use ("Projects 3" after "Projects 2"). Numbers and the group's own words read the same
+/// in every language, so the interface language plays no part.
+pub(super) fn part_title(group_title: &str, parts: usize, existing: &[Column]) -> String {
+    let taken = |title: &str| existing.iter().any(|column| name_match_key(&column.title) == name_match_key(title));
+    (parts + 1..).map(|number| format!("{group_title} {number}")).find(|title| !taken(title)).unwrap_or_default()
+}
+
+/// The fields `sheet_columns` stores for a kind: weight, maximum score and decimals. The flags are
+/// in `kind_flags`. A rounded column's source and a part's group are not among them: they are
+/// stored in `round_sources` (`round_source`) and `group_parts` (`part_group`).
 pub(super) fn kind_fields(kind: ColumnKind) -> (Option<f64>, Option<f64>, Option<u8>) {
     match kind {
         ColumnKind::FirstName | ColumnKind::Surname | ColumnKind::Info => (None, None, None),
-        ColumnKind::Test { weight, max_score, .. } => (Some(weight), Some(max_score), None),
-        ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => (None, Some(max_score), None),
+        ColumnKind::Test { weight, max_score, .. } | ColumnKind::Group { weight, max_score, .. } => {
+            (Some(weight), Some(max_score), None)
+        }
+        ColumnKind::Part { max_score, .. } | ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => {
+            (None, Some(max_score), None)
+        }
         ColumnKind::Round { decimals, .. } => (None, None, Some(decimals)),
+    }
+}
+
+/// The yes / no settings `sheet_columns` stores for a kind: whether it is a bonus, and whether its
+/// parts are hidden.
+pub(super) fn kind_flags(kind: ColumnKind) -> (bool, bool) {
+    match kind {
+        ColumnKind::Test { bonus, .. } => (bonus, false),
+        ColumnKind::Group { bonus, parts_hidden, .. } => (bonus, parts_hidden),
+        _ => (false, false),
+    }
+}
+
+/// The group a kind names for a part, which is linked in `group_parts`.
+pub(super) fn part_group(kind: ColumnKind) -> Option<i64> {
+    match kind {
+        ColumnKind::Part { group, .. } => group,
+        _ => None,
     }
 }
 
@@ -79,6 +119,13 @@ pub(super) fn column_from_row(row: &Row) -> rusqlite::Result<Column> {
         "surname" => ColumnKind::Surname,
         "info" => ColumnKind::Info,
         "test" => ColumnKind::Test { weight: row.get(3)?, max_score: row.get(4)?, bonus: row.get(7)? },
+        "group" => ColumnKind::Group {
+            weight: row.get(3)?,
+            max_score: row.get(4)?,
+            bonus: row.get(7)?,
+            parts_hidden: row.get(9)?,
+        },
+        "part" => ColumnKind::Part { max_score: row.get(4)?, group: row.get(10)? },
         "weighted" => ColumnKind::Weighted { max_score: row.get(4)? },
         "average" => ColumnKind::Average { max_score: row.get(4)? },
         "round" => ColumnKind::Round { source: row.get(5)?, decimals: row.get(6)? },
@@ -91,4 +138,15 @@ pub(super) fn column_from_row(row: &Row) -> rusqlite::Result<Column> {
         }
     };
     Ok(Column { id: row.get(0)?, title: row.get(1)?, kind, width: row.get(8)? })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{DEFAULT_MAX_SCORE, default_kind};
+    use crate::gradebook::model::{ColumnKind, ColumnType};
+
+    #[test]
+    fn a_new_part_has_no_group_until_it_is_added_to_one() {
+        assert_eq!(default_kind(ColumnType::Part, &[]), ColumnKind::Part { max_score: DEFAULT_MAX_SCORE, group: None });
+    }
 }

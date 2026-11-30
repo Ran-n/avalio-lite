@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:16.079217
-//+ Revised: 	2026/11/23 11:49:16.079217
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:16.079217
++ Revised: 	2026/11/23 11:49:16.079217
+*/
 
 //! Where the settings and the data are: the settings folder (`%APPDATA%\Breren\avalio-lite`, or the
 //! `CONFIG_DIR_ENV` folder), and the folder the first-run screen suggests for the data.

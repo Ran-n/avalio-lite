@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.625518
-//+ Revised: 	2026/11/24 16:26:03.246907
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.625518
++ Revised: 	2026/11/24 16:26:03.246907
+*/
 
 //! Names: sorting and matching them in any alphabet, and first names with surnames.
 

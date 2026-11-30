@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.188580
-//+ Revised: 	2026/11/23 17:29:55.628583
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.188580
++ Revised: 	2026/11/23 17:29:55.628583
+*/
 
 //! Column order: moving columns and name columns, and the order kept per class.
 

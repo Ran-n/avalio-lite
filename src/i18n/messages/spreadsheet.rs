@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:07.378811
-//+ Revised: 	2026/11/23 16:34:36.012460
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:07.378811
++ Revised: 	2026/11/23 16:34:36.012460
+*/
 
 //! The spreadsheet topic of `Message`. Its texts are in `english/spreadsheet.rs` and
 //! `galician/spreadsheet.rs`.

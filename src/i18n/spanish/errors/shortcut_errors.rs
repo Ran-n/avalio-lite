@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:48.157006
-//+ Revised: 	2026/11/28 21:28:48.157006
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:48.157006
++ Revised: 	2026/11/28 21:28:48.157006
+*/
 
 //! The errors about keyboard shortcuts, in Spanish: a bad entry in the settings file, or a key that
 //! can't be used.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 09:31:17.615582
-//+ Revised: 	2026/11/28 21:29:05.692297
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 09:31:17.615582
++ Revised: 	2026/11/28 21:29:05.692297
+*/
 
 //! What an error says in the interface language, and which texts the causes of a file or database failure
 //! get. The texts are in each language's `errors.rs`.

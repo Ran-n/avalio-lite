@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.772599
-//+ Revised: 	2026/11/24 17:54:08.962670
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.772599
++ Revised: 	2026/11/24 17:54:08.962670
+*/
 
 //! The sheet's "⋯" menu: how it looks at each size, a cancelled export, importing a workbook from it
 //! and the green report that the import leaves, in English and in Galician.

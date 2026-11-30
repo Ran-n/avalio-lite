@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/01 21:11:28.443685
-//+ Revised: 	2026/11/23 01:29:27.121456
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/01 21:11:28.443685
++ Revised: 	2026/11/23 01:29:27.121456
+*/
 
 //! Connects the window's shortcut handler to the configured keys, fills what Settings and the
 //! labels show about them, and records new keys from Settings.

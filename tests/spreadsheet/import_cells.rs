@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:34.428709
-//+ Revised: 	2026/11/23 13:00:34.428709
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:34.428709
++ Revised: 	2026/11/23 13:00:34.428709
+*/
 
 //! Import of cell values and headers: how each cell and each header is read and matched.
 

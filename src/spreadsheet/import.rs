@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 10:48:30.784631
-//+ Revised: 	2026/11/23 11:49:20.086564
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 10:48:30.784631
++ Revised: 	2026/11/23 11:49:20.086564
+*/
 
 //! Reads pupils and marks from the first tab of a workbook into a class: the names from the columns
 //! headed by a first-name and a surname label of any language, wherever they are (else the whole

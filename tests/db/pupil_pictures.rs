@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:47:18.120661
-//+ Revised: 	2026/11/25 11:43:11.674561
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:47:18.120661
++ Revised: 	2026/11/25 11:43:11.674561
+*/
 
 //! Migration 12: the pictures' table, what the file itself refuses, and the data from before it.
 

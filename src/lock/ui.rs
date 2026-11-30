@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 10:52:42.253612
-//+ Revised: 	2026/11/25 11:43:08.207154
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 10:52:42.253612
++ Revised: 	2026/11/25 11:43:08.207154
+*/
 
 //! Wires the PIN to the window: the lock screen, forgetting the PIN, and setting, changing or removing it in
 //! Settings. The rules for a PIN are in `crate::lock`; re-encrypting the database in `state::protection`.

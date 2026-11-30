@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 17:09:13.529648
-//+ Revised: 	2026/11/24 17:54:10.906363
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 17:09:13.529648
++ Revised: 	2026/11/24 17:54:10.906363
+*/
 
 //! Rounding links: which column a rounded column rounds, how the link is set, changed, cleared and
 //! shown on the next load, and what happens to it when either column goes.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:10.003580
-//+ Revised: 	2026/11/23 00:26:10.003580
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:10.003580
++ Revised: 	2026/11/23 00:26:10.003580
+*/
 
 //! The update texts: one of each, every way a check or a download can fail included, checked in both
 //! languages.

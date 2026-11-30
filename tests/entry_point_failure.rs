@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:06.973308
-//+ Revised: 	2026/11/23 00:26:16.095274
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:06.973308
++ Revised: 	2026/11/23 00:26:16.095274
+*/
 
 //! `app::run_with` when the window can't run: Slint's headless backend without an event loop
 //! makes `run` fail, which must end in the fatal-error dialog and a failure exit code.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:04.664057
-//+ Revised: 	2026/11/24 17:54:09.906916
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:04.664057
++ Revised: 	2026/11/24 17:54:09.906916
+*/
 
 //! Real input, as a user gives it: clicks, drags, scrolls and key presses, sent through Windows as
 //! the mouse and keyboard would (`window`), and typed text, which the driver posts to the window

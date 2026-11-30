@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:32.027769
-//+ Revised: 	2026/11/23 13:00:32.027769
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:32.027769
++ Revised: 	2026/11/23 13:00:32.027769
+*/
 
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
 

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.332977
-//+ Revised: 	2026/11/24 17:54:07.604485
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.332977
++ Revised: 	2026/11/24 17:54:07.604485
+*/
 
 //! The first-run setup screen: how it looks in English and Galician, and creating the database from it.
 

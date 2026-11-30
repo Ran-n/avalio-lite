@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:36.470621
-//+ Revised: 	2026/11/23 13:00:36.470621
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:36.470621
++ Revised: 	2026/11/23 13:00:36.470621
+*/
 
 //! Helpers shared by the database tests: the table list, pupil names and row counts.
 

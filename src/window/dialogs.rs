@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:31.081050
-//+ Revised: 	2026/11/25 11:43:10.223951
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:31.081050
++ Revised: 	2026/11/25 11:43:10.223951
+*/
 
 //! The questions and file pickers Windows shows, and opening a link, behind the `Dialogs` trait, so tests
 //! answer in their place. What each question says is in `i18n`.

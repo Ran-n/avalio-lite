@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 10:52:44.148390
-//+ Revised: 	2026/11/25 11:43:09.928157
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 10:52:44.148390
++ Revised: 	2026/11/25 11:43:09.928157
+*/
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
 //! PIN change goes through is in `swap`.

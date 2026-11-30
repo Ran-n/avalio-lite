@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 16:34:45.999177
-//+ Revised: 	2026/11/23 16:34:45.999177
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 16:34:45.999177
++ Revised: 	2026/11/23 16:34:45.999177
+*/
 
 //! Reading `src/` for tests/architecture.rs: each file's module, whether it is UI, and every
 //! `crate::…` and `super::…` path on its code lines, plus bare paths through a module the file

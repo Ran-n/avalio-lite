@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 10:52:43.679671
-//+ Revised: 	2026/11/25 11:43:04.319529
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 10:52:43.679671
++ Revised: 	2026/11/30 08:21:07.959185
+*/
 
 //! The column panel: opening it on a column, and keeping it showing that column as the sheet changes. What
 //! its fields do is in `column_settings`.
@@ -10,6 +10,7 @@
 use slint::{ComponentHandle, Model};
 
 use super::items::column_item;
+use super::shown::shown_columns;
 use super::{SharedState, run, view::Refresh};
 use crate::gradebook::columns::list_columns;
 use crate::gradebook::model::Column;
@@ -27,7 +28,8 @@ pub fn wire(window: &AppWindow, state: &SharedState) {
         let class_id = super::view::current_class_id(window);
         run(window, &shared, "open column settings", |connection| {
             let columns = list_columns(connection, class_id)?;
-            if let Some(column) = usize::try_from(index).ok().and_then(|index| columns.get(index)) {
+            let shown = shown_columns(&columns);
+            if let Some(column) = usize::try_from(index).ok().and_then(|index| shown.get(index)) {
                 super::pupil_panel::close(window);
                 show(window, column, &columns, index);
             }
@@ -57,13 +59,15 @@ pub fn close(window: &AppWindow) {
     gradebook.set_panel_column(model(Vec::<ColumnItem>::new()));
 }
 
-/// After the sheet is reloaded (a column moved, added or deleted), keeps the panel on the same
-/// column at its new position, or closes it when that column is gone.
+/// After the sheet is reloaded (a column moved, added or deleted, a group's parts shown or hidden),
+/// keeps the panel on the same column at its new position, or closes it when that column is gone
+/// or hidden.
 pub fn keep_in_sync(window: &AppWindow, columns: &[Column]) {
     let gradebook = window.global::<Gradebook>();
     let Some(open) = gradebook.get_panel_column().row_data(0) else { return };
-    match columns.iter().position(|column| super::view::ui_id(column.id) == open.id) {
-        Some(index) => show(window, &columns[index], columns, i32::try_from(index).unwrap_or(CLOSED)),
+    let shown = shown_columns(columns);
+    match shown.iter().position(|column| super::view::ui_id(column.id) == open.id) {
+        Some(index) => show(window, shown[index], columns, i32::try_from(index).unwrap_or(CLOSED)),
         None => close(window),
     }
 }

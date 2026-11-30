@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:04.410584
-//+ Revised: 	2026/11/28 21:41:43.129493
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:04.410584
++ Revised: 	2026/11/28 21:41:43.129493
+*/
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test
 //! starts one (`start` and the variants for other settings), sends it commands (`send`, `state`,

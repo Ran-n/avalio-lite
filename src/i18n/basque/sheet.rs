@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:46.383238
-//+ Revised: 	2026/11/28 21:26:46.383238
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:46.383238
++ Revised: 	2026/11/30 08:21:08.244701
+*/
 
 //! The sheet's texts in Basque: the confirmations and the note on Ctrl+S.
 
@@ -20,6 +20,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
         SheetMessage::ConfirmDeleteColumn { column } => {
             format!("«{column}» zutabea eta bertan idatzitako guztia ezabatu?")
         }
+        SheetMessage::ConfirmDeleteGroup { column } => format!(
+            "«{column}» taldea ezabatu?\n\nBere zatiak geratzen dira, notekin, % 0 pisatzen duten proba gisa."
+        ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("{pupil} ezabatu? Ez dago inongo klasetan; ezin da desegin.")
         }

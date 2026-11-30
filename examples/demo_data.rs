@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:55.331624
-//+ Revised: 	2026/11/28 21:29:02.113290
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:55.331624
++ Revised: 	2026/11/28 21:29:02.113290
+*/
 
 //! Creates a database with sample classes, pupils and marks, for trying the app or taking screenshots.
 //! Usage: cargo run --example demo_data -- <path\to\avalio-lite.db> [en|gl]

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.026157
-//+ Revised: 	2026/11/24 17:54:08.344948
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.026157
++ Revised: 	2026/11/24 17:54:08.344948
+*/
 
 //! Where the window opens: fully inside the work area of its screen, and centred on it.
 

@@ -1,6 +1,6 @@
 import { Theme } from "../theme.slint";
-import { Gradebook } from "../gradebook.slint";
-import { ActionButton, IconButton } from "../components/buttons.slint";
+import { ColumnItem, Gradebook } from "../gradebook.slint";
+import { ActionButton, IconButton, Toggle } from "../components/buttons.slint";
 
 // The panel's title, with the buttons to step to the previous or next column and to close it.
 export component PanelTitle inherits HorizontalLayout {
@@ -98,5 +98,50 @@ export component MoveButtons inherits VerticalLayout {
         font-size: Theme.text-s;
         color: Theme.faint;
         horizontal-alignment: center;
+    }
+}
+
+// A group's parts: adding one more right before the group, and folding them out of the sheet so
+// only the group shows.
+export component GroupParts inherits VerticalLayout {
+    in property <ColumnItem> column;
+    // a button or switch was used, so the panel can take the keys back
+    callback used();
+
+    spacing: 12px;
+    HorizontalLayout {
+        spacing: 12px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text { text: @tr("Show the parts"); font-weight: 600; color: Theme.text; }
+            Text {
+                wrap: word-wrap;
+                text: @tr("{n} part" | "{n} parts" % root.column.part-count);
+                font-size: Theme.text-s;
+                color: Theme.muted;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Toggle {
+                checked: !root.column.parts-hidden;
+                label: @tr("Show the parts");
+                toggled(on) => {
+                    Gradebook.set-parts-hidden(root.column.id, !on);
+                    root.used();
+                }
+            }
+        }
+    }
+    HorizontalLayout {
+        alignment: start;
+        ActionButton {
+            text: @tr("+ Add part");
+            clicked => {
+                Gradebook.add-part(root.column.id);
+                root.used();
+            }
+        }
     }
 }

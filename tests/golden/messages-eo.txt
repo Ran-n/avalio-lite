@@ -85,6 +85,7 @@
 "Ĉiuj klavaraj mallongigoj revenis al siaj defaŭltoj."
 "Ĉu anstataŭigi ĉion en la aplikaĵo per la savkopio Exam (4 klasoj, 1 lernanto)?\n\nĈiuj klasoj, lernantoj kaj notoj, kiuj nun estas en la aplikaĵo, estos anstataŭigitaj. Oni ne povas malfari tion. Eksportu savkopion antaŭe, se vi eble bezonos ilin."
 "Ĉu forigi la bildon de Ana?"
+"Ĉu forigi la grupon «Projects»?\n\nĜiaj partoj restas, kun siaj notoj, kiel provoj kun pezo de 0 %."
 "Ĉu forigi la klason «1A» kun ĉiuj ĝiaj kolumnoj kaj notoj?\n\nLiaj lernantoj restas en iliaj aliaj klasoj."
 "Ĉu forigi la kolumnon «Exam» kaj ĉion, kio estas tajpita en ĝi?"
 "Ĉu forigi la lernanton Ana el 1A?\n\nLa notoj de la lernanto en ĉi tiu klaso estos forigitaj. La lernanto restas en siaj aliaj klasoj."

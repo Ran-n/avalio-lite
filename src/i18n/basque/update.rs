@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:48.719604
-//+ Revised: 	2026/11/28 21:26:48.719604
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:48.719604
++ Revised: 	2026/11/28 21:26:48.719604
+*/
 
 //! The update texts in Basque: the Settings status lines, the banner and the note after an update.
 

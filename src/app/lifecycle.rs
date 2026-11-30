@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 01:29:26.446699
-//+ Revised: 	2026/11/24 17:54:04.092485
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 01:29:26.446699
++ Revised: 	2026/11/24 17:54:04.092485
+*/
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater
 //! uses, and the start to the event loop and the clean shutdown after it. What the window shows

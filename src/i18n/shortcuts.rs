@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 02:54:46.754890
-//+ Revised: 	2026/11/28 21:29:07.593014
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 02:54:46.754890
++ Revised: 	2026/11/28 21:29:07.593014
+*/
 
 //! The name of each shortcut's action and of its keys, in the interface language. What a shortcut does is
 //! in `crate::shortcuts`.

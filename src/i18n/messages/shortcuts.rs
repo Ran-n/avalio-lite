@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:07.194489
-//+ Revised: 	2026/11/23 16:34:35.946683
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:07.194489
++ Revised: 	2026/11/23 16:34:35.946683
+*/
 
 //! The shortcuts topic of `Message`. Its texts are in `english/shortcuts.rs` and `galician/shortcuts.rs`.
 

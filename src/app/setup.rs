@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/02 22:53:31.261954
-//+ Revised: 	2026/11/02 22:53:31.261954
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/02 22:53:31.261954
++ Revised: 	2026/11/02 22:53:31.261954
+*/
 
 //! The first-run screen: choosing the folders, creating or opening a database.
 

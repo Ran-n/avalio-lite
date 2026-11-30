@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:04.501087
-//+ Revised: 	2026/11/24 17:54:09.705406
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:04.501087
++ Revised: 	2026/11/24 17:54:09.705406
+*/
 
 //! Builds the driver and the shipped app once per test run, with the tests' toolchain and profile, and
 //! the turn lock that lets one test at a time have its window on screen. Does not own the processes:

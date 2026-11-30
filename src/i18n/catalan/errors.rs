@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:55.694639
-//+ Revised: 	2026/11/28 21:26:55.694639
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:55.694639
++ Revised: 	2026/11/28 21:26:55.694639
+*/
 
 //! The error texts in Catalan, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:53.103683
-//+ Revised: 	2026/11/28 21:28:53.103683
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:53.103683
++ Revised: 	2026/11/28 21:28:53.103683
+*/
 
 //! The Rust-side texts and error messages in High Valyrian, one file per topic so a translator sees one
 //! topic at a time.

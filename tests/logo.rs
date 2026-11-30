@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 02:27:41.589331
-//+ Revised: 	2026/11/24 17:54:11.059150
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 02:27:41.589331
++ Revised: 	2026/11/24 17:54:11.059150
+*/
 
 //! The logo files: valid, square, with every icon size Windows uses, generated from the current
 //! SVG, and readable at the smallest size.

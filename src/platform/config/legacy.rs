@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 11:49:16.150653
-//+ Revised: 	2026/11/23 11:49:16.150653
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 11:49:16.150653
++ Revised: 	2026/11/23 11:49:16.150653
+*/
 
 //! Moving the settings of 0.10.0 and earlier, from their own folder to the publisher's folder. The
 //! copy is checked before the original is deleted, and the original stays where it is when the copy

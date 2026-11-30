@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 01:29:26.592095
-//+ Revised: 	2026/11/24 17:54:04.395445
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 01:29:26.592095
++ Revised: 	2026/11/24 17:54:04.395445
+*/
 
 //! The screen query of the window's place: the work area of the monitor under the mouse, of the
 //! monitor a saved window lies on, or of the one at a point, read from Windows. The only part of

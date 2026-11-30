@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 10:52:41.384483
-//+ Revised: 	2026/11/25 11:43:08.489073
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 10:52:41.384483
++ Revised: 	2026/11/25 11:43:08.489073
+*/
 
 //! PIN rules and guess limiting. The PIN itself is the database's encryption key
 //! (see `db`): it is never stored, and a wrong PIN simply can't open the file.

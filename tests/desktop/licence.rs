@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.704930
-//+ Revised: 	2026/11/24 17:54:08.025709
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.704930
++ Revised: 	2026/11/24 17:54:08.025709
+*/
 
 //! The licence: the licence screen in English and Galician, a key the fake Clavren refuses as in use
 //! elsewhere, activating a key, the Settings licence card, and the warning to connect to the internet.

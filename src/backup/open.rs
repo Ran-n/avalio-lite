@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:39:46.777280
-//+ Revised: 	2026/11/03 11:39:46.777280
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:39:46.777280
++ Revised: 	2026/11/03 11:39:46.777280
+*/
 
 //! Opening a backup: a checked copy beside the database, never the file itself.
 

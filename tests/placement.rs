@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/02 21:48:11.540835
-//+ Revised: 	2026/11/26 14:41:30.494766
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/02 21:48:11.540835
++ Revised: 	2026/11/26 14:41:30.494766
+*/
 
 //! Where the window opens (`app::placement::place`): the size and place rules on screens of every
 //! size and scale, apart from any real screen.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:37.259198
-//+ Revised: 	2026/11/23 13:00:37.259198
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:37.259198
++ Revised: 	2026/11/23 13:00:37.259198
+*/
 
 //! Moving the database and the logs: where they go, what is refused, and what is kept when a move fails.
 

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 03:55:27.325306
-//+ Revised: 	2026/11/23 03:55:27.325306
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 03:55:27.325306
++ Revised: 	2026/11/23 03:55:27.325306
+*/
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
 //! download under way and the program to restart. Quitting and the restart note are here too.

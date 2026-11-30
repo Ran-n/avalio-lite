@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 03:55:27.395480
-//+ Revised: 	2026/11/23 03:55:27.395480
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 03:55:27.395480
++ Revised: 	2026/11/23 03:55:27.395480
+*/
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
 //! each check (60 s, then 24 h after success, 1 h after failure), and the check's result as the

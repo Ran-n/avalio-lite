@@ -660,3 +660,38 @@ msgstr "Idioma: {}"
 
 msgid "Class picture"
 msgstr "Foto de la classe"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
+msgstr "Parts qualificades sobre el seu propi màxim, fetes mitjana en una nota que compta com una prova"
+
+msgid "Parts hidden"
+msgstr "Amagades"
+
+msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
+msgstr "Grup: la mitjana de les seves parts, cadascuna sobre el seu propi màxim; compta com una prova"
+
+msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
+msgstr "Part: una nota sobre un màxim; no pertany a cap grup, així que no compta enlloc"
+
+msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
+msgstr "Part de «{}»: una nota sobre un màxim que només compta a través del seu grup"
+
+msgid "Bonus group"
+msgstr "Grup extra"
+
+msgid "Show the parts"
+msgstr "Mostra les parts"
+
+msgid "+ Add part"
+msgstr "+ Afegeix una part"
+
+msgid "{n} part"
+msgid_plural "{n} parts"
+msgstr[0] "{n} part"
+msgstr[1] "{n} parts"
+
+msgid "OK, add the pupil"
+msgstr "D'acord, afegeix l'alumne"

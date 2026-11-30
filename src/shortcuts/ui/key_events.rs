@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 09:38:29.281367
-//+ Revised: 	2026/11/24 17:54:05.762078
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 09:38:29.281367
++ Revised: 	2026/11/24 17:54:05.762078
+*/
 
 //! Turns Slint key events into shortcut keys. The rules themselves (`crate::shortcuts`) know nothing
 //! of Slint; only this file changes when Slint's key characters do.

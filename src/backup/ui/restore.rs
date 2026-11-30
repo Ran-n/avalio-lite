@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:39:46.921143
-//+ Revised: 	2026/11/23 00:26:14.931294
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:39:46.921143
++ Revised: 	2026/11/23 00:26:14.931294
+*/
 
 //! Opening a backup to restore it or add its classes, with the inline prompt for the backup's own PIN.
 

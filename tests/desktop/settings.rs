@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.369463
-//+ Revised: 	2026/11/29 00:22:39.553541
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.369463
++ Revised: 	2026/11/29 00:22:39.553541
+*/
 
 //! The Settings page: its looks in English and Galician (the top, the shortcuts, a row recording its
 //! keys, and the folder cards), the folder cards' scroll, and moving the logs to another folder.

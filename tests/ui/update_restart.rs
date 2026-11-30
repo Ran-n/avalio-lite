@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:33.368753
-//+ Revised: 	2026/11/24 05:03:43.394849
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:33.368753
++ Revised: 	2026/11/24 05:03:43.394849
+*/
 
 //! Update and restart: the download, replacing the program, relaunching it and tidying up.
 

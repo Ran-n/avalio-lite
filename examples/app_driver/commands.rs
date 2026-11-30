@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:01.540332
-//+ Revised: 	2026/11/24 17:54:03.282733
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:01.540332
++ Revised: 	2026/11/24 17:54:03.282733
+*/
 
 //! The driver's commands, one function each (`main`'s `dispatch` calls them by name). Each reads its
 //! JSON fields, does what the command says to the window, the dialogs, the fake licence or the fake

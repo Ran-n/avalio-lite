@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:39:46.545991
-//+ Revised: 	2026/11/23 11:49:20.236264
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:39:46.545991
++ Revised: 	2026/11/30 08:21:10.511226
+*/
 
 //! Matching the workbook's rows and columns to the class, before anything changes.
 
@@ -176,12 +176,12 @@ fn match_headers(
         .collect()
 }
 
-/// Whether writing `new` over `current` would change nothing: the same text, or for a test the
-/// same score however it is written ("7,5" and 7.5).
+/// Whether writing `new` over `current` would change nothing: the same text, or for a test or a
+/// part the same score however it is written ("7,5" and 7.5).
 fn same_value(kind: ColumnKind, current: &str, new: &str) -> bool {
     if current.trim() == new.trim() {
         return true;
     }
-    matches!(kind, ColumnKind::Test { .. })
+    matches!(kind, ColumnKind::Test { .. } | ColumnKind::Part { .. })
         && parse_number(current).is_some_and(|current| parse_number(new) == Some(current))
 }

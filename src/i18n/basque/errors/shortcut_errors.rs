@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:42.455061
-//+ Revised: 	2026/11/28 21:26:42.455061
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:42.455061
++ Revised: 	2026/11/28 21:26:42.455061
+*/
 
 //! The errors about keyboard shortcuts, in Basque: a bad entry in the settings file, or a key that
 //! can't be used.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:45.242761
-//+ Revised: 	2026/11/28 21:26:45.242761
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:45.242761
++ Revised: 	2026/11/28 21:26:45.242761
+*/
 
 //! The licence texts in Basque: the licence screen's notices, the sheet's warnings and the Settings
 //! card.

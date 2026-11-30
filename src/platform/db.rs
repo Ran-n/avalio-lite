@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:31.812550
-//+ Revised: 	2026/11/12 14:39:53.746708
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:31.812550
++ Revised: 	2026/11/12 14:39:53.746708
+*/
 
 //! The database file. SQLite through SQLCipher: without a key it is a plain SQLite file;
 //! with one (the user's PIN) every page is encrypted on disk.

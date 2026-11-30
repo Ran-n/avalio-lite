@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 10:10:25.359630
-//+ Revised: 	2026/11/11 17:11:01.626342
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 10:10:25.359630
++ Revised: 	2026/11/11 17:11:01.626342
+*/
 
 //! Duplicating a class: its columns, and on request its pupils and marks (`classes::duplicate_class`).
 

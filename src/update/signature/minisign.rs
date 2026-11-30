@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/22 21:06:23.144782
-//+ Revised: 	2026/11/24 17:54:06.281610
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/22 21:06:23.144782
++ Revised: 	2026/11/24 17:54:06.281610
+*/
 
 //! `<asset>.minisig`: a signature in minisign's format (https://jedisct1.github.io/minisign/), so
 //! anyone can check a download with `minisign -Vm <asset> -P <key>`. Four lines:

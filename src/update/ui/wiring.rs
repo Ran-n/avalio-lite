@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 03:55:27.603056
-//+ Revised: 	2026/11/23 03:55:27.603056
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 03:55:27.603056
++ Revised: 	2026/11/23 03:55:27.603056
+*/
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
 //! doing what its button or switch asks. The callbacks run on the UI thread, in the order below.

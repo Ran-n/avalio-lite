@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:54.189679
-//+ Revised: 	2026/11/25 11:43:05.868088
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:54.189679
++ Revised: 	2026/11/25 11:43:05.868088
+*/
 
 //! Classes, pupils and each class's sheet: storage and grade calculation. The logic has no UI
 //! code; `ui` wires it to the window.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:32.753950
-//+ Revised: 	2026/11/28 21:41:44.666733
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:32.753950
++ Revised: 	2026/11/28 21:41:44.666733
+*/
 
 //! The saved acknowledgement: when the sheet says changes are saved, and when it says they are not,
 //! on the summary line, for Ctrl+S and for the ✓ of a cell being typed in.

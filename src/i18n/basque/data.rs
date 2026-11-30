@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:39.630360
-//+ Revised: 	2026/11/28 21:26:39.630360
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:39.630360
++ Revised: 	2026/11/28 21:26:39.630360
+*/
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Basque.
 

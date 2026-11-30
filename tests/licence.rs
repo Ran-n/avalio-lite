@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:35.257330
-//+ Revised: 	2026/11/24 16:26:03.312527
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:35.257330
++ Revised: 	2026/11/24 16:26:03.312527
+*/
 
 //! The licence logic: what the licence screen says for each answer of the Clavren client, when it
 //! asks for a key, the build's own settings (server, embedded token keys), the warnings while the

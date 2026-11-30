@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:06.450073
-//+ Revised: 	2026/11/23 14:42:38.658162
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:06.450073
++ Revised: 	2026/11/23 14:42:38.658162
+*/
 
 //! Finding the app's controls by their accessible labels, as a screen reader names them. Shared by
 //! the headless UI tests and the desktop test driver (`examples/app_driver/`).

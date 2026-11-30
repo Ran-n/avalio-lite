@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.872870
-//+ Revised: 	2026/11/28 21:41:42.753393
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.872870
++ Revised: 	2026/11/30 08:21:10.787272
+*/
 
 //! The real app in its real window: started through the driver (`examples/app_driver/`) on scratch
 //! data, clicked and typed into through Windows messages, and checked pixel by pixel.
@@ -31,6 +31,7 @@ mod classes;
 mod column_panel;
 mod first_run;
 mod fixtures;
+mod groups;
 mod headers;
 mod home;
 mod keyboard;

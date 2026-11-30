@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 23:00:54.337118
-//+ Revised: 	2026/11/23 11:49:20.593838
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 23:00:54.337118
++ Revised: 	2026/11/30 14:07:26.270912
+*/
 
 //! The gradebook's data types: classes, pupils, the columns and their kinds, and a sheet's rows.
 //! How names are cleaned, matched and sorted is in `names`.
@@ -50,6 +50,8 @@ pub enum ColumnType {
     Surname,
     Info,
     Test,
+    Group,
+    Part,
     Weighted,
     Average,
     Round,
@@ -74,6 +76,20 @@ pub enum ColumnKind {
         max_score: f64,
         bonus: bool,
     },
+    /// Counts towards the final grade as a test does, but its mark is the mean of its parts' (each
+    /// out of its own maximum), out of `max_score`. `parts_hidden` folds the parts out of the sheet.
+    Group {
+        weight: f64,
+        max_score: f64,
+        bonus: bool,
+        parts_hidden: bool,
+    },
+    /// A mark out of `max_score` that counts only through its group; `None` when it has none (the
+    /// group was deleted outside the app), and then counts nowhere.
+    Part {
+        max_score: f64,
+        group: Option<i64>,
+    },
     Weighted {
         max_score: f64,
     },
@@ -93,21 +109,23 @@ impl ColumnKind {
             Self::Surname => ColumnType::Surname,
             Self::Info => ColumnType::Info,
             Self::Test { .. } => ColumnType::Test,
+            Self::Group { .. } => ColumnType::Group,
+            Self::Part { .. } => ColumnType::Part,
             Self::Weighted { .. } => ColumnType::Weighted,
             Self::Average { .. } => ColumnType::Average,
             Self::Round { .. } => ColumnType::Round,
         }
     }
 
-    /// Final grades, averages and roundings are calculated; names and typed cells are not.
+    /// Groups, final grades, averages and roundings are calculated; names and typed cells are not.
     pub fn is_computed(&self) -> bool {
-        matches!(self, Self::Weighted { .. } | Self::Average { .. } | Self::Round { .. })
+        matches!(self, Self::Group { .. } | Self::Weighted { .. } | Self::Average { .. } | Self::Round { .. })
     }
 
-    /// Info and test columns hold the cells typed into them; names live with the pupil, and the
-    /// rest are calculated.
+    /// Info, test and part columns hold the cells typed into them; names live with the pupil, and
+    /// the rest are calculated.
     pub fn holds_cells(&self) -> bool {
-        matches!(self, Self::Info | Self::Test { .. })
+        matches!(self, Self::Info | Self::Test { .. } | Self::Part { .. })
     }
 
     /// The first-name and surname columns.
@@ -115,9 +133,10 @@ impl ColumnKind {
         matches!(self, Self::FirstName | Self::Surname)
     }
 
-    /// A rounded column may round any numeric column except another rounded one, which rules out cycles.
+    /// A rounded column may round a test, a group, a final grade or an average: not another rounded
+    /// column, which rules out cycles, nor a part, which counts only through its group.
     pub fn can_be_rounded(&self) -> bool {
-        matches!(self, Self::Test { .. } | Self::Weighted { .. } | Self::Average { .. })
+        matches!(self, Self::Test { .. } | Self::Group { .. } | Self::Weighted { .. } | Self::Average { .. })
     }
 }
 
@@ -128,6 +147,8 @@ impl ColumnType {
             Self::Surname => "surname",
             Self::Info => "info",
             Self::Test => "test",
+            Self::Group => "group",
+            Self::Part => "part",
             Self::Weighted => "weighted",
             Self::Average => "average",
             Self::Round => "round",

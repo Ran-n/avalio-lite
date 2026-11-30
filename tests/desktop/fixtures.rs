@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.407610
-//+ Revised: 	2026/11/25 11:43:11.954593
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.407610
++ Revised: 	2026/11/25 11:43:11.954593
+*/
 
 //! The fixtures the tests start from: the settings, database and logs of one test, the sample class
 //! the screens show, and the readings of a `state` answer the tests compare. Each test builds its own

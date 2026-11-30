@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:47:17.247074
-//+ Revised: 	2026/11/25 11:43:09.074727
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:47:17.247074
++ Revised: 	2026/11/25 11:43:09.074727
+*/
 
 //! What the pupil view's pages hold: the list of pupils with their numbers and pictures, and one
 //! pupil's grades. Read from the database each time, and cleared as soon as the page is left.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 02:54:47.030126
-//+ Revised: 	2026/11/24 17:54:11.296872
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 02:54:47.030126
++ Revised: 	2026/11/24 17:54:11.296872
+*/
 
 //! The shortcut rules, their text form in config.toml, and how config entries are applied.
 

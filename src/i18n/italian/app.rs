@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:05.679207
-//+ Revised: 	2026/11/28 21:28:05.679207
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:05.679207
++ Revised: 	2026/11/28 21:28:05.679207
+*/
 
 //! The texts the whole app shows when something outside a screen fails, in Italian.
 

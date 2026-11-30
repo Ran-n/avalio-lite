@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:30.908535
-//+ Revised: 	2026/11/23 13:00:30.908535
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:30.908535
++ Revised: 	2026/11/23 13:00:30.908535
+*/
 
 //! Cells and the summary: values typed into the sheet, Enter moving from cell to cell.
 

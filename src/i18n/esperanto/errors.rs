@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:34.261231
-//+ Revised: 	2026/11/28 21:27:34.261231
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:34.261231
++ Revised: 	2026/11/28 21:27:34.261231
+*/
 
 //! The error texts in Esperanto, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.

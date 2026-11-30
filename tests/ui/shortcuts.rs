@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:33.003607
-//+ Revised: 	2026/11/28 23:15:15.908155
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:33.003607
++ Revised: 	2026/11/28 23:15:15.908155
+*/
 
 //! Keyboard shortcuts: the defaults, changing them in Settings, and what each does on each screen.
 

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:35.027873
-//+ Revised: 	2026/11/24 17:54:06.585743
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:35.027873
++ Revised: 	2026/11/24 17:54:06.585743
+*/
 
 //! Work that mustn't hold up the window, such as going online: it runs on its own thread, and its
 //! result is handed back to the window on the UI thread. Behind a trait because the headless UI

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:36.368158
-//+ Revised: 	2026/11/23 17:29:49.278483
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:36.368158
++ Revised: 	2026/11/30 08:21:10.579958
+*/
 
 //! The schema rules: what the file itself refuses, checked through raw SQL.
 
@@ -10,7 +10,7 @@ use crate::support::count;
 use avalio_lite::platform::db::{self};
 
 #[test]
-fn only_test_columns_can_be_bonus() {
+fn only_test_and_group_columns_can_be_bonus() {
     let dir = tempfile::tempdir().unwrap();
     let connection = db::open(&dir.path().join("test.db"), None).unwrap();
     connection.execute("INSERT INTO classes (id, name) VALUES (1, '1A')", []).unwrap();
@@ -23,6 +23,12 @@ fn only_test_columns_can_be_bonus() {
     };
     assert!(insert("test", 1).is_ok());
     assert!(insert("info", 1).is_err());
+    let group = connection.execute(
+        "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, bonus)
+         VALUES (1, 1, 'x', 'group', 10, 10, 1)",
+        [],
+    );
+    assert!(group.is_ok(), "a group may be a bonus too");
     assert!(insert("test", 2).is_err());
 }
 
@@ -44,6 +50,12 @@ fn column_settings_must_match_their_kind() {
     assert!(insert("test", None, Some(10.0), None).is_err(), "a test needs a weight");
     assert!(insert("test", Some(-1.0), Some(10.0), None).is_err(), "weights can't be negative");
     assert!(insert("test", Some(10.0), Some(0.0), None).is_err(), "the scale must be above 0");
+    assert!(insert("group", Some(40.0), Some(10.0), None).is_ok());
+    assert!(insert("group", None, Some(10.0), None).is_err(), "a group needs a weight");
+    assert!(insert("group", Some(40.0), None, None).is_err(), "a group needs a scale");
+    assert!(insert("part", None, Some(10.0), None).is_ok());
+    assert!(insert("part", Some(10.0), Some(10.0), None).is_err(), "a part has no weight of its own");
+    assert!(insert("part", None, None, None).is_err(), "a part needs a scale");
     assert!(insert("weighted", None, Some(10.0), None).is_ok());
     assert!(insert("average", None, None, None).is_err(), "an average needs a scale");
     assert!(insert("round", None, None, Some(1)).is_ok());

@@ -17,6 +17,7 @@
 "Download di avalio lite 0.12.0… 42%"
 "Download di avalio lite 0.12.0…"
 "Eliminare Ana? Non è in nessuna classe; non si può annullare."
+"Eliminare il gruppo «Projects»?\n\nLe sue parti restano, con i loro voti, come prove che pesano lo 0 %."
 "Eliminare la classe «1A» con tutte le sue colonne e i suoi voti?\n\nI suoi alunni restano nelle altre classi."
 "Eliminare la colonna «Exam» e tutto ciò che vi è scritto?"
 "Eliminare la foto di Ana?"

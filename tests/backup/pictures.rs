@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:47:18.501182
-//+ Revised: 	2026/11/29 01:41:25.057969
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:47:18.501182
++ Revised: 	2026/11/29 01:41:25.057969
+*/
 
 //! Pupils' pictures in backups: exported and restored with everything else, encrypted with the PIN,
 //! and brought along when a backup's classes are added.

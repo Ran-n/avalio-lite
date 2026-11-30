@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/10/28 10:26:46.388247 )
-[//]: # (+ Revised: 	2026/11/26 12:55:30.119576 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 10:26:46.388247
++ Revised: 	2026/11/30 08:21:07.010025
+-->
 
 # TODO
 
@@ -12,14 +12,15 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **2** | **0** |
+| **3** | **0** |
 
-Next item number: 69
+Next item number: 70
 
 ## Index
 
 - [50. Keep the release signing key GPG-encrypted for unattended signing](#50-keep-the-release-signing-key-gpg-encrypted-for-unattended-signing)
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
+- [69. Record the group and add-pupil screenshots at 125 % and 150 %](#69-record-the-group-and-add-pupil-screenshots-at-125--and-150-)
 
 ## Adding an item
 
@@ -173,7 +174,7 @@ Research is done ([docs/todo/60-skeleton-research.md](docs/todo/60-skeleton-rese
 `platform/avalio-lite-error` for now: the user picked it, then said they didn't understand the choice, so settle it in the
 same talk. On 2026-11-22 the user deferred the UI-split choice ("we'll talk about it later"): pick this
 item up only after that talk. The skeleton is for a Rust + Slint *desktop app*, since the app type matters more than the
-language. The design entry is D14, because D11 is the BCNF check, D12 the pupil view and D13 the pictures.
+language. The design entry is D15, because D11 is the BCNF check, D12 the pupil view, D13 the pictures and D14 the grouped tests.
 
 **Goal:** a written proposal the user approves or changes, saved in the global memory. After approval, the moves
 are filed as their own items. None is done here.
@@ -205,7 +206,7 @@ are filed as their own items. None is done here.
    AskUserQuestion to approve it or pick between the real alternatives found in step 1 (for example one `ui` crate
    or one per feature).
 4. On approval, add it to `~/.claude/memory/feedback_source_organization.md` under "Approved
-   skeletons" as "Rust + Slint desktop app", with its reason and the date. Add a D14 to `docs/design-decisions.md`
+   skeletons" as "Rust + Slint desktop app", with its reason and the date. Add a D15 to `docs/design-decisions.md`
    (the chosen skeleton and its deviations, Status `Accepted (TODO items …)`).
 5. File the move items with `/todo`, in dependency order.
 
@@ -214,8 +215,43 @@ are filed as their own items. None is done here.
   full suite).
 
 ### Docs
-- `docs/design-decisions.md` D14 (on approval). Changelog: none.
+- `docs/design-decisions.md` D15 (on approval). Changelog: none.
 
 ### Done when
 - [ ] The user approved a skeleton, and it is saved in the global memory.
-- [ ] D14 is written and the move items are filed.
+- [ ] D15 is written and the move items are filed.
+
+---
+
+## 69. Record the group and add-pupil screenshots at 125 % and 150 %
+
+**Why:** 0.13.0 added a **Group** entry to the add-column menu, the group's panel, the sheet with a group's
+parts hidden, and the ✓ in the add-pupil row. Their desktop baselines were recorded only at the display scale the
+release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baselines still show the old menu, and
+`group-panel-*`, `group-parts-hidden-*` and `sheet-adding-pupil-*` have none, so `cargo test --test desktop --
+--ignored` fails at those scales.
+**Goal:** the desktop suite passes at 100 %, 125 % and 150 %.
+
+### Behaviour
+- Nothing in the app changes; only `tests/desktop/baselines/` gains and replaces images.
+
+### Out of scope
+- Other screens: their baselines at every scale are current.
+
+### Implementation
+1. Ask the user to set the primary monitor to 125 % (Settings → System → Display → Scale); they do it, not Claude.
+2. Run `$env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1 add_column column_panel groups a_name_being_added_shows_its_tick`.
+3. Open every new or changed `@125.png` and check nothing is clipped, wrapped or cut off (Galician at 1000 × 600 above all).
+4. Run the whole desktop suite again without the variable; it must pass.
+5. Repeat steps 1–4 at 150 % (the 1280 × 800 window needs a monitor at least 1200 physical pixels high).
+6. Ask the user to put the scale back.
+
+### Tests
+- `tests/desktop/` as it is: the new baselines are what it compares against.
+
+### Docs
+- None. Changelog: none.
+
+### Done when
+- [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*` and `sheet-adding-pupil-*` exist at `@125` and `@150` and were reviewed.
+- [ ] The desktop suite passes at 100 %, 125 % and 150 %.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:04.216880
-//+ Revised: 	2026/11/24 17:54:09.394437
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:04.216880
++ Revised: 	2026/11/24 17:54:09.394437
+*/
 
 //! The update banner and the Settings updates card: the card's look in English and Galician, a check
 //! that offers a version, the offer's bar in the sidebar (looks, and Hide), a check that hangs, and a

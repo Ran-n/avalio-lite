@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 09:31:17.721797
-//+ Revised: 	2026/11/28 21:29:06.994067
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 09:31:17.721797
++ Revised: 	2026/11/28 21:29:06.994067
+*/
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation
 //! of a topic is found in its own file.

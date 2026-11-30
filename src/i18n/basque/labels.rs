@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:44.292856
-//+ Revised: 	2026/11/28 21:26:44.292856
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:44.292856
++ Revised: 	2026/11/30 08:21:08.179422
+*/
 
 //! The fixed words in Basque: an exported workbook's headers, column kinds, new columns' titles and
 //! shortcut actions.
@@ -17,7 +17,16 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Abizenak",
     sheet: "Orria",
     columns_tab: "Zutabeak",
-    column_headers: ["Zutabea", "Mota", "Pisua %", "Gehienez", "Gehigarria", "Biribilduz", "Hamartarrak"],
+    column_headers: [
+        "Zutabea",
+        "Mota",
+        "Pisua %",
+        "Gehienez",
+        "Gehigarria",
+        "Biribilduz",
+        "Hamartarrak",
+        "Honen zatia",
+    ],
     yes: "Bai",
 };
 
@@ -31,6 +40,8 @@ pub(in crate::i18n) fn kind_name(column_type: ColumnType) -> &'static str {
         ColumnType::Surname => EXPORT.surname,
         ColumnType::Info => "Informazioa",
         ColumnType::Test => "Proba",
+        ColumnType::Group => "Taldea",
+        ColumnType::Part => "Zatia",
         ColumnType::Weighted => "Azken nota",
         ColumnType::Average => "Batezbestekoa",
         ColumnType::Round => "Biribildua",
@@ -43,6 +54,8 @@ pub(in crate::i18n) fn new_column_title(column_type: ColumnType, number: usize) 
         ColumnType::FirstName | ColumnType::Surname => kind_name(column_type).to_owned(),
         ColumnType::Info => "Oharrak".to_owned(),
         ColumnType::Test => format!("Proba {number}"),
+        ColumnType::Group => "Taldea".to_owned(),
+        ColumnType::Part => format!("Zatia {number}"),
         ColumnType::Weighted => "Azken nota".to_owned(),
         ColumnType::Average => "Batezbestekoa".to_owned(),
         ColumnType::Round => "Biribildua".to_owned(),

@@ -1,15 +1,17 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:13:31.148480
-//+ Revised: 	2026/11/25 11:43:04.038410
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:13:31.148480
++ Revised: 	2026/11/30 14:07:26.245424
+*/
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.
 
 use slint::Image;
 
 use super::avatars::initials;
+use super::shown::shown_indexes;
 use super::view::{ui_id, ui_width};
+use crate::gradebook::columns::parts_of;
 use crate::gradebook::compute::{Tone, depends_on_weights, evaluate_row, format_number, weights_add_up};
 use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, SheetRow};
 use crate::i18n;
@@ -28,8 +30,10 @@ pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
         ColumnKind::FirstName | ColumnKind::Surname | ColumnKind::Info => {
             (String::new(), String::new(), NO_SOURCE, String::new())
         }
-        ColumnKind::Test { weight, max_score, .. } => (number(weight), number(max_score), NO_SOURCE, String::new()),
-        ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => {
+        ColumnKind::Test { weight, max_score, .. } | ColumnKind::Group { weight, max_score, .. } => {
+            (number(weight), number(max_score), NO_SOURCE, String::new())
+        }
+        ColumnKind::Part { max_score, .. } | ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => {
             (String::new(), number(max_score), NO_SOURCE, String::new())
         }
         ColumnKind::Round { source, decimals } => {
@@ -45,9 +49,23 @@ pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
         max_score: max_score.into(),
         source_index,
         decimals: decimals.into(),
-        bonus: matches!(column.kind, ColumnKind::Test { bonus: true, .. }),
+        bonus: matches!(column.kind, ColumnKind::Test { bonus: true, .. } | ColumnKind::Group { bonus: true, .. }),
+        parts_hidden: matches!(column.kind, ColumnKind::Group { parts_hidden: true, .. }),
+        part_count: i32::try_from(parts_of(columns, column.id).count()).unwrap_or(i32::MAX),
+        group_title: group_title(column, columns).into(),
         width: ui_width(column.width),
     }
+}
+
+/// The title of a part's group; empty for any other column, and for a part without a group.
+fn group_title(column: &Column, columns: &[Column]) -> String {
+    let ColumnKind::Part { group: Some(group), .. } = column.kind else { return String::new() };
+    columns.iter().find(|candidate| candidate.id == group).map(|group| group.title.clone()).unwrap_or_default()
+}
+
+/// The headers of the columns the sheet shows (see `shown`).
+pub fn column_items(columns: &[Column]) -> Vec<ColumnItem> {
+    shown_indexes(columns).into_iter().map(|index| column_item(&columns[index], columns)).collect()
 }
 
 /// A column's title as the sheet shows it: a name column's follows the interface language.
@@ -69,12 +87,15 @@ pub fn row_item(row: &SheetRow, columns: &[Column], avatar: Image) -> RowItem {
     }
 }
 
+/// The cells of the columns the sheet shows; they are worked out from every column, hidden parts
+/// included.
 pub fn cell_items(row: &SheetRow, columns: &[Column]) -> Vec<CellItem> {
     let language = i18n::current();
     let weights_ok = weights_add_up(columns);
-    evaluate_row(columns, &row.values)
+    let evaluated = evaluate_row(columns, &row.values);
+    shown_indexes(columns)
         .into_iter()
-        .zip(columns)
+        .map(|index| (evaluated[index].clone(), &columns[index]))
         .map(|(cell, column)| {
             // typed cells keep exactly what was typed; calculated ones use the language's decimal separator
             let text = if column.kind.is_computed() { i18n::localize_number(language, &cell.text) } else { cell.text };
@@ -107,6 +128,8 @@ pub fn to_ui_type(column_type: ColumnType) -> ui::ColumnType {
         ColumnType::Surname => ui::ColumnType::Surname,
         ColumnType::Info => ui::ColumnType::Info,
         ColumnType::Test => ui::ColumnType::Test,
+        ColumnType::Group => ui::ColumnType::Group,
+        ColumnType::Part => ui::ColumnType::Part,
         ColumnType::Weighted => ui::ColumnType::Weighted,
         ColumnType::Average => ui::ColumnType::Average,
         ColumnType::Round => ui::ColumnType::Round,
@@ -125,6 +148,8 @@ pub fn from_ui_type(column_type: ui::ColumnType) -> ColumnType {
         ui::ColumnType::Surname => ColumnType::Surname,
         ui::ColumnType::Info => ColumnType::Info,
         ui::ColumnType::Test => ColumnType::Test,
+        ui::ColumnType::Group => ColumnType::Group,
+        ui::ColumnType::Part => ColumnType::Part,
         ui::ColumnType::Weighted => ColumnType::Weighted,
         ui::ColumnType::Average => ColumnType::Average,
         ui::ColumnType::Round => ColumnType::Round,
@@ -141,7 +166,25 @@ pub fn from_ui_contents(contents: ui::DuplicateContents) -> DuplicateContents {
 
 #[cfg(test)]
 mod tests {
-    use super::short_class_name;
+    use super::{from_ui_type, short_class_name, to_ui_type};
+    use crate::gradebook::model::ColumnType;
+
+    #[test]
+    fn every_column_type_goes_to_the_interface_and_back() {
+        for column_type in [
+            ColumnType::FirstName,
+            ColumnType::Surname,
+            ColumnType::Info,
+            ColumnType::Test,
+            ColumnType::Group,
+            ColumnType::Part,
+            ColumnType::Weighted,
+            ColumnType::Average,
+            ColumnType::Round,
+        ] {
+            assert_eq!(from_ui_type(to_ui_type(column_type)), column_type);
+        }
+    }
 
     #[test]
     fn short_class_names_are_the_first_three_characters_trimmed() {

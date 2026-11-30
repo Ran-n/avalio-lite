@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.490928
-//+ Revised: 	2026/11/24 17:54:07.823293
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.490928
++ Revised: 	2026/11/24 17:54:07.823293
+*/
 
 //! Dragging a column's header to another place: the drop line while it is held, the new order after
 //! the drop, the order kept after a restart, and the moved sheet's names in English and Galician.

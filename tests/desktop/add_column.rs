@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.040143
-//+ Revised: 	2026/11/23 15:53:48.892216
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.040143
++ Revised: 	2026/11/30 08:21:10.646972
+*/
 
 //! The add-column menu from the sheet's "+ Add column" button: how it looks at each size, a click on
 //! an option, and the keyboard choosing an option, closing the menu or taking the first option.
@@ -43,7 +43,7 @@ fn the_add_column_menu_looks_right() {
         "add-column-menu",
         |app| app.open_add_column_menu(),
         |app, image, _, _| {
-            for option in ["Test", "Info", "Final grade", "Average", "Rounded"] {
+            for option in ["Test", "Group", "Info", "Final grade", "Average", "Rounded"] {
                 let found = app.locate_in_menu(option);
                 assert_eq!(found.len(), 1, "{option}");
                 assert_on_screen(image, found[0], option);
@@ -75,7 +75,7 @@ fn down_then_enter_picks_the_second_option() {
     app.open_add_column_menu();
     app.press_down();
     app.press_enter();
-    assert_eq!(column_count(&mut app), before + 1, "Down then Enter added the second option, Info");
+    assert_eq!(column_count(&mut app), before + 2, "Down then Enter added the second option, a group with its part");
     app.quit();
 }
 

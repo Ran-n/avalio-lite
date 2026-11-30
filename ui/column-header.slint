@@ -36,7 +36,9 @@ export component ColumnHeader inherits Rectangle {
     callback reset-width();
     property <bool> selected: Gradebook.panel-index == root.index;
     property <bool> is-name: root.column.kind == ColumnType.first-name || root.column.kind == ColumnType.surname;
-    property <bool> calculated: !root.is-name && root.column.kind != ColumnType.info && root.column.kind != ColumnType.test;
+    property <bool> calculated: !root.is-name && root.column.kind != ColumnType.info && root.column.kind != ColumnType.test
+        && root.column.kind != ColumnType.part;
+    property <bool> counts-as-test: root.column.kind == ColumnType.test || root.column.kind == ColumnType.group;
 
     background: root.dragging || root.selected ? Theme.accent-soft : touch.has-hover ? Theme.line : (root.calculated ? Theme.computed : Theme.raised);
     opacity: root.dragging ? 0.6 : 1;
@@ -105,12 +107,18 @@ export component ColumnHeader inherits Rectangle {
         if Gradebook.show-column-settings && !root.is-name: HorizontalLayout {
             spacing: 5px;
             alignment: start;
-            if root.column.kind == ColumnType.test && !root.column.bonus: Tag { text: @tr("{}%", root.column.weight); }
-            if root.column.kind == ColumnType.test && root.column.bonus: Tag {
+            if root.counts-as-test && !root.column.bonus: Tag { text: @tr("{}%", root.column.weight); }
+            if root.counts-as-test && root.column.bonus: Tag {
                 text: @tr("+{}% bonus", root.column.weight);
                 highlighted: true;
             }
-            if root.column.kind == ColumnType.test: Tag { text: "/" + root.column.max-score; }
+            if root.counts-as-test || root.column.kind == ColumnType.part: Tag { text: "/" + root.column.max-score; }
+            // a group whose parts are folded away says so, since they don't show beside it
+            if root.column.kind == ColumnType.group && root.column.parts-hidden: Faint {
+                text: @tr("Parts hidden");
+                overflow: elide;
+            }
+            if root.column.kind == ColumnType.part: Faint { text: root.column.group-title; }
             if root.column.kind == ColumnType.info: Faint { text: @tr("Text"); }
             if root.column.kind == ColumnType.weighted || root.column.kind == ColumnType.average: Faint {
                 text: "/" + root.column.max-score;

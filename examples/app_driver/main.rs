@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:01.613950
-//+ Revised: 	2026/11/24 17:54:03.522658
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:01.613950
++ Revised: 	2026/11/24 17:54:03.522658
+*/
 
 //! Runs the real app, in its real window, for the desktop tests (`tests/desktop/`), against a
 //! scratch settings folder so the user's own data is never touched.

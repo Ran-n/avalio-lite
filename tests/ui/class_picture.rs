@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/29 01:41:19.129548
-//+ Revised: 	2026/11/29 01:41:19.129548
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 01:41:19.129548
++ Revised: 	2026/11/29 01:41:19.129548
+*/
 
 //! A class's picture: chosen and removed from the round button before its name on the sheet, and
 //! shown there, on its home card and in the sidebar, or its initials while it has none.

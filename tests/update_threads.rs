@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 21:04:22.098075
-//+ Revised: 	2026/11/23 23:19:32.226287
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 21:04:22.098075
++ Revised: 	2026/11/23 23:19:32.226287
+*/
 
 //! A download on its real thread, with the event loop running: its progress on the banner, Cancel,
 //! Update again after Cancel, and quitting. In a binary of its own, with one test: it needs Slint's

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/09 10:42:02.250808
-//+ Revised: 	2026/11/23 14:42:38.749619
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/09 10:42:02.250808
++ Revised: 	2026/11/23 14:42:38.749619
+*/
 
 //! The app's real window through Win32, for both sides of the desktop tests: the tests find it by
 //! its process (`tests/desktop_support/window.rs`), and the test driver (`examples/app_driver/`)

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/02 21:48:11.396112
-//+ Revised: 	2026/11/23 01:29:27.252694
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/02 21:48:11.396112
++ Revised: 	2026/11/23 01:29:27.252694
+*/
 
 //! Where the window opens: where it was when the app last closed, when that is still on a screen;
 //! else centred on the screen the user started the app from, as large as is comfortable up to the

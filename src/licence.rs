@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/07 20:25:34.393346
-//+ Revised: 	2026/11/12 14:39:53.322000
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/07 20:25:34.393346
++ Revised: 	2026/11/12 14:39:53.322000
+*/
 
 //! The licence check through Clavren, Breren's licence server: which server, product and token keys
 //! this build trusts, and what the licence screen says for each answer. The client crate does the

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.112958
-//+ Revised: 	2026/11/24 17:54:07.301772
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.112958
++ Revised: 	2026/11/24 17:54:07.301772
+*/
 
 //! The backup card on the Settings page: exporting everything, how the card and the restore prompt
 //! look, and the restore prompt in Galician. The restore reads a backup made elsewhere, with its own PIN.

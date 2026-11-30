@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/01 20:52:43.232212
-//+ Revised: 	2026/11/24 14:30:29.902524
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/01 20:52:43.232212
++ Revised: 	2026/11/24 14:30:29.902524
+*/
 
 //! Compiles the Slint UI with its bundled translations, gives the Windows exe its icon, and keeps
 //! OpenSSL's missing debug file out of the linker's output.

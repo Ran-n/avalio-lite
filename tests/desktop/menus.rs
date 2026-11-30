@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:02.951149
-//+ Revised: 	2026/11/24 17:54:08.236565
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:02.951149
++ Revised: 	2026/11/24 17:54:08.236565
+*/
 
 //! The sheet's menus close when the window is resized, instead of staying where they opened.
 

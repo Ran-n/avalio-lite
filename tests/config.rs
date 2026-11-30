@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:31.961496
-//+ Revised: 	2026/11/28 21:29:09.641575
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:31.961496
++ Revised: 	2026/11/28 21:29:09.641575
+*/
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in.
 

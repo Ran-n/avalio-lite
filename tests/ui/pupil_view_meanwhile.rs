@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:12:06.855726
-//+ Revised: 	2026/11/25 13:46:17.188474
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:12:06.855726
++ Revised: 	2026/11/25 13:46:17.188474
+*/
 
 //! The pupil view while the rest of the app goes on: updates, the licence, a pupil removed, a database
 //! that can't be read, and the app closing.

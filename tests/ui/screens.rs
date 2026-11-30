@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:32.837252
-//+ Revised: 	2026/11/23 13:00:32.837252
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:32.837252
++ Revised: 	2026/11/23 13:00:32.837252
+*/
 
 //! Helpers for particular screens that several feature modules share: the backup and licence
 //! pages, the menus, the column widths and the update screens.

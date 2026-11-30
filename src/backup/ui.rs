@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/29 09:42:12.835428
-//+ Revised: 	2026/11/23 00:26:15.044892
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/29 09:42:12.835428
++ Revised: 	2026/11/23 00:26:15.044892
+*/
 
 //! The Backup card in Settings: exporting everything to an `.avalio` file, restoring one, and
 //! adding the classes of one, with the inline prompt for a backup's own PIN.

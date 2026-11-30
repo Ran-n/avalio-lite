@@ -66,6 +66,7 @@
 "Supprimer la classe « 1A » avec toutes ses colonnes et notes ?\n\nSes élèves restent dans leurs autres classes."
 "Supprimer la colonne « Exam » et tout ce qui y est saisi ?"
 "Supprimer la photo de Ana ?"
+"Supprimer le groupe « Projects » ?\n\nSes parties restent, avec leurs notes, comme des épreuves pesant 0 %."
 "Ta dernière modification n'a pas été enregistrée. Saisis-la à nouveau ; si cela échoue encore, le message indique pourquoi."
 "Ta licence a pris fin le 30/06/2027. Écris à a@b.c pour la renouveler."
 "Ta licence a pris fin. Écris à a@b.c pour la renouveler."

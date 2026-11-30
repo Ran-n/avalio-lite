@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:12:05.943780
-//+ Revised: 	2026/11/25 11:43:15.977591
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:12:05.943780
++ Revised: 	2026/11/25 11:43:15.977591
+*/
 
 //! What a pupil is shown: their own marks and grades, in sheet order, and nothing else.
 

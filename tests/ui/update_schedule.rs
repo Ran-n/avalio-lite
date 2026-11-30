@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 21:04:22.334497
-//+ Revised: 	2026/11/23 23:19:32.108325
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 21:04:22.334497
++ Revised: 	2026/11/23 23:19:32.108325
+*/
 
 //! The automatic update checks: when the timers fire, what plans them again and what drops them.
 //! Slint's mock clock is moved on; nothing waits.

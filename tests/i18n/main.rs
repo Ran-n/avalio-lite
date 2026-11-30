@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 09:31:18.136173
-//+ Revised: 	2026/11/28 21:29:10.644229
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 09:31:18.136173
++ Revised: 	2026/11/28 21:29:10.644229
+*/
 
 //! Translations. Every message and error is checked in every language, and every copy of a text is
 //! compared with its golden file in `tests/golden/`. The fixtures and the tests of each topic live

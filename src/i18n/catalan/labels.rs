@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:26:58.701948
-//+ Revised: 	2026/11/28 21:26:58.701948
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:26:58.701948
++ Revised: 	2026/11/30 08:21:08.313134
+*/
 
 //! The fixed words in Catalan: an exported workbook's headers, column kinds, new columns' titles and
 //! shortcut actions.
@@ -17,7 +17,7 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Cognoms",
     sheet: "Full",
     columns_tab: "Columnes",
-    column_headers: ["Columna", "Tipus", "Pes %", "Màxim", "Extra", "Arrodoneix", "Decimals"],
+    column_headers: ["Columna", "Tipus", "Pes %", "Màxim", "Extra", "Arrodoneix", "Decimals", "Part de"],
     yes: "Sí",
 };
 
@@ -31,6 +31,8 @@ pub(in crate::i18n) fn kind_name(column_type: ColumnType) -> &'static str {
         ColumnType::Surname => EXPORT.surname,
         ColumnType::Info => "Informació",
         ColumnType::Test => "Prova",
+        ColumnType::Group => "Grup",
+        ColumnType::Part => "Part",
         ColumnType::Weighted => "Nota final",
         ColumnType::Average => "Mitjana",
         ColumnType::Round => "Arrodoniment",
@@ -43,6 +45,8 @@ pub(in crate::i18n) fn new_column_title(column_type: ColumnType, number: usize) 
         ColumnType::FirstName | ColumnType::Surname => kind_name(column_type).to_owned(),
         ColumnType::Info => "Observacions".to_owned(),
         ColumnType::Test => format!("Prova {number}"),
+        ColumnType::Group => "Grup".to_owned(),
+        ColumnType::Part => format!("Part {number}"),
         ColumnType::Weighted => "Nota final".to_owned(),
         ColumnType::Average => "Mitjana".to_owned(),
         ColumnType::Round => "Arrodoniment".to_owned(),

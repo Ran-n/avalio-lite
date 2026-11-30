@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 21:04:22.485219
-//+ Revised: 	2026/11/23 21:04:22.485219
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 21:04:22.485219
++ Revised: 	2026/11/23 21:04:22.485219
+*/
 
 //! The debug-build overrides (`AVALIO_LITE_UPDATE_*`), read from the environment. Each case runs
 //! this test binary again with the variable set, so no test changes the environment of another.

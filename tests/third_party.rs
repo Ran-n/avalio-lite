@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 18:39:49.574584
-//+ Revised: 	2026/11/23 16:34:46.272712
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 18:39:49.574584
++ Revised: 	2026/11/23 16:34:46.272712
+*/
 
 //! `THIRD-PARTY-LICENSES.md`, which Settings › About links to, names every crate built into the
 //! app with its version and licence, as `cargo metadata` resolves Cargo.lock for Windows. A changed

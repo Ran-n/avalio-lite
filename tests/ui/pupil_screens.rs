@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/25 09:12:06.246433
-//+ Revised: 	2026/11/25 11:43:17.276660
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/25 09:12:06.246433
++ Revised: 	2026/11/25 11:43:17.276660
+*/
 
 //! What the pupil view's tests share: the sample class with and without a PIN, opening the view,
 //! and reading everything the screen says.

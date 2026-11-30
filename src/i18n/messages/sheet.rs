@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 00:26:07.075111
-//+ Revised: 	2026/11/29 01:41:23.203874
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 00:26:07.075111
++ Revised: 	2026/11/30 08:21:09.634706
+*/
 
 //! The sheet topic of `Message`. Its texts are in `english/sheet.rs` and `galician/sheet.rs`.
 
@@ -18,6 +18,10 @@ pub enum SheetMessage<'a> {
         class: &'a str,
     },
     ConfirmDeleteColumn {
+        column: &'a str,
+    },
+    /// a group with parts: they stay, as tests weighing 0 %
+    ConfirmDeleteGroup {
         column: &'a str,
     },
     /// a pupil who is in no class; deleting them is for good

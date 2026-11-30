@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:05.408098
-//+ Revised: 	2026/11/24 17:54:10.597346
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:05.408098
++ Revised: 	2026/11/24 17:54:10.597346
+*/
 
 //! The window's setup before a look, and the answers for the next dialogs: the size and the minimum
 //! size the window is given (what a user does by resizing), the light or dark look (without saving

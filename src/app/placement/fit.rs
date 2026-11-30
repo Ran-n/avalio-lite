@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 01:29:26.521818
-//+ Revised: 	2026/11/24 17:54:04.195672
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 01:29:26.521818
++ Revised: 	2026/11/24 17:54:04.195672
+*/
 
 //! The fitting maths of the window's place: the preferred and minimum sizes, how a window of the
 //! preferred size shrinks or is maximised to fit a work area, and where a saved place lands on the

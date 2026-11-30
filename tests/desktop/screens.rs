@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.283262
-//+ Revised: 	2026/11/26 05:25:10.839382
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.283262
++ Revised: 	2026/11/26 05:25:10.839382
+*/
 
 //! The looks a screen is checked in: light and dark, at the normal and the minimum window size, and in
 //! Galician at the minimum size. Each capture is named `<screen>-<look>-<width>x<height>` (Galician:

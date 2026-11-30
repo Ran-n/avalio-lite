@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:01.958478
-//+ Revised: 	2026/11/24 12:35:14.378455
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:01.958478
++ Revised: 	2026/11/24 12:35:14.378455
+*/
 
 //! The About card at the foot of Settings: its look in English and Galician, and the source-code link
 //! asking Windows to open the repository.

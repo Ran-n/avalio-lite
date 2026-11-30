@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:27:56.339889
-//+ Revised: 	2026/11/28 21:27:56.339889
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:56.339889
++ Revised: 	2026/11/28 21:27:56.339889
+*/
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in German.
 

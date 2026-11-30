@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:03.885992
-//+ Revised: 	2026/11/24 17:54:09.064566
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:03.885992
++ Revised: 	2026/11/24 17:54:09.064566
+*/
 
 //! The sidebar folded to its 64 px icon rail: how the rail looks in light and dark, the Galician rail,
 //! and collapsing and expanding the sidebar.

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/28 21:28:22.565809
-//+ Revised: 	2026/11/28 21:28:22.565809
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:28:22.565809
++ Revised: 	2026/11/28 21:28:22.565809
+*/
 
 //! The update texts in Latin: the Settings status lines, the banner and the note after an update.
 

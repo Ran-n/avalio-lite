@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:07.102653
-//+ Revised: 	2026/11/26 14:09:00.584865
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:07.102653
++ Revised: 	2026/11/26 14:09:00.584865
+*/
 
 //! Error paths must reach the log at the right level, not just the screen. The app's own logger
 //! is installed, pointed at a scratch folder, and read back after each action.

@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/11/02 21:31:24.223445 )
-[//]: # (+ Revised: 	2026/11/29 01:41:20.188629 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/02 21:31:24.223445
++ Revised: 	2026/11/30 08:21:07.079955
+-->
 
 # Design decisions
 
@@ -274,7 +274,7 @@ splitting it there would be permanent code; that can be a decision of its own.
 
 ## D11. The schema is checked for BCNF, table by table
 
-**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `012_pupil_pictures.sql`.
+**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `014_test_groups.sql`.
 
 **Decision:** the check, table by table:
 
@@ -286,9 +286,11 @@ splitting it there would be permanent code; that can be a decision of its own.
 | `cells(column_id, pupil_id, value)` | `(column_id, pupil_id)` | `(column_id, pupil_id) → value` | BCNF. Nothing reachable through `column_id → sheet_columns.class_id` is copied; "the pupil is in the column's class" is a trigger (003), not a dependency inside `cells` |
 | `sheet_columns` | `id`. The partial UNIQUE `(class_id, kind)` (007) covers name rows only, so it is not a key of the table | `id →` every column | BCNF. The rounding source is not stored here (see `round_sources`) |
 | `round_sources(column_id, source_column_id)` | `column_id` (the primary key) | `column_id → source_column_id` | BCNF. `source_column_id` determines nothing in the table, and the class of the two columns is not copied: the triggers of 011 keep them in one class |
+| `group_parts(column_id, group_column_id)` | `column_id` (the primary key: a part is in one group) | `column_id → group_column_id` | BCNF, for the same reasons as `round_sources`: the part's and the group's class is not copied, and the triggers of 014 keep the two in one class |
 | `pupil_pictures(pupil_id, image)` | `pupil_id` (the primary key) | `pupil_id → image` | BCNF. A table of its own, since most pupils have no picture. `image` isn't a key: two pupils may be given the same photo |
+| `class_pictures(class_id, image)` | `class_id` (the primary key) | `class_id → image` | BCNF, as `pupil_pictures` |
 
-**The settings of `sheet_columns`.** `title`, `weight`, `max_score`, `decimals`, `bonus` and `width` each depend on `id` alone. The CHECK constraints tie `kind` to which of them are NULL (or `''` for a name column's title). That is an applicability rule, not a dependency: `kind` doesn't determine a value, since two test columns hold different weights. A NULL means "this setting doesn't apply to this kind", so it is not a transitive dependency. Name columns hold no settings.
+**The settings of `sheet_columns`.** `title`, `weight`, `max_score`, `decimals`, `bonus`, `width` and `parts_hidden` each depend on `id` alone. The CHECK constraints tie `kind` to which of them are NULL (or `''` for a name column's title). That is an applicability rule, not a dependency: `kind` doesn't determine a value, since two test columns hold different weights. A NULL means "this setting doesn't apply to this kind", so it is not a transitive dependency. Name columns hold no settings.
 
 **The violation, now fixed.** Up to 010, a rounded column's source was a column of `sheet_columns`, and the triggers forced it into the same class. So for rounded rows `source_column_id → class_id` held, and `class_id` was reached only through a non-key column: a transitive dependency, so the table was not BCNF. The file also didn't stop a source from moving to another class, which left its rounded column pointing across classes.
 
@@ -331,5 +333,21 @@ A stored picture that can't be read is logged and the initials show instead: one
 **Consequences:** a picture can't be taken back out at its first size. A new place that shows pupils has the round avatar (`ui/components/avatar.slint`) to show them with.
 
 Classes' pictures (2026-11-29) follow the same rules in `class_pictures` (013): one per class, made the same way, gone with the class, copied by **Duplicate class** and by adding a backup's classes.
+
+**Status:** Done
+
+## D14. Grouped tests: a group's mark is the mean of its parts
+
+**Context:** a teacher marks several projects, each on its own scale (out of 10, out of 100), and wants none of them to count towards the final grade on its own: only their mean counts, with the weight the teacher gives it. They also want to add projects quickly and to see only the combined mark when the sheet gets wide.
+
+**Decision:** two column kinds (014). A **group** counts like a test: a weight, a maximum, maybe a bonus. Its mark isn't typed: it is the mean of its parts' marks, each taken as a share of its own maximum, scaled to the group's maximum (8/10 and 50/100 make 6.5 out of 10). A **part** is typed like a test but has only a maximum; it counts nowhere but in its group. Unmarked parts are left out of the mean, as the average column leaves out unmarked tests, so the group follows what has been marked so far; it is blank until a part is marked. Inside the final grade an unmarked group counts as 0, as an unmarked test does. The mean is not weighted: the user asked for each project to count the same.
+
+- Which group a part is in is a link of its own, `group_parts`, keyed by the part, like `round_sources` (D11): storing the group in `sheet_columns` would make the part's class depend on it.
+- A new group takes the weight still missing to reach 100 %, as a test does, and comes with its first part. **Add part** puts the next part right before the group, with the previous part's maximum and the group's title numbered ("Projects 3").
+- **Show the parts** (a switch in the group's panel, stored as `parts_hidden` so it lasts and travels with backups) folds the parts out of the sheet. The marks are still worked out from them; the Excel export, the pupil view and duplicates keep everything. The window only holds the shown columns, so `gradebook/ui/shown.rs` turns its places back into places among all columns: moving a column past a group with hidden parts moves it past them too.
+- Deleting a group keeps its parts, with their marks, as tests weighing 0 %: nothing changes in the final grade, and no mark is lost. The question before the delete says so.
+- A rounded column may round a group, not a part. The Excel columns tab names a part's group under "Part of".
+
+**Consequences:** a part's group can't be changed, and an existing test can't be turned into a part: both are new columns. A part is a column of its own, so moving the group leaves its parts where they are. A part left without its group by a hand-edited file shows as a part that counts nowhere.
 
 **Status:** Done

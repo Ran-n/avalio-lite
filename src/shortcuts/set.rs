@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/03 11:13:30.882311
-//+ Revised: 	2026/11/23 11:49:20.733643
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/03 11:13:30.882311
++ Revised: 	2026/11/23 11:49:20.733643
+*/
 
 //! The shortcuts in use: the defaults, the changes read from `config.toml`, and the entries that
 //! had to be ignored.

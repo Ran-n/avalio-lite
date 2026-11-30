@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/28 15:53:07.640367
-//+ Revised: 	2026/11/15 18:06:49.297328
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/28 15:53:07.640367
++ Revised: 	2026/11/15 18:06:49.297328
+*/
 
 //! The app's real window, through Win32: found by its process, captured with `PrintWindow`, and
 //! driven with the same mouse and keyboard messages Windows sends it. The messages are posted to

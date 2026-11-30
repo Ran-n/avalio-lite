@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:37.012854
-//+ Revised: 	2026/11/23 17:29:55.772636
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:37.012854
++ Revised: 	2026/11/23 17:29:55.772636
+*/
 
 //! Helpers shared by the backup tests: fixtures, the backup PIN and class lookups.
 

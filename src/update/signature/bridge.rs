@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/15 17:41:59.263457
-//+ Revised: 	2026/11/22 21:06:11.628019
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/15 17:41:59.263457
++ Revised: 	2026/11/22 21:06:11.628019
+*/
 
 //! The signature format of 0.6.0 to 0.10.0, which those copies still check when they update. Only
 //! the release tooling uses it: `avalio-lite-sign` writes it for the old-named files every release

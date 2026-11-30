@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 01:29:26.380283
-//+ Revised: 	2026/11/24 17:54:05.246878
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 01:29:26.380283
++ Revised: 	2026/11/24 17:54:05.246878
+*/
 
 //! The totals the sheet shows under the class name: the class average with its pass and fail
 //! counts, and the weight totals. They change with the grading display, not with the rows, so they

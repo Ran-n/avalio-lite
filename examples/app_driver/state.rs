@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 14:38:01.883291
-//+ Revised: 	2026/11/25 11:43:01.359274
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 14:38:01.883291
++ Revised: 	2026/11/25 11:43:01.359274
+*/
 
 //! The `state` reply: what the window shows, read through the app's own models, and refused if any
 //! key or value names the Windows user. `reply` is the one function the `state` command calls, and

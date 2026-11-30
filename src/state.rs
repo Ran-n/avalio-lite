@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/10/27 22:32:31.365284
-//+ Revised: 	2026/11/23 11:49:19.940788
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/10/27 22:32:31.365284
++ Revised: 	2026/11/23 11:49:19.940788
+*/
 
 //! The app's core: the settings, the open database and its PIN, data moves and backups. No UI
 //! code lives here; the UI layer wires it to the window.

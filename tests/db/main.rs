@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/23 13:00:35.996600
-//+ Revised: 	2026/11/29 01:41:23.793699
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.996600
++ Revised: 	2026/11/30 11:17:45.934925
+*/
 
 //! The database file: opening and creating it, encryption, export and verification, the migrations,
 //! the schema rules and the stored column settings. One module per topic.
@@ -12,6 +12,7 @@ mod columns;
 #[path = "../common/mod.rs"]
 mod common;
 mod export_verify;
+mod group_migration;
 mod migrations;
 mod name_migrations;
 mod open;
