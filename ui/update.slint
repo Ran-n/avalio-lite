@@ -8,6 +8,9 @@ export enum UpdateBanner {
     offer,
     // it is downloading: Cancel
     downloading,
+    // an old copy installed for all users is still there, its icons opening the old version:
+    // Remove the old copy, ×
+    old-copy,
 }
 
 export global Update {
@@ -42,4 +45,8 @@ export global Update {
     callback skip();
     // ×: hidden until the next start or another version
     callback dismiss();
+    // runs the old all-users copy's uninstaller, which asks for administrator rights
+    callback remove-old-copy();
+    // × on the old-copy banner: hidden until the next start
+    callback dismiss-old-copy();
 }

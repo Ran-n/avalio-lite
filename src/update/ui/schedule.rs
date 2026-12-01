@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/11/23 03:55:27.395480
++ Revised: 	2026/11/30 22:19:15.962762
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -32,10 +32,14 @@ pub(super) enum Asked {
     Automatically,
     /// Check now, or Stop skipping: a failure is shown too
     ByTheUser,
+    /// a database made by a newer version was met: a skipped or hidden version is offered again,
+    /// and a failure only changes the Settings line, so the database's own message stays in view
+    ForNewerData,
 }
 
 /// What an earlier run left: download files and the old updater's leftovers are cleaned up, an
-/// installed copy's uninstall entry is brought to this version, and "Updated to …" (or that the
+/// installed copy's uninstall entry is brought to this version (and an all-users copy it left
+/// behind is offered for removal), and "Updated to …" (or that the
 /// restart failed) is said once. The real app only.
 pub fn after_start(window: &AppWindow, updater: &Updater) {
     let updates = &updater.updates;
@@ -47,6 +51,8 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
             Ok(outcome) => log::info!(target: "avalio_lite::update", "uninstall entry: {outcome:?}"),
             Err(error) => log::warn!(target: "avalio_lite::update", "couldn't update the uninstall entry: {error}"),
         }
+        super::old_copy::find(updater, folder);
+        super::view::show(window, updater);
     }
     let failed = updater.state.borrow().preferences().update_failed;
     if let Some(reason) = failed {
@@ -77,6 +83,28 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
 pub fn start(window: &AppWindow, updater: &Updater) {
     show(window, updater);
     schedule(window, updater, None);
+    let (weak, shared) = (window.as_weak(), updater.clone());
+    let watch = slint::Timer::default();
+    watch.start(slint::TimerMode::Repeated, NEWER_DATA_POLL, move || {
+        if let Some(window) = crate::window::alive(&weak) {
+            look_for_newer_data(&window, &shared);
+        }
+    });
+    updater.inner.borrow_mut().newer_data_watch = Some(watch);
+}
+
+/// How often the flag of a newer database is looked at.
+const NEWER_DATA_POLL: Duration = Duration::from_millis(500);
+
+/// When a database made by a newer version was met since the last look: checks now, whatever the
+/// automatic setting, so the banner offers that version even on the lock or setup screen. Public
+/// for the headless tests, which have no event loop for the timer.
+pub fn look_for_newer_data(window: &AppWindow, updater: &Updater) {
+    if crate::platform::db::migrations::take_newer_schema_seen() && updater.updates.build != Build::Source {
+        log::warn!(target: "avalio_lite::update", "a database from a newer version: checking for it now");
+        updater.inner.borrow_mut().dismissed = None;
+        check_now(window, updater, Asked::ForNewerData);
+    }
 }
 
 /// (Re)plans the next automatic check: after `after`, or from the saved last check when `None`.
@@ -124,8 +152,11 @@ pub(super) fn check_now(window: &AppWindow, updater: &Updater, asked: Asked) {
     show(window, updater);
     let sources = updater.updates.sources.clone();
     let build = updater.updates.build;
-    let skipped =
-        updater.state.borrow().preferences().skipped_version.and_then(|text| semver::Version::parse(&text).ok());
+    // the newer data needs the version even when it was skipped
+    let skipped = (asked != Asked::ForNewerData)
+        .then(|| updater.state.borrow().preferences().skipped_version)
+        .flatten()
+        .and_then(|text| semver::Version::parse(&text).ok());
     let shared = updater.clone();
     let on = Background {
         worker: updater.updates.worker.as_ref(),

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.111885
-+ Revised: 	2026/11/22 21:06:18.931634
++ Revised: 	2026/11/30 21:57:40.647883
 */
 
 //! The system's record of the installed app (Windows: the installer's uninstall entry under
@@ -9,7 +9,7 @@
 //! record up to date, but only when the record is this copy's: a portable copy elsewhere never
 //! touches it.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// The installer's application id (packaging/windows/avalio-lite.iss, `AppId`), which never
 /// changes between versions; Inno Setup adds `_is1` to it for the uninstall key.
@@ -76,6 +76,35 @@ pub fn bring_up_to_date(
         record.write(name, value)?;
     }
     Ok(Outcome::Updated)
+}
+
+/// A copy installed for all users that this user's copy has left behind: the installers of 0.11.0
+/// to 0.13.0 couldn't upgrade one, so they added a per-user copy beside it, and the old one's icons
+/// still opened the old version.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OldCopy {
+    /// its folder (`C:\Program Files\avalio-lite`)
+    pub location: PathBuf,
+    /// its uninstaller, which asks for administrator rights itself
+    pub uninstaller: PathBuf,
+}
+
+/// The all-users copy left behind, when this copy, in `exe_folder`, is this user's installed one
+/// (`own`, the `HKCU` record) and `all_users` (the `HKLM` record) is a copy in another folder with an
+/// uninstaller. A portable copy, or the all-users copy itself, finds none: those are on purpose.
+pub fn old_all_users_copy(own: &dyn Record, all_users: &dyn Record, exe_folder: &Path) -> Option<OldCopy> {
+    let own_location = own.text("InstallLocation")?;
+    if comparable(Path::new(&own_location)) != comparable(exe_folder) {
+        return None;
+    }
+    let location = all_users.text("InstallLocation")?;
+    if comparable(Path::new(&location)) == comparable(exe_folder) {
+        return None;
+    }
+    let uninstaller = all_users.text("UninstallString")?;
+    let uninstaller = uninstaller.trim().trim_matches('"');
+    (!uninstaller.is_empty())
+        .then(|| OldCopy { location: PathBuf::from(location.trim_end_matches('\\')), uninstaller: uninstaller.into() })
 }
 
 fn number(part: u64) -> u32 {

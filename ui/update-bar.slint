@@ -30,6 +30,11 @@ export component UpdateBar inherits Rectangle {
                 kind: ButtonKind.ghost;
                 clicked => { Update.skip(); }
             }
+            if Update.banner == UpdateBanner.old-copy: ActionButton {
+                text: @tr("Remove the old copy");
+                kind: ButtonKind.primary;
+                clicked => { Update.remove-old-copy(); }
+            }
             if Update.banner == UpdateBanner.downloading: ActionButton {
                 text: @tr("Cancel");
                 // the Settings card has a Cancel for the same download
@@ -41,12 +46,18 @@ export component UpdateBar inherits Rectangle {
                 horizontal-stretch: 1;
             }
             // centred on the row like the buttons beside it; a download is stopped with Cancel
-            if Update.banner == UpdateBanner.offer: VerticalLayout {
+            if Update.banner == UpdateBanner.offer || Update.banner == UpdateBanner.old-copy: VerticalLayout {
                 alignment: center;
                 IconButton {
                     glyph: "×";
                     tooltip: @tr("Hide");
-                    clicked => { Update.dismiss(); }
+                    clicked => {
+                        if Update.banner == UpdateBanner.old-copy {
+                            Update.dismiss-old-copy();
+                        } else {
+                            Update.dismiss();
+                        }
+                    }
                 }
             }
         }

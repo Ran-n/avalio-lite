@@ -505,6 +505,9 @@ msgstr "Actualitza i reinicia"
 msgid "Skip this version"
 msgstr "Salta aquesta versió"
 
+msgid "Remove the old copy"
+msgstr "Treu la còpia antiga"
+
 msgid "Cancel the update"
 msgstr "Cancel·la l'actualització"
 

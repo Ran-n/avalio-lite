@@ -504,6 +504,9 @@ msgstr "Nūvi ja ōvi anōn"
 msgid "Skip this version"
 msgstr "Ōdi ēs versīa"
 
+msgid "Remove the old copy"
+msgstr "Avalio lite sīr jemagon"
+
 msgid "Cancel the update"
 msgstr "Rōsi nūvi"
 

@@ -33,10 +33,14 @@ DefaultGroupName=avalio lite
 DisableProgramGroupPage=yes
 ; Per user, no administrator rights: {autopf} is then %LOCALAPPDATA%\Programs.
 PrivilegesRequired=lowest
-; "commandline": the wizard doesn't offer "all users"; the switch /ALLUSERS still does.
-PrivilegesRequiredOverridesAllowed=commandline
-; Default yes, stated here on purpose: an earlier all-users install is upgraded in place, so no
-; second copy is left beside the per-user one. Upgrading it needs administrator rights (UAC).
+; "dialog" (which allows /ALLUSERS and /CURRENTUSER too): a new install asks "for me only" (the
+; default) or "for all users". It must stay: without it Inno ignores UsePreviousPrivileges, and a
+; silent update of an all-users install (the updater of 0.10.0 and earlier runs this installer)
+; then put a second, per-user copy beside it and left the old one and its icons in place.
+PrivilegesRequiredOverridesAllowed=dialog
+; Default yes, stated here on purpose: an earlier install is upgraded in its own mode and folder
+; without asking, an all-users one with administrator rights (UAC). Needs an AppId without
+; constants, and "dialog" above.
 UsePreviousPrivileges=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}

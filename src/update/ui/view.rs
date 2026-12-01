@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.534111
-+ Revised: 	2026/11/23 03:55:27.534111
++ Revised: 	2026/11/30 21:57:40.764430
 */
 
 //! What the banner and Settings › Updates show, as the updater stands, in the current language.
@@ -13,6 +13,7 @@ use slint::{ComponentHandle, SharedString};
 use crate::i18n::{self, Language, Message, UpdateMessage};
 use crate::ui::{AppWindow, Update, UpdateBanner};
 use crate::update::check::{Offer, Status};
+use crate::update::registration::OldCopy;
 use crate::update::target::{Build, current_version};
 
 use super::updater::{Inner, Updater};
@@ -59,15 +60,24 @@ fn status_text(language: Language, inner: &Inner, build: Build) -> String {
 }
 
 /// The banner for what the updater has: the download under way, else the offer not dismissed,
-/// else nothing.
+/// else the old all-users copy left behind, else nothing.
 fn show_banner(update: &Update<'_>, language: Language, updater: &Updater) {
     let inner = updater.inner.borrow();
     let offer = inner.offer.as_ref().filter(|offer| inner.dismissed.as_ref() != Some(offer.version()));
-    match (&inner.download, offer) {
-        (Some(running), _) => show_downloading(update, language, &running.version),
-        (None, Some(offer)) => show_offer(update, language, offer),
-        (None, None) => hide_banner(update),
+    match (&inner.download, offer, &inner.old_copy) {
+        (Some(running), _, _) => show_downloading(update, language, &running.version),
+        (None, Some(offer), _) => show_offer(update, language, offer),
+        (None, None, Some(old)) => show_old_copy(update, language, old),
+        (None, None, None) => hide_banner(update),
     }
+}
+
+/// The banner saying where the old all-users copy is, with Remove the old copy.
+fn show_old_copy(update: &Update<'_>, language: Language, old: &OldCopy) {
+    let location = old.location.display().to_string();
+    let message = Message::Update(UpdateMessage::OldCopy { location: &location });
+    update.set_banner_text(i18n::text(language, &message).into());
+    update.set_banner(UpdateBanner::OldCopy);
 }
 
 /// The banner while a download runs. Once it is downloading, its text stays as the progress

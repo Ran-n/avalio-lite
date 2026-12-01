@@ -27,6 +27,8 @@
 "La pezoj de la testoj sumiĝas al boom %, ne 100 %: la finaj taksoj estas provizoraj."
 "La savkopio ne havas klasojn; nenio estis aldonita."
 "Licenco konfirmita."
+"Malnova avalio lite por ĉiuj uzantoj ankoraŭ estas en C:\\Program Files\\avalio-lite; ĝiaj piktogramoj malfermas la malnovan version."
+"Ne eblis forigi la malnovan kopion: the operation was cancelled by the user. Malinstalu «avalio-lite» en Agordoj › Aplikaĵoj de Windows."
 "Ne povis serĉi ĝisdatigojn: GitHub: la peto eltempiĝis; GitHub: la servilo ne troviĝis; GitHub: la konekto malsukcesis; GitHub: la respondo estis tro granda; GitHub: la servilo ne uzis HTTPS; GitHub: la sekura konekto malsukcesis; GitHub: la servilo respondis 503; GitHub: la respondo ne estis komprenita; GitHub: la kontrolo interrompiĝis."
 "PIN forigita; la datumbazo ne plu estas ĉifrita."
 "PIN ŝanĝita; la datumbazo estas denove ĉifrita per ĝi."

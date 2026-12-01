@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.166152
-+ Revised: 	2026/11/23 00:26:09.166152
++ Revised: 	2026/11/30 21:57:40.366081
 */
 
 //! The update texts in Galician: the Settings status lines, the banner and the note after an update.
@@ -41,6 +41,12 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Updated { version } => format!("Actualizado a avalio lite {version}."),
         UpdateMessage::NotRestarted => {
             "avalio lite actualizouse, pero non se puido abrir de novo só. Ábreo outra vez desde o menú Inicio ou o seu cartafol.".to_owned()
+        }
+        UpdateMessage::OldCopy { location } => {
+            format!("Aínda hai un avalio lite vello para todos os usuarios en {location}; as súas iconas abren a versión vella.")
+        }
+        UpdateMessage::OldCopyNotRemoved { reason } => {
+            format!("Non se puido quitar a copia vella: {reason}. Desinstala «avalio-lite» en Configuración › Aplicacións de Windows.")
         }
     }
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/11/30 15:27:09.271494
++ Revised: 	2026/12/01 18:33:15.776300
 -->
 
 # Changelog
@@ -11,6 +11,13 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed
+
+- A copy installed **for all users** (offered by the installers up to 0.10.0) is upgraded in place again. The installers of 0.11.0 to 0.13.0 put a second copy for one Windows account beside it instead and left the old one, so its icons kept opening the old version, which then asked where to keep the data and couldn't open the newer database. The installer asks *for me only* or *for all users* again, *for me only* first
+- **Update and restart** works for a copy installed for all users too: when the program's folder needs administrator rights, Windows asks for them, and the update is checked again against its verified hash before it is put in place. Until now it stopped with *its folder can't be written to*
+- A database made by a newer version (on the PIN screen, at start, in setup or a restore) makes the app look for that version at once, even with automatic checks off or the version skipped, so the bar above every screen offers **Update and restart** without opening anything
+- The copy that was put beside an old all-users one finds it at start and offers **Remove the old copy**, which runs its uninstaller (Windows asks for administrator rights first). Your classes and marks are never in the program's folder and stay as they are
 
 ## [0.13.0] - 2026-11-30
 

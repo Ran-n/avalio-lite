@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:10.194639
-+ Revised: 	2026/11/28 21:27:10.194639
++ Revised: 	2026/11/30 21:57:39.833365
 */
 
 //! The update texts in Catalan: the Settings status lines, the banner and the note after an update.
@@ -42,6 +42,12 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Updated { version } => format!("Actualitzat a avalio lite {version}."),
         UpdateMessage::NotRestarted => {
             "avalio lite s'ha actualitzat, però no s'ha pogut tornar a obrir sol. Obre'l de nou des del menú Inici o des de la seva carpeta.".to_owned()
+        }
+        UpdateMessage::OldCopy { location } => {
+            format!("Encara hi ha un avalio lite antic per a tots els usuaris a {location}; les seves icones obren la versió antiga.")
+        }
+        UpdateMessage::OldCopyNotRemoved { reason } => {
+            format!("No s'ha pogut treure la còpia antiga: {reason}. Desinstal·la «avalio-lite» a Configuració › Aplicacions de Windows.")
         }
     }
 }

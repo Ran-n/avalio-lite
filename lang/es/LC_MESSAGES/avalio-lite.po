@@ -505,6 +505,9 @@ msgstr "Actualizar y reiniciar"
 msgid "Skip this version"
 msgstr "Saltar esta versión"
 
+msgid "Remove the old copy"
+msgstr "Quitar la copia antigua"
+
 msgid "Cancel the update"
 msgstr "Cancelar la actualización"
 

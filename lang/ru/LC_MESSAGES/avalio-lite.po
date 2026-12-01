@@ -507,6 +507,9 @@ msgstr "Обновить и перезапустить"
 msgid "Skip this version"
 msgstr "Пропустить эту версию"
 
+msgid "Remove the old copy"
+msgstr "Удалить старую копию"
+
 msgid "Cancel the update"
 msgstr "Отменить обновление"
 

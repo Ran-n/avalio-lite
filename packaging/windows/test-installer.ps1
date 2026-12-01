@@ -90,7 +90,7 @@ function Invoke-Program {
 function Install-Setup {
     param([string]$Label)
     $log = Join-Path $logs "$Label.log"
-    $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$app`" /TASKS=desktopicon /LOG=`"$log`""
+    $arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=`"$app`" /TASKS=desktopicon /LOG=`"$log`""
     $code = Invoke-Program -FilePath $setup -Arguments $arguments -TimeoutSeconds 900
     if ($code -ne 0) { throw "$Label exited with code $code; its log is $log" }
 }

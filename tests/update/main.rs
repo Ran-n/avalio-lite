@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.917639
-+ Revised: 	2026/11/24 17:54:11.752731
++ Revised: 	2026/11/30 21:57:40.916487
 */
 
 //! The update check and the signed in-app update: the forges' answers, the minisign signatures, the bridge
@@ -12,9 +12,11 @@ mod check;
 #[path = "../common/mod.rs"]
 mod common;
 mod download;
+mod elevated;
 mod forge_answers;
 mod install;
 mod network_errors;
+mod old_copy;
 mod overrides;
 mod signatures;
 mod signing_tool;

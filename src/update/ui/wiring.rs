@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/11/23 03:55:27.603056
++ Revised: 	2026/11/30 21:57:40.788356
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
@@ -17,6 +17,7 @@ use crate::update::check::Status;
 use crate::window::{report_failure, with_window, with_window1};
 
 use super::installing::install;
+use super::old_copy;
 use super::schedule::{Asked, check_now, schedule};
 use super::updater::Updater;
 use super::view::show;
@@ -30,6 +31,7 @@ pub fn wire(window: &AppWindow, updater: &Updater) {
     wire_skip(window, updater);
     wire_stop_skipping(window, updater);
     wire_dismiss(window, updater);
+    old_copy::wire(window, updater);
 }
 
 /// Check now: a check by the user, whose failure is shown.

@@ -504,6 +504,9 @@ msgstr "Mettre à jour et redémarrer"
 msgid "Skip this version"
 msgstr "Ignorer cette version"
 
+msgid "Remove the old copy"
+msgstr "Supprimer l'ancienne copie"
+
 msgid "Cancel the update"
 msgstr "Annuler la mise à jour"
 

@@ -505,6 +505,9 @@ msgstr "Eguneratu eta berrabiarazi"
 msgid "Skip this version"
 msgstr "Saltatu bertsio hau"
 
+msgid "Remove the old copy"
+msgstr "Kendu kopia zaharra"
+
 msgid "Cancel the update"
 msgstr "Utzi eguneratzea"
 

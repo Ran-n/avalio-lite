@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.228225
-+ Revised: 	2026/11/22 21:06:21.409097
++ Revised: 	2026/11/30 21:57:40.942762
 */
 
 //! The version lives in one place, `Cargo.toml`; everything that shows or ships it must follow.
@@ -67,6 +67,10 @@ fn the_installer_is_per_user_with_the_settings_it_needs() {
     let installer = read("packaging/windows/avalio-lite.iss");
     let has_line = |line: &str| installer.lines().any(|candidate| candidate == line);
     assert!(has_line("PrivilegesRequired=lowest"), "per user, without administrator rights");
+    // Inno ignores UsePreviousPrivileges unless the install-mode dialog is allowed; without both, a
+    // silent update of an all-users install left it behind and added a second, per-user copy
+    assert!(has_line("PrivilegesRequiredOverridesAllowed=dialog"), "the mode can be asked, so it can be kept");
+    assert!(has_line("UsePreviousPrivileges=yes"), "an earlier install is upgraded in its own mode and folder");
     assert!(has_line("UninstallDisplayName=avalio lite"), "the uninstall entry keeps the plain name after an update");
     let desktop_task =
         installer.lines().find(|line| line.starts_with("Name: \"desktopicon\"")).expect("a desktop task");

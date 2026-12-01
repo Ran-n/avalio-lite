@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:39.876805
-+ Revised: 	2026/11/28 21:27:39.876805
++ Revised: 	2026/11/30 21:57:40.236600
 */
 
 //! The update texts in Esperanto: the Settings status lines, the banner and the note after an update.
@@ -41,6 +41,12 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Updated { version } => format!("Ĝisdatigita al avalio lite {version}."),
         UpdateMessage::NotRestarted => {
             "avalio lite estis ĝisdatigita, sed ne povis malfermiĝi denove per si mem. Malfermu ĝin denove el la Startmenuo aŭ ĝia dosierujo.".to_owned()
+        }
+        UpdateMessage::OldCopy { location } => {
+            format!("Malnova avalio lite por ĉiuj uzantoj ankoraŭ estas en {location}; ĝiaj piktogramoj malfermas la malnovan version.")
+        }
+        UpdateMessage::OldCopyNotRemoved { reason } => {
+            format!("Ne eblis forigi la malnovan kopion: {reason}. Malinstalu «avalio-lite» en Agordoj › Aplikaĵoj de Windows.")
         }
     }
 }

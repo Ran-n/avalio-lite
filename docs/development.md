@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/11/28 21:29:01.248089
++ Revised: 	2026/11/30 22:19:15.772462
 -->
 
 # Developing avalio-lite
@@ -171,7 +171,7 @@ Next to each exe is `<file>.b3`, one line with the BLAKE3 hash, two spaces and t
 .\packaging\windows\test-installer.ps1 -Installer dist\<setup file> [-BuildDirectory target]
 ```
 
-`build-installer.ps1` builds the setup with Inno Setup 6 (`packaging/windows/avalio-lite.iss`). The setup installs per user, into `%LOCALAPPDATA%\Programs\avalio-lite`, with no administrator rights. It closes a running copy before it replaces it. Windows' installed apps and the Start menu list it as **avalio lite** (`DISPLAY_NAME` in `src/about.rs`; a test ties the installer's `AppName` and `UninstallDisplayName` to it); the install folder and the exe keep the program name `avalio-lite`. An upgrade removes the `avalio-lite` shortcuts earlier setups made (`[InstallDelete]`). Uninstalling keeps the database, logs and settings.
+`build-installer.ps1` builds the setup with Inno Setup 6 (`packaging/windows/avalio-lite.iss`). The setup installs per user by default, into `%LOCALAPPDATA%\Programs\avalio-lite`, with no administrator rights; it also offers *for all users* (`C:\Program Files\avalio-lite`, with administrator rights), and an upgrade keeps the mode and folder of the install it finds (`UsePreviousPrivileges`, which Inno only applies while `PrivilegesRequiredOverridesAllowed` allows `dialog`: without it, 0.11.0 to 0.13.0 left an all-users install behind and added a per-user one; such a per-user copy offers to remove the old one at start, `src/update/ui/old_copy.rs`). An in-app update of an all-users copy runs the program again with administrator rights (`src/update/elevated.rs`, `--replace-installed`), which checks the download against the verified hash, swaps it in and updates the `HKLM` uninstall entry. It closes a running copy before it replaces it. Windows' installed apps and the Start menu list it as **avalio lite** (`DISPLAY_NAME` in `src/about.rs`; a test ties the installer's `AppName` and `UninstallDisplayName` to it); the install folder and the exe keep the program name `avalio-lite`. An upgrade removes the `avalio-lite` shortcuts earlier setups made (`[InstallDelete]`). Uninstalling keeps the database, logs and settings.
 
 `test-installer.ps1` tests the setup silently, in a scratch folder under the build directory. It installs, checks the install (the uninstall record's name and version, the two shortcuts, `avalio-lite.exe --version`), installs again over itself, uninstalls, and checks that nothing is left. It refuses to run while a real avalio-lite installation exists on the machine, because the test uses the same uninstall record and shortcuts. CI runs it on every release build. Run it locally only on a machine without a real installation.
 

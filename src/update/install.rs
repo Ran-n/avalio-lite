@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.606999
-+ Revised: 	2026/11/24 17:54:06.167129
++ Revised: 	2026/12/01 17:16:44.473353
 */
 
 //! Putting a verified download in place of the running program, starting the new one, and
@@ -38,6 +38,10 @@ pub fn download_folder() -> PathBuf {
 /// is replaced, asking Windows where the program is gives the old file's new place). On a failure
 /// the program is left as it was.
 pub fn replace(exe: &Path, new: &Path) -> Result<(), UpdateError> {
+    // a copy installed for all users: its folder takes administrator rights, which Windows asks for
+    #[cfg(windows)]
+    let replaced = if folder_is_writable(exe) { swap(exe, new) } else { super::elevated::replace_elevated(exe, new) };
+    #[cfg(not(windows))]
     let replaced = swap(exe, new);
     // the download is no longer needed either way
     if let Err(error) = fs::remove_file(new)
@@ -52,6 +56,23 @@ pub fn replace(exe: &Path, new: &Path) -> Result<(), UpdateError> {
             denied: error.kind() == io::ErrorKind::PermissionDenied,
         }
     })
+}
+
+/// Whether this user can write beside `exe`: a file is made there and deleted. Only "access
+/// denied" counts as no; any other failure is left to the swap, which reports it.
+#[cfg(windows)]
+fn folder_is_writable(exe: &Path) -> bool {
+    let probe = with_suffix(exe, ".probe");
+    match fs::File::create(&probe) {
+        Ok(file) => {
+            drop(file);
+            if let Err(error) = fs::remove_file(&probe) {
+                log::warn!(target: "avalio_lite::update", "couldn't remove {}: {error}", probe.display());
+            }
+            true
+        }
+        Err(error) => error.kind() != io::ErrorKind::PermissionDenied,
+    }
 }
 
 /// Windows can't overwrite a running exe, but lets it be renamed: the new program is copied whole
@@ -69,6 +90,29 @@ fn swap(exe: &Path, new: &Path) -> io::Result<()> {
     // what this can't delete, `clean_leftovers` does at the next start
     if let Err(error) = self_replace::self_delete_at(&aside) {
         log::warn!(target: "avalio_lite::update", "{} can't be deleted yet: {error}", aside.display());
+    }
+    Ok(())
+}
+
+/// The helper's swap, run with administrator rights: `new` is copied beside `exe` and checked against
+/// `blake3`, the hash the app verified (the download folder is the user's to write, so the file
+/// could have changed since), then takes its place. The old program, still running, stays as
+/// `<exe>.old` until the next update replaces it: only administrator rights can delete it.
+pub fn replace_checked(exe: &Path, new: &Path, blake3: &str) -> io::Result<()> {
+    let (staged, aside) = (with_suffix(exe, ".new"), with_suffix(exe, ".old"));
+    // a copy that fails halfway is removed below like a changed one
+    let checked = stage(new, &staged).and_then(|()| super::signature::hashes::of_file(&staged)).and_then(|hashes| {
+        if hashes.blake3 == blake3 {
+            Ok(())
+        } else {
+            Err(io::Error::other("the download changed after it was verified"))
+        }
+    });
+    if let Err(error) = checked.and_then(|()| take_place(exe, &staged, &aside)) {
+        if staged.exists() {
+            remove(&staged);
+        }
+        return Err(error);
     }
     Ok(())
 }
@@ -144,6 +188,10 @@ pub fn clean_leftovers(folder: &Path, exe: Option<&Path>, now: SystemTime) {
 fn remove(path: &Path) {
     match fs::remove_file(path) {
         Ok(()) => log::info!(target: "avalio_lite::update", "removed {} left by an earlier update", path.display()),
+        // a copy installed for all users: the next update, with administrator rights, replaces it
+        Err(error) if error.kind() == io::ErrorKind::PermissionDenied => {
+            log::info!(target: "avalio_lite::update", "{} stays until the next update: {error}", path.display());
+        }
         Err(error) => log::warn!(target: "avalio_lite::update", "couldn't remove {}: {error}", path.display()),
     }
 }

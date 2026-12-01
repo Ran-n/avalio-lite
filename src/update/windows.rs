@@ -1,39 +1,48 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.960717
-+ Revised: 	2026/11/15 17:42:01.032100
++ Revised: 	2026/11/30 22:19:15.910496
 */
 
-//! What updating needs from Windows: the installer's uninstall entry under `HKCU`, read and
-//! written for `registration`.
+//! What updating needs from Windows: the installer's uninstall entries, this user's under `HKCU`
+//! (read and written for `registration`) and an all-users one under `HKLM` (read; written by the
+//! helper with administrator rights, `elevated`).
 
 use super::registration::{Record, Value, uninstall_key};
 
 use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
 use windows_sys::Win32::System::Registry::{
-    HKEY, HKEY_CURRENT_USER, KEY_SET_VALUE, REG_DWORD, REG_SZ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ, RegCloseKey,
-    RegGetValueW, RegOpenKeyExW, RegSetValueExW,
+    HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_SET_VALUE, REG_DWORD, REG_SZ, RRF_RT_REG_DWORD, RRF_RT_REG_SZ,
+    RegCloseKey, RegGetValueW, RegOpenKeyExW, RegSetValueExW,
 };
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(Some(0)).collect()
 }
 
-/// The uninstall entry of this user's installation (`HKCU`, the installer installs per user).
+/// An uninstall entry: by default this user's installation (`HKCU`, the installer installs per
+/// user).
 pub struct UninstallEntry {
+    root: HKEY,
     key: String,
 }
 
 impl Default for UninstallEntry {
     fn default() -> Self {
-        Self { key: uninstall_key() }
+        Self { root: HKEY_CURRENT_USER, key: uninstall_key() }
     }
 }
 
 impl UninstallEntry {
     /// Another key under `HKCU`, for the tests.
     pub fn at(key: &str) -> Self {
-        Self { key: key.to_owned() }
+        Self { root: HKEY_CURRENT_USER, key: key.to_owned() }
+    }
+
+    /// The entry of an installation for all users (`HKLM`), only read: writing it needs
+    /// administrator rights.
+    pub fn all_users() -> Self {
+        Self { root: HKEY_LOCAL_MACHINE, key: uninstall_key() }
     }
 
     /// The raw value into `buffer`; `None` when the key or the value isn't there, or (logged) when
@@ -44,7 +53,7 @@ impl UninstallEntry {
         // SAFETY: NUL-terminated key and value names, and a buffer whose size in bytes is passed.
         let status = unsafe {
             RegGetValueW(
-                HKEY_CURRENT_USER,
+                self.root,
                 key.as_ptr(),
                 value.as_ptr(),
                 kind,
@@ -83,7 +92,7 @@ impl Record for UninstallEntry {
         let key = wide(&self.key);
         let mut handle: HKEY = std::ptr::null_mut();
         // SAFETY: a NUL-terminated key name and a handle to fill in.
-        let opened = unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, key.as_ptr(), 0, KEY_SET_VALUE, &mut handle) };
+        let opened = unsafe { RegOpenKeyExW(self.root, key.as_ptr(), 0, KEY_SET_VALUE, &mut handle) };
         if opened != ERROR_SUCCESS {
             return Err(std::io::Error::from_raw_os_error(opened as i32));
         }

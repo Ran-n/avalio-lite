@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/11/23 03:55:27.325306
++ Revised: 	2026/11/30 22:19:15.987290
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -19,6 +19,7 @@ use ed25519_dalek::VerifyingKey;
 
 use crate::update::check::{Offer, Status};
 use crate::update::download::Limits;
+use crate::update::registration::OldCopy;
 use crate::update::release::UpdateError;
 use crate::update::source::{Http, SharedSource};
 use crate::update::target::Build;
@@ -79,6 +80,10 @@ pub(super) struct Inner {
     pub(super) timer: Option<slint::Timer>,
     /// the program to start once the app has shut down: the update is in place
     pub(super) restart: Option<PathBuf>,
+    /// an all-users copy this one left behind, while its banner isn't dismissed or acted on
+    pub(super) old_copy: Option<OldCopy>,
+    /// the timer that looks for a database from a newer version (`schedule::look_for_newer_data`)
+    pub(super) newer_data_watch: Option<slint::Timer>,
 }
 
 /// The updater as the window holds it: the state, the settings and the mutable part behind a cell.
@@ -103,6 +108,12 @@ impl Updater {
         self.inner.borrow().restart.clone()
     }
 
+    /// Notes the all-users copy this one left behind (`None`: none), which the banner offers to
+    /// remove once nothing about a new version is showing. Shown at the next `show`.
+    pub fn note_old_copy(&self, old: Option<OldCopy>) {
+        self.inner.borrow_mut().old_copy = old;
+    }
+
     /// The newer version on offer.
     pub fn offer(&self) -> Option<Offer> {
         self.inner.borrow().offer.clone()
@@ -115,6 +126,7 @@ impl Updater {
         let mut inner = self.inner.borrow_mut();
         inner.generation += 1;
         inner.timer = None;
+        inner.newer_data_watch = None;
         if let Some(running) = &inner.download {
             running.cancel.store(true, Ordering::SeqCst);
             let deadline = Instant::now() + QUIT_WAIT;

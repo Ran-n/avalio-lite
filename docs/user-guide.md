@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/11/30 11:58:53.073915
++ Revised: 	2026/11/30 22:19:15.746399
 -->
 
 # avalio lite user guide
@@ -205,7 +205,9 @@ What the licence screen can say:
 - **Settings → Updates** shows the version you are running and what the last check found (*avalio-lite is up to date (checked 14:02).*). **Check for updates automatically** turns the daily check on or off (it starts on). **Check now** looks straight away. **Stop skipping X.Y.Z** offers a version you skipped again. **Update and restart** is there too.
 - **What it sends:** only the request for the latest release, with the app's name and version. Nothing about you, this computer or your marks. Turning off the automatic check stops it.
 - If the check or the download fails, the app says why in plain words (for example *Couldn't check for updates: GitHub: the request timed out; GitLab: the server answered 503.*) and stays as it was; a download that failed or didn't verify is deleted, never run. Try again later, or download the new version by hand from the release page the message names. A check that runs by itself and fails only changes the line in Settings; it tries again an hour later.
-- Installed and portable copies update the same way. A portable copy needs a folder it can write to; on a read-only USB stick, download the new version by hand.
+- **An old copy for all users:** if avalio lite was once installed *for all users*, the updates of 0.11.0 to 0.13.0 put a second copy beside it instead of upgrading it, and the old one's icons kept opening the old version. The newer copy finds the old one when it starts and says where it is; **Remove the old copy** runs its uninstaller (Windows asks for administrator rights first). Your classes and marks stay as they are.
+- **A database from a newer version:** if the app says a database was made by a newer version (on the PIN screen, for example), it looks for that version at once, even with the automatic check off or the version skipped, and the bar at the top offers **Update and restart**. You don't need to get past the PIN screen to update.
+- Installed and portable copies update the same way. A copy installed *for all users* (in `C:\Program Files`) needs administrator rights to be replaced: Windows asks for them when you press **Update and restart**. A portable copy needs a folder it can write to; on a read-only USB stick, download the new version by hand.
 - A copy you built yourself from the source code doesn't update itself: Settings says so, and you update it with `git pull` and a new build.
 
 ## About
@@ -222,6 +224,7 @@ What the licence screen can say:
 | *This key is already in use on another computer.* | A key works on one computer at a time. Write to support.avalio.lite@breren.com to move it here. |
 | *Connect to the internet so avalio lite can confirm your licence.* | The app has gone 30 days without a check, or the computer's clock was set back. Connect to the internet and press **Check again**. |
 | Windows shows *"Windows protected your PC"* | The files aren't code-signed for Windows. Click **More info**, then **Run anyway**; or right-click the file, choose **Properties** and tick **Unblock**. |
+| It asks where to keep your data although you set it up long ago, then says *This database was made by a newer version of avalio-lite* | You opened an old copy, usually from an old icon. Open avalio lite from the Start menu instead; it offers to remove the old copy. Your data is fine. |
 | *The download of avalio lite … didn't match its checksum* or *isn't signed with avalio lite's release key* | The update was refused and nothing was installed. Download the new version by hand from the release page the message names. |
 | *Left out: …* or *… rows with no first name were skipped.* (Excel import) | Give each pupil a first name in the file and import again, or add them by hand. Cells with Excel errors are skipped too; type those marks again. |
 | *This backup is encrypted. Type the PIN it was made with.* | A backup of this database opens with the app's PIN. A backup made with another PIN asks for that one; if you no longer have it, the backup can't be opened. |

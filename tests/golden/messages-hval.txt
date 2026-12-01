@@ -3,6 +3,8 @@
 "2 celai ke ir Excel nōtiv dōvi."
 "3 ordi nē ñoma dōvi."
 "5 ordi nē ñoma dōvi."
+"Avalio lite sīr nē jemagon ir: the operation was cancelled by the user. Jemagon «avalio-lite» ex Windows Settings › Apps."
+"Avalio lite sīr ēza ēlī ēngos ir C:\\Program Files\\avalio-lite; ēzi ēngōz avalio lite sīr ōvis."
 "Databāsa ir kryptat ke ēs PIN."
 "Databāsa mōzi ō D:\\x"
 "Databāsa mōzi ō D:\\x, pe ōdi kopia ir C:\\old nē pōte dōvi. Dōvi ēs ipse, ke nēmen anōn programi ēsse lōnas."

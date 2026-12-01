@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/11/24 07:24:32.853817
++ Revised: 	2026/12/01 15:41:37.738474
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
@@ -173,8 +173,8 @@ fn a_leftover_that_cannot_be_removed_stays_and_the_others_go() {
 // The uninstall entry
 
 #[derive(Default)]
-struct FakeRecord {
-    values: HashMap<String, Value>,
+pub(crate) struct FakeRecord {
+    pub(crate) values: HashMap<String, Value>,
     /// writing this value fails
     refuses: Option<&'static str>,
 }
@@ -202,7 +202,7 @@ impl Record for FakeRecord {
 }
 
 /// As the installer of 0.10.0 left it: its name with the version in it.
-fn installed_at(folder: &str) -> FakeRecord {
+pub(crate) fn installed_at(folder: &str) -> FakeRecord {
     let mut record = FakeRecord::default();
     record.values.insert("InstallLocation".into(), Value::Text(format!("{folder}\\")));
     record.values.insert("DisplayName".into(), Value::Text("avalio-lite version 0.10.0".into()));
@@ -304,4 +304,16 @@ fn the_windows_entry_reads_and_writes_text_and_numbers() {
     assert_eq!(wrong_type, (None, None));
     let mut gone = UninstallEntry::at(r"Software\avalio-lite-tests\gone");
     assert!(gone.write("DisplayVersion", &Value::Text("1".into())).is_err(), "no key, no write");
+}
+
+/// A program whose folder is gone: the probe for a writable folder fails with something other than
+/// "access denied", so no administrator rights are asked for and the swap reports the failure.
+#[test]
+fn a_program_in_a_missing_folder_is_reported_without_asking_for_rights() {
+    let dir = tempfile::tempdir().unwrap();
+    let (exe, new) = (dir.path().join("gone").join("app.exe"), dir.path().join("new.exe"));
+    fs::write(&new, b"new version").unwrap();
+    let error = replace(&exe, &new).unwrap_err();
+    assert!(matches!(&error, UpdateError::Replace { path, .. } if path.ends_with("app.exe")), "{error:?}");
+    assert!(!new.exists(), "the download is removed either way");
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/11/30 08:21:07.010025
++ Revised: 	2026/12/01 18:33:15.808694
 -->
 
 # TODO
@@ -12,15 +12,17 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **3** | **0** |
+| **5** | **0** |
 
-Next item number: 70
+Next item number: 72
 
 ## Index
 
 - [50. Keep the release signing key GPG-encrypted for unattended signing](#50-keep-the-release-signing-key-gpg-encrypted-for-unattended-signing)
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
 - [69. Record the group and add-pupil screenshots at 125 % and 150 %](#69-record-the-group-and-add-pupil-screenshots-at-125--and-150-)
+- [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
+- [71. Stop the sheet scrolling sideways when a mark cell is clicked](#71-stop-the-sheet-scrolling-sideways-when-a-mark-cell-is-clicked)
 
 ## Adding an item
 
@@ -255,3 +257,82 @@ release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baseline
 ### Done when
 - [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*` and `sheet-adding-pupil-*` exist at `@125` and `@150` and were reviewed.
 - [ ] The desktop suite passes at 100 %, 125 % and 150 %.
+
+## 70. Test every install mode upgrading from old releases in a Windows sandbox
+
+**Why:** 0.11.0 to 0.13.0 couldn't upgrade an install made *for all users* (Inno ignored
+`UsePreviousPrivileges` because `PrivilegesRequiredOverridesAllowed` was `commandline`, not `dialog`). The 0.9
+updater ran the 0.11 installer silently, which added a second, per-user copy and left 0.9 in
+`C:\Program Files\avalio-lite` with its shortcuts. A user then opened 0.9 from its desktop icon: it asked where
+to keep the data (0.11 had moved the settings) and couldn't open the newer database. No test installs an old
+release, or installs for all users, so nothing caught it.
+**Goal:** a script that proves, for every install mode and for old releases, that an upgrade leaves exactly one
+copy at the new version, in place, that every old shortcut opens.
+
+### Behaviour
+- `packaging/windows/test-upgrades.ps1 -Installer <new setup.exe>` runs inside **Windows Sandbox** (a fresh,
+  disposable Windows with administrator rights; never on the developer's own machine, where the installer
+  tests already refuse to run beside a real install).
+- Cases, each from a clean sandbox: modes **per-user installer**, **all-users installer** (`/ALLUSERS`) and
+  **portable**; old versions **0.9.1** (the oldest bridged release) and **the last release**; upgrade paths
+  **the new installer run as the 0.9 updater runs it** (`/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS
+  /RELAUNCH=1`) and **the old version's own in-app updater** against a local release server serving the new
+  build (debug overrides `AVALIO_LITE_UPDATE_SOURCES`, `AVALIO_LITE_UPDATE_KEY` need a debug build of the old
+  version: build it from its tag).
+- After each: one `avalio-lite.exe` at the new version (`--version`) in the original folder; one uninstall
+  record (`HKCU` or `HKLM`, as before); every `.lnk` the old version made (per-user and all-users Start menu and
+  Desktop) is gone or points at that exe; the old settings still reach the database.
+
+### Out of scope
+- macOS and Linux: there is no installer there yet.
+
+### Implementation
+1. Write `packaging/windows/upgrades.wsb` (a Windows Sandbox config) that maps a read-only folder with the old
+   setups, the new setup and the script, and runs the script at logon, writing results to a mapped output folder.
+2. Write `test-upgrades.ps1`: for each case, install the old version, run the upgrade, check the four results
+   above, write one line per check, and exit non-zero on any failure.
+3. For the in-app updater path, start the local release server the update tests use
+   (`tests/update/support.rs` has its routes) from a small `examples/` program, sign the new build with a test key.
+4. Add the run to `scripts/release-check.ps1` behind a `-Upgrades` switch, and document it in
+   `docs/development.md` (Windows Sandbox must be turned on in Windows features).
+
+### Tests
+- The script itself is the test; `tests/release_scripts.rs` parses it in PowerShell 5.1 as it does the others.
+
+### Docs
+- `docs/development.md`: the release gate gains the upgrade matrix. Changelog: none.
+
+### Done when
+- [ ] All 12 cases pass on 0.13.1's installer, and the all-users case fails on 0.13.0's (proving the test sees the bug).
+- [ ] `release-check.ps1 -Upgrades` runs it.
+
+## 71. Stop the sheet scrolling sideways when a mark cell is clicked
+
+**Why:** since 0.13.0, clicking a mark cell that is already fully in view (Daniel Souto, Exam 1 in the sample
+class at 1000 x 600) scrolls the sheet about 180 px to the right, hiding the pictures and first names. The
+desktop test `sheet_editing::a_mark_being_typed_shows_its_tick` catches it (20 396 pixels differ from
+`sheet-typing-light-1000x600@100.png`); it fails the same on 0.13.0's code, and 0.13.1 shipped with it on the
+user's say-so so the updater fix could go out.
+**Goal:** clicking or typing in a visible cell never scrolls the sheet; a cell partly out of view scrolls only
+as far as needed to show it.
+
+### Behaviour
+- A click in a cell that is fully visible leaves the sheet where it is.
+- Tab or arrow keys to a cell partly or fully out of view scroll the least that shows it whole.
+
+### Implementation
+1. Find what moves `sheet-view` (`ui/sheet/sheet-grid.slint`, the `ScrollView`): Slint scrolling the focused
+   element into view, or the mark editor's width (`ui/components/fields.slint`: the `TextInput` is as wide as its
+   text plus the cursor, and the ✓ button sits beside it) making the focused item look wider than the cell.
+2. Fix it at the cause, not by resetting the scroll after the fact.
+
+### Tests
+- The desktop test above passes again against its unchanged baseline, in every look.
+- A rendered UI test: focus a visible mark cell and check the sheet's horizontal scroll is still 0; Tab to the
+  last column and check it scrolls just enough.
+
+### Docs
+- Changelog: "Fixed: clicking a mark no longer scrolls the sheet sideways."
+
+### Done when
+- [ ] `cargo test --test desktop -- --ignored` passes in full.

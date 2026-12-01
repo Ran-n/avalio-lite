@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:10.003580
-+ Revised: 	2026/11/23 00:26:10.003580
++ Revised: 	2026/11/30 21:57:40.839170
 */
 
 //! The update texts: one of each, every way a check or a download can fail included, checked in both
@@ -35,25 +35,35 @@ pub fn every_update_message() -> Vec<Message<'static>> {
     for error in every_update_error() {
         all.push(UpdateMessage::Failed { version: "0.12.0", error, page: "https://example.org/release" });
     }
-    all.extend([UpdateMessage::Updated { version: "0.6.0" }, UpdateMessage::NotRestarted]);
-    for message in &all {
-        match message {
-            UpdateMessage::Version { .. }
-            | UpdateMessage::SourceBuild
-            | UpdateMessage::NotChecked
-            | UpdateMessage::UpToDate { .. }
-            | UpdateMessage::Available { .. }
-            | UpdateMessage::NoBuild { .. }
-            | UpdateMessage::Skipped { .. }
-            | UpdateMessage::CheckFailed { .. }
-            | UpdateMessage::Offer { .. }
-            | UpdateMessage::Downloading { .. }
-            | UpdateMessage::Failed { .. }
-            | UpdateMessage::Updated { .. }
-            | UpdateMessage::NotRestarted => {}
-        }
-    }
+    all.extend([
+        UpdateMessage::Updated { version: "0.6.0" },
+        UpdateMessage::NotRestarted,
+        UpdateMessage::OldCopy { location: r"C:\Program Files\avalio-lite" },
+        UpdateMessage::OldCopyNotRemoved { reason: "the operation was cancelled by the user" },
+    ]);
+    all.iter().for_each(listed_here);
     all.into_iter().map(Message::Update).collect()
+}
+
+/// Every variant, with no wildcard: a new one fails to compile until `every_update_message` lists it.
+fn listed_here(message: &UpdateMessage<'_>) {
+    match message {
+        UpdateMessage::Version { .. }
+        | UpdateMessage::SourceBuild
+        | UpdateMessage::NotChecked
+        | UpdateMessage::UpToDate { .. }
+        | UpdateMessage::Available { .. }
+        | UpdateMessage::NoBuild { .. }
+        | UpdateMessage::Skipped { .. }
+        | UpdateMessage::CheckFailed { .. }
+        | UpdateMessage::Offer { .. }
+        | UpdateMessage::Downloading { .. }
+        | UpdateMessage::Failed { .. }
+        | UpdateMessage::Updated { .. }
+        | UpdateMessage::NotRestarted
+        | UpdateMessage::OldCopy { .. }
+        | UpdateMessage::OldCopyNotRemoved { .. } => {}
+    }
 }
 
 #[test]

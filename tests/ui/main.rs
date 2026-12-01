@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.370989
-+ Revised: 	2026/11/30 08:21:11.141158
++ Revised: 	2026/11/30 21:57:40.863895
 */
 
 //! The real window, wired as in the app, driven on Slint's headless backend: elements are found
@@ -54,6 +54,8 @@ mod shortcuts;
 mod sidebar;
 mod startup;
 mod update_banner;
+mod update_newer_data;
+mod update_old_copy;
 mod update_restart;
 mod update_schedule;
 mod update_under_way;

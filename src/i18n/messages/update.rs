@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.486606
-+ Revised: 	2026/11/23 16:34:36.076760
++ Revised: 	2026/11/30 21:57:40.504048
 */
 
 //! The update topic of `Message`. Its texts are in `english/update.rs` and `galician/update.rs`.
@@ -64,4 +64,13 @@ pub enum UpdateMessage<'a> {
     },
     /// the new version was put in place but couldn't be started as the app closed
     NotRestarted,
+    /// the banner: a copy installed for all users, in `location`, was left behind by an update and
+    /// its icons still open that old version
+    OldCopy {
+        location: &'a str,
+    },
+    /// Remove the old copy couldn't start its uninstaller (or the user said no to Windows)
+    OldCopyNotRemoved {
+        reason: &'a str,
+    },
 }

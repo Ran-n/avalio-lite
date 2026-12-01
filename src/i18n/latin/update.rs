@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:22.565809
-+ Revised: 	2026/11/28 21:28:22.565809
++ Revised: 	2026/11/30 21:57:40.476395
 */
 
 //! The update texts in Latin: the Settings status lines, the banner and the note after an update.
@@ -41,6 +41,12 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Updated { version } => format!("Renovatum ad avalio lite {version}."),
         UpdateMessage::NotRestarted => {
             "avalio lite renovatus est, sed per se iterum aperiri non potuit. Aperi eum iterum ex ordine Initii aut ex scrinio suo.".to_owned()
+        }
+        UpdateMessage::OldCopy { location } => {
+            format!("Vetus avalio lite omnibus usoribus adhuc est in {location}; icones eius veterem versionem aperiunt.")
+        }
+        UpdateMessage::OldCopyNotRemoved { reason } => {
+            format!("Vetus exemplar removeri non potuit: {reason}. Remove «avalio-lite» in Optionibus Windows › Applicationibus.")
         }
     }
 }

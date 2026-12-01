@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:48.719604
-+ Revised: 	2026/11/28 21:26:48.719604
++ Revised: 	2026/11/30 21:57:39.715686
 */
 
 //! The update texts in Basque: the Settings status lines, the banner and the note after an update.
@@ -41,6 +41,12 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Updated { version } => format!("avalio lite {version}-ra eguneratu da."),
         UpdateMessage::NotRestarted => {
             "avalio lite eguneratu da, baina ezin izan da berez berriro ireki. Ireki berriro Hasiera menutik edo bere karpetatik.".to_owned()
+        }
+        UpdateMessage::OldCopy { location } => {
+            format!("Erabiltzaile guztientzako avalio lite zahar bat dago oraindik {location} karpetan; bere ikonoek bertsio zaharra irekitzen dute.")
+        }
+        UpdateMessage::OldCopyNotRemoved { reason } => {
+            format!("Ezin izan da kopia zaharra kendu: {reason}. Desinstalatu «avalio-lite» Windowsen Ezarpenak › Aplikazioak atalean.")
         }
     }
 }

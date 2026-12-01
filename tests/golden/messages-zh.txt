@@ -1,4 +1,5 @@
 "1A 已保存到 D:\\x"
+"C:\\Program Files\\avalio-lite 中仍有为所有用户安装的旧版 avalio lite；它的图标会打开旧版本。"
 "Exam 现在是 boom。"
 "Excel 工作簿"
 "PIN码已删除；数据库现已不再加密。"
@@ -63,6 +64,7 @@
 "无法下载 avalio lite 0.12.0：请求超时。请重试，或从 https://example.org/release 下载。"
 "无法下载 avalio lite 0.12.0：请求超时。请重试，或从 https://example.org/release 下载。"
 "无法下载 avalio lite 0.12.0：连接失败。请重试，或从 https://example.org/release 下载。"
+"无法删除旧副本：the operation was cancelled by the user。请在 Windows 设置 › 应用 中卸载“avalio-lite”。"
 "无法启动 avalio lite。请关闭后重新打开；如果仍然出现，详细信息见日志。"
 "无法启动。请重试；详细信息见日志。"
 "无法将许可证保存到这台电脑。请检查磁盘空间后重试；详细信息见日志。"

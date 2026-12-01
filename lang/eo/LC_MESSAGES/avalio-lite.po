@@ -504,6 +504,9 @@ msgstr "Ĝisdatigi kaj rekomenci"
 msgid "Skip this version"
 msgstr "Preterpasi ĉi tiun version"
 
+msgid "Remove the old copy"
+msgstr "Forigi la malnovan kopion"
+
 msgid "Cancel the update"
 msgstr "Nuligi la ĝisdatigon"
 

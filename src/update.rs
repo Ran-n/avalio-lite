@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.678835
-+ Revised: 	2026/11/15 17:42:00.717232
++ Revised: 	2026/11/30 22:19:15.880083
 */
 
 //! Updating the app from its releases, to the standard every one of the author's apps follows:
@@ -13,6 +13,8 @@
 
 pub mod check;
 pub mod download;
+#[cfg(windows)]
+pub mod elevated;
 pub mod install;
 pub mod registration;
 pub mod release;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.893101
-+ Revised: 	2026/11/23 03:55:26.532687
++ Revised: 	2026/11/30 21:57:40.675737
 */
 
 //! The banner and Settings › Updates: timers, the check and download threads, and what to show.
@@ -11,12 +11,13 @@
 //! paths are re-exported here.
 
 mod installing;
+mod old_copy;
 mod schedule;
 mod updater;
 mod view;
 mod wiring;
 
-pub use schedule::{after_start, automatic_check, start};
+pub use schedule::{after_start, automatic_check, look_for_newer_data, start};
 pub use updater::{QUIT_WAIT, Updater, Updates};
 pub use view::show;
 pub use wiring::wire;

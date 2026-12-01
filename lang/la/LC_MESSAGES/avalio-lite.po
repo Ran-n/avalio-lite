@@ -504,6 +504,9 @@ msgstr "Renova et reincipe"
 msgid "Skip this version"
 msgstr "Hanc versionem omitte"
 
+msgid "Remove the old copy"
+msgstr "Remove vetus exemplar"
+
 msgid "Cancel the update"
 msgstr "Renovationem irrita"
 

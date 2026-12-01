@@ -501,6 +501,9 @@ msgstr "更新并重启"
 msgid "Skip this version"
 msgstr "跳过此版本"
 
+msgid "Remove the old copy"
+msgstr "删除旧副本"
+
 msgid "Cancel the update"
 msgstr "取消更新"
 

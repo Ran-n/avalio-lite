@@ -1,11 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.660497
-+ Revised: 	2026/11/30 08:21:10.251466
++ Revised: 	2026/11/30 22:19:15.937193
 */
 
 //! Brings a database up to the current schema, one numbered file of `migrations/` at a time, each in its own
 //! transaction. Opening and closing the database is in the parent module.
+
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
@@ -47,10 +49,21 @@ pub fn migrate(connection: &mut Connection) -> Result<()> {
     migrate_to(connection, latest_version())
 }
 
+/// Set when a database made by a newer version was met, wherever (the lock screen, setup, a
+/// restore, the start); the updater takes it and looks for that version at once, so the app can be
+/// updated without opening anything.
+static NEWER_SCHEMA_SEEN: AtomicBool = AtomicBool::new(false);
+
+/// Whether a newer database was met since the last call; the flag is cleared.
+pub fn take_newer_schema_seen() -> bool {
+    NEWER_SCHEMA_SEEN.swap(false, Ordering::Relaxed)
+}
+
 /// Applies the migrations up to and including `target`; never goes back down.
 pub fn migrate_to(connection: &mut Connection, target: usize) -> Result<()> {
     let current = schema_version(connection)?;
     if current > latest_version() {
+        NEWER_SCHEMA_SEEN.store(true, Ordering::Relaxed);
         return Err(AppError::NewerSchema { found: current, supported: latest_version() });
     }
     let pending: Vec<(usize, &str)> =
