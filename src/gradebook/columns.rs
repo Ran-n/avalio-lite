@@ -1,18 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.917995
-+ Revised: 	2026/11/30 14:07:26.206283
++ Revised: 	2026/12/02 02:58:28.506311
 */
 
 //! A class's columns: listing, adding, copying, renaming, width and deleting them. The settings each
 //! kind takes are in `settings`; the kinds' defaults and their storage are in `kinds`; their order in
 //! `order`; a group's parts in `groups`.
 
+mod blocks;
 mod groups;
 mod kinds;
 mod order;
 mod settings;
 
+pub use blocks::can_step;
 pub use groups::{add_part, parts_of, set_parts_hidden};
 pub use order::{Direction, move_column, move_column_to};
 pub use settings::{set_bonus, set_decimals, set_max_score, set_round_source, set_weight};
@@ -132,7 +134,8 @@ pub fn rename_column(connection: &Connection, column_id: i64, title: &str) -> Re
 /// (from another class or another database) in their order, with every setting and width: its own
 /// name columns take the place and width of the originals', the rest are added. A rounded column
 /// may round a column to its right, and a part comes before its group, so sources and groups are set
-/// once every copy exists; one that isn't among `columns` is left unset. Callers hold a transaction.
+/// once every copy exists; one that isn't among `columns` is left unset. A group's parts land right
+/// before it, as on every sheet. Callers hold a transaction.
 /// Returns original column id -> copy id.
 pub fn copy_columns(connection: &Connection, class_id: i64, columns: &[Column]) -> Result<HashMap<i64, i64>> {
     let own_names = list_columns(connection, class_id)?;
@@ -156,7 +159,8 @@ pub fn copy_columns(connection: &Connection, class_id: i64, columns: &[Column]) 
         }
         ids.insert(column.id, copy);
     }
-    let order: Vec<i64> = columns.iter().map(|column| ids[&column.id]).collect();
+    // a group's parts gathered before it, should the source have them apart
+    let order: Vec<i64> = blocks::grouped(columns).iter().map(|id| ids[id]).collect();
     // a source missing its name columns (none should be) keeps the class's own at the end
     let rest = own_names.iter().map(|column| column.id).filter(|id| !order.contains(id));
     renumber(connection, &order.iter().copied().chain(rest).collect::<Vec<_>>())?;

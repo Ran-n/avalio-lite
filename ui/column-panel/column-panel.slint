@@ -40,9 +40,10 @@ export component ColumnPanel inherits Rectangle {
         }
     }
 
-    // moves the column one place, as the Move buttons do; nothing past either end
+    // moves the column one place, as the Move buttons do; nothing past either end (of its group's
+    // parts, for a part)
     function move(step: int) {
-        if ((step < 0 && !root.is-first) || (step > 0 && !root.is-last)) {
+        if ((step < 0 && root.column.can-move-left) || (step > 0 && root.column.can-move-right)) {
             Gradebook.move-column(root.column.id, step);
         }
     }
@@ -82,8 +83,8 @@ export component ColumnPanel inherits Rectangle {
             // a Flickable draws nothing, so a panel that fits looks as it always did
             settings-view := Flickable {
                 vertical-stretch: 1;
-                viewport-width: self.width;
-                viewport-height: settings.preferred-height;
+                content-width: self.width;
+                content-height: settings.preferred-height;
                 settings := VerticalLayout {
                     width: settings-view.width;
                     height: self.preferred-height;
@@ -203,8 +204,8 @@ export component ColumnPanel inherits Rectangle {
                     if root.column.kind == ColumnType.test || root.column.kind == ColumnType.group || root.column.kind == ColumnType.weighted: WeightsHint { }
                 }
                 // while more settings are below, the bottom fades out, so the panel shows it scrolls
-                if settings-view.viewport-height + settings-view.viewport-y > settings-view.height + 1px: Rectangle {
-                    y: settings-view.height - self.height - settings-view.viewport-y;
+                if settings-view.content-height + settings-view.content-y > settings-view.height + 1px: Rectangle {
+                    y: settings-view.height - self.height - settings-view.content-y;
                     height: 32px;
                     background: @linear-gradient(180deg, Theme.surface.transparentize(1) 0%, Theme.surface 100%);
                 }
@@ -213,8 +214,8 @@ export component ColumnPanel inherits Rectangle {
             // fit even with Galician's longer labels. Their keys are said by screen readers and shown
             // in the faint line below, the same in every language.
             move-buttons := MoveButtons {
-                is-first: root.is-first;
-                is-last: root.is-last;
+                is-first: !root.column.can-move-left;
+                is-last: !root.column.can-move-right;
                 moved(step) => {
                     root.move(step);
                     scope.focus();

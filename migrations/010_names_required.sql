@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:31.637128
++ Revised: 	2026/12/02 09:12:31.637128
+*/
+
 -- Two more rules the app checked only in Rust (model.rs clean_name), now kept by the database too,
 -- like the column titles of 009: a class has a name and a pupil a first name, neither empty nor
 -- only spaces, so no path that writes these tables directly (a future feature, a merge, a hand

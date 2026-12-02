@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:31.529130
++ Revised: 	2026/12/02 09:12:31.529130
+*/
+
 -- Rules the app checked only in Rust, now kept by the database too, so no path that writes
 -- sheet_columns directly (a future feature, a merge, a hand edit) can break them:
 --   * a weight is at most 1000 % and a maximum score at most 10 000 (columns.rs MAX_WEIGHT and

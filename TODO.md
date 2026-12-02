@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/01 18:33:15.808694
++ Revised: 	2026/12/02 14:49:57.551040
 -->
 
 # TODO
@@ -12,9 +12,9 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **5** | **0** |
+| **6** | **0** |
 
-Next item number: 72
+Next item number: 74
 
 ## Index
 
@@ -22,7 +22,8 @@ Next item number: 72
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
 - [69. Record the group and add-pupil screenshots at 125 % and 150 %](#69-record-the-group-and-add-pupil-screenshots-at-125--and-150-)
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
-- [71. Stop the sheet scrolling sideways when a mark cell is clicked](#71-stop-the-sheet-scrolling-sideways-when-a-mark-cell-is-clicked)
+- [72. Add the real-input desktop tests (desktop_real)](#72-add-the-real-input-desktop-tests-desktop_real)
+- [73. Replace chrono, which is unmaintained](#73-replace-chrono-which-is-unmaintained)
 
 ## Adding an item
 
@@ -228,9 +229,11 @@ are filed as their own items. None is done here.
 ## 69. Record the group and add-pupil screenshots at 125 % and 150 %
 
 **Why:** 0.13.0 added a **Group** entry to the add-column menu, the group's panel, the sheet with a group's
-parts hidden, and the ✓ in the add-pupil row. Their desktop baselines were recorded only at the display scale the
+parts hidden, and the ✓ in the add-pupil row; 0.14.0 redrew the group's panel and folded parts under the group
+band and added the *Updated to …* bar (`updated-bar-*`). Their desktop baselines were recorded only at the display scale the
 release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baselines still show the old menu, and
-`group-panel-*`, `group-parts-hidden-*` and `sheet-adding-pupil-*` have none, so `cargo test --test desktop --
+`group-panel-*`, `group-parts-hidden-*` show the 0.13 header or have none, `sheet-adding-pupil-*` and
+`updated-bar-*` have none, so `cargo test --test desktop --
 --ignored` fails at those scales.
 **Goal:** the desktop suite passes at 100 %, 125 % and 150 %.
 
@@ -242,7 +245,7 @@ release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baseline
 
 ### Implementation
 1. Ask the user to set the primary monitor to 125 % (Settings → System → Display → Scale); they do it, not Claude.
-2. Run `$env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1 add_column column_panel groups a_name_being_added_shows_its_tick`.
+2. Run `$env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1 add_column column_panel groups a_name_being_added_shows_its_tick update_banner`.
 3. Open every new or changed `@125.png` and check nothing is clipped, wrapped or cut off (Galician at 1000 × 600 above all).
 4. Run the whole desktop suite again without the variable; it must pass.
 5. Repeat steps 1–4 at 150 % (the 1280 × 800 window needs a monitor at least 1200 physical pixels high).
@@ -255,7 +258,8 @@ release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baseline
 - None. Changelog: none.
 
 ### Done when
-- [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*` and `sheet-adding-pupil-*` exist at `@125` and `@150` and were reviewed.
+- [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*`, `sheet-adding-pupil-*` and `updated-bar-*` exist at `@125`
+  and `@150` and were reviewed.
 - [ ] The desktop suite passes at 100 %, 125 % and 150 %.
 
 ## 70. Test every install mode upgrading from old releases in a Windows sandbox
@@ -306,33 +310,84 @@ copy at the new version, in place, that every old shortcut opens.
 - [ ] All 12 cases pass on 0.13.1's installer, and the all-users case fails on 0.13.0's (proving the test sees the bug).
 - [ ] `release-check.ps1 -Upgrades` runs it.
 
-## 71. Stop the sheet scrolling sideways when a mark cell is clicked
+## 72. Add the real-input desktop tests (desktop_real)
 
-**Why:** since 0.13.0, clicking a mark cell that is already fully in view (Daniel Souto, Exam 1 in the sample
-class at 1000 x 600) scrolls the sheet about 180 px to the right, hiding the pictures and first names. The
-desktop test `sheet_editing::a_mark_being_typed_shows_its_tick` catches it (20 396 pixels differ from
-`sheet-typing-light-1000x600@100.png`); it fails the same on 0.13.0's code, and 0.13.1 shipped with it on the
-user's say-so so the updater fix could go out.
-**Goal:** clicking or typing in a visible cell never scrolls the sheet; a cell partly out of view scrolls only
-as far as needed to show it.
+**Why:** every desktop test drives the app with posted window messages (`tests/desktop_support/input.rs`,
+`window.rs`), so none of them proves what Windows or Slint does with the real mouse and keyboard: the title bar's
+move loop, resizing from the border, the wheel at the real cursor position, Ctrl shortcuts read from the physical
+keys, dragging a column header with the real button held, hover, Tab order and the first click on a window that
+isn't active. The global UI-test standard asks every app with a UI for such an opt-in group; the 2026-12-02 sweep
+found avalio-lite has none.
+**Goal:** a short group of desktop tests that use the real input, never in the default run or the plain
+`--ignored` run, run before every release.
 
 ### Behaviour
-- A click in a cell that is fully visible leaves the sheet where it is.
-- Tab or arrow keys to a cell partly or fully out of view scroll the least that shows it whole.
+- `cargo test --test desktop_real -- --ignored --test-threads=1` opens the real app (through
+  `examples/app_driver/`, on scratch data under `%PUBLIC%\avalio-lite-tests\`, as the desktop tests do), with the
+  window **shown** (no cloak) and brought to the front, and drives it with `SendInput` and `SetCursorPos`.
+- One test per gesture: title-bar drag moves the window and the place is remembered at the next start; dragging
+  the bottom-right border resizes it and the size is remembered; the wheel over the sheet scrolls it; Ctrl+A, Ctrl+C,
+  Ctrl+V and Ctrl+Z in a mark cell; dragging a column header with the real mouse moves the column (a group's band moves
+  its block); hovering a header shows its pointer state; Tab and Shift+Tab walk the cells in order; a first click on
+  the window while another window is active lands on the cell clicked.
+- Each test puts the cursor position and the clipboard back as it found them (teardown also on failure).
 
 ### Implementation
-1. Find what moves `sheet-view` (`ui/sheet/sheet-grid.slint`, the `ScrollView`): Slint scrolling the focused
-   element into view, or the mark editor's width (`ui/components/fields.slint`: the `TextInput` is as wide as its
-   text plus the cursor, and the ✓ button sits beside it) making the focused item look wider than the cell.
-2. Fix it at the cause, not by resetting the scroll after the fact.
+1. Add `tests/desktop_real/main.rs` (its own binary, `[[test]] name = "desktop_real"` if Cargo needs it), reusing
+   `tests/desktop_support/` for start-up, scratch data and pixel checks; give it a `real_input.rs` helper with
+   `SendInput` mouse and key events, `SetCursorPos` and a guard that saves and restores the cursor and the clipboard.
+2. Show the window for this group only (the driver already reads `AVALIO_LITE_SHOW_TEST_WINDOW`; set it in the
+   helper) and bring it to the front with `SetForegroundWindow` before each gesture.
+3. Write the tests listed under Behaviour, each with a docstring saying why a posted message can't prove it.
+4. Add the run to `scripts/release-check.ps1` after the desktop tests, preceded by a line saying it takes over the
+   mouse and keyboard for a few minutes.
 
 ### Tests
-- The desktop test above passes again against its unchanged baseline, in every look.
-- A rendered UI test: focus a visible mark cell and check the sheet's horizontal scroll is still 0; Tab to the
-  last column and check it scrolls just enough.
+- The group itself. Check each test fails when its gesture is broken (for example, comment out the drag wiring in
+  `ui/header-touch.slint` once and see the drag test fail).
 
 ### Docs
-- Changelog: "Fixed: clicking a mark no longer scrolls the sheet sideways."
+- `docs/development.md`, Tests: a bullet for the group, how to run it and that it takes over the cursor; Releases,
+  Steps 1: the release gate runs it. Changelog: none.
 
 ### Done when
-- [ ] `cargo test --test desktop -- --ignored` passes in full.
+- [ ] `cargo test --test desktop_real -- --ignored --test-threads=1` passes, and the default and `--ignored` desktop
+  runs don't include it.
+- [ ] Cursor and clipboard are as before after a run, a failed one included.
+- [ ] `release-check.ps1` runs it and the development guide describes it.
+
+## 73. Replace chrono, which is unmaintained
+
+**Why:** `cargo audit` reports RUSTSEC-2026-0543: chrono is unmaintained, every version, with no fix coming. The
+advisory recommends `jiff` or `time`. avalio-lite uses it directly (`Cargo.toml`, `chrono = { version = "0.4",
+features = ["serde"] }`) in 13 files, and `clavren-client` and `clavren-protocol` (the Clavren repo, tag `v0.2.0`)
+pull it in too, so the warning stays until both change.
+**Goal:** `cargo audit` lists no chrono advisory.
+
+### Behaviour
+- Nothing a user sees changes: the same dates in the same formats, the same log timestamps, the same backup file
+  names, the same `config.toml` and licence file contents (golden files unchanged).
+
+### Implementation
+1. In the Clavren repo (a separate project: do it only when the user asks for that repo), replace chrono with `jiff`
+   in `clavren-protocol` and `clavren-client`, keeping the wire format (RFC 3339 strings) unchanged, and release a new
+   tag.
+2. Here, move to that tag, then replace every `chrono::` use (`src/backup.rs`, `src/backup/ui.rs`,
+   `src/i18n/messages.rs`, `src/licence.rs`, `src/licence/ui.rs`, `src/platform/config/preferences.rs`,
+   `src/platform/config/store.rs`, `src/platform/logging.rs`, `src/state/preferences.rs`, `src/update/check.rs`,
+   `src/update/ui/schedule.rs`, `src/update/ui/updater.rs`, `src/update/ui/wiring.rs`) with `jiff`
+   (`Timestamp` for `DateTime<Utc>`, `civil::Date` for `NaiveDate`, `Zoned::now()` for `Local::now()`), keeping each
+   serialised form byte for byte.
+3. Remove chrono from `Cargo.toml`; check `cargo tree -i chrono` finds nothing.
+
+### Tests
+- The golden tests (`cargo test --test golden`) pass unchanged: proof the saved formats didn't move.
+- The existing licence, backup and update tests pass; add one per serialised date that parses a value written by
+  0.13.1.
+
+### Docs
+- `THIRD-PARTY-LICENSES.md` regenerated. Changelog: none (no visible change).
+
+### Done when
+- [ ] `cargo audit` shows no RUSTSEC-2026-0543, and `cargo tree -i chrono` is empty.
+- [ ] The full test suite and the golden files pass unchanged.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/11/30 22:19:15.962762
++ Revised: 	2026/12/02 02:58:28.799039
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -39,8 +39,8 @@ pub(super) enum Asked {
 
 /// What an earlier run left: download files and the old updater's leftovers are cleaned up, an
 /// installed copy's uninstall entry is brought to this version (and an all-users copy it left
-/// behind is offered for removal), and "Updated to …" (or that the
-/// restart failed) is said once. The real app only.
+/// behind is offered for removal), and "Updated to …" (in the banner, until its ×) or that the
+/// restart failed is said once. The real app only.
 pub fn after_start(window: &AppWindow, updater: &Updater) {
     let updates = &updater.updates;
     clean_leftovers(&updates.downloads, updates.exe.as_deref(), SystemTime::now());
@@ -68,10 +68,8 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
         // a first run (nothing noted yet) is no update
         Ok(Some(_)) => {
             log::info!(target: "avalio_lite::update", "updated to avalio-lite {version}");
-            view::show_status(
-                window,
-                i18n::text(i18n::current(), &Message::Update(UpdateMessage::Updated { version: &version })),
-            );
+            updater.inner.borrow_mut().updated = true;
+            show(window, updater);
         }
         Ok(None) => {}
         Err(error) => log::warn!("couldn't note the version that ran: {error}"),

@@ -672,6 +672,21 @@ msgstr "Группа"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "Части, каждая со своим максимумом, усреднённые в одну оценку, которая считается как работа"
 
+msgid "Show the parts of {}"
+msgstr "Показать части «{}»"
+
+msgid "Show only the mark of {}"
+msgstr "Показать только оценку «{}»"
+
+msgid "Add a part to {}"
+msgstr "Добавить часть в «{}»"
+
+msgid "Mark"
+msgstr "Оценка"
+
+msgid "{}: mark"
+msgstr "{}: оценка"
+
 msgid "Parts hidden"
 msgstr "Скрыты"
 

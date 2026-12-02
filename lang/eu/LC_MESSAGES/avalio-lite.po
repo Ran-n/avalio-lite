@@ -670,6 +670,21 @@ msgstr "Taldea"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "Bakoitza bere gehienekoaren gainean kalifikatutako zatiak, proba baten moduan kontatzen duen nota batean batez bestekotuta"
 
+msgid "Show the parts of {}"
+msgstr "Erakutsi {}(r)en zatiak"
+
+msgid "Show only the mark of {}"
+msgstr "Erakutsi {}(r)en nota soilik"
+
+msgid "Add a part to {}"
+msgstr "Gehitu zati bat {}(e)ri"
+
+msgid "Mark"
+msgstr "Nota"
+
+msgid "{}: mark"
+msgstr "{}: nota"
+
 msgid "Parts hidden"
 msgstr "Ezkutuan"
 

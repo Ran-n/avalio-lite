@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/11/30 08:21:07.724194
++ Revised: 	2026/12/02 02:58:28.642102
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -17,7 +17,7 @@ mod panel;
 mod pupil_panel;
 mod pupils;
 pub mod saved;
-mod shown;
+pub(crate) mod shown;
 pub mod view;
 
 use rusqlite::Connection;

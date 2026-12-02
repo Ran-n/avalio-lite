@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.169305
++ Revised: 	2026/12/02 09:12:32.169305
+#>
+
 # Tests the setup silently, in a scratch folder inside the build directory:
 #   packaging\windows\test-installer.ps1 -Installer dist\<setup>.exe [-BuildDirectory target]
 # It installs, checks the install, installs again over itself and checks that, uninstalls, and checks

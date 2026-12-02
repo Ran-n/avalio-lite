@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.511720
++ Revised: 	2026/12/02 09:12:32.511720
+#>
+
 # Shared by the Windows release scripts (packaging/windows, scripts/release.ps1, scripts/release-check.ps1).
 # The version comes from Cargo.toml and every asset name from avalio-lite-asset-name, never from a name
 # spelled out here. Dot-source it: . "$PSScriptRoot\release-common.ps1"

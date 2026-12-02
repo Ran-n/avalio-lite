@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:31.987277
++ Revised: 	2026/12/02 09:12:31.987277
+*/
+
 -- Grouped tests: a group column counts towards the final grade like a test (a weight, a maximum, maybe
 -- a bonus), but its mark isn't typed: it is the mean of its parts, each a mark out of its own maximum
 -- that counts only through the group. A group can fold its parts away so the sheet shows the group

@@ -2,13 +2,18 @@ import { Theme } from "theme.slint";
 import { ActionButton, ButtonKind, IconButton } from "components/buttons.slint";
 import { Update, UpdateBanner } from "update.slint";
 
-// "avalio lite 0.11.0 is available. · Update and restart · Skip this version ×", or while it
-// downloads "Downloading avalio lite 0.11.0… 42 % · Cancel": a strip across the top of the window,
+// "avalio lite 0.11.0 is available. · Update and restart · Skip this version ×", while it
+// downloads "Downloading avalio lite 0.11.0… 42 % · Cancel", and after an update "Updated to avalio
+// lite 0.11.0. ×": a strip across the top of the window,
 // above the sidebar and every page, like the notification bar of other desktop programs.
 export component UpdateBar inherits Rectangle {
     background: Theme.accent-soft;
+    // as tall as its content, whatever the window's height; the screen below takes the rest
+    vertical-stretch: 0;
     VerticalLayout {
         HorizontalLayout {
+            // as tall with a sentence alone ("Updated to …") as with buttons beside it
+            min-height: Theme.control-height + self.padding-top + self.padding-bottom;
             padding-left: 16px;
             padding-right: 8px;
             padding-top: 6px;
@@ -46,7 +51,7 @@ export component UpdateBar inherits Rectangle {
                 horizontal-stretch: 1;
             }
             // centred on the row like the buttons beside it; a download is stopped with Cancel
-            if Update.banner == UpdateBanner.offer || Update.banner == UpdateBanner.old-copy: VerticalLayout {
+            if Update.banner != UpdateBanner.downloading: VerticalLayout {
                 alignment: center;
                 IconButton {
                     glyph: "×";
@@ -54,6 +59,8 @@ export component UpdateBar inherits Rectangle {
                     clicked => {
                         if Update.banner == UpdateBanner.old-copy {
                             Update.dismiss-old-copy();
+                        } else if Update.banner == UpdateBanner.updated {
+                            Update.dismiss-updated();
                         } else {
                             Update.dismiss();
                         }

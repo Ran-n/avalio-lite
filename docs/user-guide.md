@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/11/30 22:19:15.746399
++ Revised: 	2026/12/02 03:56:43.216063
 -->
 
 # avalio lite user guide
@@ -58,7 +58,7 @@ Drag the right edge of a column's header to change its width (double-click the e
 
 A test's weight can be anything from 0 to 1000 %, and its maximum anything above 0 up to 10 000.
 
-**Groups.** **+ Add column → Group** adds a group with its first part to its left. In the group's settings, **+ Add part** adds one more right before the group, with the same maximum as the last one; change each part's maximum in its own settings. Turn off **Show the parts** to fold the parts away, so the sheet shows only the group (its header then says *Parts hidden*); turn it on to see and type in them again. The app remembers it for each group. Deleting a group keeps its parts and their marks, as tests weighing 0 %, so the final grade doesn't change.
+**Groups.** **+ Add column → Group** adds a group with its first part. A group shows as one block, like merged cells in a spreadsheet: the group's name on a band across the top, and under it the parts, then the group's own mark (headed *Mark*, with its % and maximum). The band has its own buttons for what you do most: **+ Add part** adds one more part at the end of the parts, with the same maximum as the last one, and **‹** folds the parts away so only the mark shows (**›** brings them back). When a group is wider than the window, the band's buttons and name stay in view as you scroll along it; where there is little room, **+ Add part** shows just **+**. Click the band itself or *Mark* to open the group's settings, where the same two are, with the weight and maximum; change each part's maximum in its own settings. The block moves as one: drag the band (or *Mark*) to move the group with all its parts, or move it with **Move left** / **Move right**. A part moves only among its group's parts, and another column dropped inside a block lands at its nearer edge, so nothing ever ends up between a group's columns. Folded (with **‹**, or **Show the parts** off in the settings), the block shows only the group's mark, whose header then says *Parts hidden*; unfold it to see and type in the parts again. The app remembers it for each group. Deleting a group keeps its parts and their marks, as tests weighing 0 %, so the final grade doesn't change. Every part counts the same in the group's mark, whatever its maximum and however many there are (so a pupil can hand in more work, say another book review, to bring the mark up) (1/2, 30/100 and 7/10 are 0.5, 0.3 and 0.7: a mean of 0.5, so 5.5 in a group out of 11), and a part with no mark yet is left out rather than counted as 0.
 
 ### Marks
 
@@ -200,8 +200,8 @@ What the licence screen can say:
 ## Updates
 
 - **Looking for a new version:** about a minute after the app opens, and then once a day, it asks GitHub and GitLab for the latest release. When a newer version is out, a bar across the very top of the window, above every screen (the lock and licence screens too, but never the pupil view), says *avalio-lite X.Y.Z is available.*
-- **Update and restart** downloads the new version, checks that it is the developer's (each release is signed in minisign's format; the app checks the signature before it downloads anything, then the file's checksum and the signature over the file before it uses it), puts it in place of the running program and opens it again. Everything you typed is already saved. The next start says *Updated to avalio-lite X.Y.Z.* While it downloads, the bar shows how far it has come, and **Cancel** stops it.
-- **Skip this version** hides the bar until a newer version is out. **Hide** (×) hides it until you open the app again.
+- **Update and restart** downloads the new version, checks that it is the developer's (each release is signed in minisign's format; the app checks the signature before it downloads anything, then the file's checksum and the signature over the file before it uses it), puts it in place of the running program and opens it again. Everything you typed is already saved. The next start says *Updated to avalio lite X.Y.Z.* in the same bar at the top, until you close it with ×. While it downloads, the bar shows how far it has come, and **Cancel** stops it.
+- **Skip this version** hides the bar until a newer version is out. **Hide** (×, at the bar's right end) hides it until you open the app again. When there is more than one thing to say, the bar shows the most pressing (a download, then a new version, then an old copy to remove, then *Updated to*), and × uncovers the next.
 - **Settings → Updates** shows the version you are running and what the last check found (*avalio-lite is up to date (checked 14:02).*). **Check for updates automatically** turns the daily check on or off (it starts on). **Check now** looks straight away. **Stop skipping X.Y.Z** offers a version you skipped again. **Update and restart** is there too.
 - **What it sends:** only the request for the latest release, with the app's name and version. Nothing about you, this computer or your marks. Turning off the automatic check stops it.
 - If the check or the download fails, the app says why in plain words (for example *Couldn't check for updates: GitHub: the request timed out; GitLab: the server answered 503.*) and stays as it was; a download that failed or didn't verify is deleted, never run. Try again later, or download the new version by hand from the release page the message names. A check that runs by itself and fails only changes the line in Settings; it tries again an hour later.

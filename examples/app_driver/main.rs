@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.613950
-+ Revised: 	2026/11/24 17:54:03.522658
++ Revised: 	2026/12/02 02:58:28.462434
 */
 
 //! Runs the real app, in its real window, for the desktop tests (`tests/desktop/`), against a
@@ -44,6 +44,9 @@
 //!                                                    touching the real foreground; answers what it was
 //!   {"cmd":"type","text":"1A"}                       types the text into the focused control, as
 //!                                                    Windows messages to the window
+//!   {"cmd":"after-start"}                            the startup housekeeping the real app runs once
+//!                                                    the window opens (`update::ui::after_start`):
+//!                                                    "Updated to" when an older version ran last
 //!   {"cmd":"state"}                                  what the window shows, read-only
 //!   {"cmd":"quit"}                                   closes the window; the app shuts down
 //!
@@ -169,6 +172,10 @@ fn dispatch(name: &str, command: &Value, session: &Session, dialogs: &FakeDialog
         "release" => commands::release(command),
         "activate" => commands::activate(window, command),
         "type" => commands::type_text(command),
+        "after-start" => {
+            avalio_lite::update::ui::after_start(window, &session.updater);
+            Ok(json!({}))
+        }
         "state" => state::reply(session, dialogs),
         "quit" => commands::quit(window),
         other => Err(format!("unknown command {other:?}")),

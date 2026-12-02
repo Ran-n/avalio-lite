@@ -669,6 +669,21 @@ msgstr "Grupo"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "Partoj taksitaj ĉiu laŭ sia propra maksimumo, averaĝitaj en unu noton, kiu kalkuliĝas kiel provo"
 
+msgid "Show the parts of {}"
+msgstr "Montri la partojn de {}"
+
+msgid "Show only the mark of {}"
+msgstr "Montri nur la takson de {}"
+
+msgid "Add a part to {}"
+msgstr "Aldoni parton al {}"
+
+msgid "Mark"
+msgstr "Takso"
+
+msgid "{}: mark"
+msgstr "{}: takso"
+
 msgid "Parts hidden"
 msgstr "Kaŝitaj"
 

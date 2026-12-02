@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.148480
-+ Revised: 	2026/11/30 14:07:26.245424
++ Revised: 	2026/12/02 02:58:28.684368
 */
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.
@@ -11,7 +11,7 @@ use slint::Image;
 use super::avatars::initials;
 use super::shown::shown_indexes;
 use super::view::{ui_id, ui_width};
-use crate::gradebook::columns::parts_of;
+use crate::gradebook::columns::{Direction, can_step, parts_of};
 use crate::gradebook::compute::{Tone, depends_on_weights, evaluate_row, format_number, weights_add_up};
 use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, SheetRow};
 use crate::i18n;
@@ -54,6 +54,8 @@ pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
         part_count: i32::try_from(parts_of(columns, column.id).count()).unwrap_or(i32::MAX),
         group_title: group_title(column, columns).into(),
         width: ui_width(column.width),
+        can_move_left: can_step(columns, column.id, Direction::Left),
+        can_move_right: can_step(columns, column.id, Direction::Right),
     }
 }
 

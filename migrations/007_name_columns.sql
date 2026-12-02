@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:31.163841
++ Revised: 	2026/12/02 09:12:31.163841
+*/
+
 -- First name and surname become columns of the sheet like any other, so they take part in the
 -- column order (moved with the panel's buttons, Ctrl+arrows or a drag) and keep their width in
 -- their own row. The names themselves stay in `pupils`: a pupil is shared by every class they are

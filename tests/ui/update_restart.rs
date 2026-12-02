@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.368753
-+ Revised: 	2026/11/24 05:03:43.394849
++ Revised: 	2026/12/02 02:58:29.278947
 */
 
 //! Update and restart: the download, replacing the program, relaunching it and tidying up.
 
 use crate::common::releases::Published;
 use crate::common::{Fixture, Ui};
-use crate::driver::{click, english};
+use crate::driver::{click, english, shows_text};
 use crate::fixtures::{saved_preferences, seeded};
 use crate::screens::{
-    automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, update,
+    automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, release, update,
 };
 use avalio_lite::i18n::{Message, UpdateMessage};
 use avalio_lite::ui::UpdateBanner;
@@ -152,18 +152,34 @@ fn settings_offers_the_same_update_and_restart() {
 }
 
 #[test]
-fn after_an_update_the_next_start_says_so_once() {
+fn after_an_update_the_banner_says_so_until_its_close_button() {
     let ui = seeded();
     ui.session.state.borrow_mut().note_version("0.0.1").unwrap();
     avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
     let version = avalio_lite::update::target::current_version().to_string();
-    assert_eq!(
-        ui.session.window.get_status_message(),
-        english(&Message::Update(UpdateMessage::Updated { version: &version }))
-    );
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Updated, "at the top of the window, not on a page");
+    assert_eq!(update(&ui).get_banner_text(), english(&Message::Update(UpdateMessage::Updated { version: &version })));
+    assert!(ui.session.window.get_status_message().is_empty(), "no longer a page's message");
+    assert!(shows_text(&ui, &update(&ui).get_banner_text()));
+    click(&ui, "Hide");
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "× closes it");
     let ui = ui.restart();
     avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
-    assert!(ui.session.window.get_status_message().is_empty(), "once");
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "said once");
+}
+
+#[test]
+fn a_newer_version_on_offer_goes_before_the_updated_banner_and_its_close_button_uncovers_it() {
+    let ui = seeded();
+    ui.session.state.borrow_mut().note_version("0.0.1").unwrap();
+    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    ui.releases.set(Ok(release(&next_version())));
+    automatic_check(&ui);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    click(&ui, "Hide");
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Updated, "the update is still said");
+    click(&ui, "Hide");
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
 }
 
 #[test]

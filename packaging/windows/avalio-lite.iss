@@ -1,3 +1,9 @@
+; ------------------------------------------------------------------------------
+;+ Authors: 	Ran# <ran.hash@proton.me>
+;+ Created: 	2026/12/02 09:11:29.644537
+;+ Revised: 	2026/12/02 09:11:29.644537
+; ------------------------------------------------------------------------------
+
 ; Inno Setup script for the avalio-lite setup (installer) for Windows 64-bit.
 ; packaging/windows/build-installer.ps1 runs ISCC with these defines, and only these:
 ;   /DAppVersion=<version>       from Cargo.toml

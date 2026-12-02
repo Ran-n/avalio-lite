@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.754894
-+ Revised: 	2026/11/28 23:15:16.199871
++ Revised: 	2026/12/02 14:49:57.380830
 */
 
 //! Fixtures and the Settings navigation the feature modules share: seeded databases, encrypted
@@ -184,4 +184,26 @@ pub(crate) fn with_shortcut_config(fixture: &Fixture, entries: &[(&str, &str)]) 
         config.shortcuts.insert((*name).to_owned(), (*keys).to_owned());
     }
     fixture.store().save(&config).unwrap();
+}
+
+/// The text of the field labelled `label` (the `nth` of them) and the box it slides in, as
+/// (left, right) pairs in window coordinates. Each field's text and box come in the same order
+/// along a row, so the box is the one at the text's place among the row's boxes.
+pub(crate) fn text_and_box(ui: &Ui, label: &str, nth: usize) -> ((f32, f32), (f32, f32)) {
+    let input = &name_fields(ui, label)[nth];
+    let (at, size) = (input.absolute_position(), input.size());
+    let on_row = |id: &str| -> Vec<(f32, f32)> {
+        let mut found: Vec<(f32, f32)> = Vec::new();
+        for element in ElementHandle::find_by_element_id(&ui.session.window, id) {
+            let (position, element_size) = (element.absolute_position(), element.size());
+            let span = (position.x, position.x + element_size.width);
+            if (position.y - at.y).abs() < 0.5 && !found.contains(&span) {
+                found.push(span);
+            }
+        }
+        found
+    };
+    let text = (at.x, at.x + size.width);
+    let index = on_row("ScrollingTextInput::input").iter().position(|span| *span == text).unwrap();
+    (text, on_row("ScrollingTextInput::box")[index])
 }

@@ -4,6 +4,7 @@ import { ColumnType, ColumnWidths, Gradebook } from "../gradebook.slint";
 import { IconButton } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
 import { ColumnHeader } from "../column-header.slint";
+import { GroupBand } from "../group-band.slint";
 import { GridCell } from "../grid-cell.slint";
 import { NameCell, SurnameCell } from "name-cell.slint";
 import { PupilButton } from "pupil-panel.slint";
@@ -41,6 +42,11 @@ export component SheetGrid inherits Rectangle {
     // Each header claims the gap at its nearer side while the pointer is over it; past either end
     // of the headers the first or last gap is taken. The line is drawn at `drop-x`.
     property <int> moving-column: -1;
+    // the header block the dragged column is in (its first column and one past its last), and
+    // whether the column is one of a group's parts, which only moves among its group's parts
+    property <int> moving-first: -1;
+    property <int> moving-end: -1;
+    property <bool> moving-part: false;
     property <length> move-x;
     property <int> drop-gap: -1;
     property <length> drop-x;
@@ -79,6 +85,31 @@ export component SheetGrid inherits Rectangle {
         root.first-name-wanted = true;
     }
 
+    // Starts dragging column `c`, which is in the header block from `first` to one before `end`;
+    // `part` when it is one of a group's parts (any column of a group's block but its last).
+    function start-drag(c: int, first: int, end: int, part: bool) {
+        root.moving-column = c;
+        root.moving-first = first;
+        root.moving-end = end;
+        root.moving-part = part;
+        root.drop-gap = -1;
+    }
+
+    // The gap a header claims for the dragged column while the pointer is over it, `g` being the
+    // gap at the pointer's nearer side and the header in the block from `first` to one before `end`
+    // (-1: it claims none). A part stays among its group's parts, so only its own block's headers
+    // claim for it, from before the first part to before the group's mark; any other column never
+    // lands inside a group's block, but at its nearer edge.
+    pure function allowed-gap(g: int, first: int, end: int) -> int {
+        if (root.moving-part) {
+            return first != root.moving-first ? -1 : max(first, min(end - 1, g));
+        }
+        if (g > first && g < end) {
+            return g - first <= end - g ? first : end;
+        }
+        return g;
+    }
+
     // Follows a dragged header: scrolls the sheet near its visible edges and takes the first or
     // last gap past either end of the headers (the headers in between claim theirs).
     function drag-header(x: length) {
@@ -89,6 +120,10 @@ export component SheetGrid inherits Rectangle {
         } else if (shown > sheet-view.width - root.edge-zone) {
             sheet-view.content-x = max(min(0px, sheet-view.width - sheet-view.content-width), sheet-view.content-x - root.edge-step);
         }
+        // a part never leaves its block, whose own headers place it
+        if (root.moving-part) {
+            return;
+        }
         if (x < ColumnWidths.row-strip + 1px) {
             root.drop-gap = 0;
             root.drop-x = ColumnWidths.row-strip;
@@ -98,13 +133,16 @@ export component SheetGrid inherits Rectangle {
         }
     }
 
-    // Drops the dragged column at the chosen gap; the gaps on either side of it leave it where it is
-    // and write nothing.
+    // Drops the dragged column at the chosen gap; the gaps on either side of it (of its whole block,
+    // for a group) leave it where it is and write nothing.
     function drop-header(c: int) {
         let gap = root.drop-gap;
         root.moving-column = -1;
         root.drop-gap = -1;
-        if (gap < 0 || gap == c || gap == c + 1) {
+        // a gap at or inside the dragged column's own block leaves it where it is (a part's block
+        // is its group's, where it does move)
+        let own = root.moving-part ? (gap == c || gap == c + 1) : (gap >= root.moving-first && gap <= root.moving-end);
+        if (gap < 0 || own) {
             return;
         }
         root.moved-column-id = Gradebook.columns[c].id;
@@ -154,6 +192,8 @@ export component SheetGrid inherits Rectangle {
             background: Theme.line;
             grid := VerticalLayout {
                 spacing: 1px;
+                // The header: a group's block under its merged band, every other column's header
+                // the full height of the row.
                 header-row := HorizontalLayout {
                     spacing: 1px;
                     Rectangle {
@@ -161,62 +201,89 @@ export component SheetGrid inherits Rectangle {
                         min-height: Theme.row-height;
                         background: Theme.raised;
                     }
-                    for column[c] in Gradebook.columns: ColumnHeader {
-                        width: root.column-width(c);
-                        column: column;
-                        index: c;
-                        resizing(width) => {
-                            root.drag-width = width;
-                            root.dragged-column = c;
-                        }
-                        resized(width) => {
-                            Gradebook.set-column-width(c, round(width / 1px));
-                            root.dragged-column = -1;
-                        }
-                        reset-width => {
-                            root.dragged-column = -1;
-                            Gradebook.set-column-width(c, 0);
-                        }
-                        drag-started => {
-                            root.moving-column = c;
-                            root.drop-gap = -1;
-                        }
-                        drag-moved(x) => { root.drag-header(self.x + x); }
-                        drag-ended => { root.drop-header(c); }
-                        drag-cancelled => {
-                            root.moving-column = -1;
-                            root.drop-gap = -1;
-                        }
-                        // while a header is dragged over this one, the gap at its nearer side
-                        property <int> claimed-gap: root.moving-column < 0 || root.move-x < self.x - 1px || root.move-x >= self.x + self.width ? -1
-                            : root.move-x < self.x + self.width / 2 ? c : c + 1;
-                        changed claimed-gap => {
-                            if (self.claimed-gap >= 0) {
-                                root.drop-gap = self.claimed-gap;
-                                // on the grid line before or after this header
-                                root.drop-x = self.claimed-gap == c ? self.x - 1px : self.x + self.width;
+                    for block in Gradebook.header-blocks: block-cell := VerticalLayout {
+                        spacing: 1px;
+                        if block.group: GroupBand {
+                            title: block.title;
+                            index: block.first + block.count - 1;
+                            shown-left: -sheet-view.content-x - block-cell.x;
+                            shown-right: self.shown-left + sheet-view.visible-width;
+                            drag-started => {
+                                root.start-drag(block.first + block.count - 1, block.first, block.first + block.count, false);
+                            }
+                            drag-moved(x) => { root.drag-header(block-cell.x + x); }
+                            drag-ended => { root.drop-header(block.first + block.count - 1); }
+                            drag-cancelled => {
+                                root.moving-column = -1;
+                                root.drop-gap = -1;
                             }
                         }
-                        // the column whose settings the panel shows is kept in view, also
-                        // when the panel steps to it or moves it (headers are rebuilt then)
-                        property <bool> shown-in-panel: c == Gradebook.panel-index;
-                        init => {
-                            if (self.shown-in-panel || column.id == root.moved-column-id) {
-                                root.reveal(self.x, self.width);
-                            }
-                            if (column.id == root.moved-column-id) {
-                                root.moved-column-id = -1;
-                            }
-                        }
-                        changed shown-in-panel => {
-                            if (self.shown-in-panel) {
-                                root.reveal(self.x, self.width);
-                            }
-                        }
-                        // resizing the column the panel shows keeps it in view
-                        changed width => {
-                            if (self.shown-in-panel) {
-                                root.reveal(self.x, self.width);
+                        HorizontalLayout {
+                            spacing: 1px;
+                            vertical-stretch: 1;
+                            for i in block.count: ColumnHeader {
+                                width: root.column-width(block.first + i);
+                                column: Gradebook.columns[block.first + i];
+                                index: block.first + i;
+                                // where it is on the grid: its block's place, then its own in the block
+                                property <length> grid-x: block-cell.x + self.x;
+                                resizing(width) => {
+                                    root.drag-width = width;
+                                    root.dragged-column = self.index;
+                                }
+                                resized(width) => {
+                                    Gradebook.set-column-width(self.index, round(width / 1px));
+                                    root.dragged-column = -1;
+                                }
+                                reset-width => {
+                                    root.dragged-column = -1;
+                                    Gradebook.set-column-width(self.index, 0);
+                                }
+                                drag-started => {
+                                    root.start-drag(self.index, block.first, block.first + block.count, block.group && i < block.count - 1);
+                                }
+                                drag-moved(x) => { root.drag-header(self.grid-x + x); }
+                                drag-ended => { root.drop-header(self.index); }
+                                drag-cancelled => {
+                                    root.moving-column = -1;
+                                    root.drop-gap = -1;
+                                }
+                                // while a header is dragged over this one, the gap it claims (see
+                                // allowed-gap): at its nearer side, or its block's nearer edge
+                                property <int> claimed-gap: root.moving-column < 0 || root.move-x < self.grid-x - 1px || root.move-x >= self.grid-x + self.width ? -1
+                                    : root.allowed-gap(root.move-x < self.grid-x + self.width / 2 ? self.index : self.index + 1, block.first, block.first + block.count);
+                                changed claimed-gap => {
+                                    if (self.claimed-gap >= 0) {
+                                        root.drop-gap = self.claimed-gap;
+                                        // on the grid line before or after this header, or at its block's edge
+                                        root.drop-x = self.claimed-gap == self.index ? self.grid-x - 1px
+                                            : self.claimed-gap == self.index + 1 ? self.grid-x + self.width
+                                            : self.claimed-gap < self.index ? block-cell.x - 1px
+                                            : block-cell.x + block-cell.width;
+                                    }
+                                }
+                                // the column whose settings the panel shows is kept in view, also
+                                // when the panel steps to it or moves it (headers are rebuilt then)
+                                property <bool> shown-in-panel: self.index == Gradebook.panel-index;
+                                init => {
+                                    if (self.shown-in-panel || self.column.id == root.moved-column-id) {
+                                        root.reveal(self.grid-x, self.width);
+                                    }
+                                    if (self.column.id == root.moved-column-id) {
+                                        root.moved-column-id = -1;
+                                    }
+                                }
+                                changed shown-in-panel => {
+                                    if (self.shown-in-panel) {
+                                        root.reveal(self.grid-x, self.width);
+                                    }
+                                }
+                                // resizing the column the panel shows keeps it in view
+                                changed width => {
+                                    if (self.shown-in-panel) {
+                                        root.reveal(self.grid-x, self.width);
+                                    }
+                                }
                             }
                         }
                     }

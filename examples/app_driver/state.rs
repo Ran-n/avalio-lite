@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.883291
-+ Revised: 	2026/11/25 11:43:01.359274
++ Revised: 	2026/12/02 02:58:28.484720
 */
 
 //! The `state` reply: what the window shows, read through the app's own models, and refused if any
@@ -117,6 +117,8 @@ fn banner_name(banner: UpdateBanner) -> &'static str {
     match banner {
         UpdateBanner::Offer => "offer",
         UpdateBanner::Downloading => "downloading",
-        _ => "hidden",
+        UpdateBanner::OldCopy => "old-copy",
+        UpdateBanner::Updated => "updated",
+        UpdateBanner::Hidden => "hidden",
     }
 }

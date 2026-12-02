@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:31.746633
++ Revised: 	2026/12/02 09:12:31.746633
+*/
+
 -- A rounded column's source used to be a column of `sheet_columns` (`source_column_id`), and the
 -- triggers of 003 and 007 forced it into the same class. So for a rounded row `source_column_id`
 -- decided its `class_id`: a transitive dependency, and `sheet_columns` was not in BCNF (D11 in

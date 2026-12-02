@@ -669,6 +669,21 @@ msgstr "Grūpa"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "Pāri ūndat sesīr maximon ēza, mezzon hen ēlot nota ke dīnot hen tēsta"
 
+msgid "Show the parts of {}"
+msgstr "Ūndegon pāri: {}"
+
+msgid "Show only the mark of {}"
+msgstr "Ūndegon nota: {}"
+
+msgid "Add a part to {}"
+msgstr "Pār kostagon: {}"
+
+msgid "Mark"
+msgstr "Nota"
+
+msgid "{}: mark"
+msgstr "{}: nota"
+
 msgid "Parts hidden"
 msgstr "Ūndegon"
 

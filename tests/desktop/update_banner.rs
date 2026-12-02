@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.216880
-+ Revised: 	2026/11/24 17:54:09.394437
++ Revised: 	2026/12/02 02:58:29.038235
 */
 
 //! The update banner and the Settings updates card: the card's look in English and Galician, a check
-//! that offers a version, the offer's bar in the sidebar (looks, and Hide), a check that hangs, and a
-//! build from source with no update controls. The fake forge serves the releases.
+//! that offers a version, the offer's bar in the sidebar (looks, and Hide), the bar saying the app was
+//! updated (looks, and Hide), a check that hangs, and a build from source with no update controls. The
+//! fake forge serves the releases.
 
 use std::time::Duration;
 
@@ -115,6 +116,34 @@ fn the_update_bar_looks_right() {
     );
     app.click("Hide");
     assert_eq!(app.state()["banner"], "hidden", "a real click hid the banner");
+    app.quit();
+}
+
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn the_updated_bar_looks_right_and_hides() {
+    let _turn = desktop_support::turn();
+    let fixture = crate::common::Fixture::new();
+    let mut state = fixture.set_up();
+    crate::common::sample_class(state.connection().unwrap());
+    // an earlier version ran last, so this start is an update
+    state.note_version("0.0.1").unwrap();
+    state.shutdown();
+    super::fixtures::relative_paths(&fixture);
+    // a build from source: the housekeeping then leaves this computer's uninstall entries alone
+    let mut app = App::start_from_source(&config(&fixture), "en");
+    app.send(json!({"cmd": "after-start"}));
+    app.wait_for("the updated bar", |state| state["banner"] == "updated");
+    every_look_after(
+        &mut app,
+        "updated-bar",
+        |_| {},
+        |app, image, _, _| {
+            assert_on_screen(image, app.located("Hide"), "the bar's ×");
+        },
+    );
+    app.click("Hide");
+    assert_eq!(app.state()["banner"], "hidden", "a real click hid the bar");
     app.quit();
 }
 

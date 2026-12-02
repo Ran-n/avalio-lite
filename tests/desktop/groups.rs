@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:59.131251
-+ Revised: 	2026/11/30 11:58:53.098352
++ Revised: 	2026/12/02 03:56:43.295879
 */
 
 //! Grouped tests in the real window: the group's panel with its parts' controls, and the sheet with
-//! the parts folded away, in every look; a real click on "+ Add part" and on "Show the parts".
+//! the parts folded away, in every look; real clicks on "+ Add part" and "Show the parts" in the
+//! panel and on the band's own fold and add buttons.
 
 use crate::desktop_support::{self, App};
 
@@ -25,9 +26,8 @@ fn with_group() -> crate::common::Fixture {
         crate::common::sample_class(connection);
         let class = classes::list_classes(connection).unwrap()[0].id;
         let group = columns::add_column(connection, class, ColumnType::Group, Language::English).unwrap();
-        let part = columns::parts_of(&columns::list_columns(connection, class).unwrap(), group).next().unwrap().id;
-        columns::move_column_to(connection, part, super::fixtures::FIRST_MARK).unwrap();
-        columns::move_column_to(connection, group, super::fixtures::FIRST_MARK + 1).unwrap();
+        // the group takes its part along, so the part lands at the first mark and the group after it
+        columns::move_column_to(connection, group, super::fixtures::FIRST_MARK).unwrap();
     }
     state.shutdown();
     super::fixtures::relative_paths(&fixture);
@@ -80,5 +80,20 @@ fn a_click_on_add_part_adds_one_before_the_group() {
     let titles = column_titles(&mut app);
     let at = |title: &str| titles.iter().position(|shown| shown == title).unwrap();
     assert_eq!((at("Group 2") + 1, at("Group 1") + 1), (at("Group"), at("Group 2")), "{titles:?}");
+    app.quit();
+}
+
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn the_band_s_own_buttons_fold_the_parts_and_add_one_with_real_clicks() {
+    let _turn = desktop_support::turn();
+    let fixture = with_group();
+    let mut app = App::start(&config(&fixture), "en");
+    app.click("Show only the mark of Group");
+    assert!(!column_titles(&mut app).contains(&"Group 1".to_owned()), "folded with a real click");
+    app.click("Add a part to Group");
+    let titles = column_titles(&mut app);
+    let first = titles.iter().position(|shown| shown == "Group 1").expect("the parts shown again");
+    assert_eq!(titles[first..first + 3], ["Group 1", "Group 2", "Group"], "{titles:?}");
     app.quit();
 }

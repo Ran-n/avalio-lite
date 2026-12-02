@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.152677
-+ Revised: 	2026/11/23 13:00:31.152677
++ Revised: 	2026/12/02 02:58:29.154241
 */
 
 //! Name columns among the other columns, and dragging a column header to move it.
@@ -30,14 +30,14 @@ fn all_titles(ui: &Ui) -> Vec<String> {
     gradebook(ui).get_columns().iter().map(|column| column.title.to_string()).collect()
 }
 
-fn centre(element: &ElementHandle) -> slint::LogicalPosition {
+pub(crate) fn centre(element: &ElementHandle) -> slint::LogicalPosition {
     let (at, size) = (element.absolute_position(), element.size());
     slint::LogicalPosition::new(at.x + size.width / 2.0, at.y + size.height / 2.0)
 }
 
 /// Presses the header titled `title`, moves the pointer sideways to `x` (window coordinates) in a
 /// few steps, and releases it there, through real pointer events.
-fn drag_header_to(ui: &Ui, title: &str, x: f32) {
+pub(crate) fn drag_header_to(ui: &Ui, title: &str, x: f32) {
     let start = centre(&header(ui, title));
     let window = ui.session.window.window();
     window.dispatch_event(WindowEvent::PointerMoved { position: start });
@@ -51,7 +51,7 @@ fn drag_header_to(ui: &Ui, title: &str, x: f32) {
 }
 
 /// The left edge of the header titled `title`, in window coordinates.
-fn header_left(ui: &Ui, title: &str) -> f32 {
+pub(crate) fn header_left(ui: &Ui, title: &str) -> f32 {
     header(ui, title).absolute_position().x
 }
 

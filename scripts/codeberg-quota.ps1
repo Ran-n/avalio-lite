@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.335920
++ Revised: 	2026/12/02 09:12:32.335920
+#>
+
 # What to free when Codeberg refuses a release file for the account's quota: the decisions only, so
 # tests/release_scripts.rs can run them on sample answers. scripts/release.ps1 makes the calls.
 # The rule: only this repository's files go, oldest release first and one file at a time, only until

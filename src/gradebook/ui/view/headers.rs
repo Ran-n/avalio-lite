@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.313662
-+ Revised: 	2026/11/30 08:21:08.109373
++ Revised: 	2026/12/02 02:58:28.748471
 */
 
 //! The sheet's column headers, updated in place: a column's title, tags and width change without the
 //! rows being rebuilt. They change with the columns' settings, not with the cells, so they are kept
-//! apart from the rest of the sheet's redraw.
+//! apart from the rest of the sheet's redraw. A group's block shares one band over its headers.
 
 use rusqlite::Connection;
 use slint::{ComponentHandle, Model};
@@ -14,9 +14,11 @@ use slint::{ComponentHandle, Model};
 use super::{current_class_id, show_sheet};
 use crate::error::Result;
 use crate::gradebook::columns;
-use crate::gradebook::model::Column;
-use crate::gradebook::ui::items::column_items;
-use crate::ui::{AppWindow, Gradebook};
+use crate::gradebook::model::{Column, ColumnKind};
+use crate::gradebook::ui::items::{column_items, column_title};
+use crate::gradebook::ui::shown::shown_columns;
+use crate::ui::{AppWindow, Gradebook, HeaderBlock};
+use crate::window::view::model;
 
 /// Updates the headers' widths in place; the rows aren't rebuilt.
 pub fn refresh_widths(window: &AppWindow, connection: &Connection) -> Result<()> {
@@ -44,5 +46,52 @@ pub fn refresh_headers(window: &AppWindow, connection: &Connection) -> Result<Op
             items.set_row_data(index, item);
         }
     }
+    refresh_header_blocks(window, &columns);
     Ok(Some(columns))
+}
+
+/// Puts the header's blocks in the window anew, with the sheet: every header is made again, so the
+/// ones that keep themselves in view when made (a moved column, the panel's) do.
+pub(super) fn show_header_blocks(window: &AppWindow, columns: &[Column]) {
+    window.global::<Gradebook>().set_header_blocks(model(header_blocks(columns)));
+}
+
+/// Puts the header's blocks in the window when they changed (a group renamed); the headers stay.
+fn refresh_header_blocks(window: &AppWindow, columns: &[Column]) {
+    let wanted = header_blocks(columns);
+    if window.global::<Gradebook>().get_header_blocks().iter().ne(wanted.iter().cloned()) {
+        show_header_blocks(window, columns);
+    }
+}
+
+/// The header's blocks over the shown columns, left to right: a group with the shown parts right
+/// before it under its title, every other column alone.
+fn header_blocks(columns: &[Column]) -> Vec<HeaderBlock> {
+    let shown = shown_columns(columns);
+    let mut blocks: Vec<HeaderBlock> = Vec::with_capacity(shown.len());
+    for (index, column) in shown.iter().enumerate() {
+        let ColumnKind::Group { .. } = column.kind else {
+            blocks.push(HeaderBlock { first: to_int(index), count: 1, group: false, title: Default::default() });
+            continue;
+        };
+        let parts = shown[..index]
+            .iter()
+            .rev()
+            .take_while(|other| matches!(other.kind, ColumnKind::Part { group: Some(group), .. } if group == column.id))
+            .count();
+        // the parts were pushed as columns of their own: they join the group's block
+        blocks.truncate(blocks.len() - parts);
+        blocks.push(HeaderBlock {
+            first: to_int(index - parts),
+            count: to_int(parts + 1),
+            group: true,
+            title: column_title(column).into(),
+        });
+    }
+    blocks
+}
+
+/// A column index as the window counts it.
+fn to_int(index: usize) -> i32 {
+    i32::try_from(index).unwrap_or(i32::MAX)
 }

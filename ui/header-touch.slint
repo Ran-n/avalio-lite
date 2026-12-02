@@ -1,0 +1,47 @@
+// The press, click and sideways drag of a header: a press that goes further sideways than
+// `drag-threshold` becomes a drag (`drag-started`, `drag-moved` with the pointer's x in the header's
+// own coordinates, also outside it, then `drag-ended` on release or `drag-cancelled` when the window
+// lost the pointer); a press that didn't is a click (`opened`).
+export component HeaderTouch inherits TouchArea {
+    callback opened();
+    callback drag-started();
+    callback drag-moved(length);
+    callback drag-ended();
+    callback drag-cancelled();
+    // how far the pointer must go sideways before a press becomes a drag rather than a click
+    property <length> drag-threshold: 6px;
+    out property <bool> dragging: false;
+    // since the last press: the release then ends a drag rather than opening the panel
+    property <bool> dragged: false;
+
+    mouse-cursor: root.dragging ? MouseCursor.grabbing : MouseCursor.pointer;
+    pointer-event(event) => {
+        if (event.button == PointerEventButton.left && event.kind == PointerEventKind.down) {
+            root.dragged = false;
+        }
+        if (root.dragging && event.kind == PointerEventKind.up) {
+            root.dragging = false;
+            root.drag-ended();
+        }
+        if (root.dragging && event.kind == PointerEventKind.cancel) {
+            root.dragging = false;
+            root.drag-cancelled();
+        }
+    }
+    moved => {
+        if (self.pressed && !root.dragging && abs(self.mouse-x - self.pressed-x) > root.drag-threshold) {
+            root.dragging = true;
+            root.dragged = true;
+            root.drag-started();
+        }
+        if (root.dragging) {
+            root.drag-moved(self.mouse-x);
+        }
+    }
+    // a press that became a drag isn't a click
+    clicked => {
+        if (!root.dragged) {
+            root.opened();
+        }
+    }
+}

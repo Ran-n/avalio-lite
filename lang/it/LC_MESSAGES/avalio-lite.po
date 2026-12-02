@@ -669,6 +669,21 @@ msgstr "Gruppo"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "Parti valutate ciascuna sul proprio massimo, mediate in un voto che conta come una prova"
 
+msgid "Show the parts of {}"
+msgstr "Mostra le parti di {}"
+
+msgid "Show only the mark of {}"
+msgstr "Mostra solo il voto di {}"
+
+msgid "Add a part to {}"
+msgstr "Aggiungi una parte a {}"
+
+msgid "Mark"
+msgstr "Voto"
+
+msgid "{}: mark"
+msgstr "{}: voto"
+
 msgid "Parts hidden"
 msgstr "Nascoste"
 

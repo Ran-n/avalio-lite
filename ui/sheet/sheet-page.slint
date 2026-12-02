@@ -49,7 +49,9 @@ export component SheetPage inherits Rectangle {
             vertical-stretch: 1;
             // the sheet hugs its rows and columns, and scrolls when it outgrows the window
             grid := SheetGrid {
-                panel-left: root.absolute-position.x + root.width - Theme.panel-width;
+                // where a side panel starts covering the sheet; with none open, nothing covers it
+                panel-left: root.absolute-position.x + root.width
+                    - (Gradebook.panel-column.length > 0 || Gradebook.panel-pupil.length > 0 ? Theme.panel-width : 0px);
             }
         }
         if Gradebook.columns.length == 0: Text {

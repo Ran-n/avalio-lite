@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/11/30 08:21:08.036635
++ Revised: 	2026/12/02 02:58:28.727528
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -144,6 +144,7 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
     gradebook.set_class_name(name.into());
     gradebook.set_class_picture(class_avatar(connection, class_id, Size::Card)?);
     gradebook.set_columns(model(column_items(&loaded.columns)));
+    headers::show_header_blocks(window, &loaded.columns);
     let mut avatars = class_avatars(connection, class_id, Size::Row)?;
     let rows = loaded.rows.iter().map(|row| {
         let avatar = avatars.remove(&row.pupil.id).unwrap_or_default();

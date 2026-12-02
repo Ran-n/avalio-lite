@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 11:17:45.839204
-+ Revised: 	2026/11/30 11:17:45.839204
++ Revised: 	2026/12/02 02:58:28.910824
 */
 
 //! Migration 14 (grouped tests): it rebuilds `sheet_columns` with the new kinds and the
@@ -97,4 +97,67 @@ fn migration_14_leaves_foreign_keys_on_and_no_dangling_reference() {
     assert_eq!(dangling, 0);
     let links: i64 = connection.query_row("SELECT COUNT(*) FROM round_sources", [], |row| row.get(0)).unwrap();
     assert_eq!(links, 1, "the rounding link survives the rebuild");
+}
+
+/// A version 14 file with a group's parts apart, as 0.13 let them be: part P2 at the far left, the
+/// group, a test between the group and part P1.
+fn version_fourteen_file_with_parts_apart(dir: &tempfile::TempDir) -> Connection {
+    let mut connection = Connection::open(dir.path().join("x.db")).unwrap();
+    migrations::migrate_to(&mut connection, 14).unwrap();
+    connection
+        .execute_batch(
+            "INSERT INTO classes (id, name) VALUES (1, '1A'), (2, '1B');
+             INSERT INTO pupils (id, first_name) VALUES (1, 'Ana');
+             INSERT INTO class_pupils VALUES (1, 1, 1);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind, max_score)
+                 VALUES (202, 1, 3, 'P2', 'part', 5);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind, weight, max_score)
+                 VALUES (203, 1, 4, 'Drawings', 'group', 30, 10);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind, weight, max_score)
+                 VALUES (204, 1, 5, 'Exam', 'test', 70, 10);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind, max_score)
+                 VALUES (201, 1, 6, 'P1', 'part', 10);
+             INSERT INTO group_parts VALUES (201, 203), (202, 203);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind)
+                 VALUES (205, 2, 3, 'Notes', 'info');
+             INSERT INTO cells VALUES (201, 1, '8'), (202, 1, '4');",
+        )
+        .unwrap();
+    connection
+}
+
+fn mark_titles(connection: &Connection, class_id: i64) -> Vec<String> {
+    columns::list_columns(connection, class_id)
+        .unwrap()
+        .into_iter()
+        .filter(|column| !column.kind.is_name())
+        .map(|column| column.title)
+        .collect()
+}
+
+#[test]
+fn migration_15_gathers_each_group_s_parts_right_before_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut connection = version_fourteen_file_with_parts_apart(&dir);
+    migrations::migrate(&mut connection).unwrap();
+    assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
+    assert_eq!(mark_titles(&connection, 1), ["P2", "P1", "Drawings", "Exam"], "the parts in their own order");
+    assert_eq!(mark_titles(&connection, 2), ["Notes"], "a class without groups keeps its order");
+    let loaded = sheet::load_sheet(&connection, 1).unwrap();
+    assert_eq!(loaded.rows[0].values[2..], ["4", "8", "", ""], "every mark stays with its column");
+    let positions: Vec<i64> = {
+        let mut statement =
+            connection.prepare("SELECT position FROM sheet_columns WHERE class_id = 1 ORDER BY position").unwrap();
+        statement.query_map([], |row| row.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap()
+    };
+    assert_eq!(positions, [1, 2, 3, 4, 5, 6], "numbered 1..n again");
+}
+
+#[test]
+fn migration_15_changes_no_table_trigger_or_index() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut connection = version_fourteen_file_with_parts_apart(&dir);
+    let before = schema_objects(&connection);
+    migrations::migrate_to(&mut connection, 15).unwrap();
+    assert_eq!(schema_objects(&connection), before);
 }

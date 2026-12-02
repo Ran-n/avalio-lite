@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:30.242302
++ Revised: 	2026/12/02 09:12:30.242302
+*/
+
 -- The file itself now enforces two rules the app already kept:
 --   a cell belongs to a pupil of its column's class, and
 --   a rounded column rounds a test, final grade or average of its own class.

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/11/30 08:21:06.934303
++ Revised: 	2026/12/02 02:58:27.694689
 -->
 
 <div align="center">
@@ -123,7 +123,7 @@ Each test counts for the share of the final grade you give it. Here is Ana's row
 - The normal tests' shares should add up to 100 %. Until they do, the app shows a warning and greys out the final grades.
 - Extra-credit tests add on top, but a final grade never goes above its maximum.
 - A test with no mark yet counts as 0.
-- A **group** gathers several parts, such as projects, each marked out of its own maximum (8 / 10 and 50 / 100 make 6.5 out of 10). Only the group counts, with its own share; its parts can be folded away so the sheet shows the group alone.
+- A **group** gathers several parts, such as projects, each marked out of its own maximum (8 / 10 and 50 / 100 make 6.5 out of 10). Only the group counts, with its own share. The group shows as one block under its name, like merged cells in a spreadsheet, and moves as one; its parts can be folded away so the sheet shows the group alone.
 - You can also add an **average** column, or a **rounded** column for report cards (9.4 → 9).
 
 ---

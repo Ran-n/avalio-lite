@@ -1,0 +1,142 @@
+import { Theme } from "theme.slint";
+import { ColumnItem, Gradebook } from "gradebook.slint";
+import { IconButton } from "components/buttons.slint";
+import { FocusRing, KeyboardPress } from "components/focus.slint";
+import { HeaderTouch } from "header-touch.slint";
+
+// "+ Add part" on the band: a small button that reads as one, on the band's own colour. Short of
+// room it shows only the +, so the group's name keeps its place; it still says what it does.
+component AddPartButton inherits Rectangle {
+    in property <string> spoken-label;
+    // the room the band can give it
+    in property <length> room;
+    callback clicked();
+
+    height: 24px;
+    width: label.preferred-width + 16px;
+    border-radius: Theme.radius-s;
+    border-width: 1px;
+    border-color: touch.has-hover ? Theme.accent : Theme.line-strong;
+    background: touch.has-hover ? Theme.accent-soft : Theme.surface;
+    accessible-role: button;
+    accessible-label: root.spoken-label;
+    accessible-action-default => { root.clicked(); }
+    full := Text {
+        text: @tr("+ Add part");
+        font-size: 12px;
+        font-weight: 600;
+        // only measures: neither seen nor read out
+        visible: false;
+        accessible-role: none;
+    }
+    label := Text {
+        text: full.preferred-width + 16px <= root.room ? full.text : "+";
+        font-size: 12px;
+        font-weight: 600;
+        color: touch.has-hover ? Theme.accent : Theme.muted;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.clicked(); }
+    }
+    keys := KeyboardPress {
+        pressed => { root.clicked(); }
+    }
+    if keys.has-focus: FocusRing { border-radius: root.border-radius; }
+}
+
+// The merged title over a group's block, as a merged cell in a spreadsheet: the group's name across
+// its parts and its own mark. A click opens the group's settings; dragging it sideways moves the
+// whole block, as dragging the group's own header does. Its own buttons do the two things a teacher
+// does most with a group, right there: ‹ folds the parts away so only the mark shows (› brings them
+// back), and + Add part adds one at the end of the parts.
+export component GroupBand inherits Rectangle {
+    in property <string> title;
+    // the group's own column
+    in property <int> index;
+    // the part of the band the sheet shows, in the band's own coordinates: its buttons and name
+    // stay in view while the sheet scrolls along a block wider than the window
+    in property <length> shown-left: 0px;
+    in property <length> shown-right: self.width;
+    property <ColumnItem> group: Gradebook.columns[root.index];
+    out property <bool> dragging: touch.dragging;
+    callback drag-started();
+    callback drag-moved(length);
+    callback drag-ended();
+    callback drag-cancelled();
+    property <bool> selected: Gradebook.panel-index == root.index;
+
+    background: root.dragging || root.selected ? Theme.accent-soft : touch.has-hover ? Theme.line : Theme.computed;
+    opacity: root.dragging ? 0.6 : 1;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { Gradebook.open-column-panel(root.index); }
+    touch := HeaderTouch {
+        opened => { Gradebook.open-column-panel(root.index); }
+        drag-started => { root.drag-started(); }
+        drag-moved(x) => { root.drag-moved(x); }
+        drag-ended => { root.drag-ended(); }
+        drag-cancelled => { root.drag-cancelled(); }
+    }
+    keys := KeyboardPress {
+        pressed => { Gradebook.open-column-panel(root.index); }
+    }
+    if keys.has-focus: FocusRing { }
+    // the content is placed by hand, so the band takes its height from it by hand too
+    min-height: content.min-height;
+    preferred-height: content.preferred-height;
+    property <length> from: max(0px, min(root.shown-left, root.width - content.min-width));
+    property <length> to: max(root.from + content.min-width, min(root.width, root.shown-right));
+    // last, so its buttons take their clicks before the band does
+    content := HorizontalLayout {
+        x: root.from;
+        width: root.to - root.from;
+        padding-left: 6px;
+        padding-right: 8px;
+        padding-top: 5px;
+        padding-bottom: 4px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            IconButton {
+                glyph: root.group.parts-hidden ? "›" : "‹";
+                tooltip: root.group.parts-hidden ? @tr("Show the parts of {}", root.title) : @tr("Show only the mark of {}", root.title);
+                clicked => { Gradebook.set-parts-hidden(root.group.id, !root.group.parts-hidden); }
+            }
+        }
+        Text {
+            text: root.title;
+            font-weight: 600;
+            font-size: 14px;
+            overflow: elide;
+            horizontal-stretch: 1;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            color: root.selected ? Theme.accent : Theme.text;
+        }
+        VerticalLayout {
+            alignment: center;
+            AddPartButton {
+                // what is left once the fold button, a readable name and the gaps have theirs
+                room: min(root.width, root.shown-right) - max(0px, root.shown-left) - 120px;
+                spoken-label: @tr("Add a part to {}", root.title);
+                // folded, the parts come back first, so the new one is there to type in
+                // the first call redraws the sheet, this band too: the group is taken before it
+                clicked => {
+                    let id = root.group.id;
+                    if (root.group.parts-hidden) {
+                        Gradebook.set-parts-hidden(id, false);
+                    }
+                    Gradebook.add-part(id);
+                }
+            }
+        }
+    }
+    Rectangle {
+        y: parent.height - 2px;
+        height: 2px;
+        background: root.selected ? Theme.accent : transparent;
+    }
+}

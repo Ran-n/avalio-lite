@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.534111
-+ Revised: 	2026/11/30 21:57:40.764430
++ Revised: 	2026/12/02 02:58:28.846927
 */
 
 //! What the banner and Settings › Updates show, as the updater stands, in the current language.
@@ -60,7 +60,8 @@ fn status_text(language: Language, inner: &Inner, build: Build) -> String {
 }
 
 /// The banner for what the updater has: the download under way, else the offer not dismissed,
-/// else the old all-users copy left behind, else nothing.
+/// else the old all-users copy left behind, else that this run is an update, else nothing. One
+/// strip, so the most pressing shows and its × uncovers the next.
 fn show_banner(update: &Update<'_>, language: Language, updater: &Updater) {
     let inner = updater.inner.borrow();
     let offer = inner.offer.as_ref().filter(|offer| inner.dismissed.as_ref() != Some(offer.version()));
@@ -68,8 +69,17 @@ fn show_banner(update: &Update<'_>, language: Language, updater: &Updater) {
         (Some(running), _, _) => show_downloading(update, language, &running.version),
         (None, Some(offer), _) => show_offer(update, language, offer),
         (None, None, Some(old)) => show_old_copy(update, language, old),
+        (None, None, None) if inner.updated => show_updated(update, language),
         (None, None, None) => hide_banner(update),
     }
+}
+
+/// The banner saying this run is the version just updated to.
+fn show_updated(update: &Update<'_>, language: Language) {
+    let version = current_version().to_string();
+    let message = Message::Update(UpdateMessage::Updated { version: &version });
+    update.set_banner_text(i18n::text(language, &message).into());
+    update.set_banner(UpdateBanner::Updated);
 }
 
 /// The banner saying where the old all-users copy is, with Remove the old copy.

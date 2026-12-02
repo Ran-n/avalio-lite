@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.079628
++ Revised: 	2026/12/02 09:12:32.079628
+#>
+
 # Builds the Windows setup (installer) into a folder, named by avalio-lite-asset-name, with the version
 # from Cargo.toml:
 #   packaging\windows\build-installer.ps1

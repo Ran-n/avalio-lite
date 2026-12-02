@@ -1,11 +1,12 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/22 21:06:24.382430
-#+ Revised: 	2026/11/23 00:02:35.426305
+#+ Revised: 	2026/12/02 09:14:15.009813
 # ------------------------------------------------------------------------------
 
 # Checks every push and pull request to main: Clippy with the clean-code limits (clippy.toml) and
-# warnings as errors, the formatting, and the default test suite. The desktop tests open real
+# warnings as errors, the formatting, the default test suite, and the dependencies against the RustSec
+# advisories (cargo audit). The desktop tests open real
 # windows and run on the maintainer's machine before a release (scripts/release-check.ps1).
 
 name: ci
@@ -54,3 +55,18 @@ jobs:
           . .\scripts\use-perl.ps1
           cargo test --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo test failed with exit code $LASTEXITCODE" }
+
+  audit:
+    # Fails on a dependency with a known vulnerability (RustSec advisory database); unmaintained
+    # crates are listed as warnings. It reads only Cargo.lock, so a Linux runner is enough.
+    name: dependency advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: cargo audit
+        run: |
+          cargo install cargo-audit --version 0.22.2 --locked
+          cargo audit

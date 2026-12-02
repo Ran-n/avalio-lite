@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.621895
++ Revised: 	2026/12/02 09:12:32.621895
+#>
+
 # The maintainer's half of a release, run after the release workflow (.github/workflows/release.yml)
 # has built the DRAFT GitHub release for the tag. In order:
 #   1 downloads the draft's files            2 checks each .b3 and that the bridge copies match

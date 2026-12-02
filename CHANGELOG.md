@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/01 18:33:52.499506
++ Revised: 	2026/12/02 14:49:57.611014
 -->
 
 # Changelog
@@ -11,6 +11,19 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- A **group** shows as one block, like merged cells in a spreadsheet: the group's name on a band across its parts and its own mark, which now reads *Mark* and comes after the parts. The block moves as one (drag the band, or **Move left** / **Move right** on the group), a part moves only among its group's parts, and another column dropped inside a block lands at its edge, so nothing ends up between a group's columns. The band has its own **+ Add part**, and **‹** / **›** to fold the parts away so only the mark shows and back, without opening the settings; they stay in view on a group wider than the window. Files from 0.13 get their groups' parts gathered right before each group when they open; no mark changes
+- *Updated to avalio lite X.Y.Z.* now shows in the bar across the top of the window, where new versions are offered, with a × to close it, instead of on the home page
+
+### Fixed
+
+- Clicking a mark that is already in view no longer scrolls the sheet sideways and hides the pupils' names
+
+### Security
+
+- Updated curve25519-dalek to 5.1.0 (RUSTSEC-2026-0620, wrong results in its AVX-512 backend, used by the update signature check) and url to 2.5.9 (RUSTSEC-2026-0592)
 
 ## [0.13.1] - 2026-12-01
 

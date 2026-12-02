@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/11/30 22:19:15.987290
++ Revised: 	2026/12/02 02:58:28.825396
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -82,6 +82,8 @@ pub(super) struct Inner {
     pub(super) restart: Option<PathBuf>,
     /// an all-users copy this one left behind, while its banner isn't dismissed or acted on
     pub(super) old_copy: Option<OldCopy>,
+    /// this run is a newer version than the last: the banner says so until its × (or a restart)
+    pub(super) updated: bool,
     /// the timer that looks for a database from a newer version (`schedule::look_for_newer_data`)
     pub(super) newer_data_watch: Option<slint::Timer>,
 }

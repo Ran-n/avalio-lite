@@ -1,3 +1,9 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/02 09:12:16.190945
+#+ Revised: 	2026/12/02 09:12:16.190945
+# ------------------------------------------------------------------------------
+
 # cargo-mutants settings (cargo install cargo-mutants; run with cargo mutants).
 
 # the profile in Cargo.toml without debug info, for quicker rebuilds per mutant

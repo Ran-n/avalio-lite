@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/11/30 08:21:07.079955
++ Revised: 	2026/12/02 03:56:43.244090
 -->
 
 # Design decisions
@@ -344,10 +344,11 @@ Classes' pictures (2026-11-29) follow the same rules in `class_pictures` (013): 
 
 - Which group a part is in is a link of its own, `group_parts`, keyed by the part, like `round_sources` (D11): storing the group in `sheet_columns` would make the part's class depend on it.
 - A new group takes the weight still missing to reach 100 %, as a test does, and comes with its first part. **Add part** puts the next part right before the group, with the previous part's maximum and the group's title numbered ("Projects 3").
-- **Show the parts** (a switch in the group's panel, stored as `parts_hidden` so it lasts and travels with backups) folds the parts out of the sheet. The marks are still worked out from them; the Excel export, the pupil view and duplicates keep everything. The window only holds the shown columns, so `gradebook/ui/shown.rs` turns its places back into places among all columns: moving a column past a group with hidden parts moves it past them too.
+- A group and its parts are one block (0.14, migration 015): the parts side by side, then the group's own mark, under one band with the group's name, as merged cells in a spreadsheet. The user found loose parts confusing: 0.13 let a part, another column, a part and the group sit in any order. `gradebook/columns/blocks.rs` keeps the rule for every move in the model, never trusting the window: a group moves with its parts, a part only among its group's parts, any other column dropped inside a block goes to its nearer edge. Copies gather a source's scattered parts the same way, and 015 gathered those of existing files. The window gets the blocks as `Gradebook.header-blocks` and lays the band out over the block's headers, so the band's width follows every column's width, during a resize too. The group's own header reads *Mark*; its spoken label is "<title>: mark", so it isn't mistaken for the band. The band carries **+ Add part** and the fold button itself, because the settings panel was where teachers got lost; the panel keeps both too. The band's content follows the visible part of the sheet (the band gets the scroll position), so its buttons stay in reach on a block wider than the window, and **+ Add part** shrinks to **+** when the full label would squeeze out the name, which a folded, one-column band in French would. Each part counts the same by design: a group is for any number of similar pieces of work (book reviews, drawings) condensed into one share of the grade, where handing in more can lift the mark; parts that need weights of their own are ordinary tests.
+- **Show the parts** (a switch in the group's panel, stored as `parts_hidden` so it lasts and travels with backups) folds the parts out of the sheet. The marks are still worked out from them; the Excel export, the pupil view and duplicates keep everything. The window only holds the shown columns, so `gradebook/ui/shown.rs` turns its places back into places among all columns: a drop before a group with hidden parts is a drop before its whole block.
 - Deleting a group keeps its parts, with their marks, as tests weighing 0 %: nothing changes in the final grade, and no mark is lost. The question before the delete says so.
 - A rounded column may round a group, not a part. The Excel columns tab names a part's group under "Part of".
 
-**Consequences:** a part's group can't be changed, and an existing test can't be turned into a part: both are new columns. A part is a column of its own, so moving the group leaves its parts where they are. A part left without its group by a hand-edited file shows as a part that counts nowhere.
+**Consequences:** a part's group can't be changed, and an existing test can't be turned into a part: both are new columns. A part is a column of its own in the file, but never on its own on the sheet: it moves with its group's block. A part left without its group by a hand-edited file shows as a part that counts nowhere, and moves like any other column.
 
 **Status:** Done

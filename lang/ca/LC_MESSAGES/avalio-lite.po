@@ -670,6 +670,21 @@ msgstr "Grup"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "Parts qualificades sobre el seu propi màxim, fetes mitjana en una nota que compta com una prova"
 
+msgid "Show the parts of {}"
+msgstr "Mostra les parts de {}"
+
+msgid "Show only the mark of {}"
+msgstr "Mostra només la nota de {}"
+
+msgid "Add a part to {}"
+msgstr "Afegeix una part a {}"
+
+msgid "Mark"
+msgstr "Nota"
+
+msgid "{}: mark"
+msgstr "{}: nota"
+
 msgid "Parts hidden"
 msgstr "Amagades"
 

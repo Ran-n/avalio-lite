@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.819254
-+ Revised: 	2026/11/30 08:21:11.554812
++ Revised: 	2026/12/02 02:58:28.889845
 */
 
 //! Grouped tests: a group's mark is the mean of its marked parts, each measured against its own
@@ -48,6 +48,23 @@ fn a_group_is_the_mean_of_its_parts_each_on_its_own_scale() {
     // 8/10 = 0.8, 50/100 = 0.5, 4.5/5 = 0.9: mean 0.7333 → 7.33 out of 10
     // final: 40 % × 0.7333 + 60 % × 0.6 = 0.6533 → 6.53
     assert_eq!(texts(&columns, &["8", "50", "4,5", "", "6", ""]), ["8", "50", "4,5", "7.33", "6", "6.53"]);
+}
+
+/// The teacher's question: three drawings marked 10 out of 10, in a group out of 5, make full
+/// marks, 5 out of 5.
+#[test]
+fn full_marks_in_every_part_are_full_marks_in_a_group_out_of_another_maximum() {
+    let columns = [part(1, 10.0, 4), part(2, 10.0, 4), part(3, 10.0, 4), group(4, 100.0, 5.0), weighted(5)];
+    assert_eq!(texts(&columns, &["10", "10", "10", "", ""]), ["10", "10", "10", "5", "10"]);
+}
+
+/// The teacher's harder case: 1 out of 2, 30 out of 100 and 7 out of 10, in a group out of 11.
+/// Each part counts the same, whatever its maximum (the teacher's choice): 0.5, 0.3 and 0.7 make
+/// 0.5, so 5.5 out of 11.
+#[test]
+fn parts_on_different_scales_count_the_same_in_a_group_out_of_eleven() {
+    let columns = [part(1, 2.0, 4), part(2, 100.0, 4), part(3, 10.0, 4), group(4, 100.0, 11.0), weighted(5)];
+    assert_eq!(texts(&columns, &["1", "30", "7", "", ""]), ["1", "30", "7", "5.5", "5"]);
 }
 
 #[test]

@@ -40,6 +40,20 @@ export struct ColumnItem {
     group-title: string,
     // the width the user dragged the column to, in logical pixels; 0 for its kind's default
     width: int,
+    // Move left / Move right would move it: not at either end, a part not at either end of its
+    // group's parts, a group's block not at either end of the sheet
+    can-move-left: bool,
+    can-move-right: bool,
+}
+
+// One block of the sheet's header: a group's shown parts and its own column under one merged title,
+// or any other column alone. `first` is the index of its first column in Gradebook.columns, `count`
+// how many it spans; a group's own column is its last.
+export struct HeaderBlock {
+    first: int,
+    count: int,
+    group: bool,
+    title: string,
 }
 
 // How wide the sheet's columns are by default and how far they can be resized, in logical pixels.
@@ -107,6 +121,8 @@ export global Gradebook {
     in property <image> class-picture;
     in property <string> class-initials;
     in property <[ColumnItem]> columns;
+    // the header's blocks over `columns`, left to right
+    in property <[HeaderBlock]> header-blocks;
     in property <[RowItem]> rows;
     // titles of the columns a rounded column can round, in sheet order
     in property <[string]> round-sources;

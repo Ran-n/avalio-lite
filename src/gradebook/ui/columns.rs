@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.012344
-+ Revised: 	2026/11/30 08:21:07.803320
++ Revised: 	2026/12/02 02:58:28.663323
 */
 
 //! Adding, moving and deleting columns from the sheet's header, and a group's parts. A column's own
@@ -12,7 +12,7 @@ use rusqlite::Connection;
 use slint::{ComponentHandle, Model};
 
 use super::items::from_ui_type;
-use super::shown::{full_place, shown_columns};
+use super::shown::full_place;
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, run};
 use crate::error::{AppError, Result};
@@ -45,24 +45,14 @@ fn wire_add_column(window: &AppWindow, state: &SharedState) {
     }));
 }
 
-/// Moves a column one place left or right among the shown columns, by the sign of `step`: past a
-/// group whose parts are hidden in one go. Nothing at either end.
+/// Moves a column one place left or right by the sign of `step`: a part among its group's parts,
+/// any other column past the whole block beside it (`columns::move_column`). Nothing at either end.
 fn wire_move_column(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<Gradebook>().on_move_column(with_window2(window, move |window, column_id, step| {
-        let class_id = current_class_id(window);
         run(window, &shared, "move column", |connection| {
-            let all = columns::list_columns(connection, class_id)?;
-            let shown = shown_columns(&all);
-            let at = shown.iter().position(|column| column.id == i64::from(column_id)).ok_or(AppError::NotEditable)?;
-            // counted with the column taken out: one to the right is the place after its neighbour
-            let Some(place) = (if step < 0 { at.checked_sub(1) } else { Some(at + 1) }) else {
-                return Ok(Refresh::Nothing);
-            };
-            if place >= shown.len() {
-                return Ok(Refresh::Nothing);
-            }
-            move_to_shown_place(connection, class_id, i64::from(column_id), place)?;
+            let direction = if step < 0 { columns::Direction::Left } else { columns::Direction::Right };
+            columns::move_column(connection, i64::from(column_id), direction)?;
             Ok(Refresh::Sheet)
         });
     }));

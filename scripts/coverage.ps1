@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.390966
++ Revised: 	2026/12/02 09:12:32.390966
+#>
+
 # Runs the default test suite under coverage and fails when line coverage drops below the gate.
 #   .\scripts\coverage.ps1             the gate, listing each file's uncovered lines
 #   .\scripts\coverage.ps1 -Branches   the branch gate instead (needs the nightly toolchain:

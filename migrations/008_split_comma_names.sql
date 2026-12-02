@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:31.325070
++ Revised: 	2026/12/02 09:12:31.325070
+*/
+
 -- Names typed surname first, the way school lists write them ("Pérez López, Ana", with or without
 -- a space after the comma), are split into the surname and first name that migration 006 left
 -- together. Unlike the guess 006 refused to make for "Xoán Carlos Pérez", the comma marks the split,

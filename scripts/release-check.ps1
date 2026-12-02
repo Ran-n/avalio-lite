@@ -1,3 +1,9 @@
+<#
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:32.445859
++ Revised: 	2026/12/02 09:12:32.445859
+#>
+
 # The test gate before a release is tagged: Clippy and rustfmt, then the default suite under its line and branch coverage
 # gates, then the desktop tests, which open the real window. Run it on the commit to release, before
 # bumping the version and tagging (docs/development.md, Releases).

@@ -1,3 +1,9 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/02 09:12:37.121381
+#+ Revised: 	2026/12/02 09:12:37.121381
+# ------------------------------------------------------------------------------
+
 # Text files are stored with LF; the golden files and migrations stay LF in the working copy too,
 # because tests/golden.rs and the migration walk compare them byte for byte.
 * text=auto

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.706242
-+ Revised: 	2026/11/30 08:21:10.858142
++ Revised: 	2026/12/02 02:58:29.101240
 */
 
 //! Files that outlive an app version, pinned as checked-in samples in `tests/golden/`: the settings
@@ -449,6 +449,20 @@ fn a_version_12_database_upgrades_with_all_its_data() {
 }
 
 /// The v13 sample is the current one of the day migration 14 (grouped tests) was written.
+#[test]
+fn a_version_14_database_upgrades_with_its_groups_kept_together() {
+    let (_dir, path) = scratch_copy("db-v14.db");
+    let old = Connection::open(&path).unwrap();
+    assert_eq!(migrations::schema_version(&old).unwrap(), 14, "the sample really is version 14");
+    drop(old);
+    let connection = db::open(&path, None).unwrap();
+    assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
+    assert_current_sheet(&connection);
+    assert_eq!(column_order(&connection), "FmSmmm", "an order without groups is kept");
+    assert_eq!(sheet_widths(&connection), [Some(260), None, Some(180), None, None, Some(300)], "and the widths");
+    assert_group_class(&connection);
+}
+
 #[test]
 fn a_version_13_database_upgrades_with_all_its_data() {
     let (_dir, path) = scratch_copy("db-v13.db");

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/11/30 21:57:40.788356
++ Revised: 	2026/12/02 02:58:28.868447
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
@@ -31,6 +31,7 @@ pub fn wire(window: &AppWindow, updater: &Updater) {
     wire_skip(window, updater);
     wire_stop_skipping(window, updater);
     wire_dismiss(window, updater);
+    wire_dismiss_updated(window, updater);
     old_copy::wire(window, updater);
 }
 
@@ -120,4 +121,14 @@ fn wire_dismiss(window: &AppWindow, updater: &Updater) {
         show(window, &shared);
     });
     window.global::<Update>().on_dismiss(callback);
+}
+
+/// × on "Updated to …": it is gone for this run, and the next start doesn't say it again.
+fn wire_dismiss_updated(window: &AppWindow, updater: &Updater) {
+    let shared = updater.clone();
+    let callback = with_window(window, move |window| {
+        shared.inner.borrow_mut().updated = false;
+        show(window, &shared);
+    });
+    window.global::<Update>().on_dismiss_updated(callback);
 }

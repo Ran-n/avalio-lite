@@ -666,6 +666,21 @@ msgstr "分组"
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
 msgstr "各部分按各自的满分评分，取平均后得出一个像测验一样计入的分数"
 
+msgid "Show the parts of {}"
+msgstr "显示“{}”的各部分"
+
+msgid "Show only the mark of {}"
+msgstr "只显示“{}”的成绩"
+
+msgid "Add a part to {}"
+msgstr "为“{}”添加一部分"
+
+msgid "Mark"
+msgstr "成绩"
+
+msgid "{}: mark"
+msgstr "{}：成绩"
+
 msgid "Parts hidden"
 msgstr "已隐藏"
 

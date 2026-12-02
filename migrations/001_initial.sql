@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:25.733368
++ Revised: 	2026/12/02 09:12:25.733368
+*/
+
 -- Initial schema: classes, pupils shared between classes, and one sheet per class.
 -- Single local user, so no accounts or ownership columns.
 

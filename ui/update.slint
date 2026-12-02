@@ -11,6 +11,8 @@ export enum UpdateBanner {
     // an old copy installed for all users is still there, its icons opening the old version:
     // Remove the old copy, ×
     old-copy,
+    // this run is a newer version than the last one: "Updated to avalio lite 0.13.1.", ×
+    updated,
 }
 
 export global Update {
@@ -49,4 +51,6 @@ export global Update {
     callback remove-old-copy();
     // × on the old-copy banner: hidden until the next start
     callback dismiss-old-copy();
+    // × on the updated banner: gone for good, it is said once
+    callback dismiss-updated();
 }

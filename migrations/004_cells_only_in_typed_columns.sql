@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/02 09:12:30.461186
++ Revised: 	2026/12/02 09:12:30.461186
+*/
+
 -- The file itself now enforces one more rule the app already kept: only info and test columns
 -- hold typed cells; final grade, average and rounded columns are always calculated.
 -- Cells that broke it were never shown (calculated columns ignore stored values), so they go.

@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:59.055183
-+ Revised: 	2026/11/30 11:20:16.418513
++ Revised: 	2026/12/02 03:56:43.345977
 */
 
 //! Grouped tests on the sheet: adding a group from the menu, adding parts from its panel, typing
-//! in a part, hiding the parts so only the group shows, and deleting a group.
+//! in a part, hiding the parts so only the group shows, and deleting a group. The block a group
+//! makes on the sheet is in `group_blocks`.
 
 use crate::common::Ui;
 use crate::driver::{click, click_element, click_menu_option, count, english, gradebook, shows_text, type_into};
@@ -15,7 +16,7 @@ use avalio_lite::i18n::{Message, SheetMessage};
 use slint::Model;
 
 /// The seeded class with a group added from the menu: Exam, Final grade, Group 1 (its part), Group.
-fn with_group() -> Ui {
+pub(crate) fn with_group() -> Ui {
     let ui = seeded();
     click(&ui, "+ Add column");
     click_menu_option(&ui, "Group");
@@ -103,6 +104,6 @@ fn deleting_a_group_says_its_parts_stay() {
 }
 
 /// Opens the settings of the column whose header is titled `title`.
-fn open_header(ui: &Ui, title: &str) {
+pub(crate) fn open_header(ui: &Ui, title: &str) {
     click_element(&header(ui, title));
 }
