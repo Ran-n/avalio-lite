@@ -1,12 +1,12 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/02 09:12:17.947835
+#+ Revised: 	2026/12/02 23:50:42.119683
 # ------------------------------------------------------------------------------
 
 [package]
 name = "avalio-lite"
-version = "0.13.1"
+version = "0.14.0"
 edition = "2024"
 description = "Lightweight, local edition of Avalio — a teacher-focused student evaluation app"
 authors = ["Ran# <ran.hash@proton.me>"]
