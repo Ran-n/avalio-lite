@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/02 03:56:43.216063
++ Revised: 	2026/12/07 15:50:54.525702
 -->
 
 # avalio lite user guide
@@ -54,9 +54,11 @@ Drag the right edge of a column's header to change its width (double-click the e
 | Info | Any text, e.g. notes |
 | Final grade | The sum of each test's and group's weight × score / maximum (bonus ones included), shown out of its own maximum and never above it. Ungraded tests count as 0. It stays blank until a test has a mark. While the normal tests' weights don't add up to 100 %, a warning shows under the class name and final grades turn grey with a "!" |
 | Average | Mean of the graded normal tests and groups (each as score / maximum), shown out of its own maximum; bonus ones and a group's parts are left out |
-| Rounded | A test, group, final grade or average rounded to 0–3 decimals (half up: 7.45 → 7.5) |
+| Rounded | A test, group, final grade or average rounded to 0–3 decimals, from where you choose (half up by default: 7.45 → 7.5) |
 
 A test's weight can be anything from 0 to 1000 %, and its maximum anything above 0 up to 10 000.
+
+**Rounding.** A rounded column's settings have **Decimals** (0 to 3) and **Round up from**: the part of the last place from which a mark goes up. It starts at 0.5, the usual half up, so 4.5 becomes 5. Type 0.6 and 4.5 becomes 4 while 4.6 becomes 5; type 0.8 and only 4.8 and above go up to 5. It takes anything from 0.01 to 0.99 (0,6 works too), and it counts in the last decimal kept: with 1 decimal and 0.6, 7.45 becomes 7.4 and 7.46 becomes 7.5. When it isn't 0.5, the column's header says so (*Up from 0.6*). The Excel export lists it on the Columns tab.
 
 **Groups.** **+ Add column → Group** adds a group with its first part. A group shows as one block, like merged cells in a spreadsheet: the group's name on a band across the top, and under it the parts, then the group's own mark (headed *Mark*, with its % and maximum). The band has its own buttons for what you do most: **+ Add part** adds one more part at the end of the parts, with the same maximum as the last one, and **‹** folds the parts away so only the mark shows (**›** brings them back). When a group is wider than the window, the band's buttons and name stay in view as you scroll along it; where there is little room, **+ Add part** shows just **+**. Click the band itself or *Mark* to open the group's settings, where the same two are, with the weight and maximum; change each part's maximum in its own settings. The block moves as one: drag the band (or *Mark*) to move the group with all its parts, or move it with **Move left** / **Move right**. A part moves only among its group's parts, and another column dropped inside a block lands at its nearer edge, so nothing ever ends up between a group's columns. Folded (with **‹**, or **Show the parts** off in the settings), the block shows only the group's mark, whose header then says *Parts hidden*; unfold it to see and type in the parts again. The app remembers it for each group. Deleting a group keeps its parts and their marks, as tests weighing 0 %, so the final grade doesn't change. Every part counts the same in the group's mark, whatever its maximum and however many there are (so a pupil can hand in more work, say another book review, to bring the mark up) (1/2, 30/100 and 7/10 are 0.5, 0.3 and 0.7: a mean of 0.5, so 5.5 in a group out of 11), and a part with no mark yet is left out rather than counted as 0.
 

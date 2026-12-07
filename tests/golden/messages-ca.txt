@@ -134,3 +134,4 @@
 "«x» no és un màxim vàlid. Fes servir un nombre més gran que 0 i fins a 10000."
 "«x» no és un nombre de decimals vàlid. Fes servir 0, 1, 2 o 3."
 "«x» no és un pes vàlid. Fes servir un nombre de 0 a 1000."
+"«x» no és un punt vàlid des del qual pujar. Fes servir un nombre de 0,01 a 0,99, com ara 0,6."

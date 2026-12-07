@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.047841
-+ Revised: 	2026/11/30 08:21:07.519715
++ Revised: 	2026/12/07 15:50:54.953081
 */
 
 //! Grade calculation: the number, the text and the tone of every cell in a row, and a class's summary. Pure
@@ -15,7 +15,7 @@ mod weights;
 use super::model::{Column, ColumnKind};
 use marks::row_numbers;
 
-pub use numbers::{DISPLAY_DECIMALS, format_number, parse_number, round_to};
+pub use numbers::{DISPLAY_DECIMALS, format_number, parse_number, round_from, round_to};
 pub use weights::{
     FULL_WEIGHT, bonus_weight_total, depends_on_weights, grades_are_provisional, weight_total, weights_add_up,
 };

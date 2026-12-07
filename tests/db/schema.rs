@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.368158
-+ Revised: 	2026/11/30 08:21:10.579958
++ Revised: 	2026/12/07 15:50:58.327504
 */
 
 //! The schema rules: what the file itself refuses, checked through raw SQL.
@@ -39,8 +39,8 @@ fn column_settings_must_match_their_kind() {
     connection.execute("INSERT INTO classes (id, name) VALUES (1, '1A')", []).unwrap();
     let insert = |kind: &str, weight: Option<f64>, max: Option<f64>, decimals: Option<i64>| {
         connection.execute(
-            "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, decimals)
-             VALUES (1, 1, 'x', ?1, ?2, ?3, ?4)",
+            "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, decimals, round_up_from)
+             VALUES (1, 1, 'x', ?1, ?2, ?3, ?4, CASE ?1 WHEN 'round' THEN 50 END)",
             rusqlite::params![kind, weight, max, decimals],
         )
     };
@@ -122,8 +122,8 @@ fn the_schema_keeps_calculated_columns_free_of_cells() {
                  VALUES (101, 1, 3, 'Exam', 'test', 100, 10);
              INSERT INTO sheet_columns (id, class_id, position, title, kind, max_score)
                  VALUES (102, 1, 4, 'Final grade', 'weighted', 10), (103, 1, 5, 'Average', 'average', 10);
-             INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals)
-                 VALUES (104, 1, 6, 'Rounded', 'round', 0);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals, round_up_from)
+                 VALUES (104, 1, 6, 'Rounded', 'round', 0, 50);
              INSERT INTO round_sources VALUES (104, 102);
              INSERT INTO cells VALUES (101, 1, '7');",
         )

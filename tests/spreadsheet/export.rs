@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.342183
-+ Revised: 	2026/11/30 08:21:11.073063
++ Revised: 	2026/12/07 15:50:59.205993
 */
 
 //! Export: the sheet as written to a file, the columns tab, and the names and file names Excel refuses.
@@ -88,29 +88,34 @@ fn the_columns_tab_lists_every_setting() {
     let unset = scratch.column(class, ColumnType::Round, "Not set up");
     columns::set_round_source(&scratch.connection, unset, None).unwrap();
     let exported = scratch.export(class, Language::English);
-    let row = |title: &str, kind: &str, rest: [Data; 6]| {
-        let mut cells = vec![text(title), text(kind)];
-        cells.extend(rest);
-        cells
-    };
-    let empty = || Data::Empty;
     assert_eq!(exported.names[1], "Columns");
-    assert_eq!(
-        exported.settings,
-        [
-            ["Column", "Kind", "Weight %", "Maximum", "Bonus", "Rounds", "Decimals", "Part of"].map(text).to_vec(),
-            row("First name", "First name", [empty(), empty(), empty(), empty(), empty(), empty()]),
-            row("Surname", "Surname", [empty(), empty(), empty(), empty(), empty(), empty()]),
-            row("Notes", "Info", [empty(), empty(), empty(), empty(), empty(), empty()]),
-            row("Exam", "Test", [Data::Float(60.0), Data::Float(10.0), empty(), empty(), empty(), empty()]),
-            row("Lab", "Test", [Data::Float(40.0), Data::Float(5.0), empty(), empty(), empty(), empty()]),
-            row("Final grade", "Final grade", [empty(), Data::Float(10.0), empty(), empty(), empty(), empty()]),
-            row("Average", "Average", [empty(), Data::Float(10.0), empty(), empty(), empty(), empty()]),
-            row("Report card", "Rounded", [empty(), empty(), empty(), text("Final grade"), Data::Float(0.0), empty()]),
-            row("Project", "Test", [Data::Float(10.0), Data::Float(10.0), text("Yes"), empty(), empty(), empty()]),
-            row("Not set up", "Rounded", [empty(), empty(), empty(), empty(), Data::Float(0.0), empty()]),
-        ]
-    );
+    let expected = [
+        "Column|Kind|Weight %|Maximum|Bonus|Rounds|Decimals|Rounds up from|Part of",
+        "First name|First name|||||||",
+        "Surname|Surname|||||||",
+        "Notes|Info|||||||",
+        "Exam|Test|n60|n10|||||",
+        "Lab|Test|n40|n5|||||",
+        "Final grade|Final grade||n10|||||",
+        "Average|Average||n10|||||",
+        "Report card|Rounded||||Final grade|n0|n0.5|",
+        "Project|Test|n10|n10|Yes||||",
+        "Not set up|Rounded|||||n0|n0.5|",
+    ];
+    assert_eq!(exported.settings, expected.map(settings_row));
+}
+
+/// One row of the columns tab written as `|`-separated cells: empty, `n<number>` for a number,
+/// anything else text.
+fn settings_row(cells: &str) -> Vec<Data> {
+    cells
+        .split('|')
+        .map(|cell| match cell.strip_prefix('n').and_then(|number| number.parse().ok()) {
+            Some(number) => Data::Float(number),
+            None if cell.is_empty() => Data::Empty,
+            None => text(cell),
+        })
+        .collect()
 }
 
 /// Class "1A": Ana in a group "Projects" whose parts, "Group 1" out of 10 and "Projects 2" out of
@@ -146,13 +151,14 @@ fn the_columns_tab_names_each_parts_group() {
     let exported = scratch.export(group_class(&scratch), Language::English);
     let empty = || Data::Empty;
     let part = |title: &str, max: f64| {
-        vec![text(title), text("Part"), empty(), Data::Float(max), empty(), empty(), empty(), text("Projects")]
+        vec![text(title), text("Part"), empty(), Data::Float(max), empty(), empty(), empty(), empty(), text("Projects")]
     };
     let group = vec![
         text("Projects"),
         text("Group"),
         Data::Float(100.0),
         Data::Float(10.0),
+        empty(),
         empty(),
         empty(),
         empty(),
@@ -216,13 +222,15 @@ fn class_without_columns_exports_the_names() {
     );
     let names_only = |name: &str| {
         let mut row = vec![text(name), text(name)];
-        row.extend(std::iter::repeat_n(Data::Empty, 6));
+        row.extend(std::iter::repeat_n(Data::Empty, 7));
         row
     };
     assert_eq!(
         exported.settings,
         [
-            ["Column", "Kind", "Weight %", "Maximum", "Bonus", "Rounds", "Decimals", "Part of"].map(text).to_vec(),
+            ["Column", "Kind", "Weight %", "Maximum", "Bonus", "Rounds", "Decimals", "Rounds up from", "Part of"]
+                .map(text)
+                .to_vec(),
             names_only("First name"),
             names_only("Surname"),
         ]
@@ -238,7 +246,7 @@ fn galician_labels_are_used() {
     assert_eq!(exported.marks[0][..2], [text("Nome"), text("Apelidos")]);
     assert_eq!(
         exported.settings[0],
-        ["Columna", "Tipo", "Peso %", "Máximo", "Extra", "Redondea", "Decimais", "Parte de"].map(text)
+        ["Columna", "Tipo", "Peso %", "Máximo", "Extra", "Redondea", "Decimais", "Sobe desde", "Parte de"].map(text)
     );
     let kinds: Vec<Data> = exported.settings[1..].iter().map(|row| row[1].clone()).collect();
     assert_eq!(

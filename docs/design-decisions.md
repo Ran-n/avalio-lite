@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/02 03:56:43.244090
++ Revised: 	2026/12/07 15:50:54.441122
 -->
 
 # Design decisions
@@ -290,7 +290,7 @@ splitting it there would be permanent code; that can be a decision of its own.
 | `pupil_pictures(pupil_id, image)` | `pupil_id` (the primary key) | `pupil_id → image` | BCNF. A table of its own, since most pupils have no picture. `image` isn't a key: two pupils may be given the same photo |
 | `class_pictures(class_id, image)` | `class_id` (the primary key) | `class_id → image` | BCNF, as `pupil_pictures` |
 
-**The settings of `sheet_columns`.** `title`, `weight`, `max_score`, `decimals`, `bonus`, `width` and `parts_hidden` each depend on `id` alone. The CHECK constraints tie `kind` to which of them are NULL (or `''` for a name column's title). That is an applicability rule, not a dependency: `kind` doesn't determine a value, since two test columns hold different weights. A NULL means "this setting doesn't apply to this kind", so it is not a transitive dependency. Name columns hold no settings.
+**The settings of `sheet_columns`.** `title`, `weight`, `max_score`, `decimals`, `bonus`, `width`, `parts_hidden` and `round_up_from` (016) each depend on `id` alone. The CHECK constraints tie `kind` to which of them are NULL (or `''` for a name column's title); for `round_up_from` two triggers of 016 do, since SQLite can add that column only without a table-wide CHECK. That is an applicability rule, not a dependency: `kind` doesn't determine a value, since two test columns hold different weights. A NULL means "this setting doesn't apply to this kind", so it is not a transitive dependency. Name columns hold no settings.
 
 **The violation, now fixed.** Up to 010, a rounded column's source was a column of `sheet_columns`, and the triggers forced it into the same class. So for rounded rows `source_column_id → class_id` held, and `class_id` was reached only through a non-key column: a transitive dependency, so the table was not BCNF. The file also didn't stop a source from moving to another class, which left its rounded column pointing across classes.
 

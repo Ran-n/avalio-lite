@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.411982
-+ Revised: 	2026/11/25 11:43:15.065149
++ Revised: 	2026/12/07 15:50:58.977549
 */
 
 //! The error texts, grouped as the translations group them (database, files and folders, fields and
@@ -59,6 +59,7 @@ pub fn every_field_error() -> Vec<AppError> {
         AppError::InvalidNumber { field: NumberField::Weight, value: "x".into() },
         AppError::InvalidNumber { field: NumberField::MaxScore, value: "x".into() },
         AppError::InvalidNumber { field: NumberField::Decimals, value: "x".into() },
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value: "x".into() },
         AppError::NotEditable,
         AppError::InvalidRoundSource,
         AppError::InvalidPin,

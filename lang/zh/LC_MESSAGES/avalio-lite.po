@@ -708,3 +708,12 @@ msgstr[0] "{n} 个部分"
 
 msgid "OK, add the pupil"
 msgstr "好，添加学生"
+
+msgid "Round up from"
+msgstr "向上取整起点"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "起点为 0.5 时，4.5 变为 5；起点为 0.6 时，4.5 变为 4，4.6 变为 5。"
+
+msgid "Up from {}"
+msgstr "从 {} 起向上"

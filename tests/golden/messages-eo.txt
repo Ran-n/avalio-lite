@@ -133,4 +133,5 @@
 "«x» ne estas valida maksimumo. Uzu nombron pli granda ol 0 kaj ĝis 10000."
 "«x» ne estas valida nombro de decimaloj. Uzu 0, 1, 2 aŭ 3."
 "«x» ne estas valida pezo. Uzu nombron de 0 ĝis 1000."
+"«x» ne estas valida sojlo por rondigi supren. Uzu nombron de 0,01 ĝis 0,99, ekzemple 0,6."
 "Ĉi tiu datumbazo estis farita per pli nova versio de avalio lite (skemo 3; ĉi tiu versio legas ĝis 1). Ĝisdatigu la aplikaĵon por malfermi ĝin."

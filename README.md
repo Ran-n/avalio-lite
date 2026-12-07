@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/02 02:58:27.694689
++ Revised: 	2026/12/07 15:50:54.300116
 -->
 
 <div align="center">
@@ -124,7 +124,7 @@ Each test counts for the share of the final grade you give it. Here is Ana's row
 - Extra-credit tests add on top, but a final grade never goes above its maximum.
 - A test with no mark yet counts as 0.
 - A **group** gathers several parts, such as projects, each marked out of its own maximum (8 / 10 and 50 / 100 make 6.5 out of 10). Only the group counts, with its own share. The group shows as one block under its name, like merged cells in a spreadsheet, and moves as one; its parts can be folded away so the sheet shows the group alone.
-- You can also add an **average** column, or a **rounded** column for report cards (9.4 → 9).
+- You can also add an **average** column, or a **rounded** column for report cards (9.4 → 9), where you choose from what a mark goes up (half up, or 4.5 → 4 if you prefer).
 
 ---
 

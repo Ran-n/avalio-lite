@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.583684
-+ Revised: 	2026/11/24 17:54:06.822182
++ Revised: 	2026/12/07 15:50:57.462546
 */
 
 //! Adding the classes of a backup: columns, pupils matched by name, and the names taken.
@@ -44,8 +44,8 @@ fn shape(connection: &Connection, class: i64) -> String {
         .columns
         .iter()
         .map(|column| match column.kind {
-            ColumnKind::Round { source, decimals } => {
-                format!("{} round {:?} {decimals}", column.title, source.and_then(position))
+            ColumnKind::Round { source, decimals, up_from } => {
+                format!("{} round {:?} {decimals} from {up_from}", column.title, source.and_then(position))
             }
             kind => format!("{} {kind:?}", column.title),
         })
@@ -140,12 +140,13 @@ fn rounded_columns_keep_their_source_even_to_the_right() {
     let exam = columns::add_column(&source, class, ColumnType::Test, Language::English).unwrap();
     columns::set_round_source(&source, round, Some(exam)).unwrap();
     columns::set_decimals(&source, round, "1").unwrap();
+    columns::set_round_up_from(&source, round, "0,6").unwrap();
 
     let target = database(&fixture, "target.db");
     let summary = backup::add_classes(&target, &source).unwrap();
     // after the first-name and surname columns
     let added = &columns::list_columns(&target, summary.class_ids[0]).unwrap()[2..];
-    assert_eq!(added[0].kind, ColumnKind::Round { source: Some(added[1].id), decimals: 1 });
+    assert_eq!(added[0].kind, ColumnKind::Round { source: Some(added[1].id), decimals: 1, up_from: 60 });
 }
 
 /// An older backup is migrated first, so its rounding link across classes is dropped, and the class
@@ -162,7 +163,11 @@ fn an_older_backup_with_a_link_across_classes_adds_without_that_link() {
     assert!(summary.class_ids.contains(&class));
     let loaded = sheet::load_sheet(connection, class).unwrap();
     let rounded = loaded.columns.iter().find(|column| matches!(column.kind, ColumnKind::Round { .. })).unwrap();
-    assert_eq!(rounded.kind, ColumnKind::Round { source: None, decimals: 2 }, "no link across classes, decimals kept");
+    assert_eq!(
+        rounded.kind,
+        ColumnKind::Round { source: None, decimals: 2, up_from: 50 },
+        "no link across classes, decimals kept"
+    );
 }
 
 #[test]

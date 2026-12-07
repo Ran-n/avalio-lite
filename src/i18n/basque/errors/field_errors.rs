@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:41.624131
-+ Revised: 	2026/11/28 21:26:41.624131
++ Revised: 	2026/12/07 15:50:55.383180
 */
 
 //! The errors about values typed into fields, in Basque: names, numbers, rounding sources and PINs.
@@ -21,6 +21,9 @@ pub(super) fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» ez da baliozko hamartar kopuru bat. Erabili 0, 1, 2 edo 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» ez da gorantz biribiltzeko puntu baliozkoa. Erabili 0,01etik 0,99ra arteko zenbaki bat, adibidez 0,6.")
         }
         AppError::NotEditable => "Balio hori ezin da editatu.".to_owned(),
         AppError::InvalidRoundSource => {

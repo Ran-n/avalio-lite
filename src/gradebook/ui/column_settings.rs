@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.244187
-+ Revised: 	2026/11/24 17:54:05.040697
++ Revised: 	2026/12/07 15:50:55.244909
 */
 
 //! Wires the callbacks that change a column's settings: its width, bonus, title, weight, maximum
-//! score, decimals and the column it rounds. Adding, moving and deleting columns are in `columns`.
+//! score, decimals, where it rounds up from and the column it rounds. Adding, moving and deleting columns are in `columns`.
 
 use slint::{ComponentHandle, Model, SharedString};
 
@@ -25,6 +25,7 @@ pub fn wire(window: &AppWindow, state: &SharedState) {
     wire_set_weight(window, state);
     wire_set_max_score(window, state);
     wire_set_decimals(window, state);
+    wire_set_round_up_from(window, state);
     wire_set_round_source(window, state);
 }
 
@@ -108,6 +109,18 @@ fn wire_set_decimals(window: &AppWindow, state: &SharedState) {
             Ok(Refresh::Columns)
         });
     }));
+}
+
+/// Sets where a rounded column starts rounding up, as typed ("0.6").
+fn wire_set_round_up_from(window: &AppWindow, state: &SharedState) {
+    let shared = state.clone();
+    let callback = with_window2(window, move |window, column_id, text: SharedString| {
+        run(window, &shared, "set round up from", |connection| {
+            columns::set_round_up_from(connection, i64::from(column_id), &text)?;
+            Ok(Refresh::Columns)
+        });
+    });
+    window.global::<Gradebook>().on_set_round_up_from(callback);
 }
 
 /// Picks the column a rounded column takes its values from, by its place among the sources.

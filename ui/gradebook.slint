@@ -32,6 +32,10 @@ export struct ColumnItem {
     // index into Gradebook.round-sources, -1 when unset
     source-index: int,
     decimals: string,
+    // a rounded column: from what part of its last place it rounds up, as shown ("0.5", "0,6"), and
+    // whether that is the usual half up
+    round-up-from: string,
+    rounds-half-up: bool,
     bonus: bool,
     // a group: its parts are folded out of the sheet, and how many it has
     parts-hidden: bool,
@@ -184,6 +188,8 @@ export global Gradebook {
     callback set-max-score(int, string);
     callback set-round-source(int, int);
     callback set-decimals(int, string);
+    // column id, the text typed: where a rounded column rounds up from ("0.6")
+    callback set-round-up-from(int, string);
     // group id: adds a part right before the group
     callback add-part(int);
     // group id, hidden: folds the group's parts out of the sheet, or shows them again

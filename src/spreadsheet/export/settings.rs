@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.861001
-+ Revised: 	2026/11/30 08:21:10.446207
++ Revised: 	2026/12/07 15:50:57.397136
 */
 
 //! The export's second tab: one row per column with its title, kind and the settings that kind has
-//! (weight, maximum, bonus, rounding source, decimals and a part's group), so the workbook says how
+//! (weight, maximum, bonus, rounding source, decimals, where it rounds up from and a part's group), so the workbook says how
 //! the marks were calculated.
 
 use rust_xlsxwriter::{ColNum, Worksheet, XlsxError};
@@ -21,7 +21,8 @@ const MAXIMUM: ColNum = 3;
 const BONUS: ColNum = 4;
 const ROUNDS: ColNum = 5;
 const DECIMALS: ColNum = 6;
-const PART_OF: ColNum = 7;
+const ROUNDS_UP_FROM: ColNum = 7;
+const PART_OF: ColNum = 8;
 
 /// One row per column: its kind, and the settings that kind has.
 pub(super) fn write_settings(
@@ -65,10 +66,11 @@ fn settings_values<'a>(column: &'a Column, columns: &'a [Column], yes: &'a str) 
         ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => {
             vec![(MAXIMUM, Value::Number(max_score))]
         }
-        ColumnKind::Round { source, decimals } => {
+        ColumnKind::Round { source, decimals, up_from } => {
             let source = columns.iter().find(|candidate| Some(candidate.id) == source);
             let mut values: Vec<_> = source.map(|source| (ROUNDS, Value::Text(&source.title))).into_iter().collect();
             values.push((DECIMALS, Value::Number(f64::from(decimals))));
+            values.push((ROUNDS_UP_FROM, Value::Number(f64::from(up_from) / 100.0)));
             values
         }
     }

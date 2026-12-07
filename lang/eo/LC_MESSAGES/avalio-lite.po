@@ -712,3 +712,12 @@ msgstr[1] "{n} partoj"
 
 msgid "OK, add the pupil"
 msgstr "Bone, aldoni la lernanton"
+
+msgid "Round up from"
+msgstr "Supren ekde"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "Ekde 0,5, 4,5 iĝas 5. Ekde 0,6, 4,5 iĝas 4 kaj 4,6 iĝas 5."
+
+msgid "Up from {}"
+msgstr "Supren ekde {}"

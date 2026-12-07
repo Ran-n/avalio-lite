@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.747058
-+ Revised: 	2026/11/23 16:34:35.345916
++ Revised: 	2026/12/07 15:50:57.643796
 */
 
 //! Grade calculation: numbers, weights, bonuses, rounding, tones and a class's summary.
@@ -88,9 +88,9 @@ fn rounded_column_rounds_its_source_with_fixed_decimals() {
         test(1, 60.0, 10.0),
         test(2, 40.0, 5.0),
         column(3, ColumnKind::Weighted { max_score: 10.0 }),
-        column(4, ColumnKind::Round { source: Some(3), decimals: 0 }),
-        column(5, ColumnKind::Round { source: Some(3), decimals: 1 }),
-        column(6, ColumnKind::Round { source: None, decimals: 0 }),
+        column(4, ColumnKind::Round { source: Some(3), decimals: 0, up_from: 50 }),
+        column(5, ColumnKind::Round { source: Some(3), decimals: 1, up_from: 50 }),
+        column(6, ColumnKind::Round { source: None, decimals: 0, up_from: 50 }),
     ];
     assert_eq!(texts(&columns, &["7", "4", "", "", "", ""])[3..], ["7", "7.4", ""]);
 }
@@ -155,8 +155,8 @@ fn final_grades_and_their_roundings_depend_on_the_weights() {
     let columns = [
         test(1, 100.0, 10.0),
         column(2, ColumnKind::Weighted { max_score: 10.0 }),
-        column(3, ColumnKind::Round { source: Some(2), decimals: 0 }),
-        column(4, ColumnKind::Round { source: Some(1), decimals: 0 }),
+        column(3, ColumnKind::Round { source: Some(2), decimals: 0, up_from: 50 }),
+        column(4, ColumnKind::Round { source: Some(1), decimals: 0, up_from: 50 }),
         column(5, ColumnKind::Average { max_score: 10.0 }),
     ];
     let depends: Vec<bool> = columns.iter().map(|column| depends_on_weights(&columns, column)).collect();
@@ -169,7 +169,7 @@ fn marks_pass_at_half_their_scale() {
         test(1, 50.0, 10.0),
         test(2, 50.0, 5.0),
         column(3, ColumnKind::Weighted { max_score: 10.0 }),
-        column(4, ColumnKind::Round { source: Some(3), decimals: 0 }),
+        column(4, ColumnKind::Round { source: Some(3), decimals: 0, up_from: 50 }),
         column(5, ColumnKind::Info),
     ];
     let values: Vec<String> = ["5", "2", "", "", "note"].map(str::to_owned).to_vec();
@@ -180,7 +180,7 @@ fn marks_pass_at_half_their_scale() {
 
 #[test]
 fn empty_and_invalid_cells_have_no_tone() {
-    let columns = [test(1, 100.0, 10.0), column(2, ColumnKind::Round { source: None, decimals: 0 })];
+    let columns = [test(1, 100.0, 10.0), column(2, ColumnKind::Round { source: None, decimals: 0, up_from: 50 })];
     let values: Vec<String> = ["abc", ""].map(str::to_owned).to_vec();
     assert!(evaluate_row(&columns, &values).iter().all(|cell| cell.tone == Tone::Neutral));
 }

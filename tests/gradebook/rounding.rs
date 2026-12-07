@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 17:09:13.529648
-+ Revised: 	2026/11/24 17:54:10.906363
++ Revised: 	2026/12/07 15:50:58.911671
 */
 
 //! Rounding links: which column a rounded column rounds, how the link is set, changed, cleared and
@@ -71,7 +71,7 @@ fn a_new_rounded_column_with_a_foreign_source_adds_nothing() {
     let (a, b) = (classes::create_class(&connection, "1A").unwrap(), classes::create_class(&connection, "2B").unwrap());
     let foreign = columns::add_column(&connection, b, ColumnType::Test, Language::English).unwrap();
     let before = columns::list_columns(&connection, a).unwrap().len();
-    let kind = ColumnKind::Round { source: Some(foreign), decimals: 0 };
+    let kind = ColumnKind::Round { source: Some(foreign), decimals: 0, up_from: 50 };
     let result = columns::insert_column(&connection, a, "Rounded", kind);
     assert!(matches!(result, Err(AppError::InvalidRoundSource)), "{result:?}");
     assert_eq!(columns::list_columns(&connection, a).unwrap().len(), before, "nothing was added");
@@ -86,6 +86,6 @@ fn deleting_a_rounded_columns_source_leaves_it_unset() {
     columns::delete_column(&connection, test).unwrap();
     assert_eq!(
         columns::list_columns(&connection, class_id).unwrap()[2].kind,
-        ColumnKind::Round { source: None, decimals: 0 }
+        ColumnKind::Round { source: None, decimals: 0, up_from: 50 }
     );
 }

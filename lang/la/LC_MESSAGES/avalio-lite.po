@@ -712,3 +712,12 @@ msgstr[1] "{n} partes"
 
 msgid "OK, add the pupil"
 msgstr "Bene, discipulum addere"
+
+msgid "Round up from"
+msgstr "Sursum ab"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "Ab 0,5, 4,5 fit 5. Ab 0,6, 4,5 fit 4 et 4,6 fit 5."
+
+msgid "Up from {}"
+msgstr "Sursum ab {}"

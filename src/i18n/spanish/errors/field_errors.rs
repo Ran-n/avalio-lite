@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:46.986787
-+ Revised: 	2026/11/28 21:28:46.986787
++ Revised: 	2026/12/07 15:50:57.051147
 */
 
 //! The errors about values typed into fields, in Spanish: names, numbers, rounding sources and PINs.
@@ -21,6 +21,9 @@ pub(super) fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» no es un número de decimales válido. Usa 0, 1, 2 o 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» no es un punto válido desde el que subir. Usa un número de 0,01 a 0,99, como 0,6.")
         }
         AppError::NotEditable => "Ese valor no se puede editar.".to_owned(),
         AppError::InvalidRoundSource => {

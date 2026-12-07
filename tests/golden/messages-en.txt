@@ -133,4 +133,5 @@
 "Wrong PIN."
 "\"x\" isn't a valid maximum. Use a number above 0 and up to 10000."
 "\"x\" isn't a valid number of decimals. Use 0, 1, 2 or 3."
+"\"x\" isn't a valid point to round up from. Use a number from 0.01 to 0.99, such as 0.6."
 "\"x\" isn't a valid weight. Use a number from 0 to 1000."

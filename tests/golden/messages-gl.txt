@@ -134,3 +134,4 @@
 "«x» non é un máximo válido. Usa un número maior ca 0 e ata 10000."
 "«x» non é un número de decimais válido. Usa 0, 1, 2 ou 3."
 "«x» non é un peso válido. Usa un número de 0 a 1000."
+"«x» non é un punto válido desde o que subir. Usa un número de 0,01 a 0,99, como 0,6."

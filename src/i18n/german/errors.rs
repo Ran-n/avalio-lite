@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:57.175635
-+ Revised: 	2026/11/28 21:27:57.175635
++ Revised: 	2026/12/07 15:50:56.329823
 */
 
 //! The error texts in German, grouped by what went wrong: the database, files and folders, the
@@ -174,6 +174,11 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("„{value}“ ist keine gültige Anzahl an Dezimalstellen. Verwenden Sie 0, 1, 2 oder 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!(
+                "„{value}“ ist keine gültige Schwelle zum Aufrunden. Verwenden Sie eine Zahl von 0,01 bis 0,99, etwa 0,6."
+            )
         }
         AppError::NotEditable => "Dieser Wert kann nicht bearbeitet werden.".to_owned(),
         AppError::InvalidRoundSource => {

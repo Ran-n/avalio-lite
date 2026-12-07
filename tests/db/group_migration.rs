@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 11:17:45.839204
-+ Revised: 	2026/12/02 02:58:28.910824
++ Revised: 	2026/12/07 15:50:58.033363
 */
 
 //! Migration 14 (grouped tests): it rebuilds `sheet_columns` with the new kinds and the
@@ -54,7 +54,7 @@ fn migration_14_keeps_every_column_setting_link_and_mark() {
         [
             ColumnKind::Test { weight: 20.0, max_score: 5.0, bonus: true },
             ColumnKind::Weighted { max_score: 10.0 },
-            ColumnKind::Round { source: Some(102), decimals: 1 },
+            ColumnKind::Round { source: Some(102), decimals: 1, up_from: 50 },
             ColumnKind::Info,
         ]
     );

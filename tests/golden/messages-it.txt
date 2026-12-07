@@ -134,3 +134,4 @@
 "«x» non è un massimo valido. Usa un numero maggiore di 0 e fino a 10000."
 "«x» non è un numero di decimali valido. Usa 0, 1, 2 o 3."
 "«x» non è un peso valido. Usa un numero da 0 a 1000."
+"«x» non è una soglia valida per arrotondare per eccesso. Usa un numero da 0,01 a 0,99, come 0,6."

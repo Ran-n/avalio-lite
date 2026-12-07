@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:35.714627
-+ Revised: 	2026/11/28 21:28:35.714627
++ Revised: 	2026/12/07 15:50:56.912109
 */
 
 //! The error texts in Russian, grouped by what went wrong: the database, files and folders, the
@@ -164,6 +164,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» — недопустимое количество знаков после запятой. Введите 0, 1, 2 или 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» — недопустимый порог округления вверх. Введите число от 0,01 до 0,99, например 0,6.")
         }
         AppError::NotEditable => "Это значение нельзя изменить.".to_owned(),
         AppError::InvalidRoundSource => {

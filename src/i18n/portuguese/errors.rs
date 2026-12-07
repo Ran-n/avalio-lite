@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:25.613327
-+ Revised: 	2026/11/28 21:28:25.613327
++ Revised: 	2026/12/07 15:50:56.784286
 */
 
 //! The error texts in Portuguese, grouped by what went wrong: the database, files and folders, the
@@ -169,6 +169,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» não é um número de casas decimais válido. Usa 0, 1, 2 ou 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» não é um ponto válido a partir do qual subir. Usa um número de 0,01 a 0,99, como 0,6.")
         }
         AppError::NotEditable => "Esse valor não pode ser editado.".to_owned(),
         AppError::InvalidRoundSource => {

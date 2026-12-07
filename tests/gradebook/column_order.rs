@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.188580
-+ Revised: 	2026/11/23 17:29:55.628583
++ Revised: 	2026/12/07 15:50:58.611058
 */
 
 //! Column order: moving columns and name columns, and the order kept per class.
@@ -98,7 +98,7 @@ fn moving_a_rounded_column_keeps_its_source() {
     columns::move_column(&connection, rounded, Direction::Left).unwrap();
     assert_eq!(order(&connection, class_id), ["<first name>", "Rounded", "<surname>", "Test 1"]);
     let listed = columns::list_columns(&connection, class_id).unwrap();
-    assert_eq!(listed[1].kind, ColumnKind::Round { source: Some(exam), decimals: 0 });
+    assert_eq!(listed[1].kind, ColumnKind::Round { source: Some(exam), decimals: 0, up_from: 50 });
 }
 
 #[test]

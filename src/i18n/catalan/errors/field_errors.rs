@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:56.387253
-+ Revised: 	2026/11/28 21:26:56.387253
++ Revised: 	2026/12/07 15:50:55.521210
 */
 
 //! The errors about values typed into fields, in Catalan: names, numbers, rounding sources and PINs.
@@ -21,6 +21,9 @@ pub(super) fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» no és un nombre de decimals vàlid. Fes servir 0, 1, 2 o 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» no és un punt vàlid des del qual pujar. Fes servir un nombre de 0,01 a 0,99, com ara 0,6.")
         }
         AppError::NotEditable => "Aquest valor no es pot editar.".to_owned(),
         AppError::InvalidRoundSource => {

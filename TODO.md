@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/02 14:49:57.551040
++ Revised: 	2026/12/07 15:50:54.369429
 -->
 
 # TODO
@@ -232,8 +232,8 @@ are filed as their own items. None is done here.
 parts hidden, and the ✓ in the add-pupil row; 0.14.0 redrew the group's panel and folded parts under the group
 band and added the *Updated to …* bar (`updated-bar-*`). Their desktop baselines were recorded only at the display scale the
 release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baselines still show the old menu, and
-`group-panel-*`, `group-parts-hidden-*` show the 0.13 header or have none, `sheet-adding-pupil-*` and
-`updated-bar-*` have none, so `cargo test --test desktop --
+`group-panel-*`, `group-parts-hidden-*` show the 0.13 header or have none, `sheet-adding-pupil-*`,
+`updated-bar-*` and `rounded-panel-*` have none, so `cargo test --test desktop --
 --ignored` fails at those scales.
 **Goal:** the desktop suite passes at 100 %, 125 % and 150 %.
 
@@ -245,7 +245,7 @@ release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baseline
 
 ### Implementation
 1. Ask the user to set the primary monitor to 125 % (Settings → System → Display → Scale); they do it, not Claude.
-2. Run `$env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1 add_column column_panel groups a_name_being_added_shows_its_tick update_banner`.
+2. Run `$env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1 add_column column_panel groups a_name_being_added_shows_its_tick update_banner rounding`.
 3. Open every new or changed `@125.png` and check nothing is clipped, wrapped or cut off (Galician at 1000 × 600 above all).
 4. Run the whole desktop suite again without the variable; it must pass.
 5. Repeat steps 1–4 at 150 % (the 1280 × 800 window needs a monitor at least 1200 physical pixels high).
@@ -258,7 +258,7 @@ release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baseline
 - None. Changelog: none.
 
 ### Done when
-- [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*`, `sheet-adding-pupil-*` and `updated-bar-*` exist at `@125`
+- [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*`, `sheet-adding-pupil-*`, `updated-bar-*` and `rounded-panel-*` exist at `@125`
   and `@150` and were reviewed.
 - [ ] The desktop suite passes at 100 %, 125 % and 150 %.
 

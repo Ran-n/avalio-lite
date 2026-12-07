@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.337118
-+ Revised: 	2026/11/30 14:07:26.270912
++ Revised: 	2026/12/07 15:50:55.173065
 */
 
 //! The gradebook's data types: classes, pupils, the columns and their kinds, and a sheet's rows.
@@ -96,9 +96,12 @@ pub enum ColumnKind {
     Average {
         max_score: f64,
     },
+    /// `source`'s value to `decimals` places, rounding up from `up_from` hundredths of the last
+    /// place on: 50 rounds 4.5 up to 5, 60 rounds it down to 4 and 4.6 up to 5.
     Round {
         source: Option<i64>,
         decimals: u8,
+        up_from: u8,
     },
 }
 

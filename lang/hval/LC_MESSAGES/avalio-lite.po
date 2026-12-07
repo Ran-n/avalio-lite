@@ -712,3 +712,12 @@ msgstr[1] "{n} pāri"
 
 msgid "OK, add the pupil"
 msgstr "Ōjī, kostagon lēda"
+
+msgid "Round up from"
+msgstr "Rōndit bē"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "Hen 0.5, 4.5 sagon 5. Hen 0.6, 4.5 sagon 4 se 4.6 sagon 5."
+
+msgid "Up from {}"
+msgstr "Rōndit bē {}"

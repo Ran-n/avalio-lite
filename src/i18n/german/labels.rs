@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:58.457711
-+ Revised: 	2026/11/30 08:21:09.140555
++ Revised: 	2026/12/07 15:50:56.392131
 */
 
 //! The fixed words in German: an exported workbook's headers, column kinds, new columns' titles
@@ -17,7 +17,17 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Nachname",
     sheet: "Blatt",
     columns_tab: "Spalten",
-    column_headers: ["Spalte", "Art", "Gewicht %", "Maximum", "Bonus", "Rundung", "Dezimalstellen", "Teil von"],
+    column_headers: [
+        "Spalte",
+        "Art",
+        "Gewicht %",
+        "Maximum",
+        "Bonus",
+        "Rundung",
+        "Dezimalstellen",
+        "Aufrunden ab",
+        "Teil von",
+    ],
     yes: "Ja",
 };
 

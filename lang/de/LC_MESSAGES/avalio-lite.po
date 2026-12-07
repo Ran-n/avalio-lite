@@ -712,3 +712,12 @@ msgstr[1] "{n} Teile"
 
 msgid "OK, add the pupil"
 msgstr "OK, Schüler hinzufügen"
+
+msgid "Round up from"
+msgstr "Aufrunden ab"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "Ab 0,5 wird 4,5 zu 5. Ab 0,6 wird 4,5 zu 4 und 4,6 zu 5."
+
+msgid "Up from {}"
+msgstr "Aufrunden ab {}"

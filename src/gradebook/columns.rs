@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.917995
-+ Revised: 	2026/12/02 02:58:28.506311
++ Revised: 	2026/12/07 15:50:54.711255
 */
 
 //! A class's columns: listing, adding, copying, renaming, width and deleting them. The settings each
@@ -17,7 +17,7 @@ mod settings;
 pub use blocks::can_step;
 pub use groups::{add_part, parts_of, set_parts_hidden};
 pub use order::{Direction, move_column, move_column_to};
-pub use settings::{set_bonus, set_decimals, set_max_score, set_round_source, set_weight};
+pub use settings::{set_bonus, set_decimals, set_max_score, set_round_source, set_round_up_from, set_weight};
 
 use std::collections::HashMap;
 
@@ -27,12 +27,18 @@ use super::model::{Column, ColumnKind, ColumnTitles, ColumnType, MIN_COLUMN_WIDT
 use super::update_one;
 use crate::error::{AppError, Result};
 use groups::{add_part_in, release_parts, require_group, set_part_group};
-use kinds::{column_from_row, default_kind, default_title, kind_fields, kind_flags, part_group, round_source};
+use kinds::{
+    column_from_row, default_kind, default_title, kind_fields, kind_flags, part_group, round_source, round_up_from,
+};
 use order::renumber;
 use settings::require_round_source;
 
 pub const DEFAULT_MAX_SCORE: f64 = 10.0;
 pub const MAX_DECIMALS: u8 = 3;
+/// Where a new rounded column rounds up from, in hundredths of its last place: half up.
+pub const DEFAULT_ROUND_UP_FROM: u8 = 50;
+/// The range a rounded column rounds up from, in hundredths of its last place: from 0.01 to 0.99.
+pub const ROUND_UP_FROM_RANGE: std::ops::RangeInclusive<u8> = 1..=99;
 /// The largest weight a test takes, in %: ten times the whole grade is already far past any real
 /// use, and a bound keeps the sums finite.
 pub const MAX_WEIGHT: f64 = 1000.0;
@@ -42,7 +48,7 @@ pub const MAX_SCORE_LIMIT: f64 = 10_000.0;
 pub fn list_columns(connection: &Connection, class_id: i64) -> Result<Vec<Column>> {
     let mut statement = connection.prepare(
         "SELECT sheet_columns.id, title, kind, weight, max_score, round_sources.source_column_id,
-                decimals, bonus, width, parts_hidden, group_parts.group_column_id
+                decimals, bonus, width, parts_hidden, group_parts.group_column_id, round_up_from
          FROM sheet_columns
          LEFT JOIN round_sources ON round_sources.column_id = sheet_columns.id
          LEFT JOIN group_parts ON group_parts.column_id = sheet_columns.id
@@ -98,13 +104,15 @@ pub fn insert_column(connection: &Connection, class_id: i64, title: &str, kind: 
         require_group(connection, class_id, group)?;
     }
     let (weight, max_score, decimals) = kind_fields(kind);
+    let up_from = round_up_from(kind);
     let (bonus, parts_hidden) = kind_flags(kind);
     let code = kind.column_type().code();
     connection.execute(
-        "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, decimals, bonus, parts_hidden)
+        "INSERT INTO sheet_columns
+             (class_id, position, title, kind, weight, max_score, decimals, bonus, parts_hidden, round_up_from)
          VALUES (?1, (SELECT COALESCE(MAX(position), 0) + 1 FROM sheet_columns WHERE class_id = ?1),
-                 ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![class_id, title, code, weight, max_score, decimals, bonus, parts_hidden],
+                 ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![class_id, title, code, weight, max_score, decimals, bonus, parts_hidden, up_from],
     )?;
     let id = connection.last_insert_rowid();
     if let Some(source) = source {
@@ -146,9 +154,12 @@ pub fn copy_columns(connection: &Connection, class_id: i64, columns: &[Column]) 
     for column in columns {
         let copy = match column.kind {
             ColumnKind::FirstName | ColumnKind::Surname => own_name(column.kind)?,
-            ColumnKind::Round { decimals, .. } => {
-                insert_column(connection, class_id, &column.title, ColumnKind::Round { source: None, decimals })?
-            }
+            ColumnKind::Round { decimals, up_from, .. } => insert_column(
+                connection,
+                class_id,
+                &column.title,
+                ColumnKind::Round { source: None, decimals, up_from },
+            )?,
             ColumnKind::Part { max_score, .. } => {
                 insert_column(connection, class_id, &column.title, ColumnKind::Part { max_score, group: None })?
             }

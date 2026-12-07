@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.834531
-+ Revised: 	2026/11/28 21:28:16.834531
++ Revised: 	2026/12/07 15:50:56.658759
 */
 
 //! The error texts in Latin, grouped by what went wrong: the database, files and folders, the
@@ -166,6 +166,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» numerus decimalium validus non est. Usurpa 0, 1, 2 aut 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» limen validum sursum rotundandi non est. Usurpa numerum ab 0,01 ad 0,99, ut 0,6.")
         }
         AppError::NotEditable => "Id valorem emendari non potest.".to_owned(),
         AppError::InvalidRoundSource => {

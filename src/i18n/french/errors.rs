@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:45.117095
-+ Revised: 	2026/11/28 21:27:45.117095
++ Revised: 	2026/12/07 15:50:56.036477
 */
 
 //! The error texts in French, grouped by what went wrong: the database, files and folders, the fields
@@ -174,6 +174,11 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("« {value} » n'est pas un nombre de décimales valide. Utilise 0, 1, 2 ou 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!(
+                "« {value} » n'est pas un seuil valide pour arrondir vers le haut. Utilise un nombre de 0,01 à 0,99, comme 0,6."
+            )
         }
         AppError::NotEditable => "Cette valeur ne peut pas être modifiée.".to_owned(),
         AppError::InvalidRoundSource => {

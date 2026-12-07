@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.370989
-+ Revised: 	2026/12/02 14:49:57.405437
++ Revised: 	2026/12/07 15:50:59.279607
 */
 
 //! The real window, wired as in the app, driven on Slint's headless backend: elements are found
@@ -49,6 +49,7 @@ mod pupil_view_shortcuts;
 mod pupil_view_typing;
 mod pupils;
 mod restore;
+mod round_up_from;
 mod saved;
 mod screens;
 mod scroll;

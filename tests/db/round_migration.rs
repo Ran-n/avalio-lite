@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 17:09:13.447115
-+ Revised: 	2026/11/30 11:17:45.911079
++ Revised: 	2026/12/07 15:50:58.264827
 */
 
 //! Migration 11, the rounding links: a version 10 file keeps each link and its decimals, a link the
@@ -95,8 +95,8 @@ fn a_version_10_file_keeps_each_link_and_its_decimals() {
     assert_eq!(
         rounded_columns(&connection),
         [
-            (103, ColumnKind::Round { source: Some(102), decimals: 2 }),
-            (104, ColumnKind::Round { source: None, decimals: 0 })
+            (103, ColumnKind::Round { source: Some(102), decimals: 2, up_from: 50 }),
+            (104, ColumnKind::Round { source: None, decimals: 0, up_from: 50 })
         ],
         "the link and the decimals survive; the unlinked column has no row"
     );
@@ -116,7 +116,7 @@ fn a_link_across_classes_is_dropped_and_logged_and_the_file_opens() {
     migrations::migrate(&mut connection).unwrap();
     assert_eq!(
         rounded_columns(&connection)[0],
-        (103, ColumnKind::Round { source: None, decimals: 2 }),
+        (103, ColumnKind::Round { source: None, decimals: 2, up_from: 50 }),
         "the rounded column keeps its decimals and no source"
     );
     assert_eq!(count(&connection, "SELECT COUNT(*) FROM pragma_foreign_key_check"), 0);
@@ -137,7 +137,7 @@ fn a_link_to_a_source_that_is_no_longer_rounded_as_a_test_is_dropped() {
     connection.execute("UPDATE sheet_columns SET kind = 'info', max_score = NULL WHERE id = 102", []).unwrap();
     migrations::migrate(&mut connection).unwrap();
     assert_eq!(count(&connection, "SELECT COUNT(*) FROM round_sources WHERE column_id = 103"), 0);
-    assert_eq!(rounded_columns(&connection)[0], (103, ColumnKind::Round { source: None, decimals: 2 }));
+    assert_eq!(rounded_columns(&connection)[0], (103, ColumnKind::Round { source: None, decimals: 2, up_from: 50 }));
 }
 
 /// Migration 11 rebuilds `sheet_columns`, so the triggers and indexes that were on it, or named it,

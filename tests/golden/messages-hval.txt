@@ -126,6 +126,7 @@
 "«x» nē ir valid maximon. Usa nōmer ōdi dō 0 ja ō 10000."
 "«x» nē ir valid nōmer dō desimāli. Usa 0, 1, 2 ja 3."
 "«x» nē ir valid pēsa. Usa nōmer ō 0 ō 1000."
+"«x» nē ir valid rōndit bē. Usa nōmer hen 0.01 ēza 0.99, kesir 0.6."
 "Ēs databāsa ir mēk ō nūvi versīa dō avalio lite (skēma 3; ēs versīa lēs ō 1). Nūvi ēs aplikāsa ke ōvi ir."
 "Ēs du PIN nē kongruī. Tajpis ēnu PIN dō dōvi."
 "Ēs kessa nē pōte ir usat kōmo kessa-kōri."

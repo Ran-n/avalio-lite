@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.272220
-+ Revised: 	2026/11/24 17:54:10.803191
++ Revised: 	2026/12/07 15:50:58.670365
 */
 
 //! Column settings: the defaults for each kind, bonus tests and validation.
@@ -68,7 +68,7 @@ fn a_new_weighted_column_gets_a_max_score_of_ten() {
 fn a_new_rounded_column_rounds_the_weighted_column_before_it() {
     let (_dir, connection, class_id) = class_with_new_columns();
     let listed = mark_columns(&connection, class_id);
-    assert_eq!(listed[3].kind, ColumnKind::Round { source: Some(listed[2].id), decimals: 0 });
+    assert_eq!(listed[3].kind, ColumnKind::Round { source: Some(listed[2].id), decimals: 0, up_from: 50 });
 }
 
 #[test]

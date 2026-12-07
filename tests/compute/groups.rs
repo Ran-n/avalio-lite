@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.819254
-+ Revised: 	2026/12/02 02:58:28.889845
++ Revised: 	2026/12/07 15:50:57.705964
 */
 
 //! Grouped tests: a group's mark is the mean of its marked parts, each measured against its own
@@ -131,7 +131,7 @@ fn a_bonus_group_counts_on_top_of_the_hundred() {
 
 #[test]
 fn a_rounded_group_rounds_its_mean() {
-    let round = column(4, ColumnKind::Round { source: Some(3), decimals: 0 });
+    let round = column(4, ColumnKind::Round { source: Some(3), decimals: 0, up_from: 50 });
     let columns = [part(1, 10.0, 3), part(2, 10.0, 3), group(3, 100.0, 10.0), round];
     assert_eq!(texts(&columns, &["7", "8", "", ""])[2..], ["7.5", "8"]);
     assert_eq!(scale(&columns, &columns[3]), Some(10.0), "out of the group's maximum");

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:53.848732
-+ Revised: 	2026/11/30 08:21:08.995031
++ Revised: 	2026/12/07 15:50:56.230125
 */
 
 //! The fixed words in Galician: an exported workbook's headers, column kinds, new columns' titles and
@@ -17,7 +17,7 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Apelidos",
     sheet: "Folla",
     columns_tab: "Columnas",
-    column_headers: ["Columna", "Tipo", "Peso %", "Máximo", "Extra", "Redondea", "Decimais", "Parte de"],
+    column_headers: ["Columna", "Tipo", "Peso %", "Máximo", "Extra", "Redondea", "Decimais", "Sobe desde", "Parte de"],
     yes: "Si",
 };
 

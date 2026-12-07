@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.840131
-+ Revised: 	2026/11/25 11:43:06.183693
++ Revised: 	2026/12/07 15:50:55.763715
 */
 
 //! The error texts in English, grouped by what went wrong: the database, files and folders, the
@@ -159,6 +159,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("\"{value}\" isn't a valid number of decimals. Use 0, 1, 2 or 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("\"{value}\" isn't a valid point to round up from. Use a number from 0.01 to 0.99, such as 0.6.")
         }
         AppError::NotEditable => "That value can't be edited.".to_owned(),
         AppError::InvalidRoundSource => {

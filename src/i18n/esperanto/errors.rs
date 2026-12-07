@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:34.261231
-+ Revised: 	2026/11/28 21:27:34.261231
++ Revised: 	2026/12/07 15:50:55.895643
 */
 
 //! The error texts in Esperanto, grouped by what went wrong: the database, files and folders, the
@@ -167,6 +167,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» ne estas valida nombro de decimaloj. Uzu 0, 1, 2 aŭ 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» ne estas valida sojlo por rondigi supren. Uzu nombron de 0,01 ĝis 0,99, ekzemple 0,6.")
         }
         AppError::NotEditable => "Tiu valoro ne povas esti redaktita.".to_owned(),
         AppError::InvalidRoundSource => {

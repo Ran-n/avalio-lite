@@ -716,3 +716,12 @@ msgstr[2] "{n} частей"
 
 msgid "OK, add the pupil"
 msgstr "ОК, добавить ученика"
+
+msgid "Round up from"
+msgstr "Вверх от"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "От 0,5: 4,5 становится 5. От 0,6: 4,5 становится 4, а 4,6 — 5."
+
+msgid "Up from {}"
+msgstr "Вверх от {}"

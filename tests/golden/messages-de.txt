@@ -134,3 +134,4 @@
 "„x“ ist kein gültiges Gewicht. Verwenden Sie eine Zahl von 0 bis 1000."
 "„x“ ist keine gültige Anzahl an Dezimalstellen. Verwenden Sie 0, 1, 2 oder 3."
 "„x“ ist keine gültige Höchstpunktzahl. Verwenden Sie eine Zahl größer als 0 und bis 10000."
+"„x“ ist keine gültige Schwelle zum Aufrunden. Verwenden Sie eine Zahl von 0,01 bis 0,99, etwa 0,6."

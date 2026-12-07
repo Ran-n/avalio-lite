@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:58.701948
-+ Revised: 	2026/11/30 08:21:08.313134
++ Revised: 	2026/12/07 15:50:55.584817
 */
 
 //! The fixed words in Catalan: an exported workbook's headers, column kinds, new columns' titles and
@@ -17,7 +17,7 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Cognoms",
     sheet: "Full",
     columns_tab: "Columnes",
-    column_headers: ["Columna", "Tipus", "Pes %", "Màxim", "Extra", "Arrodoneix", "Decimals", "Part de"],
+    column_headers: ["Columna", "Tipus", "Pes %", "Màxim", "Extra", "Arrodoneix", "Decimals", "Puja des de", "Part de"],
     yes: "Sí",
 };
 

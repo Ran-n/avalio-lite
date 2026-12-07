@@ -131,6 +131,7 @@
 "Scrinium optionum tuarum inveniri non potuit."
 "Scrinium tabulae datorum plene indica, cum sua unitate, ut D:\\Notae."
 "Tabula datorum ad D:\\x laesa est."
+"«x» limen validum sursum rotundandi non est. Usurpa numerum ab 0,01 ad 0,99, ut 0,6."
 "«x» maximum validum non est. Numerum maiorem quam 0 et usque ad 10000 usurpa."
 "«x» numerus decimalium validus non est. Usurpa 0, 1, 2 aut 3."
 "«x» pondus validum non est. Numerum a 0 usque ad 1000 usurpa."

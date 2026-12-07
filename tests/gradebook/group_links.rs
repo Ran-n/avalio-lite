@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.974895
-+ Revised: 	2026/11/30 14:07:26.283094
++ Revised: 	2026/12/07 15:50:58.736902
 */
 
 //! The links between a group and its parts: what the file refuses however it is written, what a
@@ -74,7 +74,7 @@ fn a_rounded_column_may_round_a_group_but_not_a_part() {
     let round = columns::add_column(&connection, class_id, ColumnType::Round, Language::English).unwrap();
     assert_eq!(
         kind_of(&connection, class_id, round),
-        ColumnKind::Round { source: Some(group), decimals: 0 },
+        ColumnKind::Round { source: Some(group), decimals: 0, up_from: 50 },
         "the last numeric column"
     );
     assert!(matches!(columns::set_round_source(&connection, round, Some(part)), Err(AppError::InvalidRoundSource)));

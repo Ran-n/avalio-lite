@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:21.470739
-+ Revised: 	2026/11/28 21:27:21.470739
++ Revised: 	2026/12/07 15:50:55.645109
 */
 
 //! The error texts in Chinese, grouped by what went wrong: the database, files and folders, the
@@ -146,6 +146,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("“{value}”不是有效的小数位数。请输入 0、1、2 或 3。")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("“{value}”不是有效的向上取整起点。请输入 0.01 到 0.99 之间的数，例如 0.6。")
         }
         AppError::NotEditable => "此内容无法编辑。".to_owned(),
         AppError::InvalidRoundSource => "取整列只能对同一班级的一项测验、总评成绩或平均分取整。".to_owned(),

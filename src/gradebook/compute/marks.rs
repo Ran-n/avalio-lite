@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.592331
-+ Revised: 	2026/11/30 08:21:11.340886
++ Revised: 	2026/12/07 15:50:55.024868
 */
 
 //! The number behind every cell of a row: the typed scores, the groups made of their parts, the
 //! final grades and averages made of the tests and groups, and the roundings of any of those.
 
-use super::numbers::{parse_number, round_to};
+use super::numbers::{parse_number, round_from};
 use super::weights::FULL_WEIGHT;
 use crate::gradebook::model::{Column, ColumnKind};
 
@@ -48,8 +48,8 @@ pub(super) fn row_numbers(columns: &[Column], values: &[String]) -> Vec<Option<f
         .iter()
         .zip(&first_pass)
         .map(|(column, number)| match column.kind {
-            ColumnKind::Round { source, decimals } => {
-                source_number(columns, &first_pass, source).map(|value| round_to(value, decimals))
+            ColumnKind::Round { source, decimals, up_from } => {
+                source_number(columns, &first_pass, source).map(|value| round_from(value, decimals, up_from))
             }
             _ => *number,
         })

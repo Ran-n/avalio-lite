@@ -194,11 +194,30 @@ export component ColumnPanel inherits Rectangle {
                                 selected => { Gradebook.set-round-source(root.column.id, self.current-index); }
                             }
                         }
-                        NumberField {
-                            label: @tr("Decimals");
-                            value: root.column.decimals;
-                            saved: Gradebook.columns[root.index].decimals;
-                            edited(text) => { Gradebook.set-decimals(root.column.id, text); }
+                        VerticalLayout {
+                            spacing: 6px;
+                            HorizontalLayout {
+                                spacing: 12px;
+                                NumberField {
+                                    label: @tr("Decimals");
+                                    value: root.column.decimals;
+                                    saved: Gradebook.columns[root.index].decimals;
+                                    edited(text) => { Gradebook.set-decimals(root.column.id, text); }
+                                }
+                                NumberField {
+                                    label: @tr("Round up from");
+                                    value: root.column.round-up-from;
+                                    saved: Gradebook.columns[root.index].round-up-from;
+                                    edited(text) => { Gradebook.set-round-up-from(root.column.id, text); }
+                                }
+                            }
+                            // what the threshold does, with the two numbers teachers ask about
+                            Text {
+                                text: @tr("From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5.");
+                                font-size: Theme.text-s;
+                                color: Theme.muted;
+                                wrap: word-wrap;
+                            }
                         }
                     }
                     if root.column.kind == ColumnType.test || root.column.kind == ColumnType.group || root.column.kind == ColumnType.weighted: WeightsHint { }

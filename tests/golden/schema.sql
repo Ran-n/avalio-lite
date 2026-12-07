@@ -218,6 +218,18 @@ BEGIN
     SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own class');
 END;
 
+CREATE TRIGGER round_up_from_on_insert BEFORE INSERT ON sheet_columns
+WHEN (NEW.kind = 'round') <> (NEW.round_up_from IS NOT NULL)
+BEGIN
+    SELECT RAISE(ABORT, 'every rounded column, and no other kind, says where it rounds up from');
+END;
+
+CREATE TRIGGER round_up_from_on_update BEFORE UPDATE OF kind, round_up_from ON sheet_columns
+WHEN (NEW.kind = 'round') <> (NEW.round_up_from IS NOT NULL)
+BEGIN
+    SELECT RAISE(ABORT, 'every rounded column, and no other kind, says where it rounds up from');
+END;
+
 CREATE TABLE "sheet_columns" (
     id                INTEGER PRIMARY KEY,
     class_id          INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
@@ -231,7 +243,8 @@ CREATE TABLE "sheet_columns" (
     bonus             INTEGER NOT NULL DEFAULT 0
         CHECK (bonus IN (0, 1) AND (bonus = 0 OR kind IN ('test', 'group'))),
     width             INTEGER CHECK (width IS NULL OR width BETWEEN 72 AND 640),
-    parts_hidden      INTEGER NOT NULL DEFAULT 0 CHECK (parts_hidden IN (0, 1) AND (parts_hidden = 0 OR kind = 'group')),
+    parts_hidden      INTEGER NOT NULL DEFAULT 0 CHECK (parts_hidden IN (0, 1) AND (parts_hidden = 0 OR kind = 'group')), round_up_from INTEGER
+    CHECK (round_up_from IS NULL OR round_up_from BETWEEN 1 AND 99),
     CHECK (CASE kind
         WHEN 'first_name' THEN title = '' AND weight IS NULL AND max_score IS NULL
             AND decimals IS NULL

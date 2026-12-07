@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 17:09:13.361779
-+ Revised: 	2026/11/30 11:17:45.887488
++ Revised: 	2026/12/07 15:50:58.183639
 */
 
 //! The rounding links as the file keeps them: refused when they cross classes, name a column that
@@ -25,8 +25,8 @@ fn two_classes() -> (tempfile::TempDir, Connection) {
              INSERT INTO sheet_columns (id, class_id, position, title, kind, max_score)
                  VALUES (102, 1, 4, 'Final grade', 'weighted', 10);
              INSERT INTO sheet_columns (id, class_id, position, title, kind) VALUES (103, 1, 5, 'Notes', 'info');
-             INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals)
-                 VALUES (104, 1, 6, 'Rounded', 'round', 0);
+             INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals, round_up_from)
+                 VALUES (104, 1, 6, 'Rounded', 'round', 0, 50);
              INSERT INTO round_sources VALUES (104, 101);",
         )
         .unwrap();
@@ -45,7 +45,7 @@ const REFUSED_LINK: &str = "a rounded column must round a test, group, final gra
 fn a_link_refuses_a_source_of_another_class_on_insert_and_update() {
     let (_dir, connection) = two_classes();
     connection
-        .execute("INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals) VALUES (105, 1, 7, 'Other', 'round', 0)", [])
+        .execute("INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals, round_up_from) VALUES (105, 1, 7, 'Other', 'round', 0, 50)", [])
         .unwrap();
     assert!(refusal(&connection, "INSERT INTO round_sources VALUES (105, 201)").contains(REFUSED_LINK));
     assert!(
@@ -60,7 +60,7 @@ fn a_link_refuses_a_source_of_another_class_on_insert_and_update() {
 fn a_link_refuses_a_source_that_is_not_a_test_final_grade_or_average() {
     let (_dir, connection) = two_classes();
     connection
-        .execute("INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals) VALUES (105, 1, 7, 'Other', 'round', 0)", [])
+        .execute("INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals, round_up_from) VALUES (105, 1, 7, 'Other', 'round', 0, 50)", [])
         .unwrap();
     let first_name: i64 = connection
         .query_row("SELECT id FROM sheet_columns WHERE class_id = 1 AND kind = 'first_name'", [], |row| row.get(0))
@@ -88,8 +88,11 @@ fn a_rounded_column_cannot_leave_its_class_or_stop_being_rounded() {
         refusal(&connection, "UPDATE sheet_columns SET class_id = 2 WHERE id = 104").contains("stay in their class")
     );
     assert!(
-        refusal(&connection, "UPDATE sheet_columns SET kind = 'info', decimals = NULL WHERE id = 104")
-            .contains("stay in their class")
+        refusal(
+            &connection,
+            "UPDATE sheet_columns SET kind = 'info', decimals = NULL, round_up_from = NULL WHERE id = 104"
+        )
+        .contains("stay in their class")
     );
 }
 

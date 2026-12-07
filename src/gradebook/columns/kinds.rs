@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.449464
-+ Revised: 	2026/11/30 14:07:26.232323
++ Revised: 	2026/12/07 15:50:54.777756
 */
 
 //! Each column kind's storage and defaults: a column's fields in the database and back, and the
@@ -11,7 +11,7 @@
 use rusqlite::Row;
 use rusqlite::types::Type;
 
-use super::DEFAULT_MAX_SCORE;
+use super::{DEFAULT_MAX_SCORE, DEFAULT_ROUND_UP_FROM};
 use crate::gradebook::compute::{FULL_WEIGHT, weight_total};
 use crate::gradebook::model::{Column, ColumnKind, ColumnTitles, ColumnType, name_match_key};
 
@@ -38,6 +38,7 @@ pub(super) fn default_kind(column_type: ColumnType, existing: &[Column]) -> Colu
         ColumnType::Round => ColumnKind::Round {
             source: existing.iter().rev().find(|column| column.kind.can_be_rounded()).map(|column| column.id),
             decimals: 0,
+            up_from: DEFAULT_ROUND_UP_FROM,
         },
     }
 }
@@ -96,6 +97,14 @@ pub(super) fn kind_flags(kind: ColumnKind) -> (bool, bool) {
     }
 }
 
+/// Where a rounded column rounds up from, in hundredths of its last place; `None` for other kinds.
+pub(super) fn round_up_from(kind: ColumnKind) -> Option<u8> {
+    match kind {
+        ColumnKind::Round { up_from, .. } => Some(up_from),
+        _ => None,
+    }
+}
+
 /// The group a kind names for a part, which is linked in `group_parts`.
 pub(super) fn part_group(kind: ColumnKind) -> Option<i64> {
     match kind {
@@ -128,7 +137,7 @@ pub(super) fn column_from_row(row: &Row) -> rusqlite::Result<Column> {
         "part" => ColumnKind::Part { max_score: row.get(4)?, group: row.get(10)? },
         "weighted" => ColumnKind::Weighted { max_score: row.get(4)? },
         "average" => ColumnKind::Average { max_score: row.get(4)? },
-        "round" => ColumnKind::Round { source: row.get(5)?, decimals: row.get(6)? },
+        "round" => ColumnKind::Round { source: row.get(5)?, decimals: row.get(6)?, up_from: row.get(11)? },
         other => {
             return Err(rusqlite::Error::FromSqlConversionFailure(
                 2,

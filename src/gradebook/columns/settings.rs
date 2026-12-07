@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.521636
-+ Revised: 	2026/11/30 14:07:26.219034
++ Revised: 	2026/12/07 15:50:54.888039
 */
 
 //! The settings a column's kind takes, each set on its own and checked: a test's or group's weight
@@ -10,7 +10,7 @@
 
 use rusqlite::{Connection, OptionalExtension, params};
 
-use super::{MAX_DECIMALS, MAX_SCORE_LIMIT, MAX_WEIGHT};
+use super::{MAX_DECIMALS, MAX_SCORE_LIMIT, MAX_WEIGHT, ROUND_UP_FROM_RANGE};
 use crate::error::{AppError, NumberField, Result};
 use crate::gradebook::compute::parse_number;
 use crate::gradebook::update_one;
@@ -72,6 +72,33 @@ pub fn set_decimals(connection: &Connection, column_id: i64, text: &str) -> Resu
     )?;
     log::info!("set column {column_id} to round to {decimals} decimals");
     Ok(())
+}
+
+/// Sets where a rounded column starts rounding up, typed as a part of its last place: "0.6" (or
+/// "0,6", ".6") rounds 4.5 down to 4 and 4.6 up to 5. From 0.01 to 0.99, at most two decimals.
+pub fn set_round_up_from(connection: &Connection, column_id: i64, text: &str) -> Result<()> {
+    let up_from = parse_round_up_from(text)
+        .ok_or_else(|| AppError::InvalidNumber { field: NumberField::RoundUpFrom, value: text.to_owned() })?;
+    update_one(
+        connection,
+        "UPDATE sheet_columns SET round_up_from = ?2 WHERE id = ?1 AND kind = 'round'",
+        params![column_id, up_from],
+    )?;
+    log::info!("set column {column_id} to round up from {up_from} hundredths");
+    Ok(())
+}
+
+/// "0.6" as 60 hundredths; `None` outside 0.01 to 0.99 or with more than two decimals.
+fn parse_round_up_from(text: &str) -> Option<u8> {
+    let hundredths = parse_number(text)? * 100.0;
+    let whole = hundredths.round();
+    if (hundredths - whole).abs() > 1e-9 {
+        return None;
+    }
+    // in range, so the cast is exact
+    (f64::from(*ROUND_UP_FROM_RANGE.start())..=f64::from(*ROUND_UP_FROM_RANGE.end()))
+        .contains(&whole)
+        .then_some(whole as u8)
 }
 
 /// Points a rounded column at a test, group, final grade or average of its class, or at nothing. The link

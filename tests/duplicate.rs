@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:10:25.359630
-+ Revised: 	2026/11/11 17:11:01.626342
++ Revised: 	2026/12/07 15:50:58.453891
 */
 
 //! Duplicating a class: its columns, and on request its pupils and marks (`classes::duplicate_class`).
@@ -50,6 +50,7 @@ fn sample_class(connection: &Connection) -> i64 {
     let rounded = add(connection, class, ColumnType::Round);
     columns::set_round_source(connection, rounded, Some(final_grade)).unwrap();
     columns::set_decimals(connection, rounded, "1").unwrap();
+    columns::set_round_up_from(connection, rounded, "0,6").unwrap();
     let ana = pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
     let brais = pupils::add_new_pupil(connection, class, "Brais", "").unwrap();
     for (pupil, mark) in [(ana, "15"), (brais, "8,5")] {
@@ -68,8 +69,8 @@ fn shape(columns: &[Column]) -> Vec<(String, ColumnKind)> {
         .iter()
         .map(|column| {
             let kind = match column.kind {
-                ColumnKind::Round { source, decimals } => {
-                    ColumnKind::Round { source: source.map(|source| position[&source]), decimals }
+                ColumnKind::Round { source, decimals, up_from } => {
+                    ColumnKind::Round { source: source.map(|source| position[&source]), decimals, up_from }
                 }
                 kind => kind,
             };
@@ -118,8 +119,8 @@ fn a_duplicated_rounding_points_at_the_copys_own_column() {
     let copy = classes::duplicate_class(&connection, class, DuplicateContents::Columns).unwrap();
     // after the first-name and surname columns
     let copied = &columns::list_columns(&connection, copy).unwrap()[2..];
-    assert_eq!(copied[1].kind, ColumnKind::Round { source: Some(copied[0].id), decimals: 0 });
-    assert_eq!(copied[2].kind, ColumnKind::Round { source: Some(copied[3].id), decimals: 0 });
+    assert_eq!(copied[1].kind, ColumnKind::Round { source: Some(copied[0].id), decimals: 0, up_from: 50 });
+    assert_eq!(copied[2].kind, ColumnKind::Round { source: Some(copied[3].id), decimals: 0, up_from: 50 });
 }
 
 #[test]

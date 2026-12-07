@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.946786
-+ Revised: 	2026/11/28 21:28:54.946786
++ Revised: 	2026/12/07 15:50:57.174393
 */
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the
@@ -153,6 +153,9 @@ fn fields(error: &AppError) -> String {
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
             format!("«{value}» nē ir valid nōmer dō desimāli. Usa 0, 1, 2 ja 3.")
+        }
+        AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
+            format!("«{value}» nē ir valid rōndit bē. Usa nōmer hen 0.01 ēza 0.99, kesir 0.6.")
         }
         AppError::NotEditable => "Ēs valōr nē pōte ir emendat.".to_owned(),
         AppError::InvalidRoundSource => {

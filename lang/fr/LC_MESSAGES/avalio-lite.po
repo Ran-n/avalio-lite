@@ -712,3 +712,12 @@ msgstr[1] "{n} parties"
 
 msgid "OK, add the pupil"
 msgstr "OK, ajouter l'élève"
+
+msgid "Round up from"
+msgstr "Vers le haut dès"
+
+msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
+msgstr "Dès 0,5, 4,5 devient 5. Dès 0,6, 4,5 devient 4 et 4,6 devient 5."
+
+msgid "Up from {}"
+msgstr "Vers le haut dès {}"

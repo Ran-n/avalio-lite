@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.943780
-+ Revised: 	2026/11/25 11:43:15.977591
++ Revised: 	2026/12/07 15:50:59.141256
 */
 
 //! What a pupil is shown: their own marks and grades, in sheet order, and nothing else.
@@ -39,7 +39,7 @@ fn sheet() -> Sheet {
             column(6, "Extra", ColumnKind::Test { weight: 10.0, max_score: 1.0, bonus: true }),
             column(7, "Final", ColumnKind::Weighted { max_score: 10.0 }),
             column(8, "Average", ColumnKind::Average { max_score: 20.0 }),
-            column(9, "Card", ColumnKind::Round { source: Some(7), decimals: 0 }),
+            column(9, "Card", ColumnKind::Round { source: Some(7), decimals: 0, up_from: 50 }),
         ],
         rows: vec![
             row(ANA, "Ana", &["Ana", "", " 8 ", "Cheeky in class", "4,5", "1", "", "", ""]),
@@ -99,7 +99,7 @@ fn each_mark_says_what_it_is_out_of_and_a_test_its_weight() {
 #[test]
 fn a_rounding_of_nothing_has_no_mark_and_no_maximum() {
     let mut sheet = sheet();
-    sheet.columns[8].kind = ColumnKind::Round { source: None, decimals: 0 };
+    sheet.columns[8].kind = ColumnKind::Round { source: None, decimals: 0, up_from: 50 };
     let card = pupil_grades(&sheet, ANA).unwrap().pop().unwrap();
     assert_eq!((card.text.as_str(), card.max_score), ("", None));
 }

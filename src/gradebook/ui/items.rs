@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.148480
-+ Revised: 	2026/12/02 02:58:28.684368
++ Revised: 	2026/12/07 15:50:55.318113
 */
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.
@@ -11,7 +11,7 @@ use slint::Image;
 use super::avatars::initials;
 use super::shown::shown_indexes;
 use super::view::{ui_id, ui_width};
-use crate::gradebook::columns::{Direction, can_step, parts_of};
+use crate::gradebook::columns::{DEFAULT_ROUND_UP_FROM, Direction, can_step, parts_of};
 use crate::gradebook::compute::{Tone, depends_on_weights, evaluate_row, format_number, weights_add_up};
 use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, SheetRow};
 use crate::i18n;
@@ -25,6 +25,15 @@ pub fn round_sources(columns: &[Column]) -> impl Iterator<Item = &Column> {
     columns.iter().filter(|column| column.kind.can_be_rounded())
 }
 
+/// Where a rounded column rounds up from, as a part of its last place in the interface's numbers
+/// ("0.5", "0,6"); empty for other kinds.
+fn round_up_from(kind: ColumnKind) -> String {
+    match kind {
+        ColumnKind::Round { up_from, .. } => number(f64::from(up_from) / 100.0),
+        _ => String::new(),
+    }
+}
+
 pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
     let (weight, max_score, source_index, decimals) = match column.kind {
         ColumnKind::FirstName | ColumnKind::Surname | ColumnKind::Info => {
@@ -36,7 +45,7 @@ pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
         ColumnKind::Part { max_score, .. } | ColumnKind::Weighted { max_score } | ColumnKind::Average { max_score } => {
             (String::new(), number(max_score), NO_SOURCE, String::new())
         }
-        ColumnKind::Round { source, decimals } => {
+        ColumnKind::Round { source, decimals, .. } => {
             let index = round_sources(columns).position(|candidate| Some(candidate.id) == source);
             (String::new(), String::new(), index.map_or(NO_SOURCE, |index| index as i32), decimals.to_string())
         }
@@ -49,6 +58,8 @@ pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
         max_score: max_score.into(),
         source_index,
         decimals: decimals.into(),
+        round_up_from: round_up_from(column.kind).into(),
+        rounds_half_up: matches!(column.kind, ColumnKind::Round { up_from: DEFAULT_ROUND_UP_FROM, .. }),
         bonus: matches!(column.kind, ColumnKind::Test { bonus: true, .. } | ColumnKind::Group { bonus: true, .. }),
         parts_hidden: matches!(column.kind, ColumnKind::Group { parts_hidden: true, .. }),
         part_count: i32::try_from(parts_of(columns, column.id).count()).unwrap_or(i32::MAX),

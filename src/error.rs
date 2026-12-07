@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.190729
-+ Revised: 	2026/11/25 11:43:02.504235
++ Revised: 	2026/12/07 15:50:54.603120
 */
 
 //! The app's one error type, `AppError`: what failed, with the details a person needs. How an error reads
@@ -27,6 +27,7 @@ pub enum NumberField {
     Weight,
     MaxScore,
     Decimals,
+    RoundUpFrom,
 }
 
 /// Display text is English and meant for the log; the UI shows `i18n::error_message` instead.

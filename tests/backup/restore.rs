@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.933290
-+ Revised: 	2026/11/23 17:29:55.913848
++ Revised: 	2026/12/07 15:50:57.579473
 */
 
 //! Restoring a backup: it replaces the database, keeps the PIN, and never leaves a copy behind.
@@ -36,7 +36,10 @@ fn restoring_a_backup_keeps_each_rounding_link() {
     let class = classes::list_classes(connection).unwrap().into_iter().find(|class| class.name == "2º ESO A").unwrap();
     let loaded = sheet::load_sheet(connection, class.id).unwrap();
     let final_grade = loaded.columns.iter().find(|column| column.title == "Final grade").unwrap().id;
-    assert_eq!(rounded_kind_of(connection, "2º ESO A"), ColumnKind::Round { source: Some(final_grade), decimals: 0 });
+    assert_eq!(
+        rounded_kind_of(connection, "2º ESO A"),
+        ColumnKind::Round { source: Some(final_grade), decimals: 0, up_from: 50 }
+    );
 }
 
 /// An older backup is upgraded when restored, and its rounding link across classes is dropped.
@@ -48,7 +51,11 @@ fn restoring_an_older_backup_drops_a_link_across_classes() {
     let opened = state.open_backup(&file, None).unwrap();
     state.restore_backup(opened).unwrap();
     let kind = rounded_kind_of(state.connection().unwrap(), "1A");
-    assert_eq!(kind, ColumnKind::Round { source: None, decimals: 2 }, "no link across classes, decimals kept");
+    assert_eq!(
+        kind,
+        ColumnKind::Round { source: None, decimals: 2, up_from: 50 },
+        "no link across classes, decimals kept"
+    );
 }
 
 #[test]

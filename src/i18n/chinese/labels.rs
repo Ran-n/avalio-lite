@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:22.398565
-+ Revised: 	2026/11/30 08:21:08.445878
++ Revised: 	2026/12/07 15:50:55.703980
 */
 
 //! The fixed words in Chinese: an exported workbook's headers, column kinds, new columns' titles
@@ -17,7 +17,7 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "姓",
     sheet: "工作表",
     columns_tab: "列",
-    column_headers: ["列", "类型", "权重 %", "满分", "加分", "取整", "小数位数", "所属分组"],
+    column_headers: ["列", "类型", "权重 %", "满分", "加分", "取整", "小数位数", "向上取整起点", "所属分组"],
     yes: "是",
 };
 

@@ -99,6 +99,12 @@ export component ColumnHeader inherits Rectangle {
             }
             if root.column.kind == ColumnType.round: Faint { text: @tr("Decimals: {}", root.column.decimals); }
         }
+        // a line of its own, so a narrow column shows it whole beside nothing; only when it isn't the
+        // usual half up, which needs no saying
+        if Gradebook.show-column-settings && root.column.kind == ColumnType.round && !root.column.rounds-half-up: Faint {
+            text: @tr("Up from {}", root.column.round-up-from);
+            overflow: elide;
+        }
     }
     Rectangle {
         y: parent.height - 2px;

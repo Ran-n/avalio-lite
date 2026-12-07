@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.872870
-+ Revised: 	2026/11/30 08:21:10.787272
++ Revised: 	2026/12/07 15:50:58.392792
 */
 
 //! The real app in its real window: started through the driver (`examples/app_driver/`) on scratch
@@ -42,6 +42,7 @@ mod placement;
 mod pupil_menu;
 mod pupil_view;
 mod real_dialogs;
+mod rounding;
 mod screens;
 mod settings;
 mod sheet;
