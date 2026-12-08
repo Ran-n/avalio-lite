@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/02 23:50:42.119683
+#+ Revised: 	2026/12/08 23:19:42.985965
 # ------------------------------------------------------------------------------
 
 [package]
@@ -35,7 +35,7 @@ base64 = "0.23"
 blake2 = "0.11"
 blake3 = "1.8"
 # reads the workbooks the sheet imports (.xlsx, .xls, .ods); pure Rust
-calamine = "0.38.0"
+calamine = "0.39"
 chrono = { version = "0.4", features = ["serde"] }
 # the licence check against Clavren; a git tag so a fresh clone builds without the Clavren checkout next to it
 clavren-client = { git = "https://github.com/Ran-n/clavren", tag = "v0.2.0" }

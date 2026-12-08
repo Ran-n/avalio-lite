@@ -44,7 +44,8 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [byteorder](https://crates.io/crates/byteorder/1.5.0) | 1.5.0 | Unlicense OR MIT |
 | [byteorder-lite](https://crates.io/crates/byteorder-lite/0.1.0) | 0.1.0 | Unlicense OR MIT |
 | [bytes](https://crates.io/crates/bytes/1.12.1) | 1.12.1 | MIT |
-| [calamine](https://crates.io/crates/calamine/0.38.0) | 0.38.0 | MIT |
+| [calamine](https://crates.io/crates/calamine/0.39.0) | 0.39.0 | MIT |
+| [cfb](https://crates.io/crates/cfb/0.16.0) | 0.16.0 | MIT |
 | [cfg-if](https://crates.io/crates/cfg-if/1.0.5) | 1.0.5 | MIT OR Apache-2.0 |
 | [chrono](https://crates.io/crates/chrono/0.4.45) | 0.4.45 | MIT OR Apache-2.0 |
 | clavren-client | 0.2.0 | see its licence file |
@@ -251,7 +252,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [serde](https://crates.io/crates/serde/1.0.229) | 1.0.229 | MIT OR Apache-2.0 |
 | [serde_core](https://crates.io/crates/serde_core/1.0.229) | 1.0.229 | MIT OR Apache-2.0 |
 | [serde_derive](https://crates.io/crates/serde_derive/1.0.229) | 1.0.229 | MIT OR Apache-2.0 |
-| [serde_json](https://crates.io/crates/serde_json/1.0.154) | 1.0.154 | MIT OR Apache-2.0 |
+| [serde_json](https://crates.io/crates/serde_json/1.0.157) | 1.0.157 | MIT OR Apache-2.0 |
 | [serde_spanned](https://crates.io/crates/serde_spanned/1.1.3) | 1.1.3 | MIT OR Apache-2.0 |
 | [sha2](https://crates.io/crates/sha2/0.11.1) | 0.11.1 | MIT OR Apache-2.0 |
 | [signature](https://crates.io/crates/signature/3.0.0) | 3.0.0 | Apache-2.0 OR MIT |
@@ -327,6 +328,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [uuid](https://crates.io/crates/uuid/1.29.2) | 1.29.2 | Apache-2.0 OR MIT |
 | [vtable](https://crates.io/crates/vtable/0.5.0) | 0.5.0 | MIT OR Apache-2.0 |
 | [vtable-macro](https://crates.io/crates/vtable-macro/0.5.0) | 0.5.0 | MIT OR Apache-2.0 |
+| [web-time](https://crates.io/crates/web-time/1.1.0) | 1.1.0 | MIT OR Apache-2.0 |
 | [webbrowser](https://crates.io/crates/webbrowser/1.2.7) | 1.2.7 | MIT OR Apache-2.0 |
 | [webpki-roots](https://crates.io/crates/webpki-roots/1.0.12) | 1.0.12 | CDLA-Permissive-2.0 |
 | [weezl](https://crates.io/crates/weezl/0.1.12) | 0.1.12 | MIT OR Apache-2.0 |

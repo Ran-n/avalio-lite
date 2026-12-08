@@ -21,6 +21,11 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The rendered desktop tests run at 100 %, 125 % and 150 % display scale without changing the display's own: `AVALIO_TEST_SCALE` draws the app at the scale given. The release check runs all three
 - The window is sized at its screen's own scale when it opens, so it fits the work area even when drawn at another scale
 
+### Security
+
+- Importing a crafted `.xls`, `.xlsb` or `.ods` file can no longer crash the app or use up its memory (calamine 0.39, RUSTSEC-2026-0628)
+- serde_json 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)
+
 ## [0.14.0] - 2026-12-02
 
 ### Changed
