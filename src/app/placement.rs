@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.396112
-+ Revised: 	2026/11/23 01:29:27.252694
++ Revised: 	2026/12/08 17:07:59.898810
 */
 
 //! Where the window opens: where it was when the app last closed, when that is still on a screen;
@@ -61,7 +61,9 @@ fn set(window: &AppWindow, placement: Placement, area: &WorkArea) {
     match placement {
         Placement::Window { x, y, width, height, maximized } => {
             window.window().set_maximized(false);
-            window.window().set_size(slint::LogicalSize::new(width, height));
+            // sized at the screen's own scale, the one the fitting used, so a window drawn at another
+            // scale (SLINT_SCALE_FACTOR) still fits its work area
+            window.window().set_size(slint::LogicalSize::new(width, height).to_physical(area.scale));
             window.window().set_position(slint::PhysicalPosition::new(x, y));
             // maximised last, so restoring returns to the place just set
             window.window().set_maximized(maximized);

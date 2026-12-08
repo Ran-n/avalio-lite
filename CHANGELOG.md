@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/07 15:50:54.229397
++ Revised: 	2026/12/08 23:19:42.957871
 -->
 
 # Changelog
@@ -15,6 +15,11 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 
 - **Round up from** in a rounded column's settings: the part of the last place from which a mark goes up. It starts at 0.5 (4.5 → 5, as before); set 0.6 and 4.5 becomes 4 while 4.6 becomes 5. The header shows it when it isn't 0.5, and the Excel export lists it on the Columns tab. Rounded columns made before keep rounding half up
+
+### Changed
+
+- The rendered desktop tests run at 100 %, 125 % and 150 % display scale without changing the display's own: `AVALIO_TEST_SCALE` draws the app at the scale given. The release check runs all three
+- The window is sized at its screen's own scale when it opens, so it fits the work area even when drawn at another scale
 
 ## [0.14.0] - 2026-12-02
 

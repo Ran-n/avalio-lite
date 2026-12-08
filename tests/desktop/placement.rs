@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.026157
-+ Revised: 	2026/11/24 17:54:08.344948
++ Revised: 	2026/12/08 17:24:13.940518
 */
 
 //! Where the window opens: fully inside the work area of its screen, and centred on it.
@@ -15,12 +15,18 @@ use super::fixtures::{config, with_sample_class};
 #[ignore = "desktop: opens the real window; run with --ignored"]
 fn the_window_opens_inside_the_work_area() {
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CMONITORS};
+    if desktop_support::forced_scale().is_some() {
+        // a forced scale differs from the screen's own, which no user has: placement is checked at the
+        // display's real scale, and at every scale by tests/placement.rs
+        eprintln!("note: skipped under a forced scale");
+        return;
+    }
     let _turn = desktop_support::turn();
     let fixture = with_sample_class();
     let app = App::start(&config(&fixture), "en");
     let (window, work) = (app.window.outer_rect(), app.window.work_area());
     eprintln!(
-        "window ({}, {})–({}, {}) in the work area ({}, {})–({}, {})",
+        "window ({}, {})â€“({}, {}) in the work area ({}, {})â€“({}, {})",
         window.left, window.top, window.right, window.bottom, work.left, work.top, work.right, work.bottom
     );
     assert!(

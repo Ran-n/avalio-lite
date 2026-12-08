@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.540332
-+ Revised: 	2026/11/24 17:54:03.282733
++ Revised: 	2026/12/08 17:27:32.711714
 */
 
 //! The driver's commands, one function each (`main`'s `dispatch` calls them by name). Each reads its
@@ -32,7 +32,14 @@ pub fn size(window: &AppWindow, command: &Value) -> Result<Value, String> {
     let height = command["height"].as_f64().ok_or("missing height")? as f32;
     // a window the app opened maximised (on a small screen) takes a size only once restored
     window.window().set_maximized(false);
-    window.window().set_size(slint::LogicalSize::new(width, height));
+    // in physical pixels at the scale the app draws at: a logical size would be converted at the
+    // display's own scale, which differs when the tests force one (AVALIO_TEST_SCALE)
+    let scale = window.window().scale_factor();
+    window.window().set_size(slint::LogicalSize::new(width, height).to_physical(scale));
+    // at the work area's top left, so a window larger than where the app centred it isn't pushed
+    // past the screen's edge, where Windows leaves it undrawn
+    let (area, _) = avalio_lite::app::placement::work_area()?;
+    window.window().set_position(slint::PhysicalPosition::new(area.left, area.top));
     Ok(json!({}))
 }
 

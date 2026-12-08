@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.410584
-+ Revised: 	2026/11/28 21:41:43.129493
++ Revised: 	2026/12/08 15:56:29.728066
 */
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test
@@ -94,6 +94,7 @@ impl App {
             .env(CONFIG_DIR_ENV, config_dir)
             .env(VERSION_VARIABLE, SHOWN_VERSION)
             .envs(env.iter().copied())
+            .envs(super::scale::forced_scale())
             .current_dir(config_dir.parent().unwrap())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

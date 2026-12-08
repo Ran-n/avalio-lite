@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/07 15:50:54.369429
++ Revised: 	2026/12/08 17:35:11.964749
 -->
 
 # TODO
@@ -14,16 +14,16 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 |:-----:|:-------:|
 | **6** | **0** |
 
-Next item number: 74
+Next item number: 75
 
 ## Index
 
 - [50. Keep the release signing key GPG-encrypted for unattended signing](#50-keep-the-release-signing-key-gpg-encrypted-for-unattended-signing)
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
-- [69. Record the group and add-pupil screenshots at 125 % and 150 %](#69-record-the-group-and-add-pupil-screenshots-at-125--and-150-)
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [72. Add the real-input desktop tests (desktop_real)](#72-add-the-real-input-desktop-tests-desktop_real)
 - [73. Replace chrono, which is unmaintained](#73-replace-chrono-which-is-unmaintained)
+- [74. Record the 1280×800 baselines at 150 %](#74-record-the-1280800-baselines-at-150-)
 
 ## Adding an item
 
@@ -226,42 +226,6 @@ are filed as their own items. None is done here.
 
 ---
 
-## 69. Record the group and add-pupil screenshots at 125 % and 150 %
-
-**Why:** 0.13.0 added a **Group** entry to the add-column menu, the group's panel, the sheet with a group's
-parts hidden, and the ✓ in the add-pupil row; 0.14.0 redrew the group's panel and folded parts under the group
-band and added the *Updated to …* bar (`updated-bar-*`). Their desktop baselines were recorded only at the display scale the
-release was made on (100 %). At 125 % and 150 % the `add-column-menu-*` baselines still show the old menu, and
-`group-panel-*`, `group-parts-hidden-*` show the 0.13 header or have none, `sheet-adding-pupil-*`,
-`updated-bar-*` and `rounded-panel-*` have none, so `cargo test --test desktop --
---ignored` fails at those scales.
-**Goal:** the desktop suite passes at 100 %, 125 % and 150 %.
-
-### Behaviour
-- Nothing in the app changes; only `tests/desktop/baselines/` gains and replaces images.
-
-### Out of scope
-- Other screens: their baselines at every scale are current.
-
-### Implementation
-1. Ask the user to set the primary monitor to 125 % (Settings → System → Display → Scale); they do it, not Claude.
-2. Run `$env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1 add_column column_panel groups a_name_being_added_shows_its_tick update_banner rounding`.
-3. Open every new or changed `@125.png` and check nothing is clipped, wrapped or cut off (Galician at 1000 × 600 above all).
-4. Run the whole desktop suite again without the variable; it must pass.
-5. Repeat steps 1–4 at 150 % (the 1280 × 800 window needs a monitor at least 1200 physical pixels high).
-6. Ask the user to put the scale back.
-
-### Tests
-- `tests/desktop/` as it is: the new baselines are what it compares against.
-
-### Docs
-- None. Changelog: none.
-
-### Done when
-- [ ] `add-column-menu-*`, `group-panel-*`, `group-parts-hidden-*`, `sheet-adding-pupil-*`, `updated-bar-*` and `rounded-panel-*` exist at `@125`
-  and `@150` and were reviewed.
-- [ ] The desktop suite passes at 100 %, 125 % and 150 %.
-
 ## 70. Test every install mode upgrading from old releases in a Windows sandbox
 
 **Why:** 0.11.0 to 0.13.0 couldn't upgrade an install made *for all users* (Inno ignored
@@ -391,3 +355,32 @@ pull it in too, so the warning stays until both change.
 ### Done when
 - [ ] `cargo audit` shows no RUSTSEC-2026-0543, and `cargo tree -i chrono` is empty.
 - [ ] The full test suite and the golden files pass unchanged.
+
+## 74. Record the 1280×800 baselines at 150 %
+
+**Why:** the 150 % recording on 2026-12-08 drew every 1280×800 shot with its bottom cut off: the window
+(1920×1200) was left where the app centred it, past the screen's bottom edge, which Windows leaves undrawn. The
+driver's `size` command (`examples/app_driver/commands.rs`) now moves the window to the work area's top left, but
+the re-recording was stopped for low memory, so the 68 tracked `*-1280x800@150.png` baselines are the old ones and
+24 new ones are missing. Until then the release check fails at 150 %.
+**Goal:** every `*@150.png` baseline is a full, reviewed shot and the suite passes at 150 %.
+
+### Implementation
+1. Check memory first (no `taskkill.exe` flood, several GB free), then, from PowerShell after
+   `. .\scripts\use-perl.ps1`: `$env:CARGO_BUILD_JOBS = "2"; $env:AVALIO_TEST_SCALE = "1.5";
+   $env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1` (about 70 minutes).
+2. `git status` should list only `*-1280x800@150.png` files; any other changed baseline means a flaky test: look
+   at it before going on.
+3. Look at every new or changed shot: the window fills the image to the bottom edge, nothing cut off.
+4. Run the suite again at 1.5 without `AVALIO_UPDATE_BASELINES`.
+
+### Tests
+- The desktop suite at `AVALIO_TEST_SCALE=1.5` passes 102 of 102 (the placement test skips itself under a forced
+  scale).
+
+### Docs
+- None; `docs/development.md` already describes the forced scale.
+
+### Done when
+- [ ] No `*@150.png` baseline has a blank band at the bottom.
+- [ ] The suite passes at 100 %, 1.25 and 1.5.

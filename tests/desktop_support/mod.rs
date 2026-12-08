@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.485818
-+ Revised: 	2026/11/24 17:54:10.149409
++ Revised: 	2026/12/08 17:24:14.233196
 */
 
 //! The desktop test harness: the real app started through the driver (`examples/app_driver/`), its
@@ -18,6 +18,7 @@ mod locate;
 mod pages;
 pub mod pixels;
 mod real_app;
+mod scale;
 mod setup;
 mod theme;
 pub mod window;
@@ -27,6 +28,7 @@ use std::path::PathBuf;
 pub use app::App;
 pub use binaries::turn;
 pub use real_app::RealApp;
+pub use scale::forced_scale;
 pub use theme::ThemeColours;
 
 /// The package root (the folder holding Cargo.toml): where `tests/`, the baselines and the failure output sit.
