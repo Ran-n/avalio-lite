@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.407610
-+ Revised: 	2026/11/25 11:43:11.954593
++ Revised: 	2026/12/10 00:00:09.422659
 */
 
 //! The fixtures the tests start from: the settings, database and logs of one test, the sample class
@@ -68,6 +68,27 @@ pub fn with_sample_class() -> Fixture {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     crate::common::sample_class(state.connection().unwrap());
+    state.shutdown();
+    relative_paths(&fixture);
+    fixture
+}
+
+/// The sample class with a group, its part and the group as the first mark columns, so they are on
+/// screen at every size (added from the menu, they would be at the far right).
+pub fn with_group() -> crate::common::Fixture {
+    use avalio_lite::gradebook::model::ColumnType;
+    use avalio_lite::gradebook::{classes, columns};
+    use avalio_lite::i18n::Language;
+    let fixture = crate::common::Fixture::new();
+    let mut state = fixture.set_up();
+    {
+        let connection = state.connection().unwrap();
+        crate::common::sample_class(connection);
+        let class = classes::list_classes(connection).unwrap()[0].id;
+        let group = columns::add_column(connection, class, ColumnType::Group, Language::English).unwrap();
+        // the group takes its part along, so the part lands at the first mark and the group after it
+        columns::move_column_to(connection, group, FIRST_MARK).unwrap();
+    }
     state.shutdown();
     relative_paths(&fixture);
     fixture

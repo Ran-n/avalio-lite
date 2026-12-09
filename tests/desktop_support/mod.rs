@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.485818
-+ Revised: 	2026/12/08 17:24:14.233196
++ Revised: 	2026/12/10 00:00:09.582047
 */
 
 //! The desktop test harness: the real app started through the driver (`examples/app_driver/`), its
@@ -9,6 +9,10 @@
 //! baselines (`pixels`, `capture`). `App` is what the tests hold: its process and replies (`app`),
 //! its window setup (`setup`), clicks and keys (`input`), finders (`locate`) and page-level moves
 //! (`pages`). `real_app` runs the shipped exe with its own dialogs, for the one test that needs them.
+#![expect(
+    dead_code,
+    reason = "two test binaries include this module, the desktop tests and the real-input ones, and each uses only part of it"
+)]
 
 mod app;
 mod binaries;
@@ -17,8 +21,8 @@ mod input;
 mod locate;
 mod pages;
 pub mod pixels;
-mod real_app;
-mod scale;
+pub mod real_app;
+pub mod scale;
 mod setup;
 mod theme;
 pub mod window;
@@ -27,8 +31,6 @@ use std::path::PathBuf;
 
 pub use app::App;
 pub use binaries::turn;
-pub use real_app::RealApp;
-pub use scale::forced_scale;
 pub use theme::ThemeColours;
 
 /// The package root (the folder holding Cargo.toml): where `tests/`, the baselines and the failure output sit.

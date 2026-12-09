@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.179649
-+ Revised: 	2026/11/24 17:54:08.560069
++ Revised: 	2026/12/10 00:00:09.517385
 */
 
 //! The app as users run it: the shipped exe, its real folder dialog and the real close button. It is the
@@ -10,7 +10,8 @@
 use std::time::Duration;
 
 use crate::common::Fixture;
-use crate::desktop_support::{self, RealApp};
+use crate::desktop_support::real_app::RealApp;
+use crate::desktop_support::{self};
 
 /// How long a closed dialog may take to go, and how often it is told to close meanwhile.
 const DIALOG_CLOSE_WAIT: Duration = Duration::from_secs(10);

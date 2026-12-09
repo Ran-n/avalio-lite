@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/09 09:50:26.945782
++ Revised: 	2026/12/10 00:00:09.354544
 -->
 
 # Developing avalio-lite
@@ -59,7 +59,7 @@ To update later: `git pull`, then `cargo build --release` again.
 
 ```powershell
 cargo run                  # debug build, keeps a console for log output
-cargo clippy --all-targets -- -D warnings   # the lint gate; CI and release-check.ps1 run it too
+cargo clippy --all-targets --test desktop_real -- -D warnings   # the lint gate (the real-input tests named, as --all-targets skips them); CI and release-check.ps1 run it too
 cargo audit                # known vulnerabilities in the dependencies (cargo install cargo-audit); CI runs it on every push
 cargo fmt
 cargo run --example demo_data -- D:\somewhere\avalio-lite.db gl   # sample classes to try the app with (en or gl)
@@ -77,6 +77,7 @@ cargo test                       # the default suite: logic, database, files, th
 .\scripts\coverage.ps1 -Branches # the branch-coverage gate instead (nightly toolchain); release-check.ps1 runs both
 cargo mutants --gitignore true --jobserver false --in-place --file src/lock.rs -- --test lock   # mutation testing, one module and its tests at a time
 cargo test --test desktop -- --ignored --test-threads=1   # the real app in its real window
+cargo test --test desktop_real -- --ignored --test-threads=1   # the real mouse and keyboard: takes them over for a few minutes
 cargo test regression            # only the regression tests, one per fixed bug
 ```
 
@@ -89,6 +90,10 @@ cargo test regression            # only the regression tests, one per fixed bug
   - At a scale with no baselines, or on a machine whose fonts render differently, the snapshots fail and print the command that records them. To add a scale, or rewrite one after a change to the look: run `$env:AVALIO_TEST_SCALE = "1.25"; $env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1`, open and review every new image for clipped, wrapped or cut-off text (Galician at 1000 × 600 above all), then run the suite again without `AVALIO_UPDATE_BASELINES`.
   - After a deliberate change to the look, rewrite the baselines with `$env:AVALIO_UPDATE_BASELINES = "1"`. Open every changed image and check nothing is clipped, wrapped or cut off before committing.
   - A failure saves the screen and a marked diff in `target\desktop-failures\`. For a screen that never stops changing, it saves the last two frames and what still changes.
+- **Real-input tests** (`tests/desktop_real/`) prove what posted messages can't: the gestures where Windows or Slint reads the real mouse and keyboard. One test per gesture: the title-bar drag (Windows' own move loop) and the corner drag (its size loop), each with the place or size kept at the next start; the wheel over the sheet; a header and a group's band dragged with the button really held; a header under the real cursor, lit and with the hand cursor; Ctrl+A, Ctrl+C, Ctrl+V and Ctrl+Z in a mark cell; Tab and Shift+Tab across the cells; and the first click on the window while another one is active. A gesture a posted message can prove stays in `tests/desktop/`; each test here says in its module why it can't.
+  - They send real input (`SendInput`), so they **take over the mouse and keyboard** for a few minutes: leave the computer alone until they end. `Cargo.toml` marks the binary `test = false`, so neither `cargo test` nor `cargo test -- --ignored` runs them; run them with `cargo test --test desktop_real -- --ignored --test-threads=1`. `--all-targets` skips them too, so the lint gate names them (`--test desktop_real`).
+  - The window is shown for them, whatever `AVALIO_LITE_SHOW_TEST_WINDOW` says, and brought to the front. Before every key and click the helper (`tests/desktop_real/real_input/guard.rs`) checks that the app's window is the active one and that the point under the cursor is on it, and stops the test otherwise, so no input reaches another program. Each test gives back the cursor position and the clipboard as it found them, on a failure too, and lets go of any key or button still held. The clipboard is kept format by format (text, rich text, HTML, a picture as a DIB, copied files); a clipboard holding a metafile can't be put back whole, so the test refuses to start then.
+  - They run at the display's own scale, once, in the release gate.
 - **Golden files** change only when a format does: `$env:AVALIO_UPDATE_GOLDEN = "1"; cargo test --test golden` rewrites the current-format samples. After a baseline the README shows changes, `cargo test --test readme` fails until its SVG is written again with the same variable. Samples of older formats are never rewritten.
 - **Coverage** needs `cargo install cargo-llvm-cov` and `rustup component add llvm-tools-preview`.
   - Raise the gates in `scripts\coverage.ps1` (`$MinLines`, and `$MinBranches` for `-Branches`) as coverage grows; never lower them.
@@ -136,6 +141,7 @@ tests/          integration tests, one file per module; the binaries too big for
   common/       fixtures shared by the tests and the app driver; licence.rs is a fake Clavren in memory (tests and the driver start activated; the driver's `unlicensed` argument starts on the licence screen); http.rs a small local server for the download tests
   golden/       saved-format samples
   desktop/      desktop tests: `main.rs` and one module per feature, `fixtures.rs` and `screens.rs` shared; `baselines/` holds the reviewed images, which are also the README's screenshots
+  desktop_real/ real-input tests (the real mouse and keyboard): `main.rs`, one module per area, `real_input` (the guarded `SendInput`, the clipboard keeper, the window's frame)
   desktop_support/  desktop-test harness: `App` (the driver client, `app.rs`, with its setup, input, locate, capture and page moves in sibling files), the Win32 window (`window.rs`), pixels, theme colours, the built binaries, and the real app's own dialogs (`real_app.rs`)
 ```
 
@@ -194,7 +200,7 @@ Copies that don't trust the backup key can't check that release, so their users 
 
 ### Steps
 
-1. Run `.\scripts\release-check.ps1` on the commit to release. It runs the default suite under the line and branch coverage gates, then the desktop tests, which open the real window. In turn they take about 3 hours on the maintainer's machine; the UI tests under coverage alone take 15–20 minutes, and the desktop tests about 40 per scale (100 %, 125 % and 150 %). Run the steps one after another, not at once: in parallel they need more than 16 GB of free memory, and runs were killed for low memory. `$env:CARGO_BUILD_JOBS = "2"` keeps each build's memory down too.
+1. Run `.\scripts\release-check.ps1` on the commit to release. It runs the default suite under the line and branch coverage gates, then the desktop tests, which open the real window, and last the real-input tests, which take over the mouse and keyboard for a few minutes (the script says when they start: leave the computer alone then). In turn they take about 3 hours on the maintainer's machine; the UI tests under coverage alone take 15–20 minutes, and the desktop tests about 40 per scale (100 %, 125 % and 150 %). Run the steps one after another, not at once: in parallel they need more than 16 GB of free memory, and runs were killed for low memory. `$env:CARGO_BUILD_JOBS = "2"` keeps each build's memory down too.
 2. Bump the version in `Cargo.toml` (the level comes from the changes), move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - date`, and commit. Tag the commit `vX.Y.Z`, and push the commit and the tag to `github`, `gitlab` and `codeberg`.
 3. CI (`.github/workflows/release.yml`) checks that the tag is the version in `Cargo.toml`, builds the exe and the setup, tests the setup, makes the bridge copies, writes and checks the `.b3` files, attests the build of every file, and creates a **draft** GitHub release with the eight files and the version's CHANGELOG section as its notes. Look over the draft on GitHub. If a job fails with "The hosted runner lost communication with the server" (as the 0.15.0 build did during the setup test), nothing in the code is wrong: run the failed jobs again with `gh run rerun <run id> -R Ran-n/avalio-lite --failed`.
 4. Run `.\scripts\release.ps1` in the tagged checkout. It downloads the draft's files and checks the `.b3` files and the build attestations of the four exes. Then it signs the four exes with the signing key, which gpg decrypts from `~/.release-keys` straight into `avalio-lite-sign` (nothing is asked for), verifies the signatures, uploads the two `.minisig` and two `.sig` files to the draft, creates the GitLab and Codeberg releases with all twelve files (if Codeberg refuses a file because the account's quota is full, it deletes this repository's oldest release files there, one at a time and only as many as the rest needs, never the new release's, and adds a line to each stripped release saying GitHub has every file; if even all of them wouldn't make room it deletes nothing and stops: `scripts/codeberg-quota.ps1`, tested by `tests/release_scripts.rs`), publishes the GitHub draft last, and checks that each forge lists every file at its size. `-DryRun` runs the read-only steps and prints the rest without doing it.

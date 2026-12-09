@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/09 22:04:18.624975
++ Revised: 	2026/12/10 00:00:09.320909
 -->
 
 # TODO
@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **5** | **0** |
+| **4** | **0** |
 
 Next item number: 75
 
@@ -20,7 +20,6 @@ Next item number: 75
 
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
-- [72. Add the real-input desktop tests (desktop_real)](#72-add-the-real-input-desktop-tests-desktop_real)
 - [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
 - [74. Record the 1280×800 baselines at 150 %](#74-record-the-1280800-baselines-at-150-)
 
@@ -199,52 +198,6 @@ copy at the new version, in place, that every old shortcut opens.
 ### Done when
 - [ ] All 12 cases pass on 0.13.1's installer, and the all-users case fails on 0.13.0's (proving the test sees the bug).
 - [ ] `release-check.ps1 -Upgrades` runs it.
-
-## 72. Add the real-input desktop tests (desktop_real)
-
-**Why:** every desktop test drives the app with posted window messages (`tests/desktop_support/input.rs`,
-`window.rs`), so none of them proves what Windows or Slint does with the real mouse and keyboard: the title bar's
-move loop, resizing from the border, the wheel at the real cursor position, Ctrl shortcuts read from the physical
-keys, dragging a column header with the real button held, hover, Tab order and the first click on a window that
-isn't active. The global UI-test standard asks every app with a UI for such an opt-in group; the 2026-12-02 sweep
-found avalio-lite has none.
-**Goal:** a short group of desktop tests that use the real input, never in the default run or the plain
-`--ignored` run, run before every release.
-
-### Behaviour
-- `cargo test --test desktop_real -- --ignored --test-threads=1` opens the real app (through
-  `examples/app_driver/`, on scratch data under `%PUBLIC%\avalio-lite-tests\`, as the desktop tests do), with the
-  window **shown** (no cloak) and brought to the front, and drives it with `SendInput` and `SetCursorPos`.
-- One test per gesture: title-bar drag moves the window and the place is remembered at the next start; dragging
-  the bottom-right border resizes it and the size is remembered; the wheel over the sheet scrolls it; Ctrl+A, Ctrl+C,
-  Ctrl+V and Ctrl+Z in a mark cell; dragging a column header with the real mouse moves the column (a group's band moves
-  its block); hovering a header shows its pointer state; Tab and Shift+Tab walk the cells in order; a first click on
-  the window while another window is active lands on the cell clicked.
-- Each test puts the cursor position and the clipboard back as it found them (teardown also on failure).
-
-### Implementation
-1. Add `tests/desktop_real/main.rs` (its own binary, `[[test]] name = "desktop_real"` if Cargo needs it), reusing
-   `tests/desktop_support/` for start-up, scratch data and pixel checks; give it a `real_input.rs` helper with
-   `SendInput` mouse and key events, `SetCursorPos` and a guard that saves and restores the cursor and the clipboard.
-2. Show the window for this group only (the driver already reads `AVALIO_LITE_SHOW_TEST_WINDOW`; set it in the
-   helper) and bring it to the front with `SetForegroundWindow` before each gesture.
-3. Write the tests listed under Behaviour, each with a docstring saying why a posted message can't prove it.
-4. Add the run to `scripts/release-check.ps1` after the desktop tests, preceded by a line saying it takes over the
-   mouse and keyboard for a few minutes.
-
-### Tests
-- The group itself. Check each test fails when its gesture is broken (for example, comment out the drag wiring in
-  `ui/header-touch.slint` once and see the drag test fail).
-
-### Docs
-- `docs/development.md`, Tests: a bullet for the group, how to run it and that it takes over the cursor; Releases,
-  Steps 1: the release gate runs it. Changelog: none.
-
-### Done when
-- [ ] `cargo test --test desktop_real -- --ignored --test-threads=1` passes, and the default and `--ignored` desktop
-  runs don't include it.
-- [ ] Cursor and clipboard are as before after a run, a failed one included.
-- [ ] `release-check.ps1` runs it and the development guide describes it.
 
 ## 73. Finish replacing chrono: move Clavren to jiff, then drop chrono
 

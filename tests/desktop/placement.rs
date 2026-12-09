@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.026157
-+ Revised: 	2026/12/08 17:24:13.940518
++ Revised: 	2026/12/10 00:00:09.486553
 */
 
 //! Where the window opens: fully inside the work area of its screen, and centred on it.
@@ -15,7 +15,7 @@ use super::fixtures::{config, with_sample_class};
 #[ignore = "desktop: opens the real window; run with --ignored"]
 fn the_window_opens_inside_the_work_area() {
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CMONITORS};
-    if desktop_support::forced_scale().is_some() {
+    if desktop_support::scale::forced_scale().is_some() {
         // a forced scale differs from the screen's own, which no user has: placement is checked at the
         // display's real scale, and at every scale by tests/placement.rs
         eprintln!("note: skipped under a forced scale");

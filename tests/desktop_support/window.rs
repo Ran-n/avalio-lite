@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.640367
-+ Revised: 	2026/11/15 18:06:49.297328
++ Revised: 	2026/12/10 00:00:09.612924
 */
 
 //! The app's real window, through Win32: found by its process, captured with `PrintWindow`, and
@@ -65,6 +65,11 @@ impl AppWindow {
     /// to see it.
     pub fn is_hidden(&self) -> bool {
         win32::is_cloaked(self.hwnd).unwrap_or_else(|error| panic!("{error}"))
+    }
+
+    /// The window's handle: the real-input tests check that their input lands on it.
+    pub fn hwnd(&self) -> HWND {
+        self.hwnd
     }
 
     /// The client area's size in physical pixels.

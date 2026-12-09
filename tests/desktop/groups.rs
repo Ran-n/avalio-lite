@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:59.131251
-+ Revised: 	2026/12/02 03:56:43.295879
++ Revised: 	2026/12/10 00:00:09.454957
 */
 
 //! Grouped tests in the real window: the group's panel with its parts' controls, and the sheet with
@@ -10,29 +10,8 @@
 
 use crate::desktop_support::{self, App};
 
-use super::fixtures::config;
+use super::fixtures::{config, with_group};
 use super::screens::{assert_on_screen, every_look};
-
-/// The sample class with a group, its part and the group as the first mark columns, so they are on
-/// screen at every size (added from the menu, they would be at the far right).
-fn with_group() -> crate::common::Fixture {
-    use avalio_lite::gradebook::model::ColumnType;
-    use avalio_lite::gradebook::{classes, columns};
-    use avalio_lite::i18n::Language;
-    let fixture = crate::common::Fixture::new();
-    let mut state = fixture.set_up();
-    {
-        let connection = state.connection().unwrap();
-        crate::common::sample_class(connection);
-        let class = classes::list_classes(connection).unwrap()[0].id;
-        let group = columns::add_column(connection, class, ColumnType::Group, Language::English).unwrap();
-        // the group takes its part along, so the part lands at the first mark and the group after it
-        columns::move_column_to(connection, group, super::fixtures::FIRST_MARK).unwrap();
-    }
-    state.shutdown();
-    super::fixtures::relative_paths(&fixture);
-    fixture
-}
 
 fn column_titles(app: &mut App) -> Vec<String> {
     app.state()["columns"].as_array().unwrap().iter().map(|title| title.as_str().unwrap().to_owned()).collect()

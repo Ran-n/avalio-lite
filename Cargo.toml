@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/09 22:04:18.535512
+#+ Revised: 	2026/12/10 00:00:09.288044
 # ------------------------------------------------------------------------------
 
 [package]
@@ -115,16 +115,29 @@ proptest = "1"
 # the same version Slint renders SVGs with, so it isn't compiled twice
 resvg = "0.48"
 # Win32 calls the desktop tests use to find, capture and click the real window, and to keep it
-# off the screen (cloaked) while they run
+# off the screen (cloaked) while they run; the real-input tests (tests/desktop_real/) also send the real
+# mouse and keyboard and keep the clipboard
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
     "Win32_System_Threading",
     "Win32_Storage_Xps",
     "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
 ] }
+
+# The real-input tests take over the mouse and keyboard, so neither `cargo test` nor
+# `cargo test -- --ignored` runs them: only `cargo test --test desktop_real -- --ignored --test-threads=1`
+# (and scripts/release-check.ps1) does.
+[[test]]
+name = "desktop_real"
+path = "tests/desktop_real/main.rs"
+test = false
 
 # Dependencies without debug info: far less to write per build (Slint, SQLCipher and OpenSSL are
 # large), so builds and test runs are quicker. The app's own code keeps full debug info.

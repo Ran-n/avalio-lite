@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.410584
-+ Revised: 	2026/12/08 15:56:29.728066
++ Revised: 	2026/12/10 00:00:09.547757
 */
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test
@@ -73,6 +73,12 @@ impl App {
         Self::start_with(config_dir, language, &["licensed", "source"])
     }
 
+    /// Like `start`, with the window on the screen whatever the run asks: the real-input tests
+    /// (`tests/desktop_real/`) need a window the mouse can reach.
+    pub fn start_shown(config_dir: &Path, language: &str) -> Self {
+        Self::start_with_env(config_dir, language, &[], &[(crate::common::win32::SHOW_WINDOW_ENV, "1")])
+    }
+
     /// Like `start`, on the page the app really opens on: the home page (others start on the sheet).
     pub fn start_on_home(config_dir: &Path, language: &str) -> Self {
         Self::start_with_env(config_dir, language, &[], &[(ON_HOME_VARIABLE, "1")])
@@ -113,8 +119,9 @@ impl App {
             panic!("the app showed no window within {STARTUP_TIMEOUT:?}; see {}", log_path.display());
         };
         let mut app = Self { child, stdin, replies, window, scale: 1.0 };
-        // the run stays off the user's screen unless it asks to see the window
-        let shown = crate::common::win32::window_shown();
+        // the run stays off the user's screen unless it, or the test, asks to see the window
+        let asked = env.iter().any(|&(name, value)| name == crate::common::win32::SHOW_WINDOW_ENV && value == "1");
+        let shown = asked || crate::common::win32::window_shown();
         assert_eq!(
             app.window.is_hidden(),
             !shown,
