@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/08 17:35:11.964749
++ Revised: 	2026/12/09 16:06:23.743605
 -->
 
 # TODO
@@ -12,13 +12,12 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **6** | **0** |
+| **5** | **0** |
 
 Next item number: 75
 
 ## Index
 
-- [50. Keep the release signing key GPG-encrypted for unattended signing](#50-keep-the-release-signing-key-gpg-encrypted-for-unattended-signing)
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [72. Add the real-input desktop tests (desktop_real)](#72-add-the-real-input-desktop-tests-desktop_real)
@@ -86,79 +85,6 @@ Next item number: 75
 ### Done when
 - [ ] Checkable result.
 ```
-
----
-
-## 50. Keep the release signing key GPG-encrypted for unattended signing
-
-**Why:** `feedback_in_app_updater.md` (section 7, "Release key custody") says the signing key lives in
-`~/.release-keys/<app>-release-signing.key.gpg`, encrypted to the user's GPG key, with a copy in KeePass. Claude
-uses it for every release without asking the user for anything. The backup key lives only in KeePass. Today
-`scripts/release.ps1:22,137-139,216-217` reads the key from KeePassXC (`keepassxc-cli show -s -a Password
-<db> "avalio-lite release key"`), which asks the user for the database password on every release.
-`~/.release-keys/` has no avalio lite file. `docs/development.md:161` and the project spec line 39 describe the
-KeePassXC route. The user decided this is a gap: follow the global rule.
-
-**Goal:** a release is signed unattended from
-`~/.release-keys/avalio-lite-release-signing.key.gpg`. The backup's secret is only in KeePass, and the signing
-key's KeePass copy stays as its recovery copy.
-
-### Behaviour
-- `release.ps1` decrypts the key into a pipe, never to disk:
-  `gpg --batch -q --pinentry-mode error -d ~/.release-keys/avalio-lite-release-signing.key.gpg | avalio-lite-sign sign - <assets>`.
-  It runs this pipe through Git Bash, because PowerShell 5.1 re-encodes native output and adds CRLF.
-- If decrypting fails (the GPG key is missing or gained a passphrase), the script stops with that reason. It never
-  falls back to a plain file or to KeePassXC.
-- No plain copy of the signing key ever touches disk while the `.gpg` file is made.
-
-### Out of scope
-- The backup key and the signature format.
-- Changing the keys themselves: `BUILT_IN_KEYS[0]` stays.
-
-### Implementation
-1. Make the `.gpg` file with the user at the keyboard, because KeePassXC asks for its password once. In Git Bash:
-   `keepassxc-cli show -s -a Password <releases.kdbx> "avalio-lite release key" | gpg --batch -e -r AA4C66BE276AA0D8D95F003D11705FC643951387 -o ~/.release-keys/avalio-lite-release-signing.key.gpg`.
-   The fingerprint is the one on the `GPG` line of `CONTRIBUTORS`; always use the full fingerprint, never a name.
-2. Check it, without printing the key:
-   `gpg --batch -q --pinentry-mode error -d ~/.release-keys/avalio-lite-release-signing.key.gpg | cargo run --release --quiet --bin avalio-lite-sign -- public -`
-   must print `BUILT_IN_KEYS[0]`. Repeat with Gpg4win's `gpg` (`%APPDATA%\gnupg`), since both GnuPG installs must
-   decrypt with no prompt.
-3. `scripts/release.ps1`:
-   - drop `-KeePassXCli`, `-KeyDatabase` and `-KeyEntry`;
-   - add `-SigningKey` with the default `$HOME\.release-keys\avalio-lite-release-signing.key.gpg`, and fail early if
-     the file or `gpg` is missing;
-   - build `avalio-lite-sign` once (`cargo build --release --bin avalio-lite-sign`) and run
-     `bash -c "gpg --batch -q --pinentry-mode error -d '<key>' | '<target>/release/avalio-lite-sign.exe' sign - <assets>"`;
-   - check `$LASTEXITCODE`, and keep `-DryRun` printing the command.
-4. Update the header comment of `scripts/release.ps1` (lines 8-16) to the new needs: gpg with the user's key, Git
-   Bash, gh, glab, b3sum, curl, `CODEBERG_TOKEN`.
-5. Run `.\scripts\release.ps1 -DryRun` on the current tag to check that it prints the gpg pipe and no KeePassXC step.
-
-### Tests
-- `.\scripts\release.ps1 -DryRun`: prints the gpg pipe, finds the key file, and fails with a clear message when
-  `-SigningKey` points at a missing file.
-- The step 2 check (public key equals `BUILT_IN_KEYS[0]`) is recorded with its output in the hand-over.
-- `cargo test` stays green. No Rust code changes, apart from any trimming fix the pipe shows is needed. If one is
-  needed, add a test that a key with `\r\n` from a pipe reads.
-
-### Docs
-- `docs/development.md` Signing keys (lines 159-172):
-  - the signing key is `~/.release-keys/avalio-lite-release-signing.key.gpg`, encrypted to the CONTRIBUTORS GPG
-    fingerprint, with a copy in KeePass; the backup is only in KeePass;
-  - list the GPG pipe, and the KeePassXC pipe (`keepassxc-cli show -s -a Password <db> "<entry>" | avalio-lite-sign sign - …`)
-    for other maintainers;
-  - say "never decrypt the key to disk; never delete the `.gpg` file".
-- `docs/design-decisions.md` D8, "Losing the signing key": name the new custody.
-- Project spec line 39: "The release signing key is in `~/.release-keys/avalio-lite-release-signing.key.gpg`
-  (GPG-encrypted, never delete it), with a copy in KeePass; the backup key is only in KeePass." The user asked
-  for this change.
-- Changelog: none (maintainer tooling only).
-
-### Done when
-- [ ] `~/.release-keys/avalio-lite-release-signing.key.gpg` exists and decrypts, with no prompt, to the key whose
-      public half is `BUILT_IN_KEYS[0]`, under both GnuPG installs.
-- [ ] `release.ps1 -DryRun` shows the gpg pipe; no KeePassXC parameter is left.
-- [ ] The development guide, D8 and the spec describe the new custody.
 
 ---
 
