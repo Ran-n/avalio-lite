@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 09:42:12.732824
-+ Revised: 	2026/11/24 17:54:04.546844
++ Revised: 	2026/12/09 22:04:18.656701
 */
 
 //! `.avalio` backup files: a complete copy of the database, in the same SQLite format and with its
@@ -15,7 +15,7 @@ pub mod ui;
 use std::fs;
 use std::path::Path;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use rusqlite::Connection;
 
 use crate::error::{Result, io_at};
@@ -29,8 +29,8 @@ pub use open::{BackupContents, OpenedBackup, open_copy};
 pub const EXTENSION: &str = "avalio";
 
 /// The name the Save dialog proposes, with the date so successive backups don't overwrite each other.
-pub fn default_file_name(date: NaiveDate) -> String {
-    format!("avalio-lite-backup-{}.{EXTENSION}", date.format("%Y-%m-%d"))
+pub fn default_file_name(date: Date) -> String {
+    format!("avalio-lite-backup-{}.{EXTENSION}", date.strftime("%Y-%m-%d"))
 }
 
 /// Saves everything in the open database to `destination`, encrypted with `key` when there is one.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 12:31:54.388040
-+ Revised: 	2026/11/30 10:55:27.865623
++ Revised: 	2026/12/09 22:04:19.137598
 */
 
 //! The module dependency rules of decision D4 (docs/design-decisions.md): logic never depends on
@@ -101,6 +101,27 @@ fn core_logic_does_not_use_i18n() {
     assert!(
         found.is_empty(),
         "core logic doesn't know the interface language; it takes ports such as ColumnTitles:\n{}",
+        found.join("\n")
+    );
+}
+
+/// chrono is unmaintained (RUSTSEC-2026-0543): the app works in jiff, and only the licence module
+/// turns the licence client's chrono times into jiff's, until Clavren moves too (TODO 73).
+#[test]
+fn only_the_licence_module_names_chrono() {
+    let found: Vec<String> = sources()
+        .iter()
+        .filter(|file| file.path != "src/licence.rs")
+        .flat_map(|file| {
+            file.lines
+                .iter()
+                .filter(|(_, text)| text.contains("chrono"))
+                .map(|(number, text)| format!("{}:{number}: {}", file.path, text.trim()))
+        })
+        .collect();
+    assert!(
+        found.is_empty(),
+        "dates and times are jiff's; chrono stays at the licence client's edge:\n{}",
         found.join("\n")
     );
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.961496
-+ Revised: 	2026/11/28 21:29:09.641575
++ Revised: 	2026/12/09 22:04:19.225547
 */
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in.
@@ -80,6 +80,26 @@ fn a_skipped_version_that_is_not_a_version_reads_as_none() {
         assert_eq!(skipped(written), None, "{written:?}");
     }
     assert_eq!(skipped("1.2.3-beta.1").as_deref(), Some("1.2.3-beta.1"));
+}
+
+/// 0.10.0 and earlier wrote the last check as chrono wrote a time, to the nanosecond; 0.11.0 and
+/// later (0.13.1 included) write whole seconds. Every shape reads as the same second.
+#[test]
+fn every_written_shape_of_the_last_check_reads() {
+    let last_check = |line: &str| {
+        let dir = tempfile::tempdir().unwrap();
+        let text = format!("database_path = 'D:\\data\\a.db'\nlog_dir = 'D:\\logs'\n\n[preferences]\n{line}\n");
+        fs::write(dir.path().join("config.toml"), text).unwrap();
+        ConfigStore::in_dir(dir.path()).load().unwrap().unwrap().preferences.last_check
+    };
+    for line in [
+        "last_update_check = \"2026-11-10T18:42:07.123456789Z\"",
+        "last_update_check = \"2026-11-10T18:42:07Z\"",
+        "last_update_check = \"2026-11-10T19:42:07.5+01:00\"",
+        "last_check = 1794336127",
+    ] {
+        assert_eq!(last_check(line), Some(1_794_336_127), "{line}");
+    }
 }
 
 #[test]
@@ -341,6 +361,11 @@ fn a_second_unreadable_file_gets_a_timestamped_copy_and_the_first_is_kept() {
         .collect();
     assert_eq!(copies.len(), 1);
     assert_eq!(fs::read_to_string(dir.path().join(&copies[0])).unwrap(), "second = [");
+    let stamp = copies[0].trim_start_matches("config.toml.bad-");
+    assert!(
+        chrono::NaiveDateTime::parse_from_str(stamp, "%Y%m%d-%H%M%S%3f").is_ok() && stamp.len() == 18,
+        "the copy is named after the local time, to the millisecond: {stamp}"
+    );
 }
 
 #[test]

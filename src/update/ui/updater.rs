@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/02 02:58:28.825396
++ Revised: 	2026/12/09 22:04:19.031767
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -14,8 +14,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Local};
 use ed25519_dalek::VerifyingKey;
+use jiff::ZonedDateTime;
 
 use crate::update::check::{Offer, Status};
 use crate::update::download::Limits;
@@ -65,7 +65,7 @@ pub(super) struct Running {
 #[derive(Default)]
 pub(super) struct Inner {
     /// what the last check of this run found, and when it ended
-    pub(super) status: Option<(Status, DateTime<Local>)>,
+    pub(super) status: Option<(Status, ZonedDateTime)>,
     /// the newer version on offer; a failed check never removes it
     pub(super) offer: Option<Offer>,
     /// × hid the banner for this version until the next start

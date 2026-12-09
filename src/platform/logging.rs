@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.523539
-+ Revised: 	2026/11/23 16:34:34.913860
++ Revised: 	2026/12/09 22:04:18.875988
 */
 
 //! The app's log: a file in the folder the user chose, the older one set aside once it grows too big, and
@@ -111,7 +111,7 @@ pub fn write_line(file: &mut dyn Write, lost: &AtomicU64, line: &str) -> bool {
     let note = if missed > 0 {
         format!(
             "{} [WARNING ] {}: {missed} log line(s) could not be written\n",
-            chrono::Local::now().format(TIMESTAMP_FORMAT),
+            jiff::ZonedDateTime::now().strftime(TIMESTAMP_FORMAT),
             module_path!()
         )
     } else {
@@ -150,7 +150,7 @@ fn rotate(path: &Path, max_bytes: u64) -> Result<()> {
 pub fn format_record(record: &Record) -> String {
     format!(
         "{} [{:<8}] {}: {}\n",
-        chrono::Local::now().format(TIMESTAMP_FORMAT),
+        jiff::ZonedDateTime::now().strftime(TIMESTAMP_FORMAT),
         record.level(),
         record.target(),
         record.args()

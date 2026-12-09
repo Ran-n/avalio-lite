@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/11/28 21:29:08.983199
++ Revised: 	2026/12/09 22:04:18.914889
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
 
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use super::AppState;
 use crate::error::{AppError, Result};
@@ -133,8 +133,8 @@ impl AppState {
     }
 
     /// Notes when a successful check ended; a failed one isn't noted.
-    pub fn set_last_check(&mut self, at: DateTime<Utc>) -> Result<()> {
-        self.update_preferences(|preferences| preferences.last_check = Some(at.timestamp()))
+    pub fn set_last_check(&mut self, at: Timestamp) -> Result<()> {
+        self.update_preferences(|preferences| preferences.last_check = Some(at.as_second()))
     }
 
     /// Notes the version now running; returns the one that ran before, if it was another.

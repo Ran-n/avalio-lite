@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.339413
-+ Revised: 	2026/11/24 14:49:43.426336
++ Revised: 	2026/12/09 22:04:19.306178
 */
 
 //! Setup and the remembered preferences: folders, columns, the sidebar, language and theme.
@@ -100,7 +100,7 @@ fn chosen_language_is_remembered_across_restarts() {
 fn the_update_choices_are_remembered_across_restarts() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    let (checked_at, skipped) = (chrono::Utc::now(), semver::Version::new(9, 8, 7));
+    let (checked_at, skipped) = (jiff::Timestamp::now(), semver::Version::new(9, 8, 7));
     assert!(state.preferences().check_automatically, "on until the user turns it off");
     state.set_check_automatically(false).unwrap();
     state.set_last_check(checked_at).unwrap();
@@ -111,7 +111,7 @@ fn the_update_choices_are_remembered_across_restarts() {
     assert_eq!(restarted.start(), Startup::Ready);
     let kept = restarted.preferences();
     assert!(!kept.check_automatically);
-    assert_eq!(kept.last_check, Some(checked_at.timestamp()));
+    assert_eq!(kept.last_check, Some(checked_at.as_second()));
     assert_eq!(kept.skipped_version.as_deref(), Some("9.8.7"));
     restarted.set_skipped_version(None).unwrap();
     assert_eq!(restarted.preferences().skipped_version, None, "nothing is skipped any more");

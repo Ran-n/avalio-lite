@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/09 16:06:23.743605
++ Revised: 	2026/12/09 22:04:18.624975
 -->
 
 # TODO
@@ -21,7 +21,7 @@ Next item number: 75
 - [60. Propose a Rust and Slint source skeleton for approval](#60-propose-a-rust-and-slint-source-skeleton-for-approval)
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [72. Add the real-input desktop tests (desktop_real)](#72-add-the-real-input-desktop-tests-desktop_real)
-- [73. Replace chrono, which is unmaintained](#73-replace-chrono-which-is-unmaintained)
+- [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
 - [74. Record the 1280×800 baselines at 150 %](#74-record-the-1280800-baselines-at-150-)
 
 ## Adding an item
@@ -246,41 +246,50 @@ found avalio-lite has none.
 - [ ] Cursor and clipboard are as before after a run, a failed one included.
 - [ ] `release-check.ps1` runs it and the development guide describes it.
 
-## 73. Replace chrono, which is unmaintained
+## 73. Finish replacing chrono: move Clavren to jiff, then drop chrono
 
 **Why:** `cargo audit` reports RUSTSEC-2026-0543: chrono is unmaintained, every version, with no fix coming. The
-advisory recommends `jiff` or `time`. avalio-lite uses it directly (`Cargo.toml`, `chrono = { version = "0.4",
-features = ["serde"] }`) in 13 files, and `clavren-client` and `clavren-protocol` (the Clavren repo, tag `v0.2.0`)
-pull it in too, so the warning stays until both change.
-**Goal:** `cargo audit` lists no chrono advisory.
+advisory recommends `jiff` or `time`. On 2026-12-09 the app's own code moved to `jiff` 1.1 (dates, log
+timestamps, backup names, the settings' last check, the update schedule). chrono is left only because
+`clavren-client` and `clavren-protocol` (the Clavren repo, tag `v0.2.0`) still hand out `chrono::DateTime<Utc>`:
+`Outcome::Licensed { licence_expires_at, offline_until }`, `Outcome::Expired { at }`, `ManualClock`, and the fake
+server's tokens. So the warning stays until Clavren changes.
+**Goal:** `cargo audit` lists no chrono advisory, and `cargo tree -i chrono` is empty.
+
+**Wait for:** the Clavren repo had about 400 uncommitted files (purchases, payments, a new admin UI; last touched
+2026-11-23) that touch the same files. Do step 1 only once that work is committed, and only when the user asks for
+that repo. The user chose this order on 2026-12-09.
 
 ### Behaviour
-- Nothing a user sees changes: the same dates in the same formats, the same log timestamps, the same backup file
-  names, the same `config.toml` and licence file contents (golden files unchanged).
+- Nothing a user sees changes: the same licence days, the same Settings card, the same licence file contents.
 
 ### Implementation
-1. In the Clavren repo (a separate project: do it only when the user asks for that repo), replace chrono with `jiff`
-   in `clavren-protocol` and `clavren-client`, keeping the wire format (RFC 3339 strings) unchanged, and release a new
-   tag.
-2. Here, move to that tag, then replace every `chrono::` use (`src/backup.rs`, `src/backup/ui.rs`,
-   `src/i18n/messages.rs`, `src/licence.rs`, `src/licence/ui.rs`, `src/platform/config/preferences.rs`,
-   `src/platform/config/store.rs`, `src/platform/logging.rs`, `src/state/preferences.rs`, `src/update/check.rs`,
-   `src/update/ui/schedule.rs`, `src/update/ui/updater.rs`, `src/update/ui/wiring.rs`) with `jiff`
-   (`Timestamp` for `DateTime<Utc>`, `civil::Date` for `NaiveDate`, `Zoned::now()` for `Local::now()`), keeping each
-   serialised form byte for byte.
-3. Remove chrono from `Cargo.toml`; check `cargo tree -i chrono` finds nothing.
+1. In the Clavren repo, replace chrono with `jiff` in `clavren-protocol` and `clavren-client`, keeping the wire
+   format (RFC 3339 strings) unchanged, and release a new tag. The server may keep chrono for `sqlx` until a later
+   step there.
+2. Here, move `clavren-client` and `clavren-protocol` in `Cargo.toml` to that tag (they were at `v0.2.0`; read
+   Clavren's CHANGELOG from 0.2.0 to the new tag for API changes the licence code must follow).
+3. Delete `timestamp_of` in `src/licence.rs` (the one chrono-to-jiff turn) and use the client's jiff times directly.
+4. In the tests, replace the chrono helpers in `tests/common/licence.rs` (`jiff_time`, `jiff_date`,
+   `chrono_local_day`) and every `chrono::` in `tests/` and `examples/` with jiff. Keep an independent oracle for
+   the local day: compute it with `jiff::tz::TimeZone::try_system()` in the test, not through the app's code.
+5. Delete the test `only_the_licence_module_names_chrono` in `tests/architecture.rs`, or turn it into "nothing
+   names chrono".
+6. Remove chrono from `Cargo.toml` (and its comment); check `cargo tree -i chrono` finds nothing.
 
 ### Tests
-- The golden tests (`cargo test --test golden`) pass unchanged: proof the saved formats didn't move.
-- The existing licence, backup and update tests pass; add one per serialised date that parses a value written by
-  0.13.1.
+- `cargo test` passes, the golden tests (`cargo test --test golden`) unchanged.
+- The licence tests (`tests/licence.rs`, `tests/ui/licence_*.rs`) pass with jiff times from the client.
 
 ### Docs
-- `THIRD-PARTY-LICENSES.md` regenerated. Changelog: none (no visible change).
+- `THIRD-PARTY-LICENSES.md` regenerated (`AVALIO_UPDATE_GOLDEN=1 cargo test --test third_party`). Changelog:
+  none (no visible change).
 
 ### Done when
 - [ ] `cargo audit` shows no RUSTSEC-2026-0543, and `cargo tree -i chrono` is empty.
 - [ ] The full test suite and the golden files pass unchanged.
+
+---
 
 ## 74. Record the 1280×800 baselines at 150 %
 

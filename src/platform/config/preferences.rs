@@ -1,14 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.933016
-+ Revised: 	2026/11/28 21:29:08.188184
++ Revised: 	2026/12/09 22:04:18.809196
 */
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
 //! runs, and the rules that read older settings files (renamed keys, dates written as text, a
 //! skipped version that isn't one).
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::Language;
@@ -150,10 +149,10 @@ fn seconds_or_time<'de, D: serde::Deserializer<'de>>(deserializer: D) -> std::re
     #[serde(untagged)]
     enum Written {
         Seconds(i64),
-        Time(DateTime<Utc>),
+        Time(jiff::Timestamp),
     }
     Ok(Option::<Written>::deserialize(deserializer)?.map(|written| match written {
         Written::Seconds(seconds) => seconds,
-        Written::Time(time) => time.timestamp(),
+        Written::Time(time) => time.as_second(),
     }))
 }

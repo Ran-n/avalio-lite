@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.562793
-+ Revised: 	2026/11/24 16:26:03.117093
++ Revised: 	2026/12/09 22:04:19.422032
 */
 
 //! Checking the forges for a newer release: which sources are asked, failures and the daily schedule.
@@ -22,7 +22,7 @@ use avalio_lite::update::source::{
 use avalio_lite::update::target::{
     Build, Form, asset_name, bridge_asset_name, bridge_signature_name, checksum_name, signature_name,
 };
-use chrono::{TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use proptest::prelude::*;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -326,13 +326,13 @@ fn the_real_forges_name_the_latest_release() {
 
 #[test]
 fn the_first_check_waits_a_minute_or_until_a_day_has_passed() {
-    let now = Utc::now();
+    let now = Timestamp::now();
     assert_eq!(first_check_in(None, now), FIRST_CHECK_DELAY);
-    assert_eq!(first_check_in(Some(now - TimeDelta::days(3)), now), FIRST_CHECK_DELAY);
-    let in_an_hour = first_check_in(Some(now - TimeDelta::hours(23)), now);
+    assert_eq!(first_check_in(Some(now - SignedDuration::from_hours(3 * 24)), now), FIRST_CHECK_DELAY);
+    let in_an_hour = first_check_in(Some(now - SignedDuration::from_hours(23)), now);
     assert!(in_an_hour <= Duration::from_secs(3600) && in_an_hour > Duration::from_secs(3590), "{in_an_hour:?}");
     assert_eq!(
-        first_check_in(Some(now + TimeDelta::days(30)), now),
+        first_check_in(Some(now + SignedDuration::from_hours(30 * 24)), now),
         AFTER_SUCCESS,
         "a clock set back waits one interval at most"
     );

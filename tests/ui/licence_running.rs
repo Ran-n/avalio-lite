@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.027769
-+ Revised: 	2026/11/23 13:00:32.027769
++ Revised: 	2026/12/09 22:04:19.360416
 */
 
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
 
 use crate::common::Ui;
-use crate::common::licence::{FakeLicence, Mode};
+use crate::common::licence::{FakeLicence, Mode, chrono_local_day};
 use crate::driver::{click, count, english, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, scroll_settings_to};
 use crate::screens::{error_on_screen, licence, licence_calls, licence_text, open_licence_settings, seeded_with};
@@ -84,7 +84,7 @@ fn the_licence_card_shows_permanent_and_until_when_it_works_offline() {
     assert!(shows(&ui, "Check now"), "scrolled to the Licence card");
     assert!(shows_text(&ui, "Licensed"));
     assert_eq!(licence(&ui).get_term(), "Permanent");
-    let day = i18n::licence_day(offline.with_timezone(&chrono::Local).date_naive());
+    let day = i18n::licence_day(chrono_local_day(offline));
     assert_eq!(licence(&ui).get_offline_until(), format!("Works offline until {day}"));
 }
 
@@ -94,7 +94,7 @@ fn the_licence_card_shows_the_day_a_licence_ends() {
     let end = computer.clock.now() + chrono::TimeDelta::days(200);
     computer.ends_at(Some(end));
     let ui = seeded_with(computer.activate(), Language::English);
-    let day = i18n::licence_day(end.with_timezone(&chrono::Local).date_naive());
+    let day = i18n::licence_day(chrono_local_day(end));
     assert_eq!(licence(&ui).get_term(), format!("Until {day}"));
 }
 

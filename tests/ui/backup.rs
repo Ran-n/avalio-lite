@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.825633
-+ Revised: 	2026/11/23 13:00:30.825633
++ Revised: 	2026/12/09 22:04:19.333317
 */
 
 //! Settings › backup: saving a backup and where the next one goes.
@@ -35,7 +35,7 @@ fn export_everything_saves_a_backup_and_says_where() {
     let requests = ui.dialogs.save_requests.borrow();
     let (kind, _, name) = &requests[0];
     assert_eq!(*kind, FileKind::Backup);
-    assert_eq!(*name, backup::default_file_name(chrono::Local::now().date_naive()));
+    assert_eq!(*name, backup::default_file_name(crate::common::licence::jiff_date(chrono::Local::now().date_naive())));
 }
 
 #[test]

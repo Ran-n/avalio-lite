@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/11/23 00:26:15.488199
++ Revised: 	2026/12/09 22:04:18.773117
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
@@ -10,7 +10,6 @@
 
 use std::sync::Arc;
 
-use chrono::Utc;
 use clavren_client::{Background, Client, Outcome};
 use slint::{ComponentHandle, SharedString};
 
@@ -133,7 +132,7 @@ fn show_standing(window: &AppWindow, outcome: &Outcome) {
             i18n::text(language, &Message::Licence(LicenceMessage::OfflineUntil { date: &offline })).into(),
         );
     }
-    if let Some(reminder) = reminder(outcome, Utc::now()) {
+    if let Some(reminder) = reminder(outcome, jiff::Timestamp::now()) {
         view::show_status(window, i18n::licence_reminder(language, reminder));
     }
 }

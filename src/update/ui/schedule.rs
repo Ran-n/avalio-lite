@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/02 02:58:28.799039
++ Revised: 	2026/12/09 22:04:18.994920
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -10,7 +10,7 @@
 
 use std::time::{Duration, SystemTime};
 
-use chrono::{DateTime, Local, Utc};
+use jiff::{Timestamp, ZonedDateTime};
 use slint::ComponentHandle;
 
 use crate::i18n::{self, Message, UpdateMessage};
@@ -115,8 +115,8 @@ pub(super) fn schedule(window: &AppWindow, updater: &Updater, after: Option<Dura
     if !updater.updates.automatic || !preferences.check_automatically || updater.updates.build == Build::Source {
         return;
     }
-    let last = preferences.last_check.and_then(|seconds| DateTime::<Utc>::from_timestamp(seconds, 0));
-    let wait = after.unwrap_or_else(|| first_check_in(last, Utc::now()));
+    let last = preferences.last_check.and_then(|seconds| Timestamp::from_second(seconds).ok());
+    let wait = after.unwrap_or_else(|| first_check_in(last, Timestamp::now()));
     let generation = inner.generation;
     let (weak, shared) = (window.as_weak(), updater.clone());
     let timer = slint::Timer::default();
@@ -201,7 +201,7 @@ fn record(updater: &Updater, status: &Status) {
         // a failed check never removes an offer already known
         Status::Failed(_) => {}
     }
-    inner.status = Some((status.clone(), Local::now()));
+    inner.status = Some((status.clone(), ZonedDateTime::now()));
 }
 
 /// Logs the result; a failure is said when the user asked for the check, and a successful check's
@@ -220,7 +220,7 @@ fn report(window: &AppWindow, updater: &Updater, asked: Asked, status: &Status) 
         other => {
             log::info!(target: "avalio_lite::update", "check finished: {other:?}");
             // only a successful check is noted
-            if let Err(error) = updater.state.borrow_mut().set_last_check(Utc::now()) {
+            if let Err(error) = updater.state.borrow_mut().set_last_check(Timestamp::now()) {
                 log::warn!("couldn't note when updates were last checked: {error}");
             }
         }

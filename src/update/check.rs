@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.052384
-+ Revised: 	2026/11/24 17:54:06.017003
++ Revised: 	2026/12/09 22:04:18.951204
 */
 
 //! The check: every source asked at once, the newest version any of them reports considered, and
@@ -11,7 +11,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 
 use super::release::{Asset, CheckError, Release};
 use super::source::SharedSource;
@@ -156,9 +156,9 @@ pub fn decide(
 /// How long until the first automatic check after the window opened: at least
 /// `FIRST_CHECK_DELAY`, else when a day has passed since the last successful check. A last check
 /// in the future (the clock was set back) waits at most one interval.
-pub fn first_check_in(last_check: Option<DateTime<Utc>>, now: DateTime<Utc>) -> Duration {
+pub fn first_check_in(last_check: Option<Timestamp>, now: Timestamp) -> Duration {
     let due = last_check.map_or(Duration::ZERO, |last| {
-        let since = (now - last).to_std().unwrap_or(Duration::ZERO);
+        let since = Duration::try_from(now.duration_since(last)).unwrap_or(Duration::ZERO);
         if last > now { AFTER_SUCCESS } else { AFTER_SUCCESS.saturating_sub(since) }
     });
     due.max(FIRST_CHECK_DELAY)

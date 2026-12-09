@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.534111
-+ Revised: 	2026/12/02 02:58:28.846927
++ Revised: 	2026/12/09 22:04:19.062282
 */
 
 //! What the banner and Settings › Updates show, as the updater stands, in the current language.
@@ -55,7 +55,7 @@ fn status_text(language: Language, inner: &Inner, build: Build) -> String {
     match (&inner.status, build) {
         (_, Build::Source) => i18n::text(language, &Message::Update(UpdateMessage::SourceBuild)),
         (None, _) => i18n::text(language, &Message::Update(UpdateMessage::NotChecked)),
-        (Some((status, at)), _) => status_line(language, status, &at.format("%H:%M").to_string()),
+        (Some((status, at)), _) => status_line(language, status, &at.strftime("%H:%M").to_string()),
     }
 }
 

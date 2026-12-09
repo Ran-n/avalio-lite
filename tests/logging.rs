@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:32.250028
-+ Revised: 	2026/11/23 16:34:35.547145
++ Revised: 	2026/12/09 22:04:19.279731
 */
 
 //! The log file: levels, format, a new folder, a full or unusable one, and setting an old one aside.
@@ -30,6 +30,14 @@ fn format_matches_house_style() {
     let (timestamp, rest) = line.split_at(19);
     assert!(chrono::NaiveDateTime::parse_from_str(timestamp, "%Y-%m-%d %H:%M:%S").is_ok());
     assert_eq!(rest, " [WARN    ] avalio_lite::platform::db: hello\n");
+}
+
+#[test]
+fn the_timestamp_is_this_computers_local_time() {
+    let line = format_record(&record_for("avalio_lite::app", Level::Info, format_args!("now")));
+    let written = chrono::NaiveDateTime::parse_from_str(&line[..19], "%Y-%m-%d %H:%M:%S").unwrap();
+    let local = chrono::Local::now().naive_local();
+    assert!((local - written).num_seconds().abs() <= 2, "{written} is the local time {local}, not UTC");
 }
 
 #[test]

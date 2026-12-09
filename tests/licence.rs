@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.257330
-+ Revised: 	2026/11/24 16:26:03.312527
++ Revised: 	2026/12/09 22:04:19.252370
 */
 
 //! The licence logic: what the licence screen says for each answer of the Clavren client, when it
@@ -18,10 +18,10 @@ use avalio_lite::licence::{
     Notice, Reminder, SERVER, SUPPORT_EMAIL, Standing, TOKEN_KEYS, asks_for_key, notice_for, notice_for_failure,
     reminder, standing,
 };
-use chrono::{DateTime, NaiveDate, TimeDelta, TimeZone, Utc};
+use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use clavren_client::store::StoreError;
 use clavren_client::{Background, Outcome, Temporary, trusted_keys};
-use common::licence::{FakeLicence, Mode};
+use common::licence::{FakeLicence, Mode, chrono_local_day, jiff_time};
 
 fn licensed() -> Outcome {
     Outcome::Licensed { licence_expires_at: None, offline_until: DateTime::from_timestamp(1_800_000_000, 0).unwrap() }
@@ -51,10 +51,17 @@ fn every_refusal_has_its_notice() {
 }
 
 #[test]
+fn a_licence_ending_past_the_year_9999_still_names_a_day() {
+    let Some(Notice::Expired(Some(day))) = notice_for(&Outcome::Expired { at: Some(DateTime::<Utc>::MAX_UTC) }) else {
+        panic!("an ended licence")
+    };
+    assert!(day.year() >= 9999, "held at the end of the range: {day}");
+}
+
+#[test]
 fn an_ended_licence_names_its_local_day() {
     let at = Utc.with_ymd_and_hms(2027, 6, 30, 12, 0, 0).unwrap();
-    let day = at.with_timezone(&chrono::Local).date_naive();
-    assert_eq!(notice_for(&Outcome::Expired { at: Some(at) }), Some(Notice::Expired(Some(day))));
+    assert_eq!(notice_for(&Outcome::Expired { at: Some(at) }), Some(Notice::Expired(Some(chrono_local_day(at)))));
 }
 
 #[test]
@@ -102,7 +109,7 @@ fn notices_that_need_help_name_the_support_email_in_every_language() {
         Notice::InUseElsewhere,
         Notice::Revoked,
         Notice::Expired(None),
-        Notice::Expired(NaiveDate::from_ymd_opt(2027, 6, 30)),
+        Notice::Expired(Some(jiff::civil::date(2027, 6, 30))),
         Notice::Withdrawn,
     ];
     for language in LANGUAGES {
@@ -114,7 +121,7 @@ fn notices_that_need_help_name_the_support_email_in_every_language() {
 
 #[test]
 fn an_ended_licence_shows_its_day_as_day_month_year() {
-    let notice = Notice::Expired(NaiveDate::from_ymd_opt(2027, 6, 30));
+    let notice = Notice::Expired(Some(jiff::civil::date(2027, 6, 30)));
     for language in LANGUAGES {
         assert!(licence_notice(language, &notice).contains("30/06/2027"), "{language:?}");
     }
@@ -155,50 +162,55 @@ fn licensed_until(offline_days: i64, licence_days: Option<i64>, now: DateTime<Ut
     }
 }
 
-fn day_of(at: DateTime<Utc>) -> NaiveDate {
-    at.with_timezone(&chrono::Local).date_naive()
+fn day_of(at: DateTime<Utc>) -> jiff::civil::Date {
+    chrono_local_day(at)
+}
+
+/// The warning at `now`, asked with the app's own time type.
+fn reminder_at(outcome: &Outcome, now: DateTime<Utc>) -> Option<Reminder> {
+    reminder(outcome, jiff_time(now))
 }
 
 #[test]
 fn the_connect_warning_starts_five_days_before_the_token_runs_out() {
     let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder(&licensed_until(6, None, now), now), None);
-    assert_eq!(reminder(&licensed_until(5, None, now), now), None);
+    assert_eq!(reminder_at(&licensed_until(6, None, now), now), None);
+    assert_eq!(reminder_at(&licensed_until(5, None, now), now), None);
     let close = licensed_until(4, None, now);
-    assert_eq!(reminder(&close, now), Some(Reminder::ConnectBy(day_of(now + TimeDelta::days(4)))));
+    assert_eq!(reminder_at(&close, now), Some(Reminder::ConnectBy(day_of(now + TimeDelta::days(4)))));
 }
 
 #[test]
 fn the_ending_warning_starts_fourteen_days_before_the_licence_ends() {
     let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder(&licensed_until(30, Some(15), now), now), None);
-    assert_eq!(reminder(&licensed_until(30, Some(14), now), now), None);
+    assert_eq!(reminder_at(&licensed_until(30, Some(15), now), now), None);
+    assert_eq!(reminder_at(&licensed_until(30, Some(14), now), now), None);
     let ending = licensed_until(13, Some(13), now);
-    assert_eq!(reminder(&ending, now), Some(Reminder::EndsOn(day_of(now + TimeDelta::days(13)))));
+    assert_eq!(reminder_at(&ending, now), Some(Reminder::EndsOn(day_of(now + TimeDelta::days(13)))));
 }
 
 #[test]
 fn a_licence_already_ended_is_not_announced_as_ending() {
     let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder(&licensed_until(30, Some(-1), now), now), None);
-    assert_eq!(reminder(&licensed_until(30, Some(0), now), now), None, "the moment it ends");
+    assert_eq!(reminder_at(&licensed_until(30, Some(-1), now), now), None);
+    assert_eq!(reminder_at(&licensed_until(30, Some(0), now), now), None, "the moment it ends");
     let close = licensed_until(4, Some(-1), now);
-    assert_eq!(reminder(&close, now), Some(Reminder::ConnectBy(day_of(now + TimeDelta::days(4)))));
+    assert_eq!(reminder_at(&close, now), Some(Reminder::ConnectBy(day_of(now + TimeDelta::days(4)))));
 }
 
 #[test]
 fn an_ending_licence_wins_over_going_offline() {
     let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
     let both = licensed_until(3, Some(3), now);
-    assert_eq!(reminder(&both, now), Some(Reminder::EndsOn(day_of(now + TimeDelta::days(3)))));
+    assert_eq!(reminder_at(&both, now), Some(Reminder::EndsOn(day_of(now + TimeDelta::days(3)))));
 }
 
 #[test]
 fn a_permanent_licence_never_warns_of_its_end_and_refusals_warn_of_nothing() {
     let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder(&licensed_until(20, None, now), now), None);
-    assert_eq!(reminder(&Outcome::Revoked, now), None);
-    assert_eq!(reminder(&Outcome::NeedsCheck, now), None);
+    assert_eq!(reminder_at(&licensed_until(20, None, now), now), None);
+    assert_eq!(reminder_at(&Outcome::Revoked, now), None);
+    assert_eq!(reminder_at(&Outcome::NeedsCheck, now), None);
 }
 
 #[test]
@@ -213,7 +225,7 @@ fn the_card_shows_how_long_the_licence_lasts() {
 
 #[test]
 fn the_warnings_are_worded_in_every_language() {
-    let day = NaiveDate::from_ymd_opt(2027, 6, 30).unwrap();
+    let day = jiff::civil::date(2027, 6, 30);
     for language in LANGUAGES {
         assert!(licence_reminder(language, Reminder::ConnectBy(day)).contains("30/06/2027"));
         let ends = licence_reminder(language, Reminder::EndsOn(day));

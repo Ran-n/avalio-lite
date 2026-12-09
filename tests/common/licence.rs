@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.164721
-+ Revised: 	2026/11/11 08:54:25.176949
++ Revised: 	2026/12/09 22:04:19.198485
 */
 
 //! A Clavren licence server in memory, for the tests and the desktop test driver: it answers the
@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use avalio_lite::licence::PRODUCT;
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Datelike, Utc};
 use clavren_client::clock::{Clock, ManualClock};
 use clavren_client::store::{MemoryStore, SecretStore, StoreError};
 use clavren_client::transport::{Answer, Transport};
@@ -223,4 +223,20 @@ impl FakeLicence {
             Box::new(self.clock.clone()),
         ))
     }
+}
+
+/// The licence client and the fake server still work in chrono (TODO 73); the app works in jiff.
+/// These turn one into the other, and `chrono_local_day` is the oracle: the day chrono's own
+/// reading of the computer's zone gives, which the app's jiff days must match.
+pub fn jiff_time(at: DateTime<Utc>) -> jiff::Timestamp {
+    jiff::Timestamp::new(at.timestamp(), at.timestamp_subsec_nanos().cast_signed()).expect("a time within jiff's range")
+}
+
+pub fn jiff_date(day: chrono::NaiveDate) -> jiff::civil::Date {
+    let part = |value: u32| i8::try_from(value).expect("a month or a day");
+    jiff::civil::date(i16::try_from(day.year()).expect("a four-digit year"), part(day.month()), part(day.day()))
+}
+
+pub fn chrono_local_day(at: DateTime<Utc>) -> jiff::civil::Date {
+    jiff_date(at.with_timezone(&chrono::Local).date_naive())
 }

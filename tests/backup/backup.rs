@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.683927
-+ Revised: 	2026/11/23 13:00:36.683927
++ Revised: 	2026/12/09 22:04:19.169382
 */
 
 //! Making a backup: the content, the encryption, replacing a file and the leftover partial copies.
@@ -13,7 +13,6 @@ use avalio_lite::error::AppError;
 use avalio_lite::i18n::Language;
 use avalio_lite::platform::db::{self, migrations};
 use avalio_lite::window::dialogs::FileKind;
-use chrono::NaiveDate;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -118,7 +117,7 @@ fn file_kinds_filter_their_extensions_and_name_them() {
 
 #[test]
 fn the_default_name_carries_the_date() {
-    let date = NaiveDate::from_ymd_opt(2026, 10, 28).unwrap();
+    let date = jiff::civil::date(2026, 10, 28);
     assert_eq!(backup::default_file_name(date), "avalio-lite-backup-2026-10-28.avalio");
     assert!(backup::default_file_name(date).ends_with(&format!(".{}", backup::EXTENSION)));
 }

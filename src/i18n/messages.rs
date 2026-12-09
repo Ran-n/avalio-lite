@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.721797
-+ Revised: 	2026/11/28 21:29:06.994067
++ Revised: 	2026/12/09 22:04:18.708893
 */
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation
@@ -16,7 +16,7 @@ mod spreadsheet;
 mod update;
 
 use super::Language;
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 use crate::licence::{Notice, Reminder, SUPPORT_EMAIL};
 
@@ -48,8 +48,8 @@ pub enum Message<'a> {
 }
 
 /// A day as the licence texts show it, in both languages: 30/06/2027.
-pub fn licence_day(day: NaiveDate) -> String {
-    day.format("%d/%m/%Y").to_string()
+pub fn licence_day(day: Date) -> String {
+    day.strftime("%d/%m/%Y").to_string()
 }
 
 /// The sheet's warning for `reminder`.

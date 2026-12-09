@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/09 00:19:16.462889
++ Revised: 	2026/12/09 22:04:35.905755
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- Dates and times are handled by jiff instead of chrono, which is no longer maintained (RUSTSEC-2026-0543). Nothing looks different: the same dates, log times and backup names. chrono stays only where the licence check hands over its times, until Clavren moves too
 
 ## [0.15.0] - 2026-12-09
 

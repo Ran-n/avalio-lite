@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.008960
-+ Revised: 	2026/11/23 11:49:16.008960
++ Revised: 	2026/12/09 22:04:18.841463
 */
 
 //! Reading and writing `config.toml` safely: the save goes through a temporary file, and a settings
@@ -76,7 +76,7 @@ impl ConfigStore {
             if copy.exists() {
                 copy = storage::with_suffix(
                     &self.path,
-                    &format!(".bad-{}", chrono::Local::now().format("%Y%m%d-%H%M%S%3f")),
+                    &format!(".bad-{}", jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S%3f")),
                 );
             }
             fs::copy(&self.path, &copy).map_err(io_at(&copy))?;

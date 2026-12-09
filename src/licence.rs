@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.393346
-+ Revised: 	2026/11/12 14:39:53.322000
++ Revised: 	2026/12/09 22:04:18.738320
 */
 
 //! The licence check through Clavren, Breren's licence server: which server, product and token keys
@@ -13,8 +13,10 @@ pub mod ui;
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Local, NaiveDate, TimeDelta, Utc};
 use clavren_client::{Client, Config, Outcome, Temporary, trusted_keys};
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use jiff::{SignedDuration, Timestamp};
 
 pub const SERVER: &str = "https://clavren.breren.com";
 /// The product code, as in the Clavren dashboard.
@@ -45,7 +47,7 @@ pub enum Notice {
     InUseElsewhere,
     Revoked,
     /// the licence ended, on this (local) day when known
-    Expired(Option<NaiveDate>),
+    Expired(Option<Date>),
     /// the product was withdrawn in Clavren
     Withdrawn,
     /// 30 days offline, or the clock was set back
@@ -66,7 +68,7 @@ pub fn notice_for(outcome: &Outcome) -> Option<Notice> {
         Outcome::InvalidKey => Notice::InvalidKey,
         Outcome::AlreadyActivatedElsewhere => Notice::InUseElsewhere,
         Outcome::Revoked => Notice::Revoked,
-        Outcome::Expired { at } => Notice::Expired(at.map(local_day)),
+        Outcome::Expired { at } => Notice::Expired(at.map(|at| local_day(timestamp_of(at)))),
         Outcome::ProductUnavailable => Notice::Withdrawn,
         Outcome::NeedsCheck => Notice::NeedsInternet,
         Outcome::RateLimited { retry_after } => Notice::Wait { minutes: whole_minutes(*retry_after) },
@@ -90,44 +92,48 @@ pub fn asks_for_key(status: &Outcome) -> bool {
 }
 
 /// The sheet warns this long before 30 days offline run out.
-pub const CONNECT_WARNING: TimeDelta = TimeDelta::days(5);
+pub const CONNECT_WARNING: SignedDuration = SignedDuration::from_hours(5 * 24);
 /// The sheet warns this long before a licence for a set period ends: licences follow school terms
 /// and are extended by hand, which takes a few days.
-pub const ENDING_WARNING: TimeDelta = TimeDelta::days(14);
+pub const ENDING_WARNING: SignedDuration = SignedDuration::from_hours(14 * 24);
 
 /// A warning on the sheet while the app still runs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reminder {
     /// connect by this (local) day, or the app locks
-    ConnectBy(NaiveDate),
+    ConnectBy(Date),
     /// the licence ends on this (local) day
-    EndsOn(NaiveDate),
+    EndsOn(Date),
 }
 
 /// The warning to show at `now`, if any. An ending licence wins over going offline, since
 /// connecting can't fix it.
-pub fn reminder(outcome: &Outcome, now: DateTime<Utc>) -> Option<Reminder> {
+pub fn reminder(outcome: &Outcome, now: Timestamp) -> Option<Reminder> {
     let Outcome::Licensed { licence_expires_at, offline_until } = outcome else { return None };
-    if let Some(end) = licence_expires_at
-        && *end > now
-        && *end - now < ENDING_WARNING
+    if let Some(end) = licence_expires_at.map(timestamp_of)
+        && end > now
+        && end.duration_since(now) < ENDING_WARNING
     {
-        return Some(Reminder::EndsOn(local_day(*end)));
+        return Some(Reminder::EndsOn(local_day(end)));
     }
-    (*offline_until - now < CONNECT_WARNING).then(|| Reminder::ConnectBy(local_day(*offline_until)))
+    let offline_until = timestamp_of(*offline_until);
+    (offline_until.duration_since(now) < CONNECT_WARNING).then(|| Reminder::ConnectBy(local_day(offline_until)))
 }
 
 /// What the Settings card says about a valid licence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Standing {
     /// `None` for a permanent licence
-    pub ends_on: Option<NaiveDate>,
-    pub offline_until: NaiveDate,
+    pub ends_on: Option<Date>,
+    pub offline_until: Date,
 }
 
 pub fn standing(outcome: &Outcome) -> Option<Standing> {
     let Outcome::Licensed { licence_expires_at, offline_until } = outcome else { return None };
-    Some(Standing { ends_on: licence_expires_at.map(local_day), offline_until: local_day(*offline_until) })
+    Some(Standing {
+        ends_on: licence_expires_at.map(|end| local_day(timestamp_of(end))),
+        offline_until: local_day(timestamp_of(*offline_until)),
+    })
 }
 
 /// Minutes to wait, rounded up and never zero: "try again in 0 min" would be wrong.
@@ -135,6 +141,17 @@ fn whole_minutes(wait: Duration) -> u64 {
     wait.as_secs().div_ceil(60).max(1)
 }
 
-fn local_day(at: DateTime<Utc>) -> NaiveDate {
-    at.with_timezone(&Local).date_naive()
+/// The day `at` falls on in this computer's time zone.
+fn local_day(at: Timestamp) -> Date {
+    at.to_zoned_datetime(TimeZone::system()).date()
+}
+
+/// The licence client still hands out chrono times (TODO 73): this is the one place that turns
+/// them into jiff's. A time past jiff's range (year 9999) is held at its end.
+fn timestamp_of(at: chrono::DateTime<chrono::Utc>) -> Timestamp {
+    Timestamp::new(at.timestamp(), at.timestamp_subsec_nanos().cast_signed()).unwrap_or(if at.timestamp() < 0 {
+        Timestamp::MIN
+    } else {
+        Timestamp::MAX
+    })
 }

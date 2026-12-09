@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/09 00:19:16.493136
+#+ Revised: 	2026/12/09 22:04:18.535512
 # ------------------------------------------------------------------------------
 
 [package]
@@ -36,7 +36,9 @@ blake2 = "0.11"
 blake3 = "1.8"
 # reads the workbooks the sheet imports (.xlsx, .xls, .ods); pure Rust
 calamine = "0.39"
-chrono = { version = "0.4", features = ["serde"] }
+# only where the licence client hands out its times (src/licence.rs, timestamp_of) and where the tests build
+# them; goes once Clavren moves to jiff (TODO 73)
+chrono = "0.4"
 # the licence check against Clavren; a git tag so a fresh clone builds without the Clavren checkout next to it
 clavren-client = { git = "https://github.com/Ran-n/clavren", tag = "v0.2.0" }
 dirs = "7"
@@ -46,6 +48,8 @@ getrandom = "0.4"
 # pupils' pictures: opens a photo, shrinks it and writes a small JPEG (src/gradebook/pictures.rs); the version
 # Slint already uses
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+# every date and time the app handles; `logging` puts a failed look-up of the computer's time zone in the log
+jiff = { version = "1.1.1", features = ["serde", "logging"] }
 log = { version = "0.4", features = ["std"] }
 rfd = "0.17"
 # the hidden prompt avalio-lite-sign reads a pasted release key at

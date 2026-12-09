@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/12/02 02:58:28.868447
++ Revised: 	2026/12/09 22:04:19.101225
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
@@ -9,7 +9,7 @@
 
 use std::sync::atomic::Ordering;
 
-use chrono::Local;
+use jiff::ZonedDateTime;
 use slint::ComponentHandle;
 
 use crate::ui::{AppWindow, Update};
@@ -88,7 +88,7 @@ fn wire_skip(window: &AppWindow, updater: &Updater) {
             return;
         }
         let mut inner = shared.inner.borrow_mut();
-        let checked = inner.status.as_ref().map_or_else(Local::now, |(_, at)| *at);
+        let checked = inner.status.as_ref().map_or_else(ZonedDateTime::now, |(_, at)| at.clone());
         inner.status = Some((Status::Skipped(offer.version().clone()), checked));
         inner.offer = None;
         drop(inner);

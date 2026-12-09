@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.334497
-+ Revised: 	2026/11/23 23:19:32.108325
++ Revised: 	2026/12/09 22:04:19.392182
 */
 
 //! The automatic update checks: when the timers fire, what plans them again and what drops them.
@@ -12,7 +12,6 @@ use crate::screens::{next_version, release, update};
 use avalio_lite::ui::UpdateBanner;
 use avalio_lite::update::check::{AFTER_FAILURE, AFTER_SUCCESS, FIRST_CHECK_DELAY};
 use avalio_lite::update::ui::{after_start, start};
-use chrono::Utc;
 use i_slint_core::animations::CURRENT_ANIMATION_DRIVER;
 use i_slint_core::timers::TimerList;
 use std::time::Duration;
@@ -68,7 +67,7 @@ fn a_recent_check_puts_the_first_one_off() {
     let fixture = Fixture::new();
     fixture.set_up().shutdown();
     let ui = Ui::open_checking(fixture);
-    ui.session.state.borrow_mut().set_last_check(Utc::now()).unwrap();
+    ui.session.state.borrow_mut().set_last_check(jiff::Timestamp::now()).unwrap();
     start(&ui.session.window, &ui.session.updater);
     pass(FIRST_CHECK_DELAY * 2);
     assert_eq!(ui.releases.calls(), 0);
