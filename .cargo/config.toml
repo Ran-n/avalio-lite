@@ -1,0 +1,13 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/10 08:55:16.339560
+#+ Revised: 	2026/12/10 08:55:16.339560
+# ------------------------------------------------------------------------------
+
+# Cargo settings for this repository.
+
+# AVALIO_LITE_REPO is the repository's root folder, for code and tests that read files kept there
+# (assets/, README.md, packaging/, …) wherever their crate sits under crates/. `relative = true` makes it
+# the folder holding .cargo/; env!("AVALIO_LITE_REPO") reads it at compile time.
+[env]
+AVALIO_LITE_REPO = { value = "", relative = true }

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:37.010911
-#+ Revised: 	2026/12/02 09:12:37.010911
+#+ Revised: 	2026/12/10 09:11:20.758228
 # ------------------------------------------------------------------------------
 
 /target
@@ -12,7 +12,7 @@
 *.log
 
 # golden samples of saved formats are checked in
-!tests/golden/*.db
+!crates/app/avalio-lite/tests/golden/*.db
 
 # cargo-mutants output
 mutants.out*/

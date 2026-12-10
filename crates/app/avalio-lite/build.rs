@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 20:52:43.232212
-+ Revised: 	2026/11/24 14:30:29.902524
++ Revised: 	2026/12/10 09:11:28.157649
 */
 
 //! Compiles the Slint UI with its bundled translations, gives the Windows exe its icon, and keeps
@@ -9,7 +9,8 @@
 
 use slint_build::{CompilerConfiguration, DefaultTranslationContext};
 
-const ICON: &str = "assets/logo.ico";
+/// The repository's assets/ folder holds it (AVALIO_LITE_REPO is set in .cargo/config.toml).
+const ICON: &str = concat!(env!("AVALIO_LITE_REPO"), "/assets/logo.ico");
 
 /// The linker's "PDB was not found; linking object as if no debug info".
 const MISSING_PDB_WARNING: &str = "4099";

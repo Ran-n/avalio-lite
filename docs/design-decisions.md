@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/07 15:50:54.441122
++ Revised: 	2026/12/10 09:11:23.126407
 -->
 
 # Design decisions
@@ -352,3 +352,73 @@ Classes' pictures (2026-11-29) follow the same rules in `class_pictures` (013): 
 **Consequences:** a part's group can't be changed, and an existing test can't be turned into a part: both are new columns. A part is a column of its own in the file, but never on its own on the sheet: it moves with its group's block. A part left without its group by a hand-edited file shows as a part that counts nowhere, and moves like any other column.
 
 **Status:** Done
+
+## D15. One crate per part, in a Cargo workspace
+
+**Context:** the app is one crate. D1–D4 lay it out by feature (`src/<feature>/` with a `ui` submodule, `platform/`,
+`window/`, `app/`), but only `tests/architecture.rs` keeps the layers apart, by reading `use` lines: the build
+lets any file use any other. The user's rule for every project is a skeleton whose layers the build enforces
+(`app`, `model`, `ui`, `platform`, `tools`), organised as a large project from the start. No skeleton existed for
+Rust + Slint; this one was approved on 2026-12-10 and is saved with the user's rules as "Rust + Slint desktop app".
+
+**Decision:** a virtual Cargo workspace, `members = ["crates/*/*"]`, `default-members` naming the app, shared
+`[workspace.package]`, `[workspace.dependencies]` and `[workspace.lints]` (each member: `[lints] workspace = true`).
+
+```
+crates/
+├── app/avalio-lite/                main.rs, startup, settings and setup wiring, window placement (src/app/)
+├── model/avalio-lite-{backup,gradebook,licence,lock,pupil-view,shortcuts,signature,spreadsheet,state,update}/
+├── ui/
+│   ├── shared/        avalio-lite-ui-shared: the only build.rs with slint-build: every ui/*.slint, lang/,
+│   │                  the generated window types re-exported
+│   ├── texts/         avalio-lite-ui-texts: the Rust-side texts (src/i18n/), no Slint
+│   ├── workspace/     avalio-lite-ui-workspace: the window kit (src/window/): dialogs, theme, language, worker
+│   └── {about,backup,gradebook,licence,lock,pupil-view,shortcuts,spreadsheet,update}/
+│                      avalio-lite-ui-<feature>: Rust wiring only
+├── platform/avalio-lite-{config,db,error,logging,storage,windows}/   db holds migrations/
+└── tools/avalio-lite-{asset-name,sign}/   the release tools (src/bin/)
+```
+
+Every crate folder is exactly `crates/<layer>/<name>`, so `members = ["crates/*/*"]` finds it; the `ui` folders
+use short names, their packages the full `avalio-lite-ui-<name>`.
+
+Dependencies: `app` → all; `ui/<feature>` → `ui/workspace`, `ui/shared`, `ui/texts`, `model`, `platform`, never
+another feature; `ui/workspace` → `ui/shared`, `ui/texts`, `platform`; `ui/shared` → `platform`, Slint;
+`ui/texts` → `model` (it names model values, such as column kinds, in every language), `platform`; `model` → `model`, `platform`; `platform` → `platform/error` and OS crates; `tools` → `model`.
+
+- **The UI is split in Rust only.** Every `.slint` file still compiles once, in `ui/shared`, into one generated
+  module; feature crates are Rust that wires their part of that window. Slint documents one `slint-build` per
+  program; separate Slint builds per crate need the experimental `slint-build/experimental-module-builds`, which
+  (KDAB) creates shared globals twice across a diamond of crates and gives each crate its own translation domain.
+  The user chose this split over one `ui` crate (Slint's documented shape, boundaries kept by a test) and over one
+  Slint build per crate.
+- **The texts are their own crate** (user, 2026-12-10, for build speed). `src/i18n/` is the largest module
+  (about 11,000 lines) and the Slint build the slowest compile (about 5,800 lines of `.slint` turned into Rust).
+  Kept apart, they build side by side: fixing a text doesn't rerun `slint-build`, and changing a `.slint` file
+  doesn't recompile every text.
+- **The shared error type is `platform/avalio-lite-error`**, so "platform" widens to OS access and shared basics.
+  Two things point the wrong way today and change with the move: `AppError` holds the shortcut errors
+  (`error.rs` uses `shortcuts::{ShortcutError, ShortcutProblem}`), and the saved settings name the interface
+  language (`platform/config/preferences.rs` uses `i18n::Language`). `Language` moves to `platform/config`; the
+  shortcut errors leave `AppError` (TODO items 76 and 77 say how).
+- **Win32 calls go to `platform/avalio-lite-windows`**: the uninstall entries (`update/windows.rs`), the work
+  area (`app/placement/work_area.rs`) and the raw calls behind `update/elevated.rs`, `update/install.rs`,
+  `app/lifecycle.rs` and `window/dialogs.rs`; the rules about when to call them stay where they are.
+- **Translations:** Slint names the bundled translation domain after the crate that compiles the `.slint` files,
+  so `lang/<code>/LC_MESSAGES/avalio-lite.po` becomes `crates/ui/shared/lang/<code>/LC_MESSAGES/avalio-lite-ui-shared.po`.
+- **Tests** go with their crate, one integration-test binary per crate (`tests/it/main.rs`); the desktop,
+  rendered-UI and `desktop_real` groups stay separate binaries of the app crate. `i-slint-backend-testing` is
+  internal and not semver-stable: pinned exactly, behind a `test-support` feature of `ui/shared`.
+- `tests/architecture.rs` turns into a check of `cargo metadata`: each crate's dependencies against the list
+  above, plus the rule that core logic doesn't use the translations.
+
+**Deviations:** the Cargo book advises a flat `crates/` folder; the layer folders inside it (`crates/model/…`)
+are deliberate, so a reader sees the layer from the path (its own example uses such a nested glob). Slint's docs say
+nothing on importing `.slint` files across crates in their stable reference; the split above avoids needing it.
+
+**Consequences:** the build refuses a wrong-way dependency, and a change rebuilds only its crate and the crates
+above it. A change to how something looks can touch two crates (`ui/shared` for the `.slint`, a feature crate
+for the wiring), and every move changes import paths, log targets (`avalio_lite::gradebook` becomes
+`avalio_lite_gradebook`) and the paths in `.cargo/mutants.toml`, `scripts/`, the CI and the docs.
+
+**Status:** Accepted (TODO items 76 to 79). The workspace itself is in place: the app is its one crate, `crates/app/avalio-lite`.

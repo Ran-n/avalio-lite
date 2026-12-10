@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/26 05:25:10.768901
-+ Revised: 	2026/11/26 05:30:38.191383
++ Revised: 	2026/12/10 09:11:33.492864
 */
 
 //! The README's screenshots follow the reader's light or dark mode, on every forge. GitLab and Codeberg
@@ -56,12 +56,18 @@ const SHOTS: [Shot; 8] = [
     },
 ];
 
+/// A path in the repository (README, assets/).
 fn repo(path: &str) -> PathBuf {
+    Path::new(env!("AVALIO_LITE_REPO")).join(path)
+}
+
+/// A path in this crate (its tests/).
+fn package(path: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(path)
 }
 
 fn capture(file: &str) -> Vec<u8> {
-    let path = repo(BASELINES).join(file);
+    let path = package(BASELINES).join(file);
     fs::read(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
 

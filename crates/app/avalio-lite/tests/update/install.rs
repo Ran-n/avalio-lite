@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/01 15:41:37.738474
++ Revised: 	2026/12/10 09:11:37.585874
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
@@ -257,7 +257,7 @@ fn the_version_is_written_last_so_a_partial_failure_is_retried() {
 #[test]
 fn the_entry_is_the_installers_app_id() {
     let script =
-        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("packaging/windows/avalio-lite.iss")).unwrap();
+        fs::read_to_string(Path::new(env!("AVALIO_LITE_REPO")).join("packaging/windows/avalio-lite.iss")).unwrap();
     let app_id = script.lines().find_map(|line| line.strip_prefix("AppId=")).unwrap().trim();
     // Inno Setup escapes the opening brace by doubling it
     assert_eq!(app_id.replacen("{{", "{", 1), APP_ID);

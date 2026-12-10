@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.390966
-+ Revised: 	2026/12/02 09:12:32.390966
++ Revised: 	2026/12/10 09:11:21.774114
 #>
 
 # Runs the default test suite under coverage and fails when line coverage drops below the gate.
@@ -14,7 +14,8 @@
 # Needs cargo-llvm-cov (cargo install cargo-llvm-cov; rustup component add llvm-tools-preview).
 # Raise MinLines as coverage grows; never lower it.
 #
-# Lines left uncovered on purpose (everything else the report lists needs a test):
+# Lines left uncovered on purpose (everything else the report lists needs a test; the src\ and tests\
+# paths are in the app crate, crates\app\avalio-lite\):
 #   src\main.rs; src\app\lifecycle.rs run(); src\window\dialogs.rs NativeDialogs pick_folder,
 #   pick_file, save_file, confirm and show_fatal
 #       the real exe and the moment a Windows dialog is on screen waiting for the user; every other

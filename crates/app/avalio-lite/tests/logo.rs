@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 02:27:41.589331
-+ Revised: 	2026/11/24 17:54:11.059150
++ Revised: 	2026/12/10 09:11:32.851382
 */
 
 //! The logo files: valid, square, with every icon size Windows uses, generated from the current
@@ -60,8 +60,8 @@ fn logo_stays_legible_at_16px() {
 // ---------------------------------------------------------------------------------------------
 // Breren's logo in Settings › About: the original, never a simplified mark
 
-const BREREN_LIGHT: &str = include_str!("../assets/breren-logo.svg");
-const BREREN_DARK: &str = include_str!("../assets/breren-logo-dark.svg");
+const BREREN_LIGHT: &str = include_str!(concat!(env!("AVALIO_LITE_REPO"), "/assets/breren-logo.svg"));
+const BREREN_DARK: &str = include_str!(concat!(env!("AVALIO_LITE_REPO"), "/assets/breren-logo-dark.svg"));
 
 /// The drawing without its `<style>`: the paths and circles that make the shape.
 fn shapes(svg: &str) -> String {

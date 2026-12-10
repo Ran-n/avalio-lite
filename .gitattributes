@@ -1,20 +1,20 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:37.121381
-#+ Revised: 	2026/12/02 09:12:37.121381
+#+ Revised: 	2026/12/10 09:11:21.316209
 # ------------------------------------------------------------------------------
 
 # Text files are stored with LF; the golden files and migrations stay LF in the working copy too,
 # because tests/golden.rs and the migration walk compare them byte for byte.
 * text=auto
-migrations/*.sql text eol=lf
-tests/golden/*.sql text eol=lf
-tests/golden/*.toml text eol=lf
-tests/golden/*.tsv text eol=lf
-tests/golden/*.txt text eol=lf
-tests/golden/*.sig text eol=lf
-tests/golden/*.minisig text eol=lf
-tests/golden/*.json text eol=lf
+crates/app/avalio-lite/migrations/*.sql text eol=lf
+crates/app/avalio-lite/tests/golden/*.sql text eol=lf
+crates/app/avalio-lite/tests/golden/*.toml text eol=lf
+crates/app/avalio-lite/tests/golden/*.tsv text eol=lf
+crates/app/avalio-lite/tests/golden/*.txt text eol=lf
+crates/app/avalio-lite/tests/golden/*.sig text eol=lf
+crates/app/avalio-lite/tests/golden/*.minisig text eol=lf
+crates/app/avalio-lite/tests/golden/*.json text eol=lf
 
 # tests/readme.rs compares these with what it would write; each is a few hundred kB of base64, so no diff
 assets/screenshots/*.svg text eol=lf -diff

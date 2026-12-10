@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.644694
-+ Revised: 	2026/11/23 13:00:30.644694
++ Revised: 	2026/12/10 09:11:36.479915
 */
 
 //! Settings › About: who makes the app, which version it is, and the links it opens.
@@ -76,7 +76,7 @@ fn about_links_lead_only_to_web_pages_and_mail() {
     ];
     assert_eq!(clicked.map(about::ui::link), Link::ALL);
     for file in ["LICENSE", "CHANGELOG.md", "THIRD-PARTY-LICENSES.md"] {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(file);
+        let path = std::path::Path::new(env!("AVALIO_LITE_REPO")).join(file);
         assert!(path.is_file(), "the About section links to {file}, which must be in the repository");
     }
 }

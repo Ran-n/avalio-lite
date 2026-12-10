@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.081540
-+ Revised: 	2026/11/24 16:26:02.908578
++ Revised: 	2026/12/10 09:11:38.649905
 */
 
 //! The signing tool: the formats it writes, its keys and the refusals it makes.
@@ -142,7 +142,7 @@ fn keys_prints_the_built_in_keys_in_minisigns_form_signing_key_first() {
 /// The README publishes the keys a download is checked with; they must be the built-in ones.
 #[test]
 fn the_readme_publishes_the_built_in_keys() {
-    let readme = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md")).unwrap();
+    let readme = fs::read_to_string(concat!(env!("AVALIO_LITE_REPO"), "/README.md")).unwrap();
     let block = readme
         .split_once("Check that a download is genuine")
         .and_then(|(_, rest)| rest.split_once("</details>"))

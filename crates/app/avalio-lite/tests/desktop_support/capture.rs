@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.574422
-+ Revised: 	2026/11/24 17:54:09.806151
++ Revised: 	2026/12/10 09:11:30.497266
 */
 
 //! Captures of the window, and their checks against the reviewed baselines in
@@ -15,8 +15,8 @@ use std::time::Duration;
 use serde_json::json;
 
 use super::App;
-use super::manifest_dir;
 use super::pixels::Image;
+use super::{manifest_dir, repo_dir};
 
 const UPDATE_ENV: &str = "AVALIO_UPDATE_BASELINES";
 /// The most, in logical pixels, a blinking text caret covers: a line about 1 wide and 31 high (2
@@ -100,7 +100,7 @@ impl App {
             }
             previous = current;
         }
-        let failures = manifest_dir().join("target").join("desktop-failures");
+        let failures = repo_dir().join("target").join("desktop-failures");
         let current = self.window.capture();
         let (changed, marked) = current.difference(&previous, 0);
         previous.save(&failures.join("unsettled-previous.png"));
@@ -142,7 +142,7 @@ impl App {
                 (self.scale * 100.0).round()
             )
         });
-        let failures = manifest_dir().join("target").join("desktop-failures");
+        let failures = repo_dir().join("target").join("desktop-failures");
         if (expected.width, expected.height) != (image.width, image.height) {
             image.save(&failures.join(file.replace(".png", "-actual.png")));
             panic!(

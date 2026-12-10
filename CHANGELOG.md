@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/09 22:04:35.905755
++ Revised: 	2026/12/10 09:11:25.119186
 -->
 
 # Changelog
@@ -15,6 +15,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 
 - Dates and times are handled by jiff instead of chrono, which is no longer maintained (RUSTSEC-2026-0543). Nothing looks different: the same dates, log times and backup names. chrono stays only where the licence check hands over its times, until Clavren moves too
+- The code is a Cargo workspace: the app is the crate `crates/app/avalio-lite`, the first step of splitting it into one crate per part (decision D15). Nothing changes in the app
 
 ## [0.15.0] - 2026-12-09
 

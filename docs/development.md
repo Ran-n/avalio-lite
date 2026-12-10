@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/10 00:00:09.354544
++ Revised: 	2026/12/10 09:11:22.239322
 -->
 
 # Developing avalio-lite
@@ -65,7 +65,7 @@ cargo fmt
 cargo run --example demo_data -- D:\somewhere\avalio-lite.db gl   # sample classes to try the app with (en or gl)
 ```
 
-Clippy enforces the size limits (`clippy.toml`, `[lints.clippy]` in `Cargo.toml`): a function over 40 lines, more than 4 parameters, more than 3 bools in a struct, any bool parameter, or blocks nested deeper than 3, and a folder's module file is `<folder>.rs`, never `mod.rs`. An exception is `#[expect(clippy::…, reason = "…")]` beside the code, never a bare `#[allow]`, so the reason is written down and the compiler says when the exception is no longer needed.
+Clippy enforces the size limits (`clippy.toml`, `[workspace.lints.clippy]` in the root `Cargo.toml`, which every crate takes with `[lints] workspace = true`): a function over 40 lines, more than 4 parameters, more than 3 bools in a struct, any bool parameter, or blocks nested deeper than 3, and a folder's module file is `<folder>.rs`, never `mod.rs`. An exception is `#[expect(clippy::…, reason = "…")]` beside the code, never a bare `#[allow]`, so the reason is written down and the compiler says when the exception is no longer needed.
 
 Set `LOG_LEVEL` (`error`, `warn`, `info`, `debug`, `trace`) to change how much is logged; the default is `info`. Set `AVALIO_LITE_CONFIG_DIR` to keep the settings file somewhere other than `%APPDATA%\Breren\avalio-lite`, for example to try the app on scratch data. The first-run screen then suggests that folder for the data too. To try a debug build on a copy of real data, copy `config.toml` and `licence.dat` into that folder and the database beside them, then point `database_path` and `log_dir` in the copied `config.toml` at the copies: the settings file names the database, so an unchanged copy opens the real file, and a build with a newer migration upgrades it for good.
 
@@ -75,7 +75,7 @@ Set `LOG_LEVEL` (`error`, `warn`, `info`, `debug`, `trace`) to change how much i
 cargo test                       # the default suite: logic, database, files, the UI headless
 .\scripts\coverage.ps1           # the same under coverage; fails below the line-coverage gate
 .\scripts\coverage.ps1 -Branches # the branch-coverage gate instead (nightly toolchain); release-check.ps1 runs both
-cargo mutants --gitignore true --jobserver false --in-place --file src/lock.rs -- --test lock   # mutation testing, one module and its tests at a time
+cargo mutants --gitignore true --jobserver false --in-place --file crates/app/avalio-lite/src/lock.rs -- --test lock   # mutation testing, one module and its tests at a time
 cargo test --test desktop -- --ignored --test-threads=1   # the real app in its real window
 cargo test --test desktop_real -- --ignored --test-threads=1   # the real mouse and keyboard: takes them over for a few minutes
 cargo test regression            # only the regression tests, one per fixed bug
@@ -105,44 +105,48 @@ cargo test regression            # only the regression tests, one per fixed bug
 
 ## Layout
 
-Why it is laid out like this: [design decisions](design-decisions.md).
+Why it is laid out like this: [design decisions](design-decisions.md). It is a Cargo workspace whose only crate so far is the app, `crates/app/avalio-lite/`; D15 splits it into one crate per part, layer by layer. Paths such as `src/`, `tests/`, `ui/`, `lang/` and `migrations/` in this guide are in that crate.
 
 ```
-src/
-  gradebook/    classes, pupils, columns, cells (SQL) and grade calculation (compute.rs); `columns/` holds the settings each kind takes, the kinds' defaults and storage, the order (`settings.rs`, `kinds.rs`, `order.rs`), and the rule that a group and its parts move as one block (`blocks.rs`, D14); `model/names.rs` the name rules; names new columns through `ColumnTitles`, so it never imports `i18n`; `ui` wires it to the window; `pictures.rs` makes, stores and reads pupils' pictures (D13), drawn by `ui/avatars.rs` and set in `ui/pupil_panel.rs`
-  state/        the app's core: settings, the open database and its PIN (the file swap of a PIN change in `protection/swap.rs`), data moves, backups; no UI code
-  app/          wires the features (setup and settings screens); `lifecycle.rs` is the process around the window (logging, `--version`, start and clean shutdown); where the window opens is `placement.rs`, with the sizes and fitting maths in `placement/fit.rs`, the Win32 screen query in `placement/work_area.rs` and what is kept for the next start in `placement/remember.rs`
-  window/       the UI kit every feature UI uses: callback wrappers, shared handles, dialogs, status and error line, theme, language, and the worker that runs work off the UI thread (D7)
-  backup/       .avalio backup files: export, open and check, add classes; `ui` wires the Backup card
-  spreadsheet/  Excel export (writing, safe names, the columns tab in `export/settings.rs`) and import (cell text in `import/cell.rs`, read, plan, apply) of a class sheet; `ui` wires it to the window
-  error.rs      the app's error type
-  lock/         PIN rules and guess limiting; `ui` wires the lock screen
-  licence/      the licence check through Clavren (clavren-client): server, product, trusted token keys, and what the licence screen says for each answer; `ui` wires the screen
-  update/       the updater, one module per concern: which build this is and the asset names (target.rs), the forges' answers (release.rs), GitHub and GitLab and the one HTTP client (source.rs), the check and its schedule (check.rs), the release keys and signatures (signature.rs: minisign's format in signature/minisign.rs, the two hashes in signature/hashes.rs, the 0.10.0 format in signature/bridge.rs), the verified download (download.rs), replacing and relaunching the program (install.rs), the uninstall entry (registration.rs, windows.rs); `ui.rs` re-exports the public paths of `ui/`, one file per concern: the state (`updater.rs`), the callbacks (`wiring.rs`), the timers and checks (`schedule.rs`), the download and install (`installing.rs`) and what is shown (`view.rs`), which wire the banner and the Updates card
-  bin/          the release tools: avalio-lite-sign (signs and checks release files) and avalio-lite-asset-name (prints an asset's name for the release workflow)
-  shortcuts/    keyboard shortcuts: the actions, their keys and the rules for config.toml, with no Slint code; `ui/` wires them to the window and reads key events (`ui/key_events.rs`)
-  i18n/         interface language: Rust-side texts by topic (`messages/` for the enums, `english/` and `galician/` for the texts, one file per topic, errors in `errors.rs`)
-  pupil_view.rs  what one pupil is shown of a class (their grades, never the notes); `pupil_view/ui.rs` wires the list, the grades page and the PIN between them, `ui/pages.rs` fills the pages (D12)
-  platform/     plumbing every feature uses
-    config/     config.toml: data locations and view preferences (`preferences.rs`), read and written by `store.rs`, its folders in `place.rs`, the 0.10.0 settings move in `legacy.rs`
-    db/         SQLite connection, copy/verify, schema migrations
-    logging.rs  file logger whose folder can change at runtime
-    storage.rs  safe cross-drive file moves
-ui/             Slint UI with its own light and dark theme (theme.slint); `components/` the shared widgets, one file per family (buttons, fields, menu, navigation, icons, surfaces, focus); one folder per page (`sheet/`, `settings/`, `lock/`, `licence/`, `column-panel/`, `pupil-view/`) holding the page and its parts, with the folding sidebar in sidebar.slint and the update bar across the window's top in update-bar.slint; the sheet's column headers in column-header.slint, with a group's merged band in group-band.slint and the press-or-drag both share in header-touch.slint; gradebook.slint holds the sheet's data and actions, shortcuts.slint the keyboard shortcuts, backup.slint the Backup card's actions
-lang/           translations of the UI strings, lang/<code>/LC_MESSAGES/avalio-lite.po, bundled into the exe
+Cargo.toml      the workspace (D15): members crates/*/*, the version, dependencies and lints all crates share
+.cargo/         config.toml sets AVALIO_LITE_REPO, the repository root, for code and tests reading files kept there (assets/, README.md, packaging/); mutants.toml
+crates/
+  app/avalio-lite/  the app crate: Cargo.toml, build.rs (compiles the Slint UI, embeds the icon), and:
+    src/
+      gradebook/    classes, pupils, columns, cells (SQL) and grade calculation (compute.rs); `columns/` holds the settings each kind takes, the kinds' defaults and storage, the order (`settings.rs`, `kinds.rs`, `order.rs`), and the rule that a group and its parts move as one block (`blocks.rs`, D14); `model/names.rs` the name rules; names new columns through `ColumnTitles`, so it never imports `i18n`; `ui` wires it to the window; `pictures.rs` makes, stores and reads pupils' pictures (D13), drawn by `ui/avatars.rs` and set in `ui/pupil_panel.rs`
+      state/        the app's core: settings, the open database and its PIN (the file swap of a PIN change in `protection/swap.rs`), data moves, backups; no UI code
+      app/          wires the features (setup and settings screens); `lifecycle.rs` is the process around the window (logging, `--version`, start and clean shutdown); where the window opens is `placement.rs`, with the sizes and fitting maths in `placement/fit.rs`, the Win32 screen query in `placement/work_area.rs` and what is kept for the next start in `placement/remember.rs`
+      window/       the UI kit every feature UI uses: callback wrappers, shared handles, dialogs, status and error line, theme, language, and the worker that runs work off the UI thread (D7)
+      backup/       .avalio backup files: export, open and check, add classes; `ui` wires the Backup card
+      spreadsheet/  Excel export (writing, safe names, the columns tab in `export/settings.rs`) and import (cell text in `import/cell.rs`, read, plan, apply) of a class sheet; `ui` wires it to the window
+      error.rs      the app's error type
+      lock/         PIN rules and guess limiting; `ui` wires the lock screen
+      licence/      the licence check through Clavren (clavren-client): server, product, trusted token keys, and what the licence screen says for each answer; `ui` wires the screen
+      update/       the updater, one module per concern: which build this is and the asset names (target.rs), the forges' answers (release.rs), GitHub and GitLab and the one HTTP client (source.rs), the check and its schedule (check.rs), the release keys and signatures (signature.rs: minisign's format in signature/minisign.rs, the two hashes in signature/hashes.rs, the 0.10.0 format in signature/bridge.rs), the verified download (download.rs), replacing and relaunching the program (install.rs), the uninstall entry (registration.rs, windows.rs); `ui.rs` re-exports the public paths of `ui/`, one file per concern: the state (`updater.rs`), the callbacks (`wiring.rs`), the timers and checks (`schedule.rs`), the download and install (`installing.rs`) and what is shown (`view.rs`), which wire the banner and the Updates card
+      bin/          the release tools: avalio-lite-sign (signs and checks release files) and avalio-lite-asset-name (prints an asset's name for the release workflow)
+      shortcuts/    keyboard shortcuts: the actions, their keys and the rules for config.toml, with no Slint code; `ui/` wires them to the window and reads key events (`ui/key_events.rs`)
+      i18n/         interface language: Rust-side texts by topic (`messages/` for the enums, `english/` and `galician/` for the texts, one file per topic, errors in `errors.rs`)
+      pupil_view.rs  what one pupil is shown of a class (their grades, never the notes); `pupil_view/ui.rs` wires the list, the grades page and the PIN between them, `ui/pages.rs` fills the pages (D12)
+      platform/     plumbing every feature uses
+        config/     config.toml: data locations and view preferences (`preferences.rs`), read and written by `store.rs`, its folders in `place.rs`, the 0.10.0 settings move in `legacy.rs`
+        db/         SQLite connection, copy/verify, schema migrations
+        logging.rs  file logger whose folder can change at runtime
+        storage.rs  safe cross-drive file moves
+    ui/             Slint UI with its own light and dark theme (theme.slint); `components/` the shared widgets, one file per family (buttons, fields, menu, navigation, icons, surfaces, focus); one folder per page (`sheet/`, `settings/`, `lock/`, `licence/`, `column-panel/`, `pupil-view/`) holding the page and its parts, with the folding sidebar in sidebar.slint and the update bar across the window's top in update-bar.slint; the sheet's column headers in column-header.slint, with a group's merged band in group-band.slint and the press-or-drag both share in header-touch.slint; gradebook.slint holds the sheet's data and actions, shortcuts.slint the keyboard shortcuts, backup.slint the Backup card's actions
+    lang/           translations of the UI strings, lang/<code>/LC_MESSAGES/avalio-lite.po, bundled into the exe
+    examples/       demo_data: builds a sample database; app_driver/: runs the app for the desktop tests (main, startup, commands, releases, state); render_logo: the icon files
+    migrations/     numbered SQL schema files, embedded in the exe
+    tests/          integration tests, one file per module; the binaries too big for one file are folders (see Tests)
+      ui/, update/, spreadsheet/, gradebook/, db/, backup/, state/, i18n/  one folder per test binary: `main.rs` and one module per feature
+      common/       fixtures shared by the tests and the app driver; licence.rs is a fake Clavren in memory (tests and the driver start activated; the driver's `unlicensed` argument starts on the licence screen); http.rs a small local server for the download tests
+      golden/       saved-format samples
+      desktop/      desktop tests: `main.rs` and one module per feature, `fixtures.rs` and `screens.rs` shared; `baselines/` holds the reviewed images, which are also the README's screenshots
+      desktop_real/ real-input tests (the real mouse and keyboard): `main.rs`, one module per area, `real_input` (the guarded `SendInput`, the clipboard keeper, the window's frame)
+      desktop_support/  desktop-test harness: `App` (the driver client, `app.rs`, with its setup, input, locate, capture and page moves in sibling files), the Win32 window (`window.rs`), pixels, theme colours, the built binaries, and the real app's own dialogs (`real_app.rs`)
 assets/         logo (SVG source, generated .ico/.png; regenerate with cargo run --example render_logo -- <preview folder>); breren-logo.svg, Breren's original mark for the README footer, copied unchanged (it switches colours for light and dark by itself); screenshots/, the README's screenshots: each SVG holds a screen's light and dark baseline and shows the one for the reader's mode (GitLab and Codeberg strip `<picture>`), written by `tests/readme.rs`
-examples/       demo_data: builds a sample database; app_driver/: runs the app for the desktop tests (main, startup, commands, releases, state); render_logo: the icon files
-migrations/     numbered SQL schema files, embedded in the exe
 packaging/      windows/: the Inno Setup script (avalio-lite.iss), build-installer.ps1 and test-installer.ps1
 scripts/        release-check (tests before tagging), release (after CI), release-common (shared helpers), coverage gate, Perl setup
 .github/        workflows/release.yml: the release build on a tag
-tests/          integration tests, one file per module; the binaries too big for one file are folders (see Tests)
-  ui/, update/, spreadsheet/, gradebook/, db/, backup/, state/, i18n/  one folder per test binary: `main.rs` and one module per feature
-  common/       fixtures shared by the tests and the app driver; licence.rs is a fake Clavren in memory (tests and the driver start activated; the driver's `unlicensed` argument starts on the licence screen); http.rs a small local server for the download tests
-  golden/       saved-format samples
-  desktop/      desktop tests: `main.rs` and one module per feature, `fixtures.rs` and `screens.rs` shared; `baselines/` holds the reviewed images, which are also the README's screenshots
-  desktop_real/ real-input tests (the real mouse and keyboard): `main.rs`, one module per area, `real_input` (the guarded `SendInput`, the clipboard keeper, the window's frame)
-  desktop_support/  desktop-test harness: `App` (the driver client, `app.rs`, with its setup, input, locate, capture and page moves in sibling files), the Win32 window (`window.rs`), pixels, theme colours, the built binaries, and the real app's own dialogs (`real_app.rs`)
 ```
 
 ## Translations and schema changes
@@ -201,7 +205,7 @@ Copies that don't trust the backup key can't check that release, so their users 
 ### Steps
 
 1. Run `.\scripts\release-check.ps1` on the commit to release. It runs the default suite under the line and branch coverage gates, then the desktop tests, which open the real window, and last the real-input tests, which take over the mouse and keyboard for a few minutes (the script says when they start: leave the computer alone then). In turn they take about 3 hours on the maintainer's machine; the UI tests under coverage alone take 15–20 minutes, and the desktop tests about 40 per scale (100 %, 125 % and 150 %). Run the steps one after another, not at once: in parallel they need more than 16 GB of free memory, and runs were killed for low memory. `$env:CARGO_BUILD_JOBS = "2"` keeps each build's memory down too.
-2. Bump the version in `Cargo.toml` (the level comes from the changes), move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - date`, and commit. Tag the commit `vX.Y.Z`, and push the commit and the tag to `github`, `gitlab` and `codeberg`.
+2. Bump the version in the root `Cargo.toml` (`[workspace.package]`; the level comes from the changes), move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - date`, and commit. Tag the commit `vX.Y.Z`, and push the commit and the tag to `github`, `gitlab` and `codeberg`.
 3. CI (`.github/workflows/release.yml`) checks that the tag is the version in `Cargo.toml`, builds the exe and the setup, tests the setup, makes the bridge copies, writes and checks the `.b3` files, attests the build of every file, and creates a **draft** GitHub release with the eight files and the version's CHANGELOG section as its notes. Look over the draft on GitHub. If a job fails with "The hosted runner lost communication with the server" (as the 0.15.0 build did during the setup test), nothing in the code is wrong: run the failed jobs again with `gh run rerun <run id> -R Ran-n/avalio-lite --failed`.
 4. Run `.\scripts\release.ps1` in the tagged checkout. It downloads the draft's files and checks the `.b3` files and the build attestations of the four exes. Then it signs the four exes with the signing key, which gpg decrypts from `~/.release-keys` straight into `avalio-lite-sign` (nothing is asked for), verifies the signatures, uploads the two `.minisig` and two `.sig` files to the draft, creates the GitLab and Codeberg releases with all twelve files (if Codeberg refuses a file because the account's quota is full, it deletes this repository's oldest release files there, one at a time and only as many as the rest needs, never the new release's, and adds a line to each stripped release saying GitHub has every file; if even all of them wouldn't make room it deletes nothing and stops: `scripts/codeberg-quota.ps1`, tested by `tests/release_scripts.rs`), publishes the GitHub draft last, and checks that each forge lists every file at its size. `-DryRun` runs the read-only steps and prints the rest without doing it.
 

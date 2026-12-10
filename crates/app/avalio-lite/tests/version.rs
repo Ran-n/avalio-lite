@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.228225
-+ Revised: 	2026/11/30 21:57:40.942762
++ Revised: 	2026/12/10 09:11:39.948072
 */
 
 //! The version lives in one place, `Cargo.toml`; everything that shows or ships it must follow.
@@ -9,13 +9,15 @@
 use std::fs;
 use std::path::PathBuf;
 
+/// A file in the repository, by its path from the root.
 fn read(relative: &str) -> String {
-    fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative)).unwrap()
+    fs::read_to_string(PathBuf::from(env!("AVALIO_LITE_REPO")).join(relative)).unwrap()
 }
 
+/// The version every crate takes from the workspace's root Cargo.toml.
 fn manifest_version() -> String {
     let manifest: toml::Table = toml::from_str(&read("Cargo.toml")).unwrap();
-    manifest["package"]["version"].as_str().unwrap().to_owned()
+    manifest["workspace"]["package"]["version"].as_str().unwrap().to_owned()
 }
 
 #[test]

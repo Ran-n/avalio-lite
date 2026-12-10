@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 02:27:41.714987
-+ Revised: 	2026/10/29 02:27:41.922359
++ Revised: 	2026/12/10 09:11:29.926367
 */
 
 //! Renders the logo SVGs in `assets/`. Shared by `examples/render_logo.rs`, which writes the icon
@@ -18,7 +18,7 @@ pub const ICO_SIZES: [u32; 6] = [16, 24, 32, 48, 64, 256];
 pub const TILE: [u8; 3] = [0x2f, 0x54, 0xd6];
 
 pub fn asset(name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("assets").join(name)
+    Path::new(env!("AVALIO_LITE_REPO")).join("assets").join(name)
 }
 
 pub fn parse(path: &Path) -> Result<usvg::Tree, String> {

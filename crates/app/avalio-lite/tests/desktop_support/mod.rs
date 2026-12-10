@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.485818
-+ Revised: 	2026/12/10 00:00:09.582047
++ Revised: 	2026/12/10 09:11:31.629489
 */
 
 //! The desktop test harness: the real app started through the driver (`examples/app_driver/`), its
@@ -33,7 +33,12 @@ pub use app::App;
 pub use binaries::turn;
 pub use theme::ThemeColours;
 
-/// The package root (the folder holding Cargo.toml): where `tests/`, the baselines and the failure output sit.
+/// The package root (the folder holding the app's Cargo.toml): where `tests/` and the baselines sit.
 fn manifest_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+/// The repository's root (AVALIO_LITE_REPO, from .cargo/config.toml): where the shared target/ folder is.
+fn repo_dir() -> PathBuf {
+    PathBuf::from(env!("AVALIO_LITE_REPO"))
 }

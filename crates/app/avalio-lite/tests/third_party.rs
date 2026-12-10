@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 18:39:49.574584
-+ Revised: 	2026/11/23 16:34:46.272712
++ Revised: 	2026/12/10 09:11:35.679550
 */
 
 //! `THIRD-PARTY-LICENSES.md`, which Settings › About links to, names every crate built into the
@@ -31,25 +31,33 @@ fn metadata() -> Value {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let output = Command::new(cargo)
         .args(["metadata", "--format-version", "1", "--locked", "--filter-platform", TARGET])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .current_dir(env!("AVALIO_LITE_REPO"))
         .output()
         .expect("cargo metadata runs");
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
     serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON")
 }
 
-/// The crates the app is built from: those the app reaches through normal dependencies (not the
-/// ones only tests or build scripts use), without the app itself.
-fn crates_in_the_app(metadata: &Value) -> BTreeSet<Crate> {
-    let resolve = &metadata["resolve"];
-    let root = resolve["root"].as_str().expect("a root package");
-    let nodes: HashMap<&str, &Value> =
-        resolve["nodes"].as_array().unwrap().iter().map(|node| (node["id"].as_str().unwrap(), node)).collect();
-    let packages: HashMap<&str, &Value> = metadata["packages"]
+/// The id of the app's own package among the workspace's members (`ours`).
+fn app_package<'a>(metadata: &'a Value, ours: &BTreeSet<&str>) -> &'a str {
+    metadata["packages"]
         .as_array()
         .unwrap()
         .iter()
-        .map(|package| (package["id"].as_str().unwrap(), package))
+        .filter_map(|package| Some((package["name"].as_str()?, package["id"].as_str()?)))
+        .find(|(name, id)| *name == "avalio-lite" && ours.contains(id))
+        .map(|(_, id)| id)
+        .expect("the app's package")
+}
+
+/// Every package the app reaches from `root` through normal dependencies (not the ones only tests or
+/// build scripts use).
+fn reached_from<'a>(metadata: &'a Value, root: &'a str) -> BTreeSet<&'a str> {
+    let nodes: HashMap<&str, &Value> = metadata["resolve"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|node| (node["id"].as_str().unwrap(), node))
         .collect();
     let mut reached = BTreeSet::new();
     let mut waiting = vec![root];
@@ -63,7 +71,22 @@ fn crates_in_the_app(metadata: &Value) -> BTreeSet<Crate> {
         }
     }
     reached
+}
+
+/// The crates the app is built from: those it reaches through normal dependencies, without the app's
+/// own crates (the workspace's members).
+fn crates_in_the_app(metadata: &Value) -> BTreeSet<Crate> {
+    let ours: BTreeSet<&str> =
+        metadata["workspace_members"].as_array().unwrap().iter().map(|id| id.as_str().unwrap()).collect();
+    let packages: HashMap<&str, &Value> = metadata["packages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|package| (package["id"].as_str().unwrap(), package))
+        .collect();
+    reached_from(metadata, app_package(metadata, &ours))
         .into_iter()
+        .filter(|id| !ours.contains(id))
         .map(|id| {
             let package = packages[id];
             let text = |key: &str| package[key].as_str().unwrap_or_default().to_owned();
@@ -118,7 +141,7 @@ fn the_third_party_licences_list_every_crate_in_the_app() {
     for only_tests in ["proptest", "slint-build", "winresource"] {
         assert!(!names.contains(only_tests), "{only_tests} isn't in the app, only in its tests or build");
     }
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(FILE);
+    let path = PathBuf::from(env!("AVALIO_LITE_REPO")).join(FILE);
     let current = std::fs::read_to_string(&path).unwrap_or_default().replace("\r\n", "\n");
     let text = format!("{}{}", header(&current), written(&crates));
     if std::env::var_os("AVALIO_UPDATE_GOLDEN").is_some_and(|value| value == "1") {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/26 16:43:15.193171
-+ Revised: 	2026/11/26 16:43:15.193171
++ Revised: 	2026/12/10 09:11:35.192473
 */
 
 //! The release scripts run in Windows PowerShell 5.1, as the maintainer runs them: every script
@@ -13,8 +13,9 @@ use std::process::Command;
 
 use serde_json::{Value, json};
 
+/// The repository's root, where scripts/ and packaging/ sit.
 fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+    PathBuf::from(env!("AVALIO_LITE_REPO"))
 }
 
 /// Runs `script` in Windows PowerShell after dot-sourcing `codeberg-quota.ps1`, with `data` in
