@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.443698
-+ Revised: 	2026/11/29 01:41:21.494701
++ Revised: 	2026/12/10 11:31:42.221880
 */
 
 //! Pupils' and classes' pictures as Slint images, and the initials shown where there is none.
@@ -11,9 +11,9 @@ use std::collections::HashMap;
 use rusqlite::Connection;
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 
-use crate::error::Result;
 use crate::gradebook::model::Pupil;
 use crate::gradebook::pictures;
+use avalio_lite_error::Result;
 
 /// The pixels an avatar is drawn from, at least twice its size on screen so it stays sharp when
 /// Windows scales the display.

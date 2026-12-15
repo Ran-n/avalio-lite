@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.313662
-+ Revised: 	2026/12/02 02:58:28.748471
++ Revised: 	2026/12/10 11:31:42.758675
 */
 
 //! The sheet's column headers, updated in place: a column's title, tags and width change without the
@@ -12,13 +12,13 @@ use rusqlite::Connection;
 use slint::{ComponentHandle, Model};
 
 use super::{current_class_id, show_sheet};
-use crate::error::Result;
 use crate::gradebook::columns;
 use crate::gradebook::model::{Column, ColumnKind};
 use crate::gradebook::ui::items::{column_items, column_title};
 use crate::gradebook::ui::shown::shown_columns;
 use crate::ui::{AppWindow, Gradebook, HeaderBlock};
 use crate::window::view::model;
+use avalio_lite_error::Result;
 
 /// Updates the headers' widths in place; the rows aren't rebuilt.
 pub fn refresh_widths(window: &AppWindow, connection: &Connection) -> Result<()> {

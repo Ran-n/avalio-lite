@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.689707
-+ Revised: 	2026/11/23 11:49:20.451979
++ Revised: 	2026/12/10 11:31:51.347712
 */
 
 //! Moving the database or the log file to another folder, never leaving the settings pointing
@@ -12,12 +12,13 @@ use std::path::{Path, PathBuf};
 use rusqlite::Connection;
 
 use super::AppState;
-use crate::error::{AppError, Result};
 use crate::lock::Pin;
-use crate::platform::config::{AppConfig, DATABASE_FILE_NAME, LOG_FILE_NAME};
-use crate::platform::db;
-use crate::platform::logging;
-use crate::platform::storage;
+use avalio_lite_config::{AppConfig, DATABASE_FILE_NAME};
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Result};
+use avalio_lite_logging as logging;
+use avalio_lite_logging::LOG_FILE_NAME;
+use avalio_lite_storage as storage;
 
 /// Where a moved database is now, and the original's path when it couldn't be deleted (in use by
 /// another program, say): the move worked, but the old copy is still there for the user to delete.

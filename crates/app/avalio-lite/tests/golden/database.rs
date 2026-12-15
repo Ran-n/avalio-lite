@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.176356
-+ Revised: 	2026/12/07 15:50:59.677874
++ Revised: 	2026/12/10 11:31:54.368082
 */
 
 //! The current database, plain and encrypted, built from fixed data; the helpers that fill it and
 //! check it, which the upgrade tests use too.
 
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::compute::evaluate_row;
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::gradebook::{cells, classes, columns, pictures, pupils, sheet};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::db::{self, migrations};
+use avalio_lite_db::{self as db, migrations};
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 use crate::{PIN, golden, scratch_copy, updating};

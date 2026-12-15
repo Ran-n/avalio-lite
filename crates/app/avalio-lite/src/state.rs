@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.365284
-+ Revised: 	2026/11/23 11:49:19.940788
++ Revised: 	2026/12/10 11:31:51.159773
 */
 
 //! The app's core: the settings, the open database and its PIN, data moves and backups. No UI
@@ -21,12 +21,12 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
-use crate::error::{AppError, Result};
 use crate::lock::Pin;
-use crate::platform::config::{AppConfig, ConfigStore};
-use crate::platform::db;
-use crate::platform::logging::FileLogger;
 use crate::shortcuts::{ShortcutProblem, Shortcuts};
+use avalio_lite_config::{AppConfig, ConfigStore};
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Result};
+use avalio_lite_logging::FileLogger;
 
 /// Owns the settings, the open database and the log file. All data-location
 /// changes go through here so the settings file never points at something

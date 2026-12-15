@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.545991
-+ Revised: 	2026/11/30 08:21:10.511226
++ Revised: 	2026/12/10 11:31:51.060228
 */
 
 //! Matching the workbook's rows and columns to the class, before anything changes.
@@ -12,10 +12,10 @@ use rusqlite::Connection;
 use rust_xlsxwriter::utility::column_number_to_name;
 
 use super::{ImportPlan, ImportRow, ImportSummary, ImportTable, LeftOut};
-use crate::error::{AppError, Result};
 use crate::gradebook::compute::parse_number;
 use crate::gradebook::model::{ColumnKind, Sheet, SheetRow, name_match_key};
 use crate::gradebook::{pupils, sheet};
+use avalio_lite_error::{AppError, Result};
 
 #[derive(Debug, Clone, PartialEq)]
 pub(super) struct PlannedPupil {

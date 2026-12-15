@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:16.190945
-#+ Revised: 	2026/12/10 09:11:20.079897
+#+ Revised: 	2026/12/10 11:31:38.967595
 # ------------------------------------------------------------------------------
 
 # cargo-mutants settings (cargo install cargo-mutants; run with cargo mutants).
@@ -9,10 +9,18 @@
 # the profile in Cargo.toml without debug info, for quicker rebuilds per mutant
 profile = "mutants"
 
+# Each mutant is tested by every crate's tests, not only its own crate's: a platform crate's code is also
+# checked by the app's tests (the database by tests/db/, tests/state/, tests/encryption.rs).
+test_workspace = true
+
 # The UI wiring (the app crate's src/app/, the src/window/ kit and each feature's ui module) is checked by
 # tests/ui/ and the desktop tests, not by mutation testing. The app state in src/state/ is
-# logic, and is mutation-tested.
+# logic, and is mutation-tested; so are the platform crates, except the Win32 calls
+# (crates/platform/avalio-lite-windows), which only the desktop tests reach.
 exclude_globs = [
+    "crates/platform/avalio-lite-windows/**",
+    # helpers only tests use (the test-support features)
+    "crates/platform/*/src/test_support.rs",
     "crates/app/avalio-lite/src/app/**",
     "crates/app/avalio-lite/src/window/**",
     "crates/app/avalio-lite/src/*/ui.rs",

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.721797
-+ Revised: 	2026/12/09 22:04:18.708893
++ Revised: 	2026/12/10 11:31:46.643277
 */
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation
@@ -15,7 +15,7 @@ mod shortcuts;
 mod spreadsheet;
 mod update;
 
-use super::Language;
+use super::{Language, words_of};
 use jiff::civil::Date;
 
 use crate::licence::{Notice, Reminder, SUPPORT_EMAIL};
@@ -88,7 +88,7 @@ pub fn licence_notice(language: Language, notice: &Notice) -> String {
 
 /// The text of `message` in `language`.
 pub fn text(language: Language, message: &Message) -> String {
-    (language.words().message)(message)
+    (words_of(language).message)(message)
 }
 
 /// `singular` for exactly one, `plural` otherwise (none included), as English and Galician count.

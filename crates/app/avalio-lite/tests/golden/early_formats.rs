@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.207412
-+ Revised: 	2026/12/07 15:50:59.744152
++ Revised: 	2026/12/10 11:31:54.411793
 */
 
 //! Database samples of versions 1 to 7, the oldest files a user may still have: each upgrades
 //! to the current schema with all its data.
 
 use avalio_lite::gradebook::{classes, pupils, sheet};
-use avalio_lite::platform::db::{self, migrations};
+use avalio_lite_db::{self as db, migrations};
 use rusqlite::Connection;
 
 use crate::database::{assert_current_sheet, column_order, sheet_widths};

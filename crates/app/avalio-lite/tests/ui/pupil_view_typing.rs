@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:51:23.264699
-+ Revised: 	2026/11/25 11:43:19.088312
++ Revised: 	2026/12/10 11:31:57.192179
 */
 
 //! Typing the PIN in the pupil view: what shows meanwhile, and wrong PINs.
@@ -11,8 +11,8 @@ use crate::fixtures::type_pin_on_keypad;
 use crate::pupil_screens::{
     assert_nothing_on_screen_has, grades, open, open_for, pupil_view, sample_with_pin, shown_name, stage, unlock_with,
 };
-use avalio_lite::error::AppError;
 use avalio_lite::ui::PupilViewStage;
+use avalio_lite_error::AppError;
 
 #[test]
 fn nothing_but_the_wanted_name_is_on_screen_while_the_pin_is_typed() {

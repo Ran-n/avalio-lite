@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.324440
-+ Revised: 	2026/11/28 21:41:43.919835
++ Revised: 	2026/12/10 11:31:53.335532
 */
 
 //! Helpers shared by the integration tests. Each test binary uses only some of them.
@@ -13,12 +13,10 @@ pub mod http;
 pub mod licence;
 pub mod logo;
 pub mod releases;
-pub mod scratch;
 pub mod win32;
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
-use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -27,13 +25,13 @@ use slint::ComponentHandle;
 
 use avalio_lite::app::{self, Ports, Session};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::{ConfigStore, DATABASE_FILE_NAME};
-use avalio_lite::platform::logging::FileLogger;
 use avalio_lite::state::AppState;
 use avalio_lite::update::source::{FixedRelease, SharedSource};
 use avalio_lite::update::target::Build;
 use avalio_lite::window::dialogs::{Dialogs, FileKind};
 use avalio_lite::window::worker::{Done, InlineWorker, Job, Payload, Worker};
+use avalio_lite_config::{ConfigStore, DATABASE_FILE_NAME};
+use avalio_lite_logging::FileLogger;
 use clavren_client::Client;
 use licence::FakeLicence;
 use log::LevelFilter;
@@ -47,7 +45,7 @@ pub struct Fixture {
 
 impl Fixture {
     pub fn new() -> Self {
-        Self { root: scratch::scratch_dir() }
+        Self { root: avalio_lite_storage::test_support::scratch_dir() }
     }
 
     pub fn path(&self, name: &str) -> PathBuf {
@@ -156,21 +154,6 @@ pub fn galician(msgid: &str) -> String {
     lines.by_ref().find(|line| *line == wanted).unwrap_or_else(|| panic!("no Galician entry for {msgid:?}"));
     let translated = lines.next().and_then(|line| line.strip_prefix("msgstr ")).unwrap();
     translated.trim_matches('"').to_owned()
-}
-
-/// Holds `path` open the way another program might: nobody else can open it at all.
-pub fn hold_exclusively(path: &Path) -> File {
-    use std::os::windows::fs::OpenOptionsExt;
-    OpenOptions::new().read(true).share_mode(0).open(path).unwrap()
-}
-
-/// Holds `path` open shared for reading and writing but not deleting, so it can still be used
-/// but not removed or renamed.
-pub fn hold_against_removal(path: &Path) -> File {
-    use std::os::windows::fs::OpenOptionsExt;
-    const FILE_SHARE_READ: u32 = 1;
-    const FILE_SHARE_WRITE: u32 = 2;
-    OpenOptions::new().read(true).share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE).open(path).unwrap()
 }
 
 /// The key the tests sign releases with, in place of the real release key.

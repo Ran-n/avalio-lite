@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.825633
-+ Revised: 	2026/12/09 22:04:19.333317
++ Revised: 	2026/12/10 11:31:56.147047
 */
 
 //! Settings › backup: saving a backup and where the next one goes.
@@ -12,8 +12,8 @@ use crate::screens::open_backup_settings;
 use avalio_lite::backup;
 use avalio_lite::gradebook::classes;
 use avalio_lite::i18n::{DataMessage, Message};
-use avalio_lite::platform::db;
 use avalio_lite::window::dialogs::FileKind;
+use avalio_lite_db as db;
 use std::fs;
 
 #[test]

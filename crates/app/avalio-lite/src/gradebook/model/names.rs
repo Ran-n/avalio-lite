@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.375284
-+ Revised: 	2026/11/23 11:49:16.375284
++ Revised: 	2026/12/10 11:31:41.783419
 */
 
 //! How names are cleaned, matched and sorted: the same name in any alphabet, ignoring case and the
 //! spaces at either end, with accents kept (and accents typed as marks of their own joined), and a
 //! whole name written surname first split at its comma.
 
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 pub fn clean_name(text: &str) -> Result<String> {
     let name = text.trim();

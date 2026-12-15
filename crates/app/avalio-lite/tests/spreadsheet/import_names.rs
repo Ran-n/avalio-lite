@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.644063
-+ Revised: 	2026/11/24 16:56:06.276214
++ Revised: 	2026/12/10 11:31:55.681655
 */
 
 //! Import of the name columns: surnames, first names and the name columns anywhere in the sheet.
 
 use crate::support::Cell::{Empty, Number, Text};
 use crate::support::{Cell, Scratch, read, small_class, strings};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{classes, pupils};
 use avalio_lite::spreadsheet::import::{LeftOut, plan_import};
+use avalio_lite_error::AppError;
 
 #[test]
 fn a_column_left_out_twice_is_named_once() {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.189679
-+ Revised: 	2026/11/25 11:43:05.868088
++ Revised: 	2026/12/10 11:31:41.294528
 */
 
 //! Classes, pupils and each class's sheet: storage and grade calculation. The logic has no UI
@@ -19,7 +19,7 @@ pub mod ui;
 
 use rusqlite::{Connection, Params};
 
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 /// Runs a write that must hit exactly the one row it targets; a missing row is `NotEditable`
 /// rather than a silent no-op.

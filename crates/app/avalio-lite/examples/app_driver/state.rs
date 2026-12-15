@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.883291
-+ Revised: 	2026/12/02 02:58:28.484720
++ Revised: 	2026/12/10 11:31:39.955915
 */
 
 //! The `state` reply: what the window shows, read through the app's own models, and refused if any
@@ -10,8 +10,8 @@
 //! the sheet's pupils and their cells.
 
 use avalio_lite::app::Session;
-use avalio_lite::platform::personal::{first_naming, user_names};
 use avalio_lite::ui::{AppWindow, Gradebook, Licence, PupilView, PupilViewStage, Theme, Tone, Update, UpdateBanner};
+use avalio_lite_storage::personal::{first_naming, user_names};
 use i_slint_core::window::WindowInner;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Model};

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 04:09:17.087739
-+ Revised: 	2026/11/03 08:27:20.468905
++ Revised: 	2026/12/10 11:31:58.088361
 */
 
 //! A UI callback that fires after its window is gone does nothing and says so in the debug log.
@@ -14,9 +14,9 @@ use std::cell::Cell;
 use std::fs;
 use std::rc::Rc;
 
-use avalio_lite::platform::config::LOG_FILE_NAME;
-use avalio_lite::platform::logging::{self, LOG_LEVEL_ENV};
 use avalio_lite::window::with_window;
+use avalio_lite_logging::LOG_FILE_NAME;
+use avalio_lite_logging::{self as logging, LOG_LEVEL_ENV};
 use common::Ui;
 
 #[test]

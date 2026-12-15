@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.281265
-+ Revised: 	2026/11/23 13:00:32.281265
++ Revised: 	2026/12/10 11:31:56.936106
 */
 
 //! The lock screen (keypad, wrong PINs, a forgotten PIN), Settings › PIN, and the Ctrl+L
@@ -10,11 +10,11 @@
 use crate::common::{Fixture, Ui};
 use crate::driver::{PIN, click, english, error_text, press_enter, shows, type_into, type_text, with_control};
 use crate::fixtures::{encrypted, encrypted_fixture, open_pin_settings, seeded, type_pin_on_keypad, unlock};
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::{DataMessage, Message};
-use avalio_lite::platform::config::DATABASE_FILE_NAME;
-use avalio_lite::platform::db;
 use avalio_lite::ui::SetupNotice;
+use avalio_lite_config::DATABASE_FILE_NAME;
+use avalio_lite_db as db;
+use avalio_lite_error::AppError;
 use std::fs;
 
 // ---------------------------------------------------------------------------------------------

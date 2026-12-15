@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.033581
-+ Revised: 	2026/11/29 01:41:20.488689
++ Revised: 	2026/12/10 11:31:41.860265
 */
 
 //! Pupils' and classes' pictures: turning a photo into the small square the database keeps, storing it, and reading
@@ -19,7 +19,7 @@ use image::{DynamicImage, ImageDecoder, ImageReader, Limits, RgbaImage};
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::update_one;
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 /// The side of the stored square, in pixels: enough for the largest avatar at 200 % scaling.
 pub const PICTURE_SIDE: u32 = 256;

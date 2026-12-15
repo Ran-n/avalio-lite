@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.195618
-+ Revised: 	2026/11/23 13:00:32.195618
++ Revised: 	2026/12/10 11:31:56.849554
 */
 
 //! Settings › data locations: moving the database and the logs, and opening another database.
@@ -9,10 +9,11 @@
 use crate::common::Fixture;
 use crate::driver::{click, click_nth, english, error_text, gradebook};
 use crate::fixtures::{encrypted_fixture, open_folder_settings, seeded};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::classes;
 use avalio_lite::i18n::{DataMessage, Message};
-use avalio_lite::platform::config::{DATABASE_FILE_NAME, LOG_FILE_NAME};
+use avalio_lite_config::DATABASE_FILE_NAME;
+use avalio_lite_error::AppError;
+use avalio_lite_logging::LOG_FILE_NAME;
 use std::fs;
 
 // ---------------------------------------------------------------------------------------------
@@ -42,7 +43,7 @@ fn regression_a_move_that_cannot_delete_the_original_still_shows_the_new_locatio
     let ui = seeded();
     open_folder_settings(&ui);
     let destination = ui.fixture.path("moved");
-    let _held = crate::common::hold_against_removal(&ui.fixture.database());
+    let _held = avalio_lite_storage::test_support::hold_against_removal(&ui.fixture.database());
     ui.dialogs.pick_folder_next(Some(&destination));
     click_nth(&ui, "Move…", 0);
     let moved = destination.join(DATABASE_FILE_NAME);

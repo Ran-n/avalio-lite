@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 17:09:13.447115
-+ Revised: 	2026/12/07 15:50:58.264827
++ Revised: 	2026/12/10 11:31:53.610193
 */
 
 //! Migration 11, the rounding links: a version 10 file keeps each link and its decimals, a link the
 //! new rules refuse is dropped with a logged warning, and every other trigger and index stays.
 
-use crate::support::count;
 use avalio_lite::gradebook::columns;
 use avalio_lite::gradebook::model::ColumnKind;
-use avalio_lite::platform::db::migrations;
+use avalio_lite_db::migrations;
+use avalio_lite_db::test_support::count;
 use log::{Level, LevelFilter, Log, Metadata, Record};
 use rusqlite::Connection;
 use std::collections::BTreeSet;

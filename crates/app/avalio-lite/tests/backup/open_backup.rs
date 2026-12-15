@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.854801
-+ Revised: 	2026/11/23 13:00:36.854801
++ Revised: 	2026/12/10 11:31:53.043640
 */
 
 //! Opening a backup file: its PIN, older and newer versions, and files that are not backups.
 
 use crate::common::Fixture;
 use crate::support::{PIN, backup_of_another, class_names, filled, restore_copy};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pupils, sheet};
-use avalio_lite::platform::db::migrations;
+use avalio_lite_db::migrations;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 use std::fs;
 use std::path::Path;

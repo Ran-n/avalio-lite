@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.590060
-+ Revised: 	2026/12/02 02:58:28.621100
++ Revised: 	2026/12/10 11:31:41.595421
 */
 
 //! The order of a class's columns: moving one column a place, or to a place, and numbering the places
@@ -12,7 +12,7 @@ use rusqlite::{Connection, OptionalExtension};
 
 use super::blocks::{dropped, stepped};
 use super::list_columns;
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {

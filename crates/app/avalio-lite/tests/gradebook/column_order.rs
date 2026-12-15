@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.188580
-+ Revised: 	2026/12/07 15:50:58.611058
++ Revised: 	2026/12/10 11:31:54.640787
 */
 
 //! Column order: moving columns and name columns, and the order kept per class.
 
 use crate::support::{name_ids, open, titles};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::classes;
 use avalio_lite::gradebook::columns::{self, Direction};
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 /// Every column in order, the names as "<first name>" and "<surname>".

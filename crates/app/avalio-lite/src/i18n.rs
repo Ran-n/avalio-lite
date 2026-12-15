@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.826999
-+ Revised: 	2026/11/29 01:41:22.617997
++ Revised: 	2026/12/10 11:31:42.792366
 */
 
 //! Interface language. Slint strings are translated from `lang/<code>/LC_MESSAGES/avalio-lite.po`;
@@ -30,9 +30,7 @@ mod words;
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use serde::{Deserialize, Serialize};
-
-pub use errors::error_message;
+pub use errors::{error_message, shortcut_error_message};
 pub use labels::{
     ExportLabels, column_type_name, default_column_title, export_labels, first_name_headers, name_column_title,
     surname_headers,
@@ -43,123 +41,56 @@ pub use messages::{
 };
 use words::{Profile, Words};
 
-/// An interface language. Its code (the serde name) is also its folder under `lang/` and the value
-/// saved in `config.toml`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-pub enum Language {
-    #[default]
-    #[serde(rename = "en")]
-    English,
-    #[serde(rename = "gl")]
-    Galician,
-    #[serde(rename = "es")]
-    Spanish,
-    #[serde(rename = "ca")]
-    Catalan,
-    #[serde(rename = "eu")]
-    Basque,
-    #[serde(rename = "pt")]
-    Portuguese,
-    #[serde(rename = "fr")]
-    French,
-    #[serde(rename = "it")]
-    Italian,
-    #[serde(rename = "de")]
-    German,
-    #[serde(rename = "ru")]
-    Russian,
-    #[serde(rename = "zh")]
-    Chinese,
-    #[serde(rename = "eo")]
-    Esperanto,
-    #[serde(rename = "la")]
-    Latin,
-    #[serde(rename = "hval")]
-    HighValyrian,
-}
-
-/// Every language, in the order the language picker lists them.
-pub const LANGUAGES: [Language; 14] = [
-    Language::English,
-    Language::Galician,
-    Language::Spanish,
-    Language::Catalan,
-    Language::Basque,
-    Language::Portuguese,
-    Language::French,
-    Language::Italian,
-    Language::German,
-    Language::Russian,
-    Language::Chinese,
-    Language::Esperanto,
-    Language::Latin,
-    Language::HighValyrian,
-];
+pub use avalio_lite_config::{LANGUAGES, Language};
 
 static CURRENT: AtomicU8 = AtomicU8::new(0);
 
-impl Language {
-    /// The language's table; the one `match` a new language adds an arm to.
-    fn profile(self) -> &'static Profile {
-        match self {
-            Self::English => &words::ENGLISH,
-            Self::Galician => &words::GALICIAN,
-            Self::Spanish => &words::SPANISH,
-            Self::Catalan => &words::CATALAN,
-            Self::Basque => &words::BASQUE,
-            Self::Portuguese => &words::PORTUGUESE,
-            Self::French => &words::FRENCH,
-            Self::Italian => &words::ITALIAN,
-            Self::German => &words::GERMAN,
-            Self::Russian => &words::RUSSIAN,
-            Self::Chinese => &words::CHINESE,
-            Self::Esperanto => &words::ESPERANTO,
-            Self::Latin => &words::LATIN,
-            Self::HighValyrian => &words::VALYRIAN,
-        }
+/// The language's table; the one `match` a new language adds an arm to.
+fn profile(language: Language) -> &'static Profile {
+    match language {
+        Language::English => &words::ENGLISH,
+        Language::Galician => &words::GALICIAN,
+        Language::Spanish => &words::SPANISH,
+        Language::Catalan => &words::CATALAN,
+        Language::Basque => &words::BASQUE,
+        Language::Portuguese => &words::PORTUGUESE,
+        Language::French => &words::FRENCH,
+        Language::Italian => &words::ITALIAN,
+        Language::German => &words::GERMAN,
+        Language::Russian => &words::RUSSIAN,
+        Language::Chinese => &words::CHINESE,
+        Language::Esperanto => &words::ESPERANTO,
+        Language::Latin => &words::LATIN,
+        Language::HighValyrian => &words::VALYRIAN,
     }
+}
 
-    /// The locale code, which is also the folder name under `lang/`.
-    pub fn code(self) -> &'static str {
-        self.profile().code
-    }
+/// The functions and fixed words of `language`'s module.
+fn words_of(language: Language) -> &'static Words {
+    &profile(language).words
+}
 
-    pub fn from_code(code: &str) -> Option<Self> {
-        LANGUAGES.into_iter().find(|language| language.code() == code)
-    }
-
+/// What the language picker and the number formatting show of a language, from its table here
+/// (`Language` itself is the settings crate's, so these can't be its own methods).
+pub trait LanguageDetails {
     /// The language's own name, as shown in the language picker.
-    pub fn native_name(self) -> &'static str {
-        self.profile().native_name
-    }
-
-    /// The language Windows is set to (`gl`, `gl-ES`, `es-MX`, …) when the app has it, English
-    /// otherwise. Only the part before the first `-` counts, so every region of a language is it.
-    pub fn from_locale(locale: Option<&str>) -> Self {
-        let primary = locale.and_then(|locale| locale.split(['-', '_']).next()).unwrap_or_default();
-        Self::from_code(&primary.to_ascii_lowercase()).unwrap_or(Self::English)
-    }
-
-    pub fn from_system() -> Self {
-        Self::from_locale(sys_locale::get_locale().as_deref())
-    }
-
+    fn native_name(self) -> &'static str;
     /// A flag for the language, as SVG, which the language picker shows beside its name.
-    pub fn flag_svg(self) -> &'static [u8] {
-        self.profile().flag
+    fn flag_svg(self) -> &'static [u8];
+    fn decimal_separator(self) -> char;
+}
+
+impl LanguageDetails for Language {
+    fn native_name(self) -> &'static str {
+        profile(self).native_name
     }
 
-    pub fn decimal_separator(self) -> char {
-        self.profile().decimal_separator
+    fn flag_svg(self) -> &'static [u8] {
+        profile(self).flag
     }
 
-    fn words(self) -> &'static Words {
-        &self.profile().words
-    }
-
-    fn index(self) -> u8 {
-        let position = LANGUAGES.iter().position(|language| *language == self).unwrap_or_default();
-        u8::try_from(position).unwrap_or_default()
+    fn decimal_separator(self) -> char {
+        profile(self).decimal_separator
     }
 }
 
@@ -170,7 +101,7 @@ pub fn current() -> Language {
 }
 
 pub fn set_current(language: Language) {
-    CURRENT.store(language.index(), Ordering::Relaxed);
+    CURRENT.store(u8::try_from(language.index()).unwrap_or_default(), Ordering::Relaxed);
 }
 
 /// A byte count as mebibytes with one decimal, written with `separator`: 3.1 or 3,1.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.516106
-+ Revised: 	2026/11/23 16:34:35.281854
++ Revised: 	2026/12/10 11:31:52.250610
 */
 
 //! The parts of the window every feature shows: the setup screen, the folders in Settings, and the error and
@@ -12,11 +12,11 @@ use std::rc::Rc;
 
 use slint::{ModelRc, SharedString, VecModel};
 
-use crate::error::AppError;
 use crate::i18n;
-use crate::platform::config::{self, AppConfig};
 use crate::state::SetupReason;
 use crate::ui::{AppWindow, SetupNotice};
+use avalio_lite_config::{self as config, AppConfig};
+use avalio_lite_error::AppError;
 
 pub fn show_setup(window: &AppWindow, reason: &SetupReason) {
     let (notice, detail) = match reason {

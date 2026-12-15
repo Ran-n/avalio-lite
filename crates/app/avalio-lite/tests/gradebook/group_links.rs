@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.974895
-+ Revised: 	2026/12/07 15:50:58.736902
++ Revised: 	2026/12/10 11:31:54.813380
 */
 
 //! The links between a group and its parts: what the file refuses however it is written, what a
 //! rounded column may round, and copies of a class's columns, which keep the links.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::model::{Column, ColumnKind, ColumnType};
 use avalio_lite::gradebook::{classes, columns, pupils};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 fn kind_of(connection: &Connection, class_id: i64, column_id: i64) -> ColumnKind {

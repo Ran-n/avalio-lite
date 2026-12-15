@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.946786
-+ Revised: 	2026/12/07 15:50:57.174393
++ Revised: 	2026/12/10 11:31:50.327521
 */
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.
 
-use crate::error::{AppError, Folder, NumberField};
 use crate::i18n::Language;
 use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
 use crate::i18n::shortcuts::{action_label, display};
-use crate::shortcuts::ShortcutError;
+use crate::shortcuts::{ShortcutChangeError, ShortcutError};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
 /// An error in High Valyrian, as `error_message` describes. Each arm is sent to its group's function;
 /// the groups match only their own errors, which this routing guarantees.
@@ -46,7 +46,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 
@@ -170,24 +169,28 @@ fn fields(error: &AppError) -> String {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-fn shortcuts(error: &AppError) -> String {
+pub(in crate::i18n) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
-        AppError::InvalidShortcuts(problems) => {
+        ShortcutChangeError::Invalid(problems) => {
             format!("Kessa-kōri dō config.toml nē ir valid, pe ir ōdi ō ēs initiāl: {}.", entries(problems))
         }
-        AppError::Shortcut(ShortcutError::UnknownKey) => "Ēs kessa nē pōte ir usat kōmo kessa-kōri.".to_owned(),
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => {
+            "Ēs kessa nē pōte ir usat kōmo kessa-kōri.".to_owned()
+        }
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "Nūvi Ctrl ja Alt: simpl litteron ir scrīb ēs cellā.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::CtrlAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
             "Ctrl+Alt ir AltGr kessa ōdi klaviarōn, pe nē pōte ir usat.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::EditingKey(letter)) => format!("Ctrl+{letter} ir usat ke lēbon dāvi."),
-        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => format!(
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
+            format!("Ctrl+{letter} ir usat ke lēbon dāvi.")
+        }
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => format!(
             "{} ir ōdan usat ke {}.",
             display(Language::HighValyrian, keys),
             action_label(Language::HighValyrian, *taken_by)
         ),
-        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+        ShortcutChangeError::App(error) => self::error(error),
     }
 }

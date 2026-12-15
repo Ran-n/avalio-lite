@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.096257
-+ Revised: 	2026/11/23 13:00:37.096257
++ Revised: 	2026/12/10 11:31:55.803218
 */
 
 //! The database file: a missing, unreadable or foreign file, and copies kept by an update.
 
 use crate::common::Fixture;
 use crate::support::{add_pupil, pupil_count};
-use avalio_lite::error::AppError;
-use avalio_lite::platform::config::DATABASE_FILE_NAME;
 use avalio_lite::state::{AppState, SetupReason, Startup};
+use avalio_lite_config::DATABASE_FILE_NAME;
+use avalio_lite_error::AppError;
 use std::fs;
 
 /// A crash mid PIN change can leave only `.previous`, the database gone; making a new database in
@@ -44,7 +44,7 @@ fn missing_database_is_reported_and_not_recreated() {
     let mut state = fixture.set_up();
     let database_path = state.config().unwrap().database_path.clone();
     state.shutdown();
-    avalio_lite::platform::db::remove_files(&database_path).unwrap();
+    avalio_lite_db::remove_files(&database_path).unwrap();
 
     let mut restarted = fixture.state();
     assert_eq!(restarted.start(), Startup::NeedsSetup(SetupReason::DatabaseMissing(database_path.clone())));
@@ -65,7 +65,7 @@ fn corrupt_database_asks_for_setup() {
     let mut state = fixture.set_up();
     let database_path = state.config().unwrap().database_path.clone();
     state.shutdown();
-    avalio_lite::platform::db::remove_files(&database_path).unwrap();
+    avalio_lite_db::remove_files(&database_path).unwrap();
     fs::write(&database_path, b"not a database").unwrap();
     assert!(matches!(fixture.state().start(), Startup::NeedsSetup(SetupReason::DatabaseUnusable(_))));
 }
@@ -78,7 +78,7 @@ fn open_existing_switches_database_and_refuses_missing_file() {
     assert!(matches!(state.open_existing(&missing, &fixture.path("logs")), Err(AppError::NotFound(_))));
 
     let other = fixture.path("other.db");
-    avalio_lite::platform::db::close(avalio_lite::platform::db::open(&other, None).unwrap()).unwrap();
+    avalio_lite_db::close(avalio_lite_db::open(&other, None).unwrap()).unwrap();
     state.open_existing(&other, &fixture.path("logs")).unwrap();
     assert_eq!(fixture.store().load().unwrap().unwrap().database_path, other);
 }
@@ -87,7 +87,7 @@ fn open_existing_switches_database_and_refuses_missing_file() {
 fn a_database_held_by_another_program_asks_for_setup() {
     let fixture = Fixture::new();
     fixture.set_up().shutdown();
-    let _held = crate::common::hold_exclusively(&fixture.database());
+    let _held = avalio_lite_storage::test_support::hold_exclusively(&fixture.database());
     let startup = fixture.state().start();
     assert!(matches!(startup, Startup::NeedsSetup(SetupReason::DatabaseUnusable(_))), "{startup:?}");
 }
@@ -155,7 +155,7 @@ fn regression_start_does_not_initialise_an_empty_or_foreign_database_file() {
     let mut state = fixture.set_up();
     let path = state.config().unwrap().database_path.clone();
     state.shutdown();
-    avalio_lite::platform::db::remove_files(&path).unwrap();
+    avalio_lite_db::remove_files(&path).unwrap();
     for contents in [&b""[..], b"short", b"SQLite format 3\0 but then garbage garbage"] {
         fs::write(&path, contents).unwrap();
         let startup = fixture.state().start();
@@ -183,7 +183,7 @@ fn a_database_from_a_newer_version_needs_setup_at_startup() {
 fn a_database_another_program_is_writing_to_is_reported_and_not_opened() {
     let fixture = Fixture::new();
     let other_place = fixture.path("other").join(DATABASE_FILE_NAME);
-    avalio_lite::platform::db::close(avalio_lite::platform::db::open(&other_place, None).unwrap()).unwrap();
+    avalio_lite_db::close(avalio_lite_db::open(&other_place, None).unwrap()).unwrap();
     let mut state = fixture.set_up();
     let writer = rusqlite::Connection::open(&other_place).unwrap();
     writer.execute_batch("PRAGMA journal_mode = DELETE; PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE;").unwrap();
@@ -195,7 +195,8 @@ fn a_database_another_program_is_writing_to_is_reported_and_not_opened() {
 
 #[test]
 fn the_copy_kept_before_an_update_moves_with_the_database() {
-    use avalio_lite::platform::{db, storage};
+    use avalio_lite_db as db;
+    use avalio_lite_storage as storage;
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     let original = state.config().unwrap().database_path.clone();
@@ -210,14 +211,15 @@ fn the_copy_kept_before_an_update_moves_with_the_database() {
 
 #[test]
 fn a_kept_copy_that_cannot_be_moved_stays_and_the_database_still_moves() {
-    use avalio_lite::platform::{db, storage};
+    use avalio_lite_db as db;
+    use avalio_lite_storage as storage;
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     add_pupil(&state);
     let original = state.config().unwrap().database_path.clone();
     let kept = storage::with_suffix(&original, db::BEFORE_UPDATE_SUFFIX);
     fs::write(&kept, b"the copy").unwrap();
-    let held = crate::common::hold_exclusively(&kept);
+    let held = avalio_lite_storage::test_support::hold_exclusively(&kept);
 
     let moved = state.move_database(&fixture.path("moved")).unwrap();
 

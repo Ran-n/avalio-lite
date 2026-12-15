@@ -1,18 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 12:31:54.388040
-+ Revised: 	2026/12/09 22:04:19.137598
++ Revised: 	2026/12/10 12:16:01.502032
 */
 
-//! The module dependency rules of decision D4 (docs/design-decisions.md): logic never depends on
+//! The dependency rules of decisions D4 and D15 (docs/design-decisions.md): logic never depends on
 //! the UI, only the entry point uses the composition root, core logic doesn't know the interface
-//! language, and the modules form no cycle.
+//! language, the app crate's modules form no cycle, and each platform crate uses only the platform
+//! crates below it.
 
 mod architecture_support;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 
-use architecture_support::{SourceFile, node_of, paths_in, rust_files, sources};
+use architecture_support::{SourceFile, node_of, paths_in, sources, workspace_rust_files};
 
 /// Every `path:line: text` breaking a rule; `breaks` gets each file and one of its crate paths.
 fn violations(files: &[SourceFile], breaks: impl Fn(&SourceFile, &[String]) -> bool) -> Vec<String> {
@@ -57,6 +59,72 @@ fn find_cycle(edges: &BTreeMap<String, BTreeSet<String>>) -> Option<Vec<String>>
     edges.keys().find_map(|node| visit(node, edges, &mut done, &mut Vec::new()))
 }
 
+/// The platform crates in layers, bottom first: each may use only the ones in the layers below it
+/// (decision D15), so the layers build side by side and none reaches up.
+const PLATFORM_LAYERS: [&[&str]; 3] = [
+    &["avalio-lite-error", "avalio-lite-windows"],
+    &["avalio-lite-storage"],
+    &["avalio-lite-config", "avalio-lite-db", "avalio-lite-logging"],
+];
+
+/// The workspace's own crates and the crates of ours each uses outside its tests, from `cargo metadata`.
+fn our_dependencies() -> BTreeMap<String, BTreeSet<String>> {
+    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
+    let output = std::process::Command::new(cargo)
+        .args(["metadata", "--format-version", "1", "--no-deps", "--locked"])
+        .current_dir(env!("AVALIO_LITE_REPO"))
+        .output()
+        .expect("cargo metadata runs");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON");
+    let packages = metadata["packages"].as_array().expect("a package list");
+    packages
+        .iter()
+        .map(|package| {
+            let uses = package["dependencies"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|dependency| dependency["kind"].as_str() != Some("dev"))
+                .filter_map(|dependency| dependency["name"].as_str())
+                .filter(|name| name.starts_with("avalio-lite"))
+                .map(str::to_owned)
+                .collect();
+            (package["name"].as_str().unwrap_or_default().to_owned(), uses)
+        })
+        .collect()
+}
+
+#[test]
+fn platform_crates_use_only_the_layers_below() {
+    let crates = our_dependencies();
+    let mut found = Vec::new();
+    for (level, layer) in PLATFORM_LAYERS.iter().enumerate() {
+        let below: BTreeSet<&str> = PLATFORM_LAYERS[..level].iter().flat_map(|layer| layer.iter().copied()).collect();
+        for name in *layer {
+            let uses = crates.get(*name).unwrap_or_else(|| panic!("{name} is a crate of the workspace"));
+            found.extend(
+                uses.iter().filter(|used| !below.contains(used.as_str())).map(|used| format!("{name} → {used}")),
+            );
+        }
+    }
+    let listed: BTreeSet<&str> = PLATFORM_LAYERS.iter().flat_map(|layer| layer.iter().copied()).collect();
+    let platform = crates.keys().filter(|name| {
+        Path::new(env!("AVALIO_LITE_REPO")).join("crates/platform").join(name).is_dir()
+            && !listed.contains(name.as_str())
+    });
+    found.extend(platform.map(|name| format!("{name} is in crates/platform/ but in no layer of PLATFORM_LAYERS")));
+    assert!(
+        found.is_empty(),
+        "a platform crate uses only the platform crates below it:
+{}",
+        found.join(
+            "
+"
+        )
+    );
+}
+
 #[test]
 fn logic_does_not_depend_on_the_ui() {
     let files = sources();
@@ -91,12 +159,7 @@ fn only_main_uses_the_composition_root() {
 
 #[test]
 fn core_logic_does_not_use_i18n() {
-    let core = |file: &SourceFile| {
-        (file.is_in("gradebook") && !file.is_ui())
-            || file.module.starts_with(&["platform".to_owned(), "db".to_owned()])
-            || file.path == "src/platform/storage.rs"
-            || file.path == "src/lock.rs"
-    };
+    let core = |file: &SourceFile| (file.is_in("gradebook") && !file.is_ui()) || file.path == "src/lock.rs";
     let found = violations(&sources(), |file, path| core(file) && path.first().is_some_and(|m| m == "i18n"));
     assert!(
         found.is_empty(),
@@ -106,17 +169,18 @@ fn core_logic_does_not_use_i18n() {
 }
 
 /// chrono is unmaintained (RUSTSEC-2026-0543): the app works in jiff, and only the licence module
-/// turns the licence client's chrono times into jiff's, until Clavren moves too (TODO 73).
+/// turns the licence client's chrono times into jiff's, until Clavren moves too (TODO 73). Checked in
+/// every crate's `src/` (comments left out); tests build the licence client's times in chrono.
 #[test]
 fn only_the_licence_module_names_chrono() {
-    let found: Vec<String> = sources()
+    let found: Vec<String> = workspace_rust_files()
         .iter()
-        .filter(|file| file.path != "src/licence.rs")
-        .flat_map(|file| {
-            file.lines
-                .iter()
-                .filter(|(_, text)| text.contains("chrono"))
-                .map(|(number, text)| format!("{}:{number}: {}", file.path, text.trim()))
+        .filter(|(path, _)| path.contains("/src/") && path != "crates/app/avalio-lite/src/licence.rs")
+        .flat_map(|(path, text)| {
+            text.lines()
+                .enumerate()
+                .filter(|(_, line)| !line.trim_start().starts_with("//") && line.contains("chrono"))
+                .map(move |(index, line)| format!("{path}:{}: {}", index + 1, line.trim()))
         })
         .collect();
     assert!(
@@ -128,7 +192,7 @@ fn only_the_licence_module_names_chrono() {
 
 #[test]
 fn every_source_file_says_what_it_is_for() {
-    let without: Vec<String> = rust_files(&["src", "tests", "examples", "build.rs"])
+    let without: Vec<String> = workspace_rust_files()
         .into_iter()
         .filter(|(_, text)| !text.lines().any(|line| line.starts_with("//! ")))
         .map(|(path, _)| path)
@@ -138,7 +202,7 @@ fn every_source_file_says_what_it_is_for() {
 
 #[test]
 fn every_source_file_has_one_header() {
-    let wrong: Vec<String> = rust_files(&["src", "tests", "examples", "build.rs"])
+    let wrong: Vec<String> = workspace_rust_files()
         .into_iter()
         // the header opens the file, as `metadata` writes it: `/*`, then `+ Authors:` and its dates
         .filter(|(_, text)| {
@@ -198,5 +262,5 @@ fn paths_are_read_through_groups_super_and_whole_module_imports() {
         vec![vec!["gradebook".to_owned(), "ui".to_owned(), "wire".to_owned()]]
     );
     assert_eq!(read("slint::platform::x(); windows::y();"), Vec::<Vec<String>>::new());
-    assert_eq!(node_of(&["platform".to_owned(), "db".to_owned(), "Database".to_owned()]), "platform::db");
+    assert_eq!(node_of(&["gradebook".to_owned(), "ui".to_owned(), "cells".to_owned()]), "gradebook::ui");
 }

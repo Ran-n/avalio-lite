@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.521818
-+ Revised: 	2026/11/24 17:54:04.195672
++ Revised: 	2026/12/10 11:31:40.599515
 */
 
 //! The fitting maths of the window's place: the preferred and minimum sizes, how a window of the
 //! preferred size shrinks or is maximised to fit a work area, and where a saved place lands on the
 //! screen it is on. Pure, with no screen and no window, so the tests can state every case.
 
-use crate::platform::config::WindowPlace;
+use avalio_lite_config::WindowPlace;
 
 /// The window's preferred and minimum sizes, in logical pixels. They must match
 /// `preferred-width`/`preferred-height` and `fit-min-width`/`fit-min-height` in

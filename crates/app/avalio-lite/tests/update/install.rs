@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/10 09:11:37.585874
++ Revised: 	2026/12/10 11:31:57.980023
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
@@ -163,7 +163,7 @@ fn a_leftover_that_cannot_be_removed_stays_and_the_others_go() {
     for file in [&old, &new] {
         fs::write(file, b"x").unwrap();
     }
-    let held = crate::common::hold_against_removal(&old);
+    let held = avalio_lite_storage::test_support::hold_against_removal(&old);
     clean_leftovers(&dir.path().join("downloads"), Some(&exe), SystemTime::now());
     drop(held);
     assert_eq!(files_in(dir.path()), ["avalio-lite.exe.old"], "tried again at the next start");

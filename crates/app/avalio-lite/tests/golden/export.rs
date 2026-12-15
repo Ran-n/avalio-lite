@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.301363
-+ Revised: 	2026/12/07 15:50:59.821130
++ Revised: 	2026/12/10 11:31:54.452324
 */
 
 //! The Excel export and the schema, as text dumps compared with their samples.
@@ -11,7 +11,7 @@ use std::path::Path;
 
 use avalio_lite::gradebook::classes;
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::db::{self};
+use avalio_lite_db as db;
 
 use crate::database::fill_current;
 use crate::{golden, updating};

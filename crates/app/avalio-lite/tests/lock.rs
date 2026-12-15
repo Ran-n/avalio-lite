@@ -1,15 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.536666
-+ Revised: 	2026/11/25 11:43:15.694375
++ Revised: 	2026/12/10 11:31:55.424083
 */
 
 //! The PIN's rules, and how guessing one is slowed down. The lock screen is tested in `tests/ui/`.
 
 use std::time::{Duration, Instant};
 
-use avalio_lite::error::AppError;
 use avalio_lite::lock::{AttemptLimiter, Pin, pins_match, validate_new_pin, validate_pin};
+use avalio_lite_error::AppError;
 
 #[test]
 fn pins_are_4_to_128_characters_of_any_kind() {

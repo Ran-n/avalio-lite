@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:59.459445
-+ Revised: 	2026/12/10 09:11:28.772233
++ Revised: 	2026/12/10 11:31:50.457109
 */
 
-//! Each language's table: its code, its own name, its decimal separator, and the functions and fixed
+//! Each language's table: its own name, its decimal separator, and the functions and fixed
 //! words its module provides, so the shared code finds a language's texts without a `match` of
 //! its own.
 
@@ -14,13 +14,12 @@ use super::{
     basque, catalan, chinese, english, esperanto, french, galician, german, italian, latin, portuguese, russian,
     spanish, valyrian,
 };
-use crate::error::AppError;
 use crate::gradebook::model::ColumnType;
-use crate::shortcuts::Action;
+use crate::shortcuts::{Action, ShortcutChangeError};
+use avalio_lite_error::AppError;
 
 /// What sets one language apart.
 pub(super) struct Profile {
-    pub code: &'static str,
     pub native_name: &'static str,
     pub decimal_separator: char,
     /// a flag of the language, as SVG (`assets/flags/<code>.svg`), for the language picker
@@ -32,6 +31,7 @@ pub(super) struct Profile {
 pub(super) struct Words {
     pub message: fn(&Message) -> String,
     pub error: fn(&AppError) -> String,
+    pub shortcut_error: fn(&ShortcutChangeError) -> String,
     pub export: ExportLabels,
     pub shift: &'static str,
     pub kind_name: fn(ColumnType) -> &'static str,
@@ -45,6 +45,7 @@ macro_rules! words {
         Words {
             message: $module::message,
             error: $module::error,
+            shortcut_error: $module::shortcut_error,
             export: $module::EXPORT,
             shift: $module::SHIFT,
             kind_name: $module::kind_name,
@@ -55,7 +56,6 @@ macro_rules! words {
 }
 
 pub(super) static ENGLISH: Profile = Profile {
-    code: "en",
     native_name: "English",
     decimal_separator: '.',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/en.svg")),
@@ -63,7 +63,6 @@ pub(super) static ENGLISH: Profile = Profile {
 };
 
 pub(super) static GALICIAN: Profile = Profile {
-    code: "gl",
     native_name: "Galego",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/gl.svg")),
@@ -71,7 +70,6 @@ pub(super) static GALICIAN: Profile = Profile {
 };
 
 pub(super) static SPANISH: Profile = Profile {
-    code: "es",
     native_name: "Español",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/es.svg")),
@@ -79,7 +77,6 @@ pub(super) static SPANISH: Profile = Profile {
 };
 
 pub(super) static CATALAN: Profile = Profile {
-    code: "ca",
     native_name: "Català",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/ca.svg")),
@@ -87,7 +84,6 @@ pub(super) static CATALAN: Profile = Profile {
 };
 
 pub(super) static BASQUE: Profile = Profile {
-    code: "eu",
     native_name: "Euskara",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/eu.svg")),
@@ -95,7 +91,6 @@ pub(super) static BASQUE: Profile = Profile {
 };
 
 pub(super) static PORTUGUESE: Profile = Profile {
-    code: "pt",
     native_name: "Português",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/pt.svg")),
@@ -103,7 +98,6 @@ pub(super) static PORTUGUESE: Profile = Profile {
 };
 
 pub(super) static FRENCH: Profile = Profile {
-    code: "fr",
     native_name: "Français",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/fr.svg")),
@@ -111,7 +105,6 @@ pub(super) static FRENCH: Profile = Profile {
 };
 
 pub(super) static ITALIAN: Profile = Profile {
-    code: "it",
     native_name: "Italiano",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/it.svg")),
@@ -119,7 +112,6 @@ pub(super) static ITALIAN: Profile = Profile {
 };
 
 pub(super) static GERMAN: Profile = Profile {
-    code: "de",
     native_name: "Deutsch",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/de.svg")),
@@ -127,7 +119,6 @@ pub(super) static GERMAN: Profile = Profile {
 };
 
 pub(super) static RUSSIAN: Profile = Profile {
-    code: "ru",
     native_name: "Русский",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/ru.svg")),
@@ -135,7 +126,6 @@ pub(super) static RUSSIAN: Profile = Profile {
 };
 
 pub(super) static CHINESE: Profile = Profile {
-    code: "zh",
     native_name: "中文",
     decimal_separator: '.',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/zh.svg")),
@@ -143,7 +133,6 @@ pub(super) static CHINESE: Profile = Profile {
 };
 
 pub(super) static ESPERANTO: Profile = Profile {
-    code: "eo",
     native_name: "Esperanto",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/eo.svg")),
@@ -151,7 +140,6 @@ pub(super) static ESPERANTO: Profile = Profile {
 };
 
 pub(super) static LATIN: Profile = Profile {
-    code: "la",
     native_name: "Latina",
     decimal_separator: ',',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/la.svg")),
@@ -159,7 +147,6 @@ pub(super) static LATIN: Profile = Profile {
 };
 
 pub(super) static VALYRIAN: Profile = Profile {
-    code: "hval",
     native_name: "Valyrio",
     decimal_separator: '.',
     flag: include_bytes!(concat!(env!("AVALIO_LITE_REPO"), "/assets/flags/hval.svg")),

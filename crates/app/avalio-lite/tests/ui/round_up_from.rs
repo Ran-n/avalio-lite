@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:09:30.416579
-+ Revised: 	2026/12/07 15:51:00.435433
++ Revised: 	2026/12/10 11:31:57.562042
 */
 
 //! Where a rounded column rounds up from, in its settings panel: the field beside Decimals, the
@@ -12,7 +12,7 @@ use crate::common::Ui;
 use crate::driver::{click, click_menu_option, error_text, gradebook, shows_text, type_into};
 use crate::fixtures::{cell_text, seeded};
 use crate::screens::FIRST_MARK;
-use avalio_lite::error::{AppError, NumberField};
+use avalio_lite_error::{AppError, NumberField};
 use slint::Model;
 
 /// The seeded class with Ana's exam at 4.5 and a rounded column rounding the final grade (4.5) to

@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.488112
-+ Revised: 	2026/11/23 16:34:35.212397
++ Revised: 	2026/12/10 11:31:52.177762
 */
 
 //! The light or dark look: the saved choice, or the one Windows uses. The colours are in `ui/theme.slint`.
 
-use crate::platform::config::{Preferences, ThemeChoice};
 use crate::ui::AppWindow;
+use avalio_lite_config::{Preferences, ThemeChoice};
 
 /// The saved choice, or the Windows setting when the user hasn't picked one.
 pub fn apply_preference(window: &AppWindow, preferences: &Preferences) {

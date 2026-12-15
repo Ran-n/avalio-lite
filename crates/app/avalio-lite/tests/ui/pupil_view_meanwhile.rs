@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:06.855726
-+ Revised: 	2026/11/25 13:46:17.188474
++ Revised: 	2026/12/10 11:31:57.044658
 */
 
 //! The pupil view while the rest of the app goes on: updates, the licence, a pupil removed, a database
@@ -11,10 +11,10 @@ use crate::common::Ui;
 use crate::driver::{PIN, click, count, english, error_text, press_enter, shows, shows_text, type_text, with_control};
 use crate::pupil_screens::{assert_nothing_on_screen_has, open, open_for, sample, sample_with_pin, stage, unlock_with};
 use crate::screens::{automatic_check, error_on_screen, licence, next_version, release, update};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pupils};
 use avalio_lite::i18n::{Message, SheetMessage};
 use avalio_lite::ui::{PupilViewStage, UpdateBanner};
+use avalio_lite_error::AppError;
 
 /// The update's restart would open the sheet in front of the pupil when there is no PIN.
 #[test]

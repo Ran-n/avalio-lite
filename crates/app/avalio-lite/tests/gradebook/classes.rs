@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.095449
-+ Revised: 	2026/11/23 13:00:35.095449
++ Revised: 	2026/12/10 11:31:54.601750
 */
 
 //! Classes and pupils: listing, names, deleting, sharing pupils between classes.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pupils};
+use avalio_lite_error::AppError;
 
 #[test]
 fn classes_are_listed_by_name_with_pupil_counts() {

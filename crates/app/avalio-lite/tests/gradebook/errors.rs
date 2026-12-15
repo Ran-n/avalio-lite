@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.434431
-+ Revised: 	2026/11/24 02:56:19.602589
++ Revised: 	2026/12/10 11:31:54.767751
 */
 
 //! Storage errors: missing tables, damaged cells, unknown kinds and the deletion of what is gone.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::columns::{self, Direction};
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{cells, classes, pupils, sheet};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 /// A file without the app's tables: every query fails, and the failure comes back as a database

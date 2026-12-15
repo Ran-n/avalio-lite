@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.224174
-+ Revised: 	2026/11/23 11:49:16.224174
++ Revised: 	2026/12/10 11:31:51.301566
 */
 
 //! What an existing database file is, and whether it may be opened at all. Opening runs the
@@ -11,8 +11,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::error::{AppError, Result, io_at};
-use crate::platform::db;
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Result, io_at};
 
 /// SQLite's plain header is 16 bytes; a shorter file can't be a database of any kind.
 const MIN_DATABASE_BYTES: u64 = 16;

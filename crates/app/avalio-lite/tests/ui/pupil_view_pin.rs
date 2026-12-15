@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:19.228698
-+ Revised: 	2026/11/28 21:41:45.733789
++ Revised: 	2026/12/10 11:31:57.118428
 */
 
 //! What asks for the PIN in the pupil view, and what doesn't, in either setting of Settings › PIN and
@@ -13,8 +13,8 @@ use crate::pupil_screens::{
     assert_nothing_on_screen_has, grades, open, open_for, pupil_view, sample, sample_with_pin, shown_name, stage,
     unlock_with,
 };
-use avalio_lite::platform::config::PupilViewPin;
 use avalio_lite::ui::{PinAsked, PupilView, PupilViewStage};
+use avalio_lite_config::PupilViewPin;
 
 #[test]
 fn opening_the_list_and_going_back_to_it_never_ask() {

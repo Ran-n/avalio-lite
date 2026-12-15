@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:07.796861
-+ Revised: 	2026/12/07 15:50:56.453215
++ Revised: 	2026/12/10 11:31:45.092256
 */
 
 //! The error texts in Italian, grouped by what went wrong: the database, files and folders, the fields
 //! and PIN, and keyboard shortcuts.
 
-use crate::error::{AppError, Folder, NumberField};
 use crate::i18n::Language;
 use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
 use crate::i18n::shortcuts::display;
-use crate::shortcuts::ShortcutError;
+use crate::shortcuts::{ShortcutChangeError, ShortcutError};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
 use super::labels::action_label;
 
@@ -48,7 +48,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 
@@ -187,27 +186,27 @@ fn fields(error: &AppError) -> String {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-fn shortcuts(error: &AppError) -> String {
+pub(in crate::i18n) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
-        AppError::InvalidShortcuts(problems) => format!(
+        ShortcutChangeError::Invalid(problems) => format!(
             "Alcune scorciatoie da tastiera in config.toml non erano valide e usano i valori predefiniti: {}.",
             entries(problems)
         ),
-        AppError::Shortcut(ShortcutError::UnknownKey) => {
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => {
             "Quel tasto non può essere usato in una scorciatoia.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "Aggiungi Ctrl o Alt: una semplice lettera verrebbe scritta nella cella.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::CtrlAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
             "Ctrl+Alt è il tasto AltGr su molte tastiere, quindi non può essere usato.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::EditingKey(letter)) => {
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
             format!("Ctrl+{letter} serve per modificare il testo.")
         }
-        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
             format!("{} è già usato per {}.", display(Language::Italian, keys), action_label(*taken_by))
         }
-        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+        ShortcutChangeError::App(error) => self::error(error),
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.851540
-+ Revised: 	2026/11/25 11:43:04.599745
++ Revised: 	2026/12/10 11:31:42.519675
 */
 
 //! The pupil panel: one pupil's picture, name and number in the open class. Opened from the start of
@@ -13,13 +13,13 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::avatars::{Size, initials, pupil_avatar};
 use super::view::{Refresh, current_class_id, ui_id};
 use super::{SharedState, panel, run};
-use crate::error::Result;
 use crate::gradebook::{pictures, pupils};
 use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::{AppWindow, Gradebook, PupilPanelItem};
 use crate::window::dialogs::FileKind;
 use crate::window::view::model;
 use crate::window::{SharedDialogs, with_window, with_window1};
+use avalio_lite_error::Result;
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     wire_open(window, state);

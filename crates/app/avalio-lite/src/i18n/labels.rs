@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.077103
-+ Revised: 	2026/12/07 15:50:56.599953
++ Revised: 	2026/12/10 11:31:45.405380
 */
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles.
 
-use super::{LANGUAGES, Language};
+use super::{LANGUAGES, Language, words_of};
 use crate::gradebook::model::{ColumnTitles, ColumnType};
 
 /// The fixed words of an exported workbook.
@@ -26,7 +26,7 @@ pub struct ExportLabels {
 }
 
 pub fn export_labels(language: Language) -> ExportLabels {
-    language.words().export.clone()
+    words_of(language).export.clone()
 }
 
 /// The surname header of every language, which an import recognises in column B whatever the
@@ -54,7 +54,7 @@ pub fn name_column_title(language: Language, column_type: ColumnType) -> Option<
 
 /// A column kind's name, as the columns tab of an export lists it.
 pub fn column_type_name(language: Language, column_type: ColumnType) -> &'static str {
-    (language.words().kind_name)(column_type)
+    (words_of(language).kind_name)(column_type)
 }
 
 /// The interface language words the titles the gradebook gives new columns.
@@ -66,5 +66,5 @@ impl ColumnTitles for Language {
 
 /// Title given to a new column; `number` counts tests ("Test 3"). A name column's is its header.
 pub fn default_column_title(language: Language, column_type: ColumnType, number: usize) -> String {
-    (language.words().new_column_title)(column_type, number)
+    (words_of(language).new_column_title)(column_type, number)
 }

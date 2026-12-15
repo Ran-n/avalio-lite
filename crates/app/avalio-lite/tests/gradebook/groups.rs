@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.895384
-+ Revised: 	2026/11/30 08:21:11.635036
++ Revised: 	2026/12/10 11:31:54.852653
 */
 
 //! Grouped tests in the database: a group comes with its first part, more parts are added right
@@ -9,11 +9,11 @@
 //! refuses links that don't fit.
 
 use crate::support::{open, titles};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::compute::{evaluate_row, weight_total};
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::gradebook::{cells, classes, columns, pupils, sheet};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 fn kind_of(connection: &Connection, class_id: i64, column_id: i64) -> ColumnKind {

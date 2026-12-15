@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.113846
-+ Revised: 	2026/11/23 13:00:32.113846
++ Revised: 	2026/12/10 11:31:56.716165
 */
 
 //! The licence screen: the first activation, key errors, and the licence page at start.
@@ -13,7 +13,7 @@ use crate::fixtures::{encrypted_fixture, unlock};
 use crate::screens::{licence, licence_calls, licence_text, unlicensed};
 use avalio_lite::i18n::{self, DataMessage, Language, LicenceMessage, Message};
 use avalio_lite::licence::{Notice, SUPPORT_EMAIL};
-use avalio_lite::platform::db;
+use avalio_lite_db as db;
 use clavren_client::Outcome;
 use std::fs;
 

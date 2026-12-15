@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:21.470739
-+ Revised: 	2026/12/07 15:50:55.645109
++ Revised: 	2026/12/10 11:31:43.413910
 */
 
 //! The error texts in Chinese, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.
 
 use super::labels::action_label;
-use crate::error::{AppError, Folder, NumberField};
 use crate::i18n::Language;
 use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
 use crate::i18n::shortcuts::display;
-use crate::shortcuts::ShortcutError;
+use crate::shortcuts::{ShortcutChangeError, ShortcutError};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
 /// An error in Chinese, as `error_message` describes. Each arm is sent to its group's function;
 /// the groups match only their own errors, which this routing guarantees.
@@ -47,7 +47,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 
@@ -161,20 +160,22 @@ fn fields(error: &AppError) -> String {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-fn shortcuts(error: &AppError) -> String {
+pub(in crate::i18n) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
-        AppError::InvalidShortcuts(problems) => {
+        ShortcutChangeError::Invalid(problems) => {
             format!("config.toml 中的部分键盘快捷键无效，已改用默认值：{}。", entries(problems))
         }
-        AppError::Shortcut(ShortcutError::UnknownKey) => "该按键无法用于快捷键。".to_owned(),
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => "该按键无法用于快捷键。".to_owned(),
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "请加上 Ctrl 或 Alt：单独的字母会被输入到单元格中。".to_owned()
         }
-        AppError::Shortcut(ShortcutError::CtrlAlt) => "Ctrl+Alt 在许多键盘上是 AltGr 键，因此无法使用。".to_owned(),
-        AppError::Shortcut(ShortcutError::EditingKey(letter)) => format!("Ctrl+{letter} 用于编辑文本。"),
-        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
+            "Ctrl+Alt 在许多键盘上是 AltGr 键，因此无法使用。".to_owned()
+        }
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => format!("Ctrl+{letter} 用于编辑文本。"),
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
             format!("{} 已用于“{}”。", display(Language::Chinese, keys), action_label(*taken_by))
         }
-        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+        ShortcutChangeError::App(error) => self::error(error),
     }
 }

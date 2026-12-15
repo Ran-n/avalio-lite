@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.543974
-+ Revised: 	2026/11/23 13:00:34.543974
++ Revised: 	2026/12/10 11:31:55.640333
 */
 
 //! Import of whole files: a sheet not at A1, a file with the wrong extension, a failure
@@ -9,10 +9,10 @@
 
 use crate::support::Cell::{Empty, Number, Text};
 use crate::support::{Scratch, read, small_class, strings};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{classes, columns, pupils, sheet};
 use avalio_lite::spreadsheet::import::{apply_import, plan_import};
+use avalio_lite_error::AppError;
 use std::path::Path;
 
 /// The sheet's first used cell needn't be A1: a blank first row and column (a title row left

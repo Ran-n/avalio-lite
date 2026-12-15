@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.666070
-+ Revised: 	2026/11/28 23:15:15.618132
++ Revised: 	2026/12/10 11:31:56.422399
 */
 
 //! Fields from the keyboard: Enter in the PIN and name fields, and refused values put back.
@@ -12,8 +12,8 @@ use crate::driver::{
 };
 use crate::fixtures::{name_fields, open_pin_settings, open_settings, seeded, with_second_class};
 use crate::screens::{error_on_screen, field_text};
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::{DataMessage, Message};
+use avalio_lite_error::AppError;
 use slint::Model;
 
 #[test]

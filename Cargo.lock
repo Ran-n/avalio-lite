@@ -459,6 +459,12 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 name = "avalio-lite"
 version = "0.15.0"
 dependencies = [
+ "avalio-lite-config",
+ "avalio-lite-db",
+ "avalio-lite-error",
+ "avalio-lite-logging",
+ "avalio-lite-storage",
+ "avalio-lite-windows",
  "base64",
  "blake2",
  "blake3",
@@ -489,7 +495,6 @@ dependencies = [
  "serde_json",
  "slint",
  "slint-build",
- "sys-locale",
  "tempfile",
  "thiserror 2.0.21",
  "toml",
@@ -498,6 +503,75 @@ dependencies = [
  "windows-sys 0.61.2",
  "winresource",
  "zeroize",
+]
+
+[[package]]
+name = "avalio-lite-config"
+version = "0.15.0"
+dependencies = [
+ "avalio-lite-error",
+ "avalio-lite-storage",
+ "dirs",
+ "jiff",
+ "log",
+ "proptest",
+ "semver",
+ "serde",
+ "sys-locale",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
+name = "avalio-lite-db"
+version = "0.15.0"
+dependencies = [
+ "avalio-lite-db",
+ "avalio-lite-error",
+ "avalio-lite-storage",
+ "log",
+ "proptest",
+ "rusqlite",
+ "tempfile",
+ "zeroize",
+]
+
+[[package]]
+name = "avalio-lite-error"
+version = "0.15.0"
+dependencies = [
+ "rusqlite",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
+name = "avalio-lite-logging"
+version = "0.15.0"
+dependencies = [
+ "avalio-lite-error",
+ "avalio-lite-storage",
+ "jiff",
+ "log",
+ "tempfile",
+]
+
+[[package]]
+name = "avalio-lite-storage"
+version = "0.15.0"
+dependencies = [
+ "avalio-lite-error",
+ "avalio-lite-storage",
+ "log",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "avalio-lite-windows"
+version = "0.15.0"
+dependencies = [
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

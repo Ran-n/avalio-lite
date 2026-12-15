@@ -1,18 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.339413
-+ Revised: 	2026/12/09 22:04:19.306178
++ Revised: 	2026/12/10 11:31:55.968861
 */
 
 //! Setup and the remembered preferences: folders, columns, the sidebar, language and theme.
 
 use crate::common::Fixture;
-use avalio_lite::error::{AppError, Folder};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::{
-    AppConfig, DATABASE_FILE_NAME, LOG_FILE_NAME, Preferences, ThemeChoice, WindowPlace,
-};
 use avalio_lite::state::{SetupReason, Startup};
+use avalio_lite_config::{AppConfig, DATABASE_FILE_NAME, Preferences, ThemeChoice, WindowPlace};
+use avalio_lite_error::{AppError, Folder};
+use avalio_lite_logging::LOG_FILE_NAME;
 use std::path::Path;
 
 #[test]
@@ -51,7 +50,7 @@ fn hiding_column_settings_is_remembered_across_restarts_and_database_switches() 
     assert!(!fixture.store().load().unwrap().unwrap().preferences.show_column_settings);
 
     let other = fixture.path("other.db");
-    avalio_lite::platform::db::close(avalio_lite::platform::db::open(&other, None).unwrap()).unwrap();
+    avalio_lite_db::close(avalio_lite_db::open(&other, None).unwrap()).unwrap();
     state.open_existing(&other, &fixture.path("logs")).unwrap();
     assert!(!state.preferences().show_column_settings, "switching database keeps the preference");
     state.shutdown();
@@ -71,7 +70,7 @@ fn folding_the_sidebar_is_remembered_across_restarts_and_database_switches() {
     assert!(fixture.store().load().unwrap().unwrap().preferences.sidebar_collapsed);
 
     let other = fixture.path("other.db");
-    avalio_lite::platform::db::close(avalio_lite::platform::db::open(&other, None).unwrap()).unwrap();
+    avalio_lite_db::close(avalio_lite_db::open(&other, None).unwrap()).unwrap();
     state.open_existing(&other, &fixture.path("logs")).unwrap();
     assert!(state.preferences().sidebar_collapsed, "switching database keeps the preference");
     state.shutdown();

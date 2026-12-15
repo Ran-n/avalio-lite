@@ -1,0 +1,36 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/10 11:31:37.963534
+#+ Revised: 	2026/12/10 11:31:37.963534
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-storage"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: moving files safely, and the path helpers the other platform crates share"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# helpers for other crates' tests and the desktop test driver: files held open the way another program
+# would, scratch folders outside the user profile, and the guard against personal data on screen
+test-support = ["dep:serde_json", "dep:tempfile"]
+
+[dependencies]
+avalio-lite-error.workspace = true
+log.workspace = true
+serde_json = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
+
+[dev-dependencies]
+avalio-lite-storage = { workspace = true, features = ["test-support"] }
+serde_json.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

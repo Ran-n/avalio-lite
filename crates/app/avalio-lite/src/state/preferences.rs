@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/09 22:04:18.914889
++ Revised: 	2026/12/10 11:31:51.404174
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -11,10 +11,10 @@ use std::collections::BTreeMap;
 use jiff::Timestamp;
 
 use super::AppState;
-use crate::error::{AppError, Result};
 use crate::i18n::Language;
-use crate::platform::config::{AppConfig, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
-use crate::shortcuts::{Action, KeyCombo, ShortcutProblem, Shortcuts};
+use crate::shortcuts::{Action, KeyCombo, ShortcutChangeError, ShortcutProblem, Shortcuts};
+use avalio_lite_config::{AppConfig, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
+use avalio_lite_error::Result;
 
 impl AppState {
     pub fn shortcuts(&self) -> &Shortcuts {
@@ -22,13 +22,13 @@ impl AppState {
     }
 
     /// Puts `action` on `combo`; refused (`Shortcut(Clash)`) when another action has those keys.
-    pub fn set_shortcut(&mut self, action: Action, combo: KeyCombo) -> Result<()> {
-        let changed = self.shortcuts.with_change(action, combo).map_err(AppError::Shortcut)?;
-        self.save_shortcuts(changed)
+    pub fn set_shortcut(&mut self, action: Action, combo: KeyCombo) -> std::result::Result<(), ShortcutChangeError> {
+        let changed = self.shortcuts.with_change(action, combo).map_err(ShortcutChangeError::Shortcut)?;
+        Ok(self.save_shortcuts(changed)?)
     }
 
     /// Puts `action` back on its default keys, unless another action has them now.
-    pub fn reset_shortcut(&mut self, action: Action) -> Result<()> {
+    pub fn reset_shortcut(&mut self, action: Action) -> std::result::Result<(), ShortcutChangeError> {
         self.set_shortcut(action, Shortcuts::defaults().combo(action))
     }
 
@@ -154,7 +154,7 @@ impl AppState {
 
     /// Skips `version` and older ones; a later version is offered again. `None` stops skipping.
     pub fn set_skipped_version(&mut self, version: Option<&semver::Version>) -> Result<()> {
-        let version = version.and_then(|version| crate::platform::config::checked_version(&version.to_string()));
+        let version = version.and_then(|version| avalio_lite_config::checked_version(&version.to_string()));
         self.update_preferences(|preferences| preferences.skipped_version = version)
     }
 

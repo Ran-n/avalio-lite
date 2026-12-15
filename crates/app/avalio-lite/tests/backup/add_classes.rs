@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.583684
-+ Revised: 	2026/12/07 15:50:57.462546
++ Revised: 	2026/12/10 11:31:52.719861
 */
 
 //! Adding the classes of a backup: columns, pupils matched by name, and the names taken.
@@ -9,12 +9,12 @@
 use crate::common::Fixture;
 use crate::support::{PIN, backup_of_another, restore_copy, version_ten_backup_across_classes};
 use avalio_lite::backup;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::compute::evaluate_row;
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::gradebook::{cells, classes, columns, pupils, sheet};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::db::{self};
+use avalio_lite_db as db;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 use std::path::Path;
 

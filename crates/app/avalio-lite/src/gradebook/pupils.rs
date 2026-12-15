@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.468773
-+ Revised: 	2026/11/25 11:43:03.457747
++ Revised: 	2026/12/10 11:31:41.918087
 */
 
 //! Pupils and which class they are in: listing, adding, renaming, moving out of a class and deleting. How
@@ -13,7 +13,7 @@ use rusqlite::{Connection, Params, params};
 
 use super::model::{Pupil, clean_name, clean_surname, name_match_key, name_sort_key};
 use super::update_one;
-use crate::error::Result;
+use avalio_lite_error::Result;
 
 /// Pupils of a class in sheet row order.
 pub fn list_class_pupils(connection: &Connection, class_id: i64) -> Result<Vec<Pupil>> {

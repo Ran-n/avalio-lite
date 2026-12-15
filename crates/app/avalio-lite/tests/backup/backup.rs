@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.683927
-+ Revised: 	2026/12/09 22:04:19.169382
++ Revised: 	2026/12/10 11:31:52.818094
 */
 
 //! Making a backup: the content, the encryption, replacing a file and the leftover partial copies.
@@ -9,10 +9,10 @@
 use crate::common::Fixture;
 use crate::support::{PIN, everything, filled};
 use avalio_lite::backup;
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::db::{self, migrations};
 use avalio_lite::window::dialogs::FileKind;
+use avalio_lite_db::{self as db, migrations};
+use avalio_lite_error::AppError;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -90,7 +90,7 @@ fn a_leftover_partial_file_that_cannot_be_removed_stops_the_backup() {
     let state = filled(&fixture);
     let destination = fixture.path("all.avalio");
     fs::write(partial(&destination), b"from a crash").unwrap();
-    let _held = crate::common::hold_exclusively(&partial(&destination));
+    let _held = avalio_lite_storage::test_support::hold_exclusively(&partial(&destination));
     assert!(matches!(state.export_backup(&destination), Err(AppError::Io { .. })));
     assert!(!destination.exists());
 }

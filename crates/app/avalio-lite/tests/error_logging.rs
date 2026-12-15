@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.102653
-+ Revised: 	2026/11/26 14:09:00.584865
++ Revised: 	2026/12/10 11:31:54.324945
 */
 
 //! Error paths must reach the log at the right level, not just the screen. The app's own logger
@@ -14,10 +14,10 @@ use std::sync::Mutex;
 
 use avalio_lite::app;
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::LOG_FILE_NAME;
-use avalio_lite::platform::logging::{self, FileLogger};
 use avalio_lite::state::Startup;
 use avalio_lite::ui::{Gradebook, Licence};
+use avalio_lite_logging::LOG_FILE_NAME;
+use avalio_lite_logging::{self as logging, FileLogger};
 use common::licence::{FakeLicence, KEY, Mode};
 use common::{Fixture, Ui};
 use slint::ComponentHandle;
@@ -66,7 +66,7 @@ fn a_missing_database_is_a_warning() {
 fn a_database_that_cannot_be_read_is_an_error() {
     let fixture = Fixture::new();
     fixture.set_up().shutdown();
-    let _held = common::hold_exclusively(&fixture.database());
+    let _held = avalio_lite_storage::test_support::hold_exclusively(&fixture.database());
     let log = logged(|| {
         let startup = fixture.state().start();
         assert!(matches!(startup, Startup::NeedsSetup(_)));
@@ -101,7 +101,7 @@ fn a_failed_unlock_other_than_a_wrong_pin_is_an_error() {
     let log = logged(|| {
         let ui = Ui::open(fixture);
         // another program has the file open exclusively, so it can't be opened at all
-        let _held = common::hold_exclusively(&ui.fixture.database());
+        let _held = avalio_lite_storage::test_support::hold_exclusively(&ui.fixture.database());
         ui.session.window.invoke_unlock("2468".into());
         assert!(!ui.session.window.get_unlock_error().is_empty(), "the lock screen says so too");
     });

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/14 22:47:09.678780
-+ Revised: 	2026/11/28 21:29:03.985694
++ Revised: 	2026/12/10 11:31:42.616679
 */
 
 //! The acknowledgement on the sheet's summary line that changes are saved: the app saves as you
@@ -10,8 +10,8 @@
 
 use slint::ComponentHandle;
 
-use crate::error::AppError;
 use crate::ui::{AppWindow, Gradebook};
+use avalio_lite_error::AppError;
 
 /// A change was written to the database: the summary line says "Saved" and lights up.
 pub fn mark_saved(window: &AppWindow) {
@@ -74,16 +74,14 @@ pub fn leaves_typed_data_unsaved(error: &AppError) -> bool {
         | AppError::InvalidPin
         | AppError::PinMismatch
         | AppError::WrongPin
-        | AppError::PinWait { .. }
-        | AppError::InvalidShortcuts(_)
-        | AppError::Shortcut(_) => true,
+        | AppError::PinWait { .. } => true,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::leaves_typed_data_unsaved;
-    use crate::error::{AppError, NumberField};
+    use avalio_lite_error::{AppError, NumberField};
 
     #[test]
     fn every_error_is_classified_for_the_indicator() {

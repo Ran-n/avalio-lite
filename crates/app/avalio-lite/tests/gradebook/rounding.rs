@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 17:09:13.529648
-+ Revised: 	2026/12/07 15:50:58.911671
++ Revised: 	2026/12/10 11:31:55.007800
 */
 
 //! Rounding links: which column a rounded column rounds, how the link is set, changed, cleared and
 //! shown on the next load, and what happens to it when either column goes.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::classes;
 use avalio_lite::gradebook::columns;
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 #[test]

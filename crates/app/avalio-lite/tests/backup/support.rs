@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.012854
-+ Revised: 	2026/11/23 17:29:55.772636
++ Revised: 	2026/12/10 11:31:53.246195
 */
 
 //! Helpers shared by the backup tests: fixtures, the backup PIN and class lookups.
@@ -9,8 +9,8 @@
 use crate::common::Fixture;
 use avalio_lite::gradebook::model::Sheet;
 use avalio_lite::gradebook::{classes, sheet};
-use avalio_lite::platform::db::migrations;
 use avalio_lite::state::AppState;
+use avalio_lite_db::migrations;
 use rusqlite::Connection;
 use std::path::PathBuf;
 

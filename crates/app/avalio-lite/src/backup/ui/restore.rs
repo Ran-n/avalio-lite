@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.921143
-+ Revised: 	2026/11/23 00:26:14.931294
++ Revised: 	2026/12/10 11:31:41.203824
 */
 
 //! Opening a backup to restore it or add its classes, with the inline prompt for the backup's own PIN.
@@ -13,13 +13,13 @@ use std::rc::Rc;
 use slint::{ComponentHandle, SharedString};
 
 use crate::backup::OpenedBackup;
-use crate::error::AppError;
 use crate::i18n::{self, DataMessage, Message};
 use crate::ui::{self, AppWindow};
 use crate::window::dialogs::FileKind;
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, view, with_window};
 use crate::{gradebook, lock};
+use avalio_lite_error::AppError;
 
 /// What to do with a backup once it is open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.625518
-+ Revised: 	2026/11/24 16:26:03.246907
++ Revised: 	2026/12/10 11:31:54.890226
 */
 
 //! Names: sorting and matching them in any alphabet, and first names with surnames.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pupils};
+use avalio_lite_error::AppError;
 
 #[test]
 fn regression_accented_names_sort_with_their_letter() {

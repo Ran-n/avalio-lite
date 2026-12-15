@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.407610
-+ Revised: 	2026/12/10 00:00:09.422659
++ Revised: 	2026/12/10 11:31:53.846208
 */
 
 //! The fixtures the tests start from: the settings, database and logs of one test, the sample class
@@ -50,7 +50,7 @@ pub fn config(fixture: &Fixture) -> PathBuf {
 /// runs in, so the settings page shows the same paths on every run.
 pub fn relative_paths(fixture: &Fixture) {
     let mut config = fixture.store().load().unwrap().unwrap();
-    config.database_path = PathBuf::from("data").join(avalio_lite::platform::config::DATABASE_FILE_NAME);
+    config.database_path = PathBuf::from("data").join(avalio_lite_config::DATABASE_FILE_NAME);
     config.log_dir = PathBuf::from("logs");
     fixture.store().save(&config).unwrap();
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.368093
-+ Revised: 	2026/11/23 00:26:14.773740
++ Revised: 	2026/12/10 11:31:40.863944
 */
 
 //! The Settings screen: language, theme, moving the data, switching database.
@@ -11,7 +11,6 @@ use std::rc::Rc;
 
 use slint::SharedString;
 
-use crate::error::Result;
 use crate::i18n::{self, DataMessage, Language, Message};
 use crate::state::Opened;
 use crate::ui::AppWindow;
@@ -19,6 +18,7 @@ use crate::window::dialogs::FileKind;
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, language, theme, view, with_window, with_window1};
 use crate::{gradebook, lock, shortcuts};
+use avalio_lite_error::Result;
 
 /// Rewords, in the language just chosen, texts the Rust side built in the old one and still shows
 /// (the update bar, the licence card); passed in by `app`, which owns those parts.

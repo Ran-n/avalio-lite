@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/10 09:11:25.119186
++ Revised: 	2026/12/10 11:31:39.161433
 -->
 
 # Changelog
@@ -16,6 +16,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 - Dates and times are handled by jiff instead of chrono, which is no longer maintained (RUSTSEC-2026-0543). Nothing looks different: the same dates, log times and backup names. chrono stays only where the licence check hands over its times, until Clavren moves too
 - The code is a Cargo workspace: the app is the crate `crates/app/avalio-lite`, the first step of splitting it into one crate per part (decision D15). Nothing changes in the app
+- The platform layer is its own crates (D15): the error type, file moves, settings, database, log and Win32 calls, under `crates/platform/`. Run every crate's tests with `cargo test --workspace`. Nothing changes in the app
 
 ## [0.15.0] - 2026-12-09
 

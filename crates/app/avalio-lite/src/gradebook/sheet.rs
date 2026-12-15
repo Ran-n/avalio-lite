@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.606846
-+ Revised: 	2026/11/23 16:34:34.092545
++ Revised: 	2026/12/10 11:31:42.000171
 */
 
 //! Reads a class's whole sheet from the database: its columns, its pupils and their cells. Writing a cell
@@ -14,7 +14,7 @@ use rusqlite::Connection;
 use super::columns::list_columns;
 use super::model::{Column, ColumnKind, Pupil, Sheet, SheetRow};
 use super::pupils::list_class_pupils;
-use crate::error::Result;
+use avalio_lite_error::Result;
 
 pub fn load_sheet(connection: &Connection, class_id: i64) -> Result<Sheet> {
     let columns = list_columns(connection, class_id)?;

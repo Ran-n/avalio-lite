@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.272016
-+ Revised: 	2026/12/07 15:51:00.204014
++ Revised: 	2026/12/10 11:31:54.529337
 */
 
 //! The settings file: the current one is written byte for byte as its sample, and every older one
@@ -11,7 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::{AppConfig, ConfigStore, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
+use avalio_lite_config::{AppConfig, ConfigStore, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
 
 use crate::{golden, updating};
 

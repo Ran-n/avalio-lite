@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:00:49.030190
-+ Revised: 	2026/11/30 22:19:16.040278
++ Revised: 	2026/12/10 11:31:57.785316
 */
 
 //! A database made by a newer version (the old copy can't open it): the app looks for that version
@@ -12,9 +12,9 @@ use crate::common::Ui;
 use crate::driver::click;
 use crate::fixtures::seeded;
 use crate::screens::{automatic_check, next_version, release, update};
-use avalio_lite::error::AppError;
-use avalio_lite::platform::db::migrations;
 use avalio_lite::ui::UpdateBanner;
+use avalio_lite_db::migrations;
+use avalio_lite_error::AppError;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// The flag is one per process: these tests take turns with it.

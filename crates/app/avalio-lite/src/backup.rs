@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 09:42:12.732824
-+ Revised: 	2026/12/09 22:04:18.656701
++ Revised: 	2026/12/10 11:31:40.981087
 */
 
 //! `.avalio` backup files: a complete copy of the database, in the same SQLite format and with its
@@ -18,9 +18,9 @@ use std::path::Path;
 use jiff::civil::Date;
 use rusqlite::Connection;
 
-use crate::error::{Result, io_at};
-use crate::platform::db;
-use crate::platform::storage::partial_path;
+use avalio_lite_db as db;
+use avalio_lite_error::{Result, io_at};
+use avalio_lite_storage::partial_path;
 
 pub use merge::{AddSummary, add_classes};
 pub use open::{BackupContents, OpenedBackup, open_copy};

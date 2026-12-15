@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:57.175635
-+ Revised: 	2026/12/07 15:50:56.329823
++ Revised: 	2026/12/10 11:31:44.308915
 */
 
 //! The error texts in German, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.
 
 use super::labels::action_label;
-use crate::error::{AppError, Folder, NumberField};
 use crate::i18n::Language;
 use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
 use crate::i18n::shortcuts::display;
-use crate::shortcuts::ShortcutError;
+use crate::shortcuts::{ShortcutChangeError, ShortcutError};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
 /// An error in German, as `error_message` describes. Each arm is sent to its group's function;
 /// the groups match only their own errors, which this routing guarantees.
@@ -47,7 +47,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 
@@ -200,28 +199,28 @@ fn fields(error: &AppError) -> String {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-fn shortcuts(error: &AppError) -> String {
+pub(in crate::i18n) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
-        AppError::InvalidShortcuts(problems) => format!(
+        ShortcutChangeError::Invalid(problems) => format!(
             "Einige Tastenkürzel in config.toml waren ungültig und verwenden die Standardwerte: {}.",
             entries(problems)
         ),
-        AppError::Shortcut(ShortcutError::UnknownKey) => {
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => {
             "Diese Taste kann nicht für ein Tastenkürzel verwendet werden.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "Fügen Sie Ctrl oder Alt hinzu: Ein einzelner Buchstabe würde in der Zelle geschrieben.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::CtrlAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
             "Ctrl+Alt ist auf vielen Tastaturen die AltGr-Taste, daher kann diese Kombination nicht verwendet werden."
                 .to_owned()
         }
-        AppError::Shortcut(ShortcutError::EditingKey(letter)) => {
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
             format!("Ctrl+{letter} wird zum Bearbeiten von Text verwendet.")
         }
-        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
             format!("{} wird bereits für „{}“ verwendet.", display(Language::German, keys), action_label(*taken_by))
         }
-        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+        ShortcutChangeError::App(error) => self::error(error),
     }
 }

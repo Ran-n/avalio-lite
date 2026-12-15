@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.240369
-+ Revised: 	2026/12/07 15:51:00.113320
++ Revised: 	2026/12/10 11:31:54.488526
 */
 
 //! Database samples of versions 8 to 15: each upgrades to the current schema with all its
@@ -9,7 +9,7 @@
 
 use avalio_lite::gradebook::model::ColumnKind;
 use avalio_lite::gradebook::{classes, pictures, pupils, sheet};
-use avalio_lite::platform::db::{self, migrations};
+use avalio_lite_db::{self as db, migrations};
 use rusqlite::Connection;
 
 use crate::database::{assert_current_sheet, assert_group_class, column_order, sheet_widths};

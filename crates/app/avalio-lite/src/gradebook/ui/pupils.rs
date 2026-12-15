@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.266960
-+ Revised: 	2026/11/23 16:34:34.503636
++ Revised: 	2026/12/10 11:31:42.555156
 */
 
 //! The pupils on the sheet: adding, renaming, taking out of the class, and deleting one who is in no class,
@@ -11,12 +11,12 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, run};
-use crate::error::{AppError, Result};
 use crate::gradebook::model::Pupil;
 use crate::gradebook::pupils;
 use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::{SharedDialogs, alive, with_window1, with_window2};
+use avalio_lite_error::{AppError, Result};
 
 /// Wires the pupil callbacks of the sheet.
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {

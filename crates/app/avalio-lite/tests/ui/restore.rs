@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.660352
-+ Revised: 	2026/11/23 13:00:32.660352
++ Revised: 	2026/12/10 11:31:57.420797
 */
 
 //! Settings › backup: restoring a backup, and adding the classes of a backup.
@@ -10,10 +10,10 @@ use crate::common::{Fixture, Ui};
 use crate::driver::{click, count, english, error_text, gradebook, press_enter, shows_text, type_into, with_control};
 use crate::fixtures::{encrypted, seeded, unlock};
 use crate::screens::{backup_file, open_backup_settings};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pupils};
 use avalio_lite::i18n::{DataMessage, Message};
 use avalio_lite::window::dialogs::FileKind;
+use avalio_lite_error::AppError;
 use slint::{ComponentHandle, Model};
 use std::fs;
 
@@ -197,7 +197,7 @@ fn a_failed_restore_shows_the_error_and_keeps_the_sheet() {
     open_backup_settings(&ui);
     ui.dialogs.pick_file_next(Some(&file));
     ui.dialogs.answer_next(true);
-    let held = crate::common::hold_against_removal(&ui.fixture.database());
+    let held = avalio_lite_storage::test_support::hold_against_removal(&ui.fixture.database());
     click(&ui, "Restore from a backup…");
     drop(held);
     assert!(!ui.session.window.get_error_message().is_empty());

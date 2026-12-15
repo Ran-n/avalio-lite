@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.790097
-+ Revised: 	2026/11/28 21:41:43.513342
++ Revised: 	2026/12/10 11:31:39.846190
 */
 
 //! The driver's start: its options from the command line, and the session the window runs on (a
@@ -15,12 +15,12 @@ use std::sync::Arc;
 
 use avalio_lite::app::{self, Ports, placement};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::ConfigStore;
-use avalio_lite::platform::logging;
 use avalio_lite::ui::{AppWindow, Section};
 use avalio_lite::update::source::SharedSource;
 use avalio_lite::update::target::Build;
 use avalio_lite::window::worker::{InlineWorker, ThreadWorker};
+use avalio_lite_config::ConfigStore;
+use avalio_lite_logging as logging;
 use slint::ComponentHandle;
 
 use crate::common;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 23:26:55.307465
-+ Revised: 	2026/12/10 00:00:09.793365
++ Revised: 	2026/12/10 11:31:53.995790
 */
 
 //! The window's frame, which Windows itself moves and resizes: a drag on the title bar or on the
@@ -12,7 +12,7 @@
 
 use windows_sys::Win32::Foundation::{POINT, RECT};
 
-use avalio_lite::platform::config::WindowPlace;
+use avalio_lite_config::WindowPlace;
 
 use crate::common::Fixture;
 use crate::desktop_support::{self, App};

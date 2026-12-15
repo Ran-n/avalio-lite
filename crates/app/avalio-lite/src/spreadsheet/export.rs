@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/11/30 08:21:10.381986
++ Revised: 	2026/12/10 11:31:50.967483
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -17,14 +17,14 @@ use std::path::Path;
 use rusqlite::Connection;
 use rust_xlsxwriter::{ColNum, Format, FormatBorder, RowNum, Workbook, Worksheet, XlsxError};
 
-use crate::error::{AppError, Result};
 use crate::gradebook::compute::{
     Evaluated, evaluate_row, format_number, grades_are_provisional, parse_number, weight_total,
 };
 use crate::gradebook::model::{Column, ColumnKind, Sheet};
 use crate::gradebook::{classes, sheet};
 use crate::i18n::{self, Language, Message, SpreadsheetMessage};
-use crate::platform::storage::partial_path;
+use avalio_lite_error::{AppError, Result};
+use avalio_lite_storage::partial_path;
 
 use names::TAKEN_SUFFIX;
 pub use names::{file_name, tab_name};

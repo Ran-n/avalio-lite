@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.253612
-+ Revised: 	2026/11/25 11:43:08.207154
++ Revised: 	2026/12/10 11:31:50.690999
 */
 
 //! Wires the PIN to the window: the lock screen, forgetting the PIN, and setting, changing or removing it in
@@ -13,7 +13,6 @@ use std::time::Instant;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::error::{AppError, Result};
 use crate::gradebook;
 use crate::i18n::{self, DataMessage, Message};
 use crate::lock::AttemptLimiter;
@@ -22,6 +21,7 @@ use crate::state::SetupReason;
 use crate::ui::{AppWindow, Backup};
 use crate::window::report_failure;
 use crate::window::{SharedState, view, with_window, with_window1};
+use avalio_lite_error::{AppError, Result};
 
 /// Wires the lock screen, the leaving of it and the PIN settings, in the order they were always wired.
 /// `limiter` counts wrong PINs, here and on the pupil view's cover.

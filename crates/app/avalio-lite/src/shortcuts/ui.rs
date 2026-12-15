@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:28.443685
-+ Revised: 	2026/11/23 01:29:27.121456
++ Revised: 	2026/12/10 11:31:50.923854
 */
 
 //! Connects the window's shortcut handler to the configured keys, fills what Settings and the
@@ -11,11 +11,9 @@ pub mod key_events;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::error::{AppError, Result};
 use crate::i18n::{self, Message, ShortcutsMessage, shortcuts::action_label, shortcuts::display, shortcuts::key_names};
-use crate::shortcuts::{Action, Modifiers};
+use crate::shortcuts::{Action, Modifiers, ShortcutChangeError};
 use crate::ui::{self, AppWindow, ShortcutAction, ShortcutItem};
-use crate::window::report_failure;
 use crate::window::view::model;
 use crate::window::{SharedState, view, with_window, with_window1, with_window5};
 
@@ -45,7 +43,7 @@ fn wire_record(window: &AppWindow, state: &SharedState) {
     let record = move |window: &AppWindow, row, text: SharedString, ctrl, shift, alt| {
         let Some(action) = action_at(row) else { return };
         let result = key_events::checked_combo(&text, Modifiers { ctrl, shift, alt })
-            .map_err(AppError::Shortcut)
+            .map_err(ShortcutChangeError::Shortcut)
             .and_then(|combo| shared.borrow_mut().set_shortcut(action, combo));
         // a refused combination keeps the row recording, so the user can try again or press Esc
         after_change(window, &shared, ("change shortcut", result), |language, shortcuts| {
@@ -71,7 +69,7 @@ fn wire_reset(window: &AppWindow, state: &SharedState) {
 fn wire_reset_all(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<ui::Shortcuts>().on_reset_all(with_window(window, move |window| {
-        let result = shared.borrow_mut().reset_all_shortcuts();
+        let result = shared.borrow_mut().reset_all_shortcuts().map_err(ShortcutChangeError::App);
         after_change(window, &shared, ("reset all shortcuts", result), |language, _| {
             i18n::text(language, &Message::Shortcuts(ShortcutsMessage::ShortcutsReset))
         });
@@ -90,7 +88,7 @@ fn changed_text(language: i18n::Language, action: Action, shortcuts: &crate::sho
 fn after_change(
     window: &AppWindow,
     state: &SharedState,
-    (action, result): (&str, Result<()>),
+    (action, result): (&str, Result<(), ShortcutChangeError>),
     done: impl FnOnce(i18n::Language, &crate::shortcuts::Shortcuts) -> String,
 ) {
     match result {
@@ -101,7 +99,8 @@ fn after_change(
             view::show_status(window, message);
         }
         Err(error) => {
-            report_failure!(window, action, &error);
+            log::warn!("{action} failed: {error}");
+            view::show_error_text(window, i18n::shortcut_error_message(i18n::current(), &error));
         }
     }
 }
@@ -141,7 +140,8 @@ pub fn show(window: &AppWindow, state: &SharedState) {
 pub fn report_problems(window: &AppWindow, state: &SharedState) {
     let problems = state.borrow_mut().take_shortcut_problems();
     if !problems.is_empty() {
-        view::show_error(window, &AppError::InvalidShortcuts(problems));
+        let error = ShortcutChangeError::Invalid(problems);
+        view::show_error_text(window, i18n::shortcut_error_message(i18n::current(), &error));
     }
 }
 

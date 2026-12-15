@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:34.261231
-+ Revised: 	2026/12/07 15:50:55.895643
++ Revised: 	2026/12/10 11:31:43.706030
 */
 
 //! The error texts in Esperanto, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.
 
-use crate::error::{AppError, Folder, NumberField};
 use crate::i18n::Language;
 use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
 use crate::i18n::shortcuts::{action_label, display};
-use crate::shortcuts::ShortcutError;
+use crate::shortcuts::{ShortcutChangeError, ShortcutError};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
 /// An error in Esperanto, as `error_message` describes. Each arm is sent to its group's function;
 /// the groups match only their own errors, which this routing guarantees.
@@ -46,7 +46,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 
@@ -184,27 +183,29 @@ fn fields(error: &AppError) -> String {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-fn shortcuts(error: &AppError) -> String {
+pub(in crate::i18n) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
-        AppError::InvalidShortcuts(problems) => format!(
+        ShortcutChangeError::Invalid(problems) => format!(
             "Kelkaj klavaraj mallongigoj en config.toml ne estis validaj kaj uzas siajn defaŭltojn: {}.",
             entries(problems)
         ),
-        AppError::Shortcut(ShortcutError::UnknownKey) => "Tiu klavo ne povas esti uzata por mallongigo.".to_owned(),
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => {
+            "Tiu klavo ne povas esti uzata por mallongigo.".to_owned()
+        }
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "Aldonu Ctrl aŭ Alt: simpla litero tajpiĝus en la ĉelo.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::CtrlAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
             "Ctrl+Alt estas la klavo AltGr sur multaj klavaroj, do ĝi ne povas esti uzata.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::EditingKey(letter)) => {
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
             format!("Ctrl+{letter} estas uzata por redakti tekston.")
         }
-        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => format!(
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => format!(
             "{} jam estas uzata por {}.",
             display(Language::Esperanto, keys),
             action_label(Language::Esperanto, *taken_by)
         ),
-        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+        ShortcutChangeError::App(error) => self::error(error),
     }
 }

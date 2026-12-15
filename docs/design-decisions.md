@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/10 09:11:23.126407
++ Revised: 	2026/12/10 11:32:01.203633
 -->
 
 # Design decisions
@@ -63,7 +63,7 @@ top: every layer uses them.
 **Consequences:** paths become `avalio_lite::platform::{config, db, logging, storage}`, with no
 re-export at the old ones. `include_str!` paths to `migrations/` gain a `../`.
 
-**Status:** Done
+**Status:** Superseded by D15: the platform modules and `error` are crates of their own under `crates/platform/`.
 
 ## D4. Dependencies point one way
 
@@ -80,11 +80,11 @@ module imported whole) and enforces four rules:
 1. Logic names no `slint::` path, has no `use slint` and doesn't use `crate::ui`, `crate::app`,
    `crate::window` or any feature's `ui` module.
 2. Nothing outside `src/app/` and `src/main.rs` uses `crate::app`.
-3. Core logic, `src/gradebook/` (except `ui/`), `src/platform/db/`, `src/platform/storage.rs` and
-   `src/lock.rs`, doesn't use `crate::i18n`; it uses ports (traits) the caller fills, such as
-   `ColumnTitles`.
-4. The module graph has no cycle. Its nodes are the top-level modules, each feature's `ui` and
-   each `platform` module; a failure prints the cycle as `a → b → a`.
+3. Core logic, `src/gradebook/` (except `ui/`) and `src/lock.rs`, doesn't use `crate::i18n`; it uses
+   ports (traits) the caller fills, such as `ColumnTitles`. (The database and storage code, once
+   covered here too, are platform crates now: the build keeps them from the translations.)
+4. The module graph has no cycle. Its nodes are the top-level modules and each feature's `ui`; a
+   failure prints the cycle as `a → b → a`.
 
 **Consequences:** the logic can be built, read and tested without the UI framework or the
 translation tables. A port costs a trait and an adapter where a direct call used to do.
@@ -384,7 +384,14 @@ use short names, their packages the full `avalio-lite-ui-<name>`.
 
 Dependencies: `app` → all; `ui/<feature>` → `ui/workspace`, `ui/shared`, `ui/texts`, `model`, `platform`, never
 another feature; `ui/workspace` → `ui/shared`, `ui/texts`, `platform`; `ui/shared` → `platform`, Slint;
-`ui/texts` → `model` (it names model values, such as column kinds, in every language), `platform`; `model` → `model`, `platform`; `platform` → `platform/error` and OS crates; `tools` → `model`.
+`ui/texts` → `model` (it names model values, such as column kinds, in every language), `platform`; `model` → `model`, `platform`; `platform` → lower `platform` crates and OS crates; `tools` → `model`.
+
+- **The platform crates sit in layers** (user, 2026-12-10), each using only the layers below it:
+  `error` and `windows` use none of ours; `storage` uses `error`; `config`, `db` and `logging` use `error`
+  and `storage`. The database, settings and log code all need storage's path helpers (`with_suffix`,
+  `ensure_parent`), so "only `error`" would have meant copying them. Kept shallow for build speed: the
+  three top crates build side by side. `LOG_FILE_NAME` lives in `logging`, so it doesn't use `config`.
+  `tests/architecture.rs` checks the layers from `cargo metadata`.
 
 - **The UI is split in Rust only.** Every `.slint` file still compiles once, in `ui/shared`, into one generated
   module; feature crates are Rust that wires their part of that window. Slint documents one `slint-build` per
@@ -401,9 +408,14 @@ another feature; `ui/workspace` → `ui/shared`, `ui/texts`, `platform`; `ui/sha
   (`error.rs` uses `shortcuts::{ShortcutError, ShortcutProblem}`), and the saved settings name the interface
   language (`platform/config/preferences.rs` uses `i18n::Language`). `Language` moves to `platform/config`; the
   shortcut errors leave `AppError` (TODO items 76 and 77 say how).
-- **Win32 calls go to `platform/avalio-lite-windows`**: the uninstall entries (`update/windows.rs`), the work
-  area (`app/placement/work_area.rs`) and the raw calls behind `update/elevated.rs`, `update/install.rs`,
-  `app/lifecycle.rs` and `window/dialogs.rs`; the rules about when to call them stay where they are.
+- **Win32 calls go to `platform/avalio-lite-windows`**, each a small function named after what it does:
+  registry values (behind the uninstall entries of `update/windows.rs`), running as administrator (behind
+  `update/elevated.rs`), the screens' work areas (behind `app/placement/work_area.rs`), opening with the
+  default program (`window/dialogs.rs`) and the parent terminal (`app/lifecycle.rs`). What they mean stays
+  where they are used: the uninstall entry as a `Record`, the UAC "no" as `PermissionDenied`, a monitor as
+  the placement's `WorkArea`, since a platform crate can't name those types.
+- **The shortcut errors left `AppError`** for the shortcuts code's `ShortcutChangeError` (`Shortcut`,
+  `Invalid`, and `App` for a failed save), worded by `i18n::shortcut_error_message`.
 - **Translations:** Slint names the bundled translation domain after the crate that compiles the `.slint` files,
   so `lang/<code>/LC_MESSAGES/avalio-lite.po` becomes `crates/ui/shared/lang/<code>/LC_MESSAGES/avalio-lite-ui-shared.po`.
 - **Tests** go with their crate, one integration-test binary per crate (`tests/it/main.rs`); the desktop,
@@ -421,4 +433,4 @@ above it. A change to how something looks can touch two crates (`ui/shared` for 
 for the wiring), and every move changes import paths, log targets (`avalio_lite::gradebook` becomes
 `avalio_lite_gradebook`) and the paths in `.cargo/mutants.toml`, `scripts/`, the CI and the docs.
 
-**Status:** Accepted (TODO items 76 to 79). The workspace itself is in place: the app is its one crate, `crates/app/avalio-lite`.
+**Status:** Accepted (TODO items 77 to 79). The workspace and the platform crates are in place: the app crate, `crates/app/avalio-lite`, and `crates/platform/avalio-lite-{error,storage,config,db,logging,windows}`.

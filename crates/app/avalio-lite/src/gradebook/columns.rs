@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.917995
-+ Revised: 	2026/12/07 15:50:54.711255
++ Revised: 	2026/12/10 11:31:41.490033
 */
 
 //! A class's columns: listing, adding, copying, renaming, width and deleting them. The settings each
@@ -25,7 +25,7 @@ use rusqlite::{Connection, params};
 
 use super::model::{Column, ColumnKind, ColumnTitles, ColumnType, MIN_COLUMN_WIDTH, clamp_width, clean_name};
 use super::update_one;
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 use groups::{add_part_in, release_parts, require_group, set_part_group};
 use kinds::{
     column_from_row, default_kind, default_title, kind_fields, kind_flags, part_group, round_source, round_up_from,

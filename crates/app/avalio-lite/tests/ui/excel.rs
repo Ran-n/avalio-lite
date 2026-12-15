@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.580780
-+ Revised: 	2026/11/24 16:26:03.509777
++ Revised: 	2026/12/10 11:31:56.374971
 */
 
 //! Export to and import from Excel: the menu entries, the file dialogs and the reports afterwards.
@@ -9,9 +9,9 @@
 use crate::driver::{click, count, english, error_text, gradebook, type_into};
 use crate::fixtures::{cell_text, seeded};
 use crate::screens::{export_through_the_menu, import_file, import_through_the_menu};
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::{Message, SpreadsheetMessage};
 use avalio_lite::window::dialogs::FileKind;
+use avalio_lite_error::AppError;
 use slint::Model;
 use std::fs;
 

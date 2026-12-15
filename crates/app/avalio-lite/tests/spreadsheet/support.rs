@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.913603
-+ Revised: 	2026/11/23 13:00:34.913603
++ Revised: 	2026/12/10 11:31:55.763296
 */
 
 //! Helpers shared by the spreadsheet tests: the scratch folder, expected classes and cells.
@@ -10,11 +10,11 @@ use avalio_lite::gradebook::compute::{evaluate_row, parse_number};
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{cells, classes, columns, pupils, sheet};
 use avalio_lite::i18n::{self, Language};
-use avalio_lite::platform::db;
 use avalio_lite::spreadsheet::export::export_sheet;
 use avalio_lite::spreadsheet::import::{
     ImportSummary, ImportTable, NameHeaders, apply_import, plan_import, read_table,
 };
+use avalio_lite_db as db;
 use calamine::{Data, Reader, Xlsx, open_workbook};
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
@@ -204,7 +204,7 @@ impl Scratch {
 
 /// Reads a workbook as the app does: the name columns are found by the first-name and surname
 /// headers of every language.
-pub(crate) fn read(path: &Path) -> avalio_lite::error::Result<ImportTable> {
+pub(crate) fn read(path: &Path) -> avalio_lite_error::Result<ImportTable> {
     let (first_name, surname): (Vec<&str>, Vec<&str>) =
         (i18n::first_name_headers().collect(), i18n::surname_headers().collect());
     read_table(path, &NameHeaders { first_name: &first_name, surname: &surname })

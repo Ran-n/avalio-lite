@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:17.247074
-+ Revised: 	2026/11/25 11:43:09.074727
++ Revised: 	2026/12/10 11:31:50.804801
 */
 
 //! What the pupil view's pages hold: the list of pupils with their numbers and pictures, and one
@@ -10,7 +10,6 @@
 use rusqlite::Connection;
 use slint::{ComponentHandle, Image, ModelRc, SharedString};
 
-use crate::error::{AppError, Result};
 use crate::gradebook::model::Pupil;
 use crate::gradebook::ui::avatars::{Size, class_avatars, initials, pupil_avatar};
 use crate::gradebook::ui::items::{number, to_ui_tone};
@@ -20,6 +19,7 @@ use crate::i18n;
 use crate::pupil_view::{Grade, pupil_grades};
 use crate::ui::{AppWindow, GradeItem, PupilCard, PupilView};
 use crate::window::{SharedState, view};
+use avalio_lite_error::{AppError, Result};
 
 /// One pupil and their grades, ready for the page.
 pub struct Shown {

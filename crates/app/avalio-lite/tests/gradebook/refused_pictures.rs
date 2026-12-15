@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:51:22.454734
-+ Revised: 	2026/11/25 11:43:14.470496
++ Revised: 	2026/12/10 11:31:54.931204
 */
 
 //! Photo files that aren't accepted as a pupil's picture, and what is said of them.
@@ -10,8 +10,8 @@ use std::fs;
 use std::io::Cursor;
 use std::path::Path;
 
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::pictures::{self, MAX_FILE_BYTES};
+use avalio_lite_error::AppError;
 use image::codecs::png::PngEncoder;
 use image::{ImageEncoder, Rgb, RgbImage};
 

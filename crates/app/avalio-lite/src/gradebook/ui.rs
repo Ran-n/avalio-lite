@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/02 02:58:28.642102
++ Revised: 	2026/12/10 11:31:42.087841
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -23,13 +23,13 @@ pub mod view;
 use rusqlite::Connection;
 use slint::ComponentHandle;
 
-use crate::error::{AppError, Result};
 use crate::i18n::{self, Message, SheetMessage};
 use crate::shortcuts;
 use crate::state::AppState;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, view as window_view, with_window};
+use avalio_lite_error::{AppError, Result};
 use view::Refresh;
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {

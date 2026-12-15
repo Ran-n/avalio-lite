@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.777280
-+ Revised: 	2026/11/03 11:39:46.777280
++ Revised: 	2026/12/10 11:31:41.127539
 */
 
 //! Opening a backup: a checked copy beside the database, never the file itself.
@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
-use crate::error::{AppError, Result, io_at};
-use crate::platform::db;
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Result, io_at};
 
 /// A backup opened for reading: a copy of the chosen file (which is never changed), upgraded by the
 /// migrations if it is older. The copy is deleted when this is dropped, whatever happened.

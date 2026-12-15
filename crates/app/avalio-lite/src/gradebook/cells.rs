@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.654243
-+ Revised: 	2026/11/30 08:21:07.229237
++ Revised: 	2026/12/10 11:31:41.365905
 */
 
 //! The marks typed in a sheet: storing one, and copying a pupil's. Reading a whole sheet is in `sheet`;
@@ -14,7 +14,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::model::Column;
 use super::update_one;
 
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 /// Copies one pupil's typed marks from a sheet row (`values`, under `columns`) into another class,
 /// as pupil `pupil_id` there: `copied` maps each original column's id to its copy's (what

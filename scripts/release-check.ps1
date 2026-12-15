@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.445859
-+ Revised: 	2026/12/10 00:00:09.390090
++ Revised: 	2026/12/10 11:32:01.322871
 #>
 
 # The test gate before a release is tagged: Clippy and rustfmt, then the default suite under its line and branch coverage
@@ -16,8 +16,8 @@ Set-Location $root
 
 . "$PSScriptRoot\use-perl.ps1"
 
-# --all-targets leaves out the real-input tests (test = false), so they are named
-cargo clippy --all-targets --test desktop_real -- -D warnings
+# every crate (--workspace); --all-targets leaves out the real-input tests (test = false), so they are named
+cargo clippy --workspace --all-targets --test desktop_real -- -D warnings
 if ($LASTEXITCODE -ne 0) { throw 'clippy found problems' }
 cargo fmt --check
 if ($LASTEXITCODE -ne 0) { throw 'the code is not formatted; run cargo fmt' }

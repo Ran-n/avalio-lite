@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.002818
-+ Revised: 	2026/11/23 13:00:35.002818
++ Revised: 	2026/12/10 11:31:54.565270
 */
 
 //! Cells: typed values, calculated columns, and the sheets of each class.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::columns::{self};
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{cells, classes, pupils, sheet};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::AppError;
 
 /// A row's values in the mark columns only.
 fn marks(sheet: &avalio_lite::gradebook::model::Sheet, row: usize) -> Vec<String> {

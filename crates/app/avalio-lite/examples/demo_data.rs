@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:55.331624
-+ Revised: 	2026/11/28 21:29:02.113290
++ Revised: 	2026/12/10 11:31:40.101914
 */
 
 //! Creates a database with sample classes, pupils and marks, for trying the app or taking screenshots.
@@ -10,11 +10,11 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use avalio_lite::error::Result;
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{cells, classes, columns, pupils};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::db;
+use avalio_lite_db as db;
+use avalio_lite_error::Result;
 use rusqlite::Connection;
 
 /// First name and surname.

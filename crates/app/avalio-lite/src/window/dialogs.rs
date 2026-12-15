@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.081050
-+ Revised: 	2026/11/25 11:43:10.223951
++ Revised: 	2026/12/10 11:31:52.026713
 */
 
 //! The questions and file pickers Windows shows, and opening a link, behind the `Dialogs` trait, so tests
@@ -104,7 +104,8 @@ impl Dialogs for NativeDialogs {
     }
 
     fn open_link(&self, url: &str) -> Result<(), String> {
-        shell_outcome(shell_open(url))
+        avalio_lite_windows::shell::open_with_default_program(url)
+            .map_err(|code| format!("ShellExecuteW failed ({code})"))
     }
 }
 
@@ -115,22 +116,6 @@ fn message_box(level: MessageLevel, text: &str, buttons: MessageButtons) -> Mess
         .set_title(crate::about::DISPLAY_NAME)
         .set_description(text)
         .set_buttons(buttons)
-}
-
-/// Asks Windows to open `target` with its default program; returns ShellExecuteW's own answer.
-fn shell_open(target: &str) -> isize {
-    use windows_sys::Win32::UI::Shell::ShellExecuteW;
-    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    let wide = |text: &str| text.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
-    let (verb, target) = (wide("open"), wide(target));
-    let (none, null) = (std::ptr::null_mut(), std::ptr::null());
-    // SAFETY: two NUL-terminated UTF-16 strings that outlive the call; no owner window.
-    unsafe { ShellExecuteW(none, verb.as_ptr(), target.as_ptr(), null, null, SW_SHOWNORMAL) as isize }
-}
-
-/// ShellExecuteW reports success with a value above 32, and an error code otherwise.
-fn shell_outcome(code: isize) -> Result<(), String> {
-    if code > 32 { Ok(()) } else { Err(format!("ShellExecuteW failed ({code})")) }
 }
 
 /// A file dialog showing only files of `kind` with one of `extensions`.
@@ -154,13 +139,6 @@ mod tests {
         assert!(!missing.exists());
         let refused = NativeDialogs.open_link(&missing.display().to_string()).unwrap_err();
         assert!(refused.starts_with("ShellExecuteW failed ("), "{refused}");
-    }
-
-    #[test]
-    fn only_an_answer_above_32_means_the_link_opened() {
-        assert_eq!(shell_outcome(33), Ok(()));
-        assert_eq!(shell_outcome(32), Err("ShellExecuteW failed (32)".to_owned()));
-        assert_eq!(shell_outcome(2), Err("ShellExecuteW failed (2)".to_owned()));
     }
 
     #[test]

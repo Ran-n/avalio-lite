@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.184372
-+ Revised: 	2026/11/25 11:43:13.066347
++ Revised: 	2026/12/10 11:31:54.183241
 */
 
 //! The PIN encrypts the database file (SQLCipher). These tests look at the real file on disk.
@@ -12,10 +12,10 @@ use std::path::Path;
 mod common;
 use common::Fixture;
 
-use avalio_lite::error::AppError;
-use avalio_lite::platform::config::DATABASE_FILE_NAME;
-use avalio_lite::platform::db;
 use avalio_lite::state::{AppState, Opened, Startup};
+use avalio_lite_config::DATABASE_FILE_NAME;
+use avalio_lite_db as db;
+use avalio_lite_error::AppError;
 
 const SECRET: &str = "Ana Pérez secret note";
 
@@ -227,7 +227,7 @@ fn a_pin_change_that_cannot_swap_the_files_keeps_the_old_pin_working() {
     let mut state = set_up(&fixture);
     state.set_pin("246810", "246810").unwrap();
     // another program has the database open, so it can't be renamed aside
-    let _held = common::hold_against_removal(&fixture.database());
+    let _held = avalio_lite_storage::test_support::hold_against_removal(&fixture.database());
     let result = state.change_pin("246810", "135790", "135790");
     assert!(matches!(result, Err(AppError::Io { .. })), "{result:?}");
     assert_eq!(pupil_names(&state), [SECRET], "the database is open again with the old PIN");
@@ -247,7 +247,7 @@ fn regression_a_pin_change_that_cannot_clear_the_sidecars_puts_the_database_back
     assert_eq!(pupil_names(&state), [SECRET]);
     // another program holds the WAL file, so it survives the close and can't be deleted
     let wal = fixture.path("data").join(format!("{DATABASE_FILE_NAME}-wal"));
-    let _held = common::hold_against_removal(&wal);
+    let _held = avalio_lite_storage::test_support::hold_against_removal(&wal);
     let result = state.change_pin("246810", "135790", "135790");
     assert!(matches!(result, Err(AppError::Io { .. })), "{result:?}");
     assert_eq!(pupil_names(&state), [SECRET], "the real database is back and open, not an empty new one");
@@ -268,7 +268,7 @@ fn a_pin_change_whose_new_copy_cannot_be_written_keeps_the_old_pin() {
     // another program holds the new copy's journal, so writing the copy fails part way
     let journal = fixture.path("data").join(format!("{DATABASE_FILE_NAME}.rekey-journal"));
     fs::write(&journal, b"").unwrap();
-    let held = common::hold_exclusively(&journal);
+    let held = avalio_lite_storage::test_support::hold_exclusively(&journal);
     let result = state.change_pin("246810", "135790", "135790");
     assert!(result.is_err(), "the change fails");
     assert!(!fixture.path("data").join(format!("{DATABASE_FILE_NAME}.rekey")).exists(), "the copy is removed");
@@ -286,7 +286,7 @@ fn a_leftover_rekey_file_that_cannot_be_removed_stops_the_pin_change() {
     let mut state = set_up(&fixture);
     let leftover = fixture.path("data").join(format!("{DATABASE_FILE_NAME}.rekey"));
     fs::write(&leftover, b"from a crash").unwrap();
-    let _held = common::hold_exclusively(&leftover);
+    let _held = avalio_lite_storage::test_support::hold_exclusively(&leftover);
     assert!(matches!(state.set_pin("246810", "246810"), Err(AppError::Io { .. })));
     assert!(!state.is_protected());
     assert_eq!(pupil_names(&state), [SECRET]);
@@ -294,7 +294,7 @@ fn a_leftover_rekey_file_that_cannot_be_removed_stops_the_pin_change() {
 
 /// Where a re-key keeps the old file while the new one is put in place.
 fn kept_aside(path: &Path) -> std::path::PathBuf {
-    avalio_lite::platform::storage::with_suffix(path, ".previous")
+    avalio_lite_storage::with_suffix(path, ".previous")
 }
 
 #[test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/02 02:58:28.727528
++ Revised: 	2026/12/10 11:31:42.658707
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -17,12 +17,12 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
 use super::items::{cell_items, column_items, number, round_sources, row_item, short_class_name};
 use super::{panel, pupil_panel, saved};
-use crate::error::Result;
 use crate::gradebook::compute::{DISPLAY_DECIMALS, grade_summary, round_to};
 use crate::gradebook::model::{ClassSummary, Column};
 use crate::gradebook::{classes, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
 use crate::window::view::model;
+use avalio_lite_error::Result;
 use headers::{refresh_headers, refresh_widths};
 use totals::{show_summary, show_weight_total};
 

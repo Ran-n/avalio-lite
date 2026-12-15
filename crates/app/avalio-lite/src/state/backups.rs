@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.566701
-+ Revised: 	2026/11/14 17:16:20.174319
++ Revised: 	2026/12/10 11:31:51.249860
 */
 
 //! Backups of the open database: exporting one, and opening one to restore or add classes from.
@@ -10,9 +10,9 @@ use std::path::Path;
 
 use super::AppState;
 use crate::backup::{self, AddSummary, OpenedBackup};
-use crate::error::{AppError, Result};
 use crate::lock::Pin;
-use crate::platform::storage;
+use avalio_lite_error::{AppError, Result};
+use avalio_lite_storage as storage;
 
 /// A backup being restored or added from is copied next to the database under this suffix.
 pub(super) const RESTORE_SUFFIX: &str = ".restore";

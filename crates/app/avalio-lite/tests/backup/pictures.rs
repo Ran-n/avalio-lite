@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:18.501182
-+ Revised: 	2026/11/29 01:41:25.057969
++ Revised: 	2026/12/10 11:31:53.123239
 */
 
 //! Pupils' pictures in backups: exported and restored with everything else, encrypted with the PIN,
@@ -13,7 +13,7 @@ use crate::common::Fixture;
 use crate::support::PIN;
 use avalio_lite::backup;
 use avalio_lite::gradebook::{classes, pictures, pupils};
-use avalio_lite::platform::db;
+use avalio_lite_db as db;
 use rusqlite::Connection;
 
 /// Bytes no database page holds by chance.

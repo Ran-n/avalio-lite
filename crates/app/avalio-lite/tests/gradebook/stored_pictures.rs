@@ -1,15 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:51:22.867116
-+ Revised: 	2026/11/29 01:41:24.738431
++ Revised: 	2026/12/10 11:31:55.045960
 */
 
 //! Pictures in the database: set, replaced, removed and deleted with their pupil; and the order the
 //! pupils' numbers come from.
 
 use crate::support::open;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pictures, pupils};
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 
 fn with_ana() -> (tempfile::TempDir, Connection, i64, i64) {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:41:42.383888
-+ Revised: 	2026/11/29 00:22:39.263968
++ Revised: 	2026/12/10 11:31:53.916908
 */
 
 //! The home page in the real window: its class cards and the new-class card in light and dark, at
@@ -69,7 +69,7 @@ fn a_class_picture_shows_on_its_card_in_the_sidebar_and_on_its_sheet() {
         .save(&photo)
         .unwrap();
     {
-        let connection = avalio_lite::platform::db::open(&fixture.database(), None).unwrap();
+        let connection = avalio_lite_db::open(&fixture.database(), None).unwrap();
         let class = avalio_lite::gradebook::classes::list_classes(&connection).unwrap()[0].id;
         let picture = avalio_lite::gradebook::pictures::from_file(&photo).unwrap();
         avalio_lite::gradebook::pictures::set_class_picture(&connection, class, &picture).unwrap();

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/10 09:11:27.363597
+#+ Revised: 	2026/12/10 11:31:39.751564
 # ------------------------------------------------------------------------------
 
 [package]
@@ -20,6 +20,12 @@ default-run = "avalio-lite"
 workspace = true
 
 [dependencies]
+avalio-lite-config.workspace = true
+avalio-lite-db.workspace = true
+avalio-lite-error.workspace = true
+avalio-lite-logging.workspace = true
+avalio-lite-storage.workspace = true
+avalio-lite-windows.workspace = true
 base64.workspace = true
 blake2.workspace = true
 blake3.workspace = true
@@ -41,33 +47,20 @@ semver.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 slint.workspace = true
-sys-locale.workspace = true
 tempfile.workspace = true
 thiserror.workspace = true
-toml.workspace = true
 ureq.workspace = true
 zeroize.workspace = true
-
-# where the window opens: the work area and scale of the screen the app starts on (src/app/placement.rs);
-# opening a page in the browser (src/window/dialogs.rs); the installer's uninstall entry
-# (src/update/windows.rs); the terminal `--version` writes to (src/app/mod.rs)
-[target.'cfg(windows)'.dependencies]
-windows-sys = { workspace = true, features = [
-    "Win32_Foundation",
-    "Win32_System_Console",
-    "Win32_Graphics_Gdi",
-    "Win32_System_Registry",
-    "Win32_System_Threading",
-    "Win32_UI_HiDpi",
-    "Win32_UI_Shell",
-    "Win32_UI_WindowsAndMessaging",
-] }
 
 [build-dependencies]
 slint-build.workspace = true
 winresource.workspace = true
 
 [dev-dependencies]
+# the platform crates' test helpers: files held open, scratch folders, the personal-data guard (also for
+# examples/app_driver), and the database tests' small queries
+avalio-lite-db = { workspace = true, features = ["test-support"] }
+avalio-lite-storage = { workspace = true, features = ["test-support"] }
 clavren-protocol.workspace = true
 uuid.workspace = true
 i-slint-backend-testing.workspace = true
@@ -76,6 +69,8 @@ ico.workspace = true
 png.workspace = true
 minisign-verify.workspace = true
 proptest.workspace = true
+# reads the manifests (tests/version.rs) and the settings files the tests write
+toml.workspace = true
 resvg.workspace = true
 # Win32 calls the desktop tests use to find, capture and click the real window, and to keep it
 # off the screen (cloaked) while they run; the real-input tests (tests/desktop_real/) also send the real

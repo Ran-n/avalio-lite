@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 14:59:49.600969
-+ Revised: 	2026/12/07 15:50:59.503471
++ Revised: 	2026/12/10 11:31:53.699080
 */
 
 //! Migration 16, where a rounded column rounds up from: a version 15 file's rounded columns keep
@@ -10,7 +10,7 @@
 
 use avalio_lite::gradebook::columns;
 use avalio_lite::gradebook::model::ColumnKind;
-use avalio_lite::platform::db::migrations;
+use avalio_lite_db::migrations;
 use rusqlite::Connection;
 
 /// A version 15 file: class "1A" with a test (101), a final grade (102), a rounded column (103)

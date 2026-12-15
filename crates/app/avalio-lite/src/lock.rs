@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:41.384483
-+ Revised: 	2026/11/25 11:43:08.489073
++ Revised: 	2026/12/10 11:31:50.629660
 */
 
 //! PIN rules and guess limiting. The PIN itself is the database's encryption key
@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use zeroize::Zeroizing;
 
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 pub const MIN_PIN_LENGTH: usize = 4;
 /// Generous, so a passphrase of several words fits; only there to keep the input sane.

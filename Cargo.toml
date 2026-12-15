@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/10 09:11:17.853342
+#+ Revised: 	2026/12/10 11:31:39.369559
 # ------------------------------------------------------------------------------
 
 # The workspace: one crate per part of the app, grouped by layer under crates/<layer>/<name> (decision
@@ -34,6 +34,13 @@ allow_attributes_without_reason = "deny"
 # Every crate's dependencies, at one version; a crate names the ones it uses with `<name>.workspace = true`.
 # The paths in these notes are in crates/app/avalio-lite/.
 [workspace.dependencies]
+# the workspace's own crates
+avalio-lite-config = { path = "crates/platform/avalio-lite-config" }
+avalio-lite-db = { path = "crates/platform/avalio-lite-db" }
+avalio-lite-error = { path = "crates/platform/avalio-lite-error" }
+avalio-lite-logging = { path = "crates/platform/avalio-lite-logging" }
+avalio-lite-storage = { path = "crates/platform/avalio-lite-storage" }
+avalio-lite-windows = { path = "crates/platform/avalio-lite-windows" }
 # release signatures (src/update/signature/): BLAKE3 file hashes and key IDs, BLAKE2b-512 (what
 # minisign's prehashed mode signs, signature/hashes.rs), Ed25519 keys; base64 for minisign's lines
 # (signature/minisign.rs), base64url only for the bridge format 0.6.0 to 0.10.0 read (signature/bridge.rs)

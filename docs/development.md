@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/10 09:11:22.239322
++ Revised: 	2026/12/10 11:32:01.241619
 -->
 
 # Developing avalio-lite
@@ -59,7 +59,7 @@ To update later: `git pull`, then `cargo build --release` again.
 
 ```powershell
 cargo run                  # debug build, keeps a console for log output
-cargo clippy --all-targets --test desktop_real -- -D warnings   # the lint gate (the real-input tests named, as --all-targets skips them); CI and release-check.ps1 run it too
+cargo clippy --workspace --all-targets --test desktop_real -- -D warnings   # the lint gate, every crate (the real-input tests named, as --all-targets skips them); CI and release-check.ps1 run it too
 cargo audit                # known vulnerabilities in the dependencies (cargo install cargo-audit); CI runs it on every push
 cargo fmt
 cargo run --example demo_data -- D:\somewhere\avalio-lite.db gl   # sample classes to try the app with (en or gl)
@@ -72,10 +72,10 @@ Set `LOG_LEVEL` (`error`, `warn`, `info`, `debug`, `trace`) to change how much i
 ## Tests
 
 ```powershell
-cargo test                       # the default suite: logic, database, files, the UI headless
+cargo test --workspace           # the default suite, every crate's: logic, database, files, the UI headless (plain `cargo test` runs only the app crate's)
 .\scripts\coverage.ps1           # the same under coverage; fails below the line-coverage gate
 .\scripts\coverage.ps1 -Branches # the branch-coverage gate instead (nightly toolchain); release-check.ps1 runs both
-cargo mutants --gitignore true --jobserver false --in-place --file crates/app/avalio-lite/src/lock.rs -- --test lock   # mutation testing, one module and its tests at a time
+cargo mutants --workspace --gitignore true --jobserver false --in-place --file crates/app/avalio-lite/src/lock.rs -- --test lock   # mutation testing, one module and its tests at a time
 cargo test --test desktop -- --ignored --test-threads=1   # the real app in its real window
 cargo test --test desktop_real -- --ignored --test-threads=1   # the real mouse and keyboard: takes them over for a few minutes
 cargo test regression            # only the regression tests, one per fixed bug
@@ -101,11 +101,13 @@ cargo test regression            # only the regression tests, one per fixed bug
   - The script lists the few lines left uncovered on purpose, with the reason for each: the real exe and its Windows dialogs on screen (a desktop test covers them instead), checks that can't fail, and double faults. Any other uncovered line needs a test.
   - If the coverage build kept stale code from an earlier build (a file then reports more executable lines than it has), the script says so, cleans it and measures again. `-Branches` builds in `target\llvm-cov-branches`, apart from `target\llvm-cov-target`, so one mode's test programs are never counted in the other's report.
   - The script turns off the nightly cargo's new build-folder layout (`__CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT`): with it, rustc's command line is too long for Windows, the coverage tool instruments nothing and the report fails with "no coverage data found", or keeps describing an older build. After a toolchain change, delete both folders first and check the totals are of the current code.
-- **Mutation testing** (`cargo install cargo-mutants`) changes the code one small edit at a time and checks that some test fails. Run it now and then on the logic modules (not the UI wiring: `src/app/`, `src/window/` and each feature's `ui`; `src/state/` is included), with `--in-place` so it reuses the already built `target\` instead of rebuilding OpenSSL in a copy. Don't edit sources while it runs. Every mutant it reports as missed needs a test, unless the mutant can't change behaviour; those are listed with the reason in `.cargo/mutants.toml`. A *timeout* is a mutant the tests caught by hanging (cargo-mutants exits with 3 then), not a missed one. The last runs, over `compute.rs`, `columns.rs`, `cells.rs`, `migrations.rs`, `storage.rs`, `lock`, `i18n.rs` and `src/state/` (505 mutants, about 13 hours), caught every one but the equivalent ones listed in `.cargo/mutants.toml`. A run over the lines changed in `src/state/` and `src/spreadsheet/` when they were split into smaller files (133 mutants, 28 of which don't compile) found 8 more without a test; all are caught now. Name every test program that covers the code with `-C=--test -C=<name>`: a mutant in `src/state/` can be caught only by `encryption`, for example.
+- **Mutation testing** (`cargo install cargo-mutants`) changes the code one small edit at a time and checks that some test fails. Run it now and then on the logic modules (not the UI wiring: `src/app/`, `src/window/` and each feature's `ui`; `src/state/` is included) and the platform crates (not `avalio-lite-windows`, the Win32 calls), with `--workspace` (it otherwise sees only the app crate); each mutant is tested by every crate's tests (`test_workspace` in `.cargo/mutants.toml`), with `--in-place` so it reuses the already built `target\` instead of rebuilding OpenSSL in a copy. Don't edit sources while it runs. Every mutant it reports as missed needs a test, unless the mutant can't change behaviour; those are listed with the reason in `.cargo/mutants.toml`. A *timeout* is a mutant the tests caught by hanging (cargo-mutants exits with 3 then), not a missed one. The last runs, over `compute.rs`, `columns.rs`, `cells.rs`, `migrations.rs`, `storage.rs`, `lock`, `i18n.rs` and `src/state/` (505 mutants, about 13 hours), caught every one but the equivalent ones listed in `.cargo/mutants.toml`. A run over the lines changed in `src/state/` and `src/spreadsheet/` when they were split into smaller files (133 mutants, 28 of which don't compile) found 8 more without a test; all are caught now. Name every test program that covers the code with `-C=--test -C=<name>`: a mutant in `src/state/` can be caught only by `encryption`, for example.
 
 ## Layout
 
-Why it is laid out like this: [design decisions](design-decisions.md). It is a Cargo workspace whose only crate so far is the app, `crates/app/avalio-lite/`; D15 splits it into one crate per part, layer by layer. Paths such as `src/`, `tests/`, `ui/`, `lang/` and `migrations/` in this guide are in that crate.
+Why it is laid out like this: [design decisions](design-decisions.md). It is a Cargo workspace (D15): the app crate, `crates/app/avalio-lite/`, and the platform crates under `crates/platform/`; the model and UI layers follow, layer by layer. Paths such as `src/`, `tests/`, `ui/` and `lang/` in this guide are in the app crate unless a crate is named. Each platform crate's tests are one binary, `tests/it/main.rs`, with one module per topic.
+
+The platform crates sit in layers and use only the layers below them (`tests/architecture.rs` checks it from `cargo metadata`): `avalio-lite-error` and `avalio-lite-windows` use none of ours; `avalio-lite-storage` uses error; `avalio-lite-config`, `avalio-lite-db` and `avalio-lite-logging` use error and storage. So the three build side by side. A crate's `test-support` feature holds helpers other crates' tests share: storage's `test_support` (a file held open the way another program holds it, scratch folders outside the user profile) and `personal` (the guard against personal data on screen, which the desktop test driver uses too), db's `test_support` (row counts, pupil names).
 
 ```
 Cargo.toml      the workspace (D15): members crates/*/*, the version, dependencies and lints all crates share
@@ -119,7 +121,6 @@ crates/
       window/       the UI kit every feature UI uses: callback wrappers, shared handles, dialogs, status and error line, theme, language, and the worker that runs work off the UI thread (D7)
       backup/       .avalio backup files: export, open and check, add classes; `ui` wires the Backup card
       spreadsheet/  Excel export (writing, safe names, the columns tab in `export/settings.rs`) and import (cell text in `import/cell.rs`, read, plan, apply) of a class sheet; `ui` wires it to the window
-      error.rs      the app's error type
       lock/         PIN rules and guess limiting; `ui` wires the lock screen
       licence/      the licence check through Clavren (clavren-client): server, product, trusted token keys, and what the licence screen says for each answer; `ui` wires the screen
       update/       the updater, one module per concern: which build this is and the asset names (target.rs), the forges' answers (release.rs), GitHub and GitLab and the one HTTP client (source.rs), the check and its schedule (check.rs), the release keys and signatures (signature.rs: minisign's format in signature/minisign.rs, the two hashes in signature/hashes.rs, the 0.10.0 format in signature/bridge.rs), the verified download (download.rs), replacing and relaunching the program (install.rs), the uninstall entry (registration.rs, windows.rs); `ui.rs` re-exports the public paths of `ui/`, one file per concern: the state (`updater.rs`), the callbacks (`wiring.rs`), the timers and checks (`schedule.rs`), the download and install (`installing.rs`) and what is shown (`view.rs`), which wire the banner and the Updates card
@@ -127,22 +128,23 @@ crates/
       shortcuts/    keyboard shortcuts: the actions, their keys and the rules for config.toml, with no Slint code; `ui/` wires them to the window and reads key events (`ui/key_events.rs`)
       i18n/         interface language: Rust-side texts by topic (`messages/` for the enums, `english/` and `galician/` for the texts, one file per topic, errors in `errors.rs`)
       pupil_view.rs  what one pupil is shown of a class (their grades, never the notes); `pupil_view/ui.rs` wires the list, the grades page and the PIN between them, `ui/pages.rs` fills the pages (D12)
-      platform/     plumbing every feature uses
-        config/     config.toml: data locations and view preferences (`preferences.rs`), read and written by `store.rs`, its folders in `place.rs`, the 0.10.0 settings move in `legacy.rs`
-        db/         SQLite connection, copy/verify, schema migrations
-        logging.rs  file logger whose folder can change at runtime
-        storage.rs  safe cross-drive file moves
     ui/             Slint UI with its own light and dark theme (theme.slint); `components/` the shared widgets, one file per family (buttons, fields, menu, navigation, icons, surfaces, focus); one folder per page (`sheet/`, `settings/`, `lock/`, `licence/`, `column-panel/`, `pupil-view/`) holding the page and its parts, with the folding sidebar in sidebar.slint and the update bar across the window's top in update-bar.slint; the sheet's column headers in column-header.slint, with a group's merged band in group-band.slint and the press-or-drag both share in header-touch.slint; gradebook.slint holds the sheet's data and actions, shortcuts.slint the keyboard shortcuts, backup.slint the Backup card's actions
     lang/           translations of the UI strings, lang/<code>/LC_MESSAGES/avalio-lite.po, bundled into the exe
     examples/       demo_data: builds a sample database; app_driver/: runs the app for the desktop tests (main, startup, commands, releases, state); render_logo: the icon files
-    migrations/     numbered SQL schema files, embedded in the exe
     tests/          integration tests, one file per module; the binaries too big for one file are folders (see Tests)
-      ui/, update/, spreadsheet/, gradebook/, db/, backup/, state/, i18n/  one folder per test binary: `main.rs` and one module per feature
+      ui/, update/, spreadsheet/, gradebook/, db/, backup/, state/, i18n/  one folder per test binary: `main.rs` and one module per feature (db/ holds only the migrations checked through the gradebook; the rest are the db crate's)
       common/       fixtures shared by the tests and the app driver; licence.rs is a fake Clavren in memory (tests and the driver start activated; the driver's `unlicensed` argument starts on the licence screen); http.rs a small local server for the download tests
       golden/       saved-format samples
       desktop/      desktop tests: `main.rs` and one module per feature, `fixtures.rs` and `screens.rs` shared; `baselines/` holds the reviewed images, which are also the README's screenshots
       desktop_real/ real-input tests (the real mouse and keyboard): `main.rs`, one module per area, `real_input` (the guarded `SendInput`, the clipboard keeper, the window's frame)
       desktop_support/  desktop-test harness: `App` (the driver client, `app.rs`, with its setup, input, locate, capture and page moves in sibling files), the Win32 window (`window.rs`), pixels, theme colours, the built binaries, and the real app's own dialogs (`real_app.rs`)
+  platform/       plumbing every feature uses, one crate each (D15), each with its tests in tests/it/
+    avalio-lite-error/    AppError, the error type every crate shares
+    avalio-lite-storage/  safe cross-drive file moves and the path helpers the others share; test-support: test_support.rs, personal.rs
+    avalio-lite-config/   config.toml: data locations and view preferences (`preferences.rs`), read and written by `store.rs`, its folders in `place.rs`, the 0.10.0 settings move in `legacy.rs`; the interface languages it names (`language.rs`)
+    avalio-lite-db/       SQLite connection, copy/verify, schema migrations (src/migrations.rs runs the numbered SQL files in migrations/, embedded in the exe)
+    avalio-lite-logging/  file logger whose folder can change at runtime
+    avalio-lite-windows/  every Win32 call, each a small function named after what it does: registry values, running as administrator, opening with the default program, the terminal, the screens' work areas
 assets/         logo (SVG source, generated .ico/.png; regenerate with cargo run --example render_logo -- <preview folder>); breren-logo.svg, Breren's original mark for the README footer, copied unchanged (it switches colours for light and dark by itself); screenshots/, the README's screenshots: each SVG holds a screen's light and dark baseline and shows the one for the reader's mode (GitLab and Codeberg strip `<picture>`), written by `tests/readme.rs`
 packaging/      windows/: the Inno Setup script (avalio-lite.iss), build-installer.ps1 and test-installer.ps1
 scripts/        release-check (tests before tagging), release (after CI), release-common (shared helpers), coverage gate, Perl setup
@@ -151,9 +153,9 @@ scripts/        release-check (tests before tagging), release (after CI), releas
 
 ## Translations and schema changes
 
-A new language is one folder `src/i18n/<language>/` (copy a language's files, `labels.rs` included), its `lang/<code>/LC_MESSAGES/avalio-lite.po`, a variant of `Language` with one arm in `Language::profile` and its `Profile` in `src/i18n/words.rs` (code, own name, decimal separator). Any text added to the UI with `@tr("…")` needs an entry in every `lang/*/…/avalio-lite.po`, and any text built in Rust needs a translation in every `src/i18n/<language>/<topic>.rs`, where the topic is the one whose enum in `src/i18n/messages/<topic>.rs` holds the text (`sheet`, `data`, `spreadsheet`, `shortcuts`, `licence`, `update`, `app`). Error texts are in `src/i18n/<language>/errors.rs`. `tests/i18n/` (its `main.rs` and one module per topic in the same folder) fails until both are complete. The golden copies `tests/golden/messages-<code>.txt` hold every message and error in each language: after a deliberate change of wording, run `AVALIO_UPDATE_GOLDEN=1 cargo test --test i18n` and review the diff.
+A new language is one folder `src/i18n/<language>/` (copy a language's files, `labels.rs` included), its `lang/<code>/LC_MESSAGES/avalio-lite.po`, a variant of `Language` in `crates/platform/avalio-lite-config/src/language.rs` (its serde name, its arm in `code` and its place in `LANGUAGES`), one arm in `i18n::profile` and its `Profile` in `src/i18n/words.rs` (own name, decimal separator, flag). Any text added to the UI with `@tr("…")` needs an entry in every `lang/*/…/avalio-lite.po`, and any text built in Rust needs a translation in every `src/i18n/<language>/<topic>.rs`, where the topic is the one whose enum in `src/i18n/messages/<topic>.rs` holds the text (`sheet`, `data`, `spreadsheet`, `shortcuts`, `licence`, `update`, `app`). Error texts are in `src/i18n/<language>/errors.rs`: `error` for `AppError`, `shortcut_error` for the shortcuts' own `ShortcutChangeError`. `tests/i18n/` (its `main.rs` and one module per topic in the same folder) fails until both are complete. The golden copies `tests/golden/messages-<code>.txt` hold every message and error in each language: after a deliberate change of wording, run `AVALIO_UPDATE_GOLDEN=1 cargo test --test i18n` and review the diff.
 
-Schema changes go in a new `migrations/NNN_*.sql` file, added to the list in `src/platform/db/migrations.rs`. Shipped migrations are never edited. Migrations run with foreign keys off (a table rebuild would otherwise cascade-delete the rows pointing at it), each in its own transaction, which is committed only once `PRAGMA foreign_key_check` finds no dangling reference; the runner turns foreign keys back on afterwards, also when a migration fails. Before rewriting the golden samples for a new migration, copy `tests/golden/db-current.db` to `db-v<previous version>.db` and add an upgrade test for that sample in `tests/golden.rs`, so files users already have stay covered.
+Schema changes go in a new `crates/platform/avalio-lite-db/migrations/NNN_*.sql` file, added to the list in that crate's `src/migrations.rs`. Shipped migrations are never edited. Migrations run with foreign keys off (a table rebuild would otherwise cascade-delete the rows pointing at it), each in its own transaction, which is committed only once `PRAGMA foreign_key_check` finds no dangling reference; the runner turns foreign keys back on afterwards, also when a migration fails. Before rewriting the golden samples for a new migration, copy `tests/golden/db-current.db` to `db-v<previous version>.db` and add an upgrade test for that sample in `tests/golden.rs`, so files users already have stay covered.
 
 ## Releases
 

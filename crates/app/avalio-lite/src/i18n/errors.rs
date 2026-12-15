@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.615582
-+ Revised: 	2026/11/28 21:29:05.692297
++ Revised: 	2026/12/10 11:31:43.598365
 */
 
 //! What an error says in the interface language, and which texts the causes of a file or database failure
@@ -9,15 +9,22 @@
 
 use std::io;
 
-use super::Language;
-use crate::error::AppError;
-use crate::shortcuts::ShortcutProblem;
+use super::{Language, words_of};
+use avalio_lite_error::AppError;
+
+use crate::shortcuts::{ShortcutChangeError, ShortcutProblem};
 
 /// The error as shown to the user, in their language. Paths are passed through as they are; the
 /// system's own error text never is (it is English and technical): errors from files, the
 /// database and the settings are worded by what went wrong, and their details go to the log.
 pub fn error_message(language: Language, error: &AppError) -> String {
-    (language.words().error)(error)
+    (words_of(language).error)(error)
+}
+
+/// A refused shortcut change, or the ignored `[shortcuts]` entries, as shown to the user; a failure
+/// to save the change reads as `error_message` says.
+pub fn shortcut_error_message(language: Language, error: &ShortcutChangeError) -> String {
+    (words_of(language).shortcut_error)(error)
 }
 
 /// The ignored entries as written in `config.toml`, the same in every language.

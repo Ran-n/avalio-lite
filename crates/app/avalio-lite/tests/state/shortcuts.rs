@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.489482
-+ Revised: 	2026/11/23 13:00:37.489482
++ Revised: 	2026/12/10 11:31:56.065469
 */
 
 //! Shortcuts kept in the settings: bad entries, changes, resets and the other database.
 
 use crate::common::Fixture;
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::ThemeChoice;
-use avalio_lite::shortcuts::{Action, ShortcutError, Shortcuts};
+use avalio_lite::shortcuts::{Action, ShortcutChangeError, ShortcutError, Shortcuts};
 use avalio_lite::state::{SetupReason, Startup};
+use avalio_lite_config::ThemeChoice;
+use avalio_lite_error::AppError;
 use std::fs;
 
 /// Was: with its database gone, the settings file's preferences were dropped, so finishing setup
@@ -26,7 +26,7 @@ fn regression_setup_after_a_missing_database_keeps_the_preferences_and_shortcuts
     config.shortcuts.insert("lock".into(), "Ctrl+K".into());
     fixture.store().save(&config).unwrap();
     state.shutdown();
-    avalio_lite::platform::db::remove_files(&fixture.database()).unwrap();
+    avalio_lite_db::remove_files(&fixture.database()).unwrap();
 
     let mut restarted = fixture.state();
     assert!(matches!(restarted.start(), Startup::NeedsSetup(SetupReason::DatabaseMissing(_))));
@@ -76,7 +76,7 @@ fn a_failed_change_leaves_everything_as_it_was() {
     let mut state = fixture.set_up();
     let before = fixture.store().load().unwrap();
     let result = state.set_shortcut(Action::ToggleTheme, "Ctrl+L".parse().unwrap());
-    assert!(matches!(result, Err(AppError::Shortcut(ShortcutError::Clash { taken_by: Action::Lock, .. }))));
+    assert!(matches!(result, Err(ShortcutChangeError::Shortcut(ShortcutError::Clash { taken_by: Action::Lock, .. }))));
     assert_eq!(fixture.store().load().unwrap(), before);
     assert_eq!(state.shortcuts(), &Shortcuts::defaults());
     state.shutdown();
@@ -87,8 +87,11 @@ fn a_change_that_cannot_be_saved_changes_nothing() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     // another program holds the settings file, so it can't be replaced
-    let _held = crate::common::hold_exclusively(fixture.store().path());
-    assert!(matches!(state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()), Err(AppError::Io { .. })));
+    let _held = avalio_lite_storage::test_support::hold_exclusively(fixture.store().path());
+    assert!(matches!(
+        state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()),
+        Err(ShortcutChangeError::App(AppError::Io { .. }))
+    ));
     assert_eq!(state.shortcuts(), &Shortcuts::defaults());
     drop(_held);
     state.shutdown();
@@ -113,7 +116,10 @@ fn reset_all_removes_the_table() {
 fn shortcuts_cannot_be_changed_before_setup() {
     let fixture = Fixture::new();
     let mut state = fixture.state();
-    assert!(matches!(state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()), Err(AppError::NoDatabaseOpen)));
+    assert!(matches!(
+        state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()),
+        Err(ShortcutChangeError::App(AppError::NoDatabaseOpen))
+    ));
 }
 
 #[test]
@@ -127,7 +133,7 @@ fn custom_shortcuts_survive_opening_another_database() {
     let mut state = fixture.state();
     assert_eq!(state.start(), Startup::Ready);
     let other = fixture.path("other.db");
-    avalio_lite::platform::db::close(avalio_lite::platform::db::open(&other, None).unwrap()).unwrap();
+    avalio_lite_db::close(avalio_lite_db::open(&other, None).unwrap()).unwrap();
     state.open_existing(&other, &fixture.path("logs")).unwrap();
     assert_eq!(fixture.store().load().unwrap().unwrap().shortcuts.get("lock").map(String::as_str), Some("Ctrl+K"));
     state.shutdown();

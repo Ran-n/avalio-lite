@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.566425
-+ Revised: 	2026/11/30 10:42:45.865133
++ Revised: 	2026/12/10 11:31:57.264620
 */
 
 //! Pupils: adding, renaming and removing them, and pupils from other classes or with no class.
@@ -13,9 +13,9 @@ use crate::driver::{
 };
 use crate::fixtures::{name_fields, seeded, with_second_class};
 use crate::screens::{error_on_screen, field_text};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::{classes, pupils};
 use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_error::AppError;
 use slint::Model;
 use slint::platform::Key;
 

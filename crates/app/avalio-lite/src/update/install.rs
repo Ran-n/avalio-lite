@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.606999
-+ Revised: 	2026/12/01 17:16:44.473353
++ Revised: 	2026/12/10 11:31:51.816477
 */
 
 //! Putting a verified download in place of the running program, starting the new one, and
@@ -16,7 +16,7 @@ use std::time::{Duration, SystemTime};
 use super::download::PREFIX;
 use super::release::UpdateError;
 use super::target::debug_override;
-use crate::platform::storage::with_suffix;
+use avalio_lite_storage::with_suffix;
 
 /// Debug builds only: the download folder, so tests never write to the real cache.
 pub const DIR_VARIABLE: &str = "AVALIO_LITE_UPDATE_DIR";

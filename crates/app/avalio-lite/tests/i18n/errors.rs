@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.411982
-+ Revised: 	2026/12/07 15:50:58.977549
++ Revised: 	2026/12/10 11:31:55.116702
 */
 
 //! The error texts, grouped as the translations group them (database, files and folders, fields and
 //! PIN, keyboard shortcuts), each one checked in both languages.
 
-use avalio_lite::error::{AppError, Folder, NumberField};
-use avalio_lite::i18n::{LANGUAGES, Language, error_message};
-use avalio_lite::shortcuts::{Action, ProblemKind, ShortcutError, ShortcutProblem};
+use avalio_lite::i18n::{LANGUAGES, Language, error_message, shortcut_error_message};
+use avalio_lite::shortcuts::{Action, ProblemKind, ShortcutChangeError, ShortcutError, ShortcutProblem};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
-use super::assert_errors_translated;
+use super::{assert_errors_translated, assert_translated};
 
 /// What the system said, which must never reach the user.
 const RAW: &str = "RAW-SYSTEM-TEXT";
@@ -70,17 +70,17 @@ pub fn every_field_error() -> Vec<AppError> {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-pub fn every_shortcut_error() -> Vec<AppError> {
+pub fn every_shortcut_error() -> Vec<ShortcutChangeError> {
     vec![
-        AppError::InvalidShortcuts(vec![ShortcutProblem {
+        ShortcutChangeError::Invalid(vec![ShortcutProblem {
             entry: "lock = \"x\"".into(),
             kind: ProblemKind::BadKeys(ShortcutError::UnknownKey),
         }]),
-        AppError::Shortcut(ShortcutError::UnknownKey),
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt),
-        AppError::Shortcut(ShortcutError::CtrlAlt),
-        AppError::Shortcut(ShortcutError::EditingKey('C')),
-        AppError::Shortcut(ShortcutError::Clash { keys: "Ctrl+H".parse().unwrap(), taken_by: Action::Lock }),
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey),
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt),
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt),
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey('C')),
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys: "Ctrl+H".parse().unwrap(), taken_by: Action::Lock }),
     ]
 }
 
@@ -117,18 +117,12 @@ fn error_group(error: &AppError) -> &'static str {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => "fields",
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => "shortcuts",
     }
 }
 
 #[test]
 fn every_error_is_listed_under_its_group() {
-    let groups = [
-        ("database", every_database_error()),
-        ("files", every_file_error()),
-        ("fields", every_field_error()),
-        ("shortcuts", every_shortcut_error()),
-    ];
+    let groups = [("database", every_database_error()), ("files", every_file_error()), ("fields", every_field_error())];
     for (group, errors) in &groups {
         for error in errors {
             assert_eq!(error_group(error), *group, "{error:?}");
@@ -151,9 +145,16 @@ fn every_field_error_is_translated_and_keeps_its_details() {
     assert_errors_translated(&every_field_error());
 }
 
+/// Every language has its own text for each way a shortcut change is refused, keeping the keys and
+/// entries it names; a change refused because saving failed reads as that failure does.
 #[test]
-fn every_shortcut_error_is_translated_and_keeps_its_details() {
-    assert_errors_translated(&every_shortcut_error());
+fn shortcut_change_error_texts_every_language() {
+    assert_translated(&every_shortcut_error(), shortcut_error_message);
+    for language in LANGUAGES {
+        let saving = ShortcutChangeError::App(AppError::NoDatabaseOpen);
+        let expected = error_message(language, &AppError::NoDatabaseOpen);
+        assert_eq!(shortcut_error_message(language, &saving), expected, "{language:?}");
+    }
 }
 
 /// Errors from the system, the database and the settings file, as the code gets them.

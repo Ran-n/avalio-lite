@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.410584
-+ Revised: 	2026/12/10 00:00:09.547757
++ Revised: 	2026/12/10 11:31:54.040189
 */
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test
@@ -15,8 +15,8 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-use avalio_lite::platform::config::CONFIG_DIR_ENV;
 use avalio_lite::update::target::VERSION_VARIABLE;
+use avalio_lite_config::CONFIG_DIR_ENV;
 use serde_json::{Value, json};
 
 use super::binaries::driver_exe;

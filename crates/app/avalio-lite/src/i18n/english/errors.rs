@@ -1,17 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.840131
-+ Revised: 	2026/12/07 15:50:55.763715
++ Revised: 	2026/12/10 11:31:43.517389
 */
 
 //! The error texts in English, grouped by what went wrong: the database, files and folders, the
 //! fields and PIN, and keyboard shortcuts.
 
-use crate::error::{AppError, Folder, NumberField};
 use crate::i18n::Language;
 use crate::i18n::errors::{DatabaseProblem, IoProblem, entries};
 use crate::i18n::shortcuts::{action_label, display};
-use crate::shortcuts::ShortcutError;
+use crate::shortcuts::{ShortcutChangeError, ShortcutError};
+use avalio_lite_error::{AppError, Folder, NumberField};
 
 /// An error in English, as `error_message` describes. Each arm is sent to its group's function;
 /// the groups match only their own errors, which this routing guarantees.
@@ -46,7 +46,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 
@@ -176,25 +175,27 @@ fn fields(error: &AppError) -> String {
 }
 
 /// The errors about keyboard shortcuts: a bad entry in the settings file, or a key that can't be used.
-fn shortcuts(error: &AppError) -> String {
+pub(in crate::i18n) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
-        AppError::InvalidShortcuts(problems) => format!(
+        ShortcutChangeError::Invalid(problems) => format!(
             "Some keyboard shortcuts in config.toml weren't valid and use their defaults: {}.",
             entries(problems)
         ),
-        AppError::Shortcut(ShortcutError::UnknownKey) => "That key can't be used for a shortcut.".to_owned(),
-        AppError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => "That key can't be used for a shortcut.".to_owned(),
+        ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "Add Ctrl or Alt: a plain letter would type into the cell.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::CtrlAlt) => {
+        ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
             "Ctrl+Alt is the AltGr key on many keyboards, so it can't be used.".to_owned()
         }
-        AppError::Shortcut(ShortcutError::EditingKey(letter)) => format!("Ctrl+{letter} is used for editing text."),
-        AppError::Shortcut(ShortcutError::Clash { keys, taken_by }) => format!(
+        ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
+            format!("Ctrl+{letter} is used for editing text.")
+        }
+        ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => format!(
             "{} is already used by {}.",
             display(Language::English, keys),
             action_label(Language::English, *taken_by)
         ),
-        _ => unreachable!("error() sends only shortcut errors to shortcuts()"),
+        ShortcutChangeError::App(error) => self::error(error),
     }
 }

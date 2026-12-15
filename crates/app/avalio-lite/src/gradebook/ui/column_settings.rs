@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.244187
-+ Revised: 	2026/12/07 15:50:55.244909
++ Revised: 	2026/12/10 11:31:42.385467
 */
 
 //! Wires the callbacks that change a column's settings: its width, bonus, title, weight, maximum
@@ -12,10 +12,10 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::items::round_sources;
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, run};
-use crate::error::AppError;
 use crate::gradebook::columns;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::with_window2;
+use avalio_lite_error::AppError;
 
 /// Wires the column settings callbacks, in the order they were always wired.
 pub fn wire(window: &AppWindow, state: &SharedState) {

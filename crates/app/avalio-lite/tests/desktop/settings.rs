@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.369463
-+ Revised: 	2026/11/29 00:22:39.553541
++ Revised: 	2026/12/10 11:31:53.957213
 */
 
 //! The Settings page: its looks in English and Galician (the top, the shortcuts, a row recording its
@@ -113,7 +113,7 @@ fn moving_the_logs_to_another_folder() {
     let state = app.state();
     assert!(state["status"].as_str().unwrap().starts_with("Logs moved to"), "{state}");
     app.quit();
-    assert!(fixture.path("moved-logs").join(avalio_lite::platform::config::LOG_FILE_NAME).is_file());
+    assert!(fixture.path("moved-logs").join(avalio_lite_logging::LOG_FILE_NAME).is_file());
 }
 
 #[test]

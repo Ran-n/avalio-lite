@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.847939
-+ Revised: 	2026/11/28 21:41:45.011522
++ Revised: 	2026/12/10 11:31:56.558274
 */
 
 //! Settings › language and theme, and the keyboard and screen-reader reach of those controls.
 
 use crate::driver::{PIN, choose_language, click, find, gradebook, key, press_enter, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded};
-use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::ThemeChoice;
+use avalio_lite::i18n::{Language, LanguageDetails};
 use avalio_lite::ui::Theme;
+use avalio_lite_config::ThemeChoice;
 use slint::ComponentHandle;
 use slint::platform::Key;
 use std::fs;

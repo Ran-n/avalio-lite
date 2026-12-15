@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.474000
-+ Revised: 	2026/11/30 14:07:26.192812
++ Revised: 	2026/12/10 11:31:41.532459
 */
 
 //! Grouped tests: a group's parts, added one at a time next to it, linked to it in `group_parts`,
@@ -12,9 +12,9 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::kinds::{kind_fields, part_title};
 use super::order::renumber;
 use super::{DEFAULT_MAX_SCORE, insert_column, list_columns};
-use crate::error::{AppError, Result};
 use crate::gradebook::model::{Column, ColumnKind};
 use crate::gradebook::update_one;
+use avalio_lite_error::{AppError, Result};
 
 /// Adds a part to group `group_id`, right before the group, so the parts read left to right into
 /// it. Its maximum is the group's last part's (parts of one group are usually marked alike), out

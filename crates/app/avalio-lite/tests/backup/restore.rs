@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.933290
-+ Revised: 	2026/12/07 15:50:57.579473
++ Revised: 	2026/12/10 11:31:53.186857
 */
 
 //! Restoring a backup: it replaces the database, keeps the PIN, and never leaves a copy behind.
@@ -9,10 +9,10 @@
 use crate::common::Fixture;
 use crate::support::{backup_of_another, class_names, everything, restore_copy, version_ten_backup_across_classes};
 use avalio_lite::backup;
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::model::ColumnKind;
 use avalio_lite::gradebook::{classes, pupils, sheet};
-use avalio_lite::platform::db::{self, migrations};
+use avalio_lite_db::{self as db, migrations};
+use avalio_lite_error::AppError;
 use rusqlite::Connection;
 use std::fs;
 use std::path::PathBuf;
@@ -114,7 +114,7 @@ fn a_failed_swap_keeps_the_current_database() {
     classes::create_class(state.connection().unwrap(), "Only here").unwrap();
     let opened = state.open_backup(&file, None).unwrap();
     // another program has the database open, so it can't be renamed aside
-    let held = crate::common::hold_against_removal(&fixture.database());
+    let held = avalio_lite_storage::test_support::hold_against_removal(&fixture.database());
     let result = state.restore_backup(opened);
     assert!(matches!(result, Err(AppError::Io { .. })), "{result:?}");
     assert_eq!(class_names(&state), ["Only here"], "the current database is open again, unchanged");

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:18.136173
-+ Revised: 	2026/11/28 21:29:10.644229
++ Revised: 	2026/12/10 11:31:55.370282
 */
 
 //! Translations. Every message and error is checked in every language, and every copy of a text is
@@ -22,8 +22,8 @@ mod update;
 use std::fs;
 use std::path::PathBuf;
 
-use avalio_lite::error::AppError;
-use avalio_lite::i18n::{LANGUAGES, Language, Message, error_message, text};
+use avalio_lite::i18n::{LANGUAGES, Language, Message, error_message, shortcut_error_message, text};
+use avalio_lite_error::AppError;
 
 /// The details a message keeps in every language: names, paths and the value it was given.
 const MESSAGE_DETAILS: [&str; 6] = ["1A", "Ana", "Exam", "D:\\x", "D:\\y", "boom"];
@@ -58,10 +58,15 @@ fn assert_messages_translated(messages: &[Message<'static>]) {
 /// Every error is translated in every language and keeps the details it was given. A quoted detail
 /// may change its quotes ("x" is «x» in Galician, „x“ in German), never what is inside them.
 fn assert_errors_translated(errors: &[AppError]) {
+    assert_translated(errors, error_message);
+}
+
+/// [`assert_errors_translated`] for errors of any type, worded by `render`.
+fn assert_translated<E: std::fmt::Debug>(errors: &[E], render: impl Fn(Language, &E) -> String) {
     for error in errors {
-        let english = error_message(Language::English, error);
+        let english = render(Language::English, error);
         for language in translations() {
-            let translated = error_message(language, error);
+            let translated = render(language, error);
             assert_ne!(english, translated, "untranslated in {language:?}: {error:?}");
             for detail in ERROR_DETAILS {
                 assert_eq!(english.contains(detail), keeps(&translated, detail), "{detail} lost in {translated}");
@@ -102,15 +107,10 @@ fn every_message() -> Vec<Message<'static>> {
 
 /// One of each error, from every group.
 fn every_error() -> Vec<AppError> {
-    [
-        errors::every_database_error(),
-        errors::every_file_error(),
-        errors::every_field_error(),
-        errors::every_shortcut_error(),
-    ]
-    .into_iter()
-    .flatten()
-    .collect()
+    [errors::every_database_error(), errors::every_file_error(), errors::every_field_error()]
+        .into_iter()
+        .flatten()
+        .collect()
 }
 
 /// Every message and error in `language`, one quoted line each, sorted so the order of the
@@ -119,8 +119,13 @@ fn rendered_texts(language: Language) -> String {
     let mut messages: Vec<String> =
         every_message().iter().map(|message| format!("{:?}", text(language, message))).collect();
     messages.sort();
-    let mut errors: Vec<String> =
-        every_error().iter().map(|error| format!("{:?}", error_message(language, error))).collect();
+    let shortcut_errors = errors::every_shortcut_error();
+    let mut errors: Vec<String> = every_error()
+        .iter()
+        .map(|error| error_message(language, error))
+        .chain(shortcut_errors.iter().map(|error| shortcut_error_message(language, error)))
+        .map(|text| format!("{text:?}"))
+        .collect();
     errors.sort();
     messages.iter().chain(&errors).map(|line| format!("{line}\n")).collect()
 }

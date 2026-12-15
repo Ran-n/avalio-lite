@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.390966
-+ Revised: 	2026/12/10 09:11:21.774114
++ Revised: 	2026/12/10 11:32:01.283684
 #>
 
 # Runs the default test suite under coverage and fails when line coverage drops below the gate.
@@ -149,7 +149,8 @@ try {
         Remove-Item -LiteralPath $helper -ErrorAction Ignore
         cargo llvm-cov run @flags --no-report --example replace_self
         if (-not (Test-Path -LiteralPath $helper)) { throw 'could not build the replace_self example' }
-        cargo llvm-cov @flags --no-report
+        # every crate's tests (--workspace), not only the app's, the default member
+        cargo llvm-cov @flags --no-report --workspace
         if ($LASTEXITCODE -ne 0) { throw 'tests failed' }
         $stale = Find-StaleFile
         if (-not $stale) { break }

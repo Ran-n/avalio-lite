@@ -1,19 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.342183
-+ Revised: 	2026/12/07 15:50:59.205993
++ Revised: 	2026/12/10 11:31:55.582823
 */
 
 //! Export: the sheet as written to a file, the columns tab, and the names and file names Excel refuses.
 
 use crate::support::{Exported, Scratch, full_class, text};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::compute::{evaluate_row, parse_number};
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{cells, classes, columns, pupils, sheet};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::storage::partial_path;
 use avalio_lite::spreadsheet::export::{export_sheet, file_name, tab_name};
+use avalio_lite_error::AppError;
+use avalio_lite_storage::partial_path;
 use calamine::Data;
 
 #[test]
@@ -308,7 +308,7 @@ fn a_locked_destination_is_reported() {
     let class = full_class(&scratch);
     let path = scratch.path("open in Excel.xlsx");
     std::fs::write(&path, "the workbook Excel has open").unwrap();
-    let held = crate::common::hold_exclusively(&path);
+    let held = avalio_lite_storage::test_support::hold_exclusively(&path);
     let error = export_sheet(&scratch.connection, class, Language::English, &path).unwrap_err();
     drop(held);
     assert!(matches!(&error, AppError::SpreadsheetWrite { path: failed, .. } if *failed == path), "{error:?}");

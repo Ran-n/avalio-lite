@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.804233
-+ Revised: 	2026/11/28 23:15:17.375521
++ Revised: 	2026/12/10 11:31:50.737943
 */
 
 //! Wires the pupil view: the list of pupils, one pupil's grades over the whole window, and the PIN
@@ -20,9 +20,9 @@ use slint::{ComponentHandle, SharedString};
 use crate::gradebook;
 use crate::i18n::{self, Message, SheetMessage};
 use crate::lock::AttemptLimiter;
-use crate::platform::config::PupilViewPin;
 use crate::ui::{AppWindow, PinAsked, PupilView, PupilViewStage, Update};
 use crate::window::{SharedState, report_failure, view, with_window, with_window1};
+use avalio_lite_config::PupilViewPin;
 
 /// `PupilView.wanted-pupil` while the PIN is for leaving.
 const LEAVING: i32 = -1;

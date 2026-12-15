@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.491228
-+ Revised: 	2026/11/28 23:15:15.324016
++ Revised: 	2026/12/10 11:31:56.300706
 */
 
 //! Driving the real window: finding, clicking, typing and reading the controls.
 
 use crate::common::Ui;
 use crate::common::controls;
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::{self, Language, Message};
 use avalio_lite::ui::Gradebook;
+use avalio_lite_error::AppError;
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.782114
-+ Revised: 	2026/11/29 01:41:20.830332
++ Revised: 	2026/12/10 11:31:41.442700
 */
 
 //! Classes: listing, adding, renaming, duplicating and deleting them. A class's columns are in `columns`,
@@ -12,7 +12,7 @@ use rusqlite::{Connection, params};
 
 use super::model::{ClassSummary, DuplicateContents, clean_name, name_sort_key};
 use super::{cells, columns, pictures, pupils, sheet, update_one};
-use crate::error::{AppError, Result};
+use avalio_lite_error::{AppError, Result};
 
 pub fn list_classes(connection: &Connection) -> Result<Vec<ClassSummary>> {
     let mut statement = connection.prepare(

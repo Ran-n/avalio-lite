@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/07 15:50:54.300116
++ Revised: 	2026/12/10 11:31:39.544923
 -->
 
 <div align="center">
@@ -266,7 +266,7 @@ cargo run --release        # builds (the first time compiles OpenSSL and takes a
 **Test it** with the default suite (the desktop tests are separate, see the development guide):
 
 ```powershell
-cargo test                 # logic, database, files and the headless UI
+cargo test --workspace     # logic, database, files and the headless UI, every crate
 ```
 
 **Build it** once, then use the result like the portable release:

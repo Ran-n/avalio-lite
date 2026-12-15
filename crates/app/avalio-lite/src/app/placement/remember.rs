@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.658046
-+ Revised: 	2026/11/24 17:54:04.295333
++ Revised: 	2026/12/10 11:31:40.690477
 */
 
 //! What the window's place keeps for the next start: how the window is shown as the app closes,
@@ -9,9 +9,9 @@
 //! its normal size, so a restart returns to it.
 
 use super::fit::{PREFERRED_HEIGHT, PREFERRED_WIDTH};
-use crate::platform::config::WindowPlace;
 use crate::ui::AppWindow;
 use crate::window::SharedState;
+use avalio_lite_config::WindowPlace;
 
 /// How the window was shown as the app closed.
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/11/25 11:43:09.928157
++ Revised: 	2026/12/10 11:31:51.456752
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -14,10 +14,10 @@ use std::path::Path;
 use rusqlite::Connection;
 
 use super::AppState;
-use crate::error::{AppError, Result};
 use crate::lock::{Pin, pins_match, validate_new_pin};
-use crate::platform::db;
-use crate::platform::storage::with_suffix;
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Result};
+use avalio_lite_storage::with_suffix;
 
 const REKEY_SUFFIX: &str = ".rekey";
 const BACKUP_SUFFIX: &str = ".previous";

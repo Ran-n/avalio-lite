@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.012344
-+ Revised: 	2026/12/02 02:58:28.663323
++ Revised: 	2026/12/10 11:31:42.463752
 */
 
 //! Adding, moving and deleting columns from the sheet's header, and a group's parts. A column's own
@@ -15,12 +15,12 @@ use super::items::from_ui_type;
 use super::shown::full_place;
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, run};
-use crate::error::{AppError, Result};
 use crate::gradebook::columns;
 use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::ColumnType;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::{SharedDialogs, with_window1, with_window2};
+use avalio_lite_error::{AppError, Result};
 
 /// Wires the column structure callbacks: adding, moving and deleting columns. The settings of a
 /// column are wired by `column_settings`.

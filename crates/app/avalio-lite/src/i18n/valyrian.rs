@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:53.103683
-+ Revised: 	2026/11/28 21:28:53.103683
++ Revised: 	2026/12/10 11:31:50.197878
 */
 
 //! The Rust-side texts and error messages in High Valyrian, one file per topic so a translator sees one
@@ -17,7 +17,7 @@ mod shortcuts;
 mod spreadsheet;
 mod update;
 
-pub(in crate::i18n) use errors::error;
+pub(in crate::i18n) use errors::{error, shortcut_error};
 pub(in crate::i18n) use labels::{EXPORT, SHIFT, action_label, kind_name, new_column_title};
 
 use crate::i18n::messages::Message;

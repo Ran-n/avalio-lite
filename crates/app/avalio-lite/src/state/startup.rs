@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/11/23 11:49:20.381304
++ Revised: 	2026/12/10 11:31:51.652310
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -11,10 +11,10 @@ use std::path::{Path, PathBuf};
 
 use super::AppState;
 use super::file_kind::{FileKind, existing_kind};
-use crate::error::{AppError, Folder, Result};
 use crate::i18n;
-use crate::platform::config::{AppConfig, DATABASE_FILE_NAME};
-use crate::platform::db;
+use avalio_lite_config::{AppConfig, DATABASE_FILE_NAME};
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Folder, Result};
 
 /// Why the first-run screen is being shown.
 #[derive(Debug, Clone, PartialEq, Eq)]

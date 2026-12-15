@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/22 21:06:24.382430
-#+ Revised: 	2026/12/10 00:00:09.254267
+#+ Revised: 	2026/12/10 11:31:39.109115
 # ------------------------------------------------------------------------------
 
 # Checks every push and pull request to main: Clippy with the clean-code limits (clippy.toml) and
@@ -40,7 +40,7 @@ jobs:
         run: |
           # Strawberry Perl is on the runner; the toolchain comes from rust-toolchain.toml
           . .\scripts\use-perl.ps1
-          cargo clippy --all-targets --test desktop_real --locked -- -D warnings
+          cargo clippy --workspace --all-targets --test desktop_real --locked -- -D warnings
           if ($LASTEXITCODE -ne 0) { throw "clippy failed with exit code $LASTEXITCODE" }
 
       - name: Formatting
@@ -53,7 +53,8 @@ jobs:
         shell: pwsh
         run: |
           . .\scripts\use-perl.ps1
-          cargo test --locked
+          # --workspace: every crate's tests, not only the app's (the default member)
+          cargo test --workspace --locked
           if ($LASTEXITCODE -ne 0) { throw "cargo test failed with exit code $LASTEXITCODE" }
 
   audit:

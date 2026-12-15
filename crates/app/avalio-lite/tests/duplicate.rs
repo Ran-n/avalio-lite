@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:10:25.359630
-+ Revised: 	2026/12/07 15:50:58.453891
++ Revised: 	2026/12/10 11:31:54.138501
 */
 
 //! Duplicating a class: its columns, and on request its pupils and marks (`classes::duplicate_class`).
@@ -10,12 +10,12 @@ mod common;
 
 use std::collections::HashMap;
 
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::compute::evaluate_row;
 use avalio_lite::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, Sheet};
 use avalio_lite::gradebook::{cells, classes, columns, pupils, sheet};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::db;
+use avalio_lite_db as db;
+use avalio_lite_error::AppError;
 use proptest::prelude::*;
 use rusqlite::Connection;
 use tempfile::TempDir;

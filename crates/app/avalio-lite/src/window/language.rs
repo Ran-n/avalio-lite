@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:16.441672
-+ Revised: 	2026/11/29 01:41:22.913581
++ Revised: 	2026/12/10 11:31:52.121113
 */
 
 //! Switches the whole window to a language. The texts are in `i18n` and `lang/`.
 
 use slint::ComponentHandle;
 
-use crate::i18n::{self, LANGUAGES, Language};
+use crate::i18n::{self, LANGUAGES, Language, LanguageDetails};
 use crate::ui::{AppWindow, LanguageOption, Languages};
 use crate::window::view::model;
 

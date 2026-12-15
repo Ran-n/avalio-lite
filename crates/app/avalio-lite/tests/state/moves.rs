@@ -1,18 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.259198
-+ Revised: 	2026/11/23 13:00:37.259198
++ Revised: 	2026/12/10 11:31:55.922129
 */
 
 //! Moving the database and the logs: where they go, what is refused, and what is kept when a move fails.
 
 use crate::common::Fixture;
 use crate::support::{add_pupil, pupil_count};
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::{DATABASE_FILE_NAME, LOG_FILE_NAME, ThemeChoice};
-use avalio_lite::shortcuts::Action;
+use avalio_lite::shortcuts::{Action, ShortcutChangeError};
 use avalio_lite::state::Startup;
+use avalio_lite_config::{DATABASE_FILE_NAME, ThemeChoice};
+use avalio_lite_error::AppError;
+use avalio_lite_logging::LOG_FILE_NAME;
 use std::fs;
 
 #[test]
@@ -154,21 +155,21 @@ fn regression_a_failed_settings_save_does_not_leave_the_log_moved_away_from_the_
 fn moving_the_logs_takes_the_old_rotated_log_along() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    let old = avalio_lite::platform::logging::rotated_path(&fixture.path("logs"));
+    let old = avalio_lite_logging::rotated_path(&fixture.path("logs"));
     fs::write(&old, b"history").unwrap();
     state.move_logs(&fixture.path("new-logs")).unwrap();
     assert!(!old.exists());
-    assert_eq!(fs::read(avalio_lite::platform::logging::rotated_path(&fixture.path("new-logs"))).unwrap(), b"history");
+    assert_eq!(fs::read(avalio_lite_logging::rotated_path(&fixture.path("new-logs"))).unwrap(), b"history");
 }
 
 #[test]
 fn an_old_log_that_cannot_be_taken_along_stays_behind() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    let old = avalio_lite::platform::logging::rotated_path(&fixture.path("logs"));
+    let old = avalio_lite_logging::rotated_path(&fixture.path("logs"));
     fs::write(&old, b"history").unwrap();
     // something already has the old log's name in the new folder
-    let taken = avalio_lite::platform::logging::rotated_path(&fixture.path("new-logs"));
+    let taken = avalio_lite_logging::rotated_path(&fixture.path("new-logs"));
     fs::create_dir_all(&taken).unwrap();
     state.move_logs(&fixture.path("new-logs")).unwrap();
     assert_eq!(fs::read(&old).unwrap(), b"history", "the history stays where it was");
@@ -182,14 +183,14 @@ fn regression_a_large_log_moved_with_its_old_log_strands_nothing() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     let logs = fixture.path("logs");
-    fs::write(avalio_lite::platform::logging::rotated_path(&logs), b"history").unwrap();
+    fs::write(avalio_lite_logging::rotated_path(&logs), b"history").unwrap();
     let mut log = fs::OpenOptions::new().append(true).open(logs.join(LOG_FILE_NAME)).unwrap();
-    let limit = usize::try_from(avalio_lite::platform::logging::MAX_LOG_BYTES).unwrap();
+    let limit = usize::try_from(avalio_lite_logging::MAX_LOG_BYTES).unwrap();
     std::io::Write::write_all(&mut log, &vec![b'x'; limit + 1]).unwrap();
     drop(log);
     state.move_logs(&fixture.path("new-logs")).unwrap();
-    assert!(!avalio_lite::platform::logging::rotated_path(&logs).exists(), "nothing is left in the old folder");
-    assert!(avalio_lite::platform::logging::rotated_path(&fixture.path("new-logs")).is_file());
+    assert!(!avalio_lite_logging::rotated_path(&logs).exists(), "nothing is left in the old folder");
+    assert!(avalio_lite_logging::rotated_path(&fixture.path("new-logs")).is_file());
 }
 
 #[test]
@@ -199,6 +200,9 @@ fn preference_changes_without_a_database_are_refused() {
     assert!(matches!(state.set_theme(ThemeChoice::Dark), Err(AppError::NoDatabaseOpen)));
     assert!(matches!(state.set_language(Language::Galician), Err(AppError::NoDatabaseOpen)));
     assert!(matches!(state.set_show_column_settings(false), Err(AppError::NoDatabaseOpen)));
-    assert!(matches!(state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()), Err(AppError::NoDatabaseOpen)));
+    assert!(matches!(
+        state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()),
+        Err(ShortcutChangeError::App(AppError::NoDatabaseOpen))
+    ));
     assert_eq!(fixture.store().load().unwrap(), None, "no settings file is written");
 }

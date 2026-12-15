@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.224094
-+ Revised: 	2026/11/28 23:15:17.673063
++ Revised: 	2026/12/10 11:31:40.266035
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
@@ -24,14 +24,14 @@ use slint::ComponentHandle;
 
 use crate::i18n::Language;
 use crate::lock::AttemptLimiter;
-use crate::platform::config::{ConfigStore, Preferences};
-use crate::platform::logging::FileLogger;
 use crate::state::{AppState, Startup};
 use crate::ui::AppWindow;
 use crate::update::ui::{Updater, Updates};
 use crate::window::worker::SharedWorker;
 use crate::window::{SharedDialogs, SharedState, language, theme, view};
 use crate::{about, backup, gradebook, licence, lock, pupil_view, shortcuts, spreadsheet, update};
+use avalio_lite_config::{ConfigStore, Preferences};
+use avalio_lite_logging::FileLogger;
 
 /// A window wired to its state and showing the screen startup chose, not yet running.
 pub struct Session {

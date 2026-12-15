@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/10 11:31:37.832720
+#+ Revised: 	2026/12/10 11:31:37.832720
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-error"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite's one error type, AppError, shared by every crate"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rusqlite.workspace = true
+thiserror.workspace = true
+toml.workspace = true

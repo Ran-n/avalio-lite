@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.446699
-+ Revised: 	2026/11/24 17:54:04.092485
++ Revised: 	2026/12/10 11:31:40.408754
 */
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater
@@ -15,14 +15,14 @@ use slint::ComponentHandle;
 
 use super::{Ports, open};
 use crate::i18n::{self, AppMessage, Language, Message};
-use crate::platform::config::ConfigStore;
-use crate::platform::logging::{self, FileLogger};
 use crate::update::ui::Updates;
 use crate::window::SharedDialogs;
 use crate::window::dialogs::NativeDialogs;
 use crate::window::view;
 use crate::window::worker::ThreadWorker;
 use crate::{licence, update};
+use avalio_lite_config::ConfigStore;
+use avalio_lite_logging::{self as logging, FileLogger};
 
 /// The whole app with the native dialogs: see [`run_with`].
 pub fn run() -> ExitCode {
@@ -34,17 +34,7 @@ pub fn run() -> ExitCode {
 /// terminal it was started from.
 pub fn print_version() -> ExitCode {
     #[cfg(windows)]
-    {
-        use windows_sys::Win32::System::Console::{
-            ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_OUTPUT_HANDLE,
-        };
-        // SAFETY: plain calls with constants; a failed attach only means there is no terminal.
-        unsafe {
-            if GetStdHandle(STD_OUTPUT_HANDLE).is_null() {
-                AttachConsole(ATTACH_PARENT_PROCESS);
-            }
-        }
-    }
+    avalio_lite_windows::shell::attach_to_parent_terminal();
     use std::io::Write;
     let mut out = std::io::stdout();
     match writeln!(out, "{} {}", crate::about::DISPLAY_NAME, env!("CARGO_PKG_VERSION")).and_then(|()| out.flush()) {

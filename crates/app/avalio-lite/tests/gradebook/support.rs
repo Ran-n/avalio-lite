@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.723640
-+ Revised: 	2026/11/23 13:00:35.723640
++ Revised: 	2026/12/10 11:31:55.079887
 */
 
 //! Helpers shared by the gradebook tests: fixtures, titles and numbered columns.
 
 use avalio_lite::gradebook::columns::{self};
 use avalio_lite::gradebook::model::ColumnKind;
-use avalio_lite::platform::db;
+use avalio_lite_db as db;
 use rusqlite::Connection;
 use tempfile::TempDir;
 

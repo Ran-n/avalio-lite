@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.739681
-+ Revised: 	2026/11/23 13:00:30.739681
++ Revised: 	2026/12/10 11:31:56.107223
 */
 
 //! Background work that can't start or can't reach the window, and sheet rows that are gone.
@@ -14,9 +14,9 @@ use crate::screens::{
     break_saving_the_settings, error_on_screen, import_file, import_through_the_menu, licence, licence_calls,
     open_licence_settings, with_a_worker_that_cannot_start,
 };
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::{AppMessage, Language, Message, SpreadsheetMessage};
 use avalio_lite::ui::ColumnType as UiColumnType;
+use avalio_lite_error::AppError;
 use slint::{Model, SharedString};
 
 /// Clears the status and error lines, so the next action's own message can be told apart.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.973308
-+ Revised: 	2026/11/23 00:26:16.095274
++ Revised: 	2026/12/10 11:31:54.283782
 */
 
 //! `app::run_with` when the window can't run: Slint's headless backend without an event loop
@@ -14,7 +14,7 @@ use std::rc::Rc;
 
 use avalio_lite::app;
 use avalio_lite::i18n::{self, AppMessage, Message};
-use avalio_lite::platform::config::CONFIG_DIR_ENV;
+use avalio_lite_config::CONFIG_DIR_ENV;
 use common::{FakeDialogs, Fixture};
 
 #[test]

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.371587
-+ Revised: 	2026/12/10 09:11:26.780445
++ Revised: 	2026/12/10 11:31:39.227928
 -->
 
 Thank you for your interest in contributing.
@@ -56,7 +56,7 @@ Open an issue and include:
 5. Commit following the style below
 6. Open a pull request against `main` and describe *why* the change is needed
 
-Keep to the dependency rules in [docs/design-decisions.md](docs/design-decisions.md) (D4); `cargo test` checks them.
+Keep to the dependency rules in [docs/design-decisions.md](docs/design-decisions.md) (D4 and D15); `cargo test --workspace` checks them.
 
 One concern per PR — do not bundle unrelated changes.
 

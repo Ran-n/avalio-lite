@@ -1,0 +1,38 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/10 11:31:37.729103
+#+ Revised: 	2026/12/10 11:31:37.729103
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-db"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the database file (SQLite through SQLCipher) and its schema migrations"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# small queries the tests of other crates share (row counts, pupil names)
+test-support = []
+
+[dependencies]
+avalio-lite-error.workspace = true
+avalio-lite-storage.workspace = true
+log.workspace = true
+rusqlite.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+avalio-lite-db = { workspace = true, features = ["test-support"] }
+avalio-lite-storage = { workspace = true, features = ["test-support"] }
+proptest.workspace = true
+tempfile.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

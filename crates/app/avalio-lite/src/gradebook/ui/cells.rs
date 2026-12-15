@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:52.749638
-+ Revised: 	2026/11/23 16:34:34.228377
++ Revised: 	2026/12/10 11:31:42.282118
 */
 
 //! Typing a mark in the sheet. Storing it is in `gradebook::cells`.
@@ -10,10 +10,10 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::Refresh;
 use super::{SharedState, run};
-use crate::error::AppError;
 use crate::gradebook::cells;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::with_window3;
+use avalio_lite_error::AppError;
 
 pub fn wire(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();

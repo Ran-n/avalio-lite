@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.299626
-+ Revised: 	2026/11/23 11:49:16.299626
++ Revised: 	2026/12/10 11:31:51.568138
 */
 
 //! The file swap behind every PIN change and backup restore: the new file is made beside the
@@ -14,11 +14,11 @@ use std::path::Path;
 use rusqlite::Connection;
 
 use super::{BACKUP_SUFFIX, REKEY_SUFFIX};
-use crate::error::{AppError, Result, io_at};
 use crate::lock::Pin;
-use crate::platform::db;
-use crate::platform::storage::with_suffix;
 use crate::state::AppState;
+use avalio_lite_db as db;
+use avalio_lite_error::{AppError, Result, io_at};
+use avalio_lite_storage::with_suffix;
 
 impl AppState {
     /// `replace_with`, with the way the swapped-in file is opened as a parameter so a test can make

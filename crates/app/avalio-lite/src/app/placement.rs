@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.396112
-+ Revised: 	2026/12/08 17:07:59.898810
++ Revised: 	2026/12/10 11:31:40.505674
 */
 
 //! Where the window opens: where it was when the app last closed, when that is still on a screen;
@@ -16,7 +16,7 @@ mod fit;
 mod remember;
 mod work_area;
 
-pub use crate::platform::config::WindowPlace;
+pub use avalio_lite_config::WindowPlace;
 pub use fit::{
     Frame, MARGIN, MIN_HEIGHT, MIN_WIDTH, PREFERRED_HEIGHT, PREFERRED_WIDTH, Placement, WorkArea, place, restore,
 };

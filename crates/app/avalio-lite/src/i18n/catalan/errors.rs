@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:55.694639
-+ Revised: 	2026/11/28 21:26:55.694639
++ Revised: 	2026/12/10 11:31:43.227899
 */
 
 //! The error texts in Catalan, grouped by what went wrong: the database, files and folders, the
@@ -11,9 +11,9 @@ mod field_errors;
 mod shortcut_errors;
 
 use self::field_errors::fields;
-use self::shortcut_errors::shortcuts;
-use crate::error::{AppError, Folder};
+pub(in crate::i18n) use self::shortcut_errors::shortcut_error;
 use crate::i18n::errors::{DatabaseProblem, IoProblem};
+use avalio_lite_error::{AppError, Folder};
 
 /// An error in Catalan, as `error_message` describes. Each arm is sent to its group's function;
 /// the groups match only their own errors, which this routing guarantees.
@@ -48,7 +48,6 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::PinMismatch
         | AppError::WrongPin
         | AppError::PinWait { .. } => fields(error),
-        AppError::InvalidShortcuts(_) | AppError::Shortcut(_) => shortcuts(error),
     }
 }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 02:54:47.030126
-+ Revised: 	2026/11/24 17:54:11.296872
++ Revised: 	2026/12/10 11:31:55.483501
 */
 
 //! The shortcut rules, their text form in config.toml, and how config entries are applied.
@@ -242,7 +242,7 @@ fn refusals_and_ignored_entries_read_well_in_the_log() {
             "next-class = \"Ctrl+L\": the same keys as another action",
         ]
     );
-    let error = avalio_lite::error::AppError::InvalidShortcuts(problems);
+    let error = avalio_lite::shortcuts::ShortcutChangeError::Invalid(problems);
     assert!(error.to_string().contains("lokc = \"Ctrl+K\": no such action; "), "{error}");
 }
 

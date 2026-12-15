@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/09 22:04:18.994920
++ Revised: 	2026/12/10 11:31:51.868284
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -98,7 +98,7 @@ const NEWER_DATA_POLL: Duration = Duration::from_millis(500);
 /// automatic setting, so the banner offers that version even on the lock or setup screen. Public
 /// for the headless tests, which have no event loop for the timer.
 pub fn look_for_newer_data(window: &AppWindow, updater: &Updater) {
-    if crate::platform::db::migrations::take_newer_schema_seen() && updater.updates.build != Build::Source {
+    if avalio_lite_db::migrations::take_newer_schema_seen() && updater.updates.build != Build::Source {
         log::warn!(target: "avalio_lite::update", "a database from a newer version: checking for it now");
         updater.inner.borrow_mut().dismissed = None;
         check_now(window, updater, Asked::ForNewerData);

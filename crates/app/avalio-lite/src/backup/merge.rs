@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.853714
-+ Revised: 	2026/11/29 01:41:21.173790
++ Revised: 	2026/12/10 11:31:41.057173
 */
 
 //! Adding a backup's classes to the open database, keeping all that is there.
@@ -10,10 +10,10 @@ use std::collections::{HashMap, HashSet};
 
 use rusqlite::Connection;
 
-use crate::error::Result;
 use crate::gradebook::columns::copy_columns;
 use crate::gradebook::model::{Pupil, Sheet, name_match_key};
 use crate::gradebook::{cells, classes, pictures, pupils, sheet};
+use avalio_lite_error::Result;
 
 /// What adding a backup's classes did, for the status line.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

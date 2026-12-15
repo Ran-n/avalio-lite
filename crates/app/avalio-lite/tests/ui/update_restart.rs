@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.368753
-+ Revised: 	2026/12/02 02:58:29.278947
++ Revised: 	2026/12/10 11:31:57.908180
 */
 
 //! Update and restart: the download, replacing the program, relaunching it and tidying up.
@@ -121,7 +121,7 @@ fn a_download_that_fails_says_why_and_where_to_get_it() {
 fn a_program_that_cannot_be_replaced_says_so_and_stays_the_old_one() {
     let (ui, exe, published) = offered(b"the new version", |_| {});
     // another program holds the exe so it can't be replaced
-    let held = crate::common::hold_exclusively(&exe);
+    let held = avalio_lite_storage::test_support::hold_exclusively(&exe);
     click(&ui, "Update and restart");
     drop(held);
     let shown = error_on_screen(&ui);

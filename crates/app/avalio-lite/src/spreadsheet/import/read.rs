@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.470617
-+ Revised: 	2026/11/23 11:49:20.163034
++ Revised: 	2026/12/10 11:31:51.106531
 */
 
 //! Reading the workbook's first tab into text cells, as the sheet would show them: the headers
@@ -14,8 +14,8 @@ use calamine::{Data, Range, Reader, open_workbook_auto};
 
 use super::cell::cell_text;
 use super::{ImportRow, ImportTable, NameHeaders};
-use crate::error::{AppError, Result};
 use crate::gradebook::model::{name_match_key, split_listed_name};
+use avalio_lite_error::{AppError, Result};
 
 /// The first tab of the workbook at `path` (.xlsx, .xls or .ods), its name columns found by their
 /// headers: the first-name and surname columns wherever their headers are, else the whole name in

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.617467
-+ Revised: 	2026/11/11 17:11:00.131768
++ Revised: 	2026/12/10 11:31:51.018190
 */
 
 //! Writing a checked import plan into the class.
@@ -10,8 +10,8 @@ use rusqlite::Connection;
 
 use super::plan::Target;
 use super::{ImportPlan, ImportSummary};
-use crate::error::Result;
 use crate::gradebook::{cells, pupils};
+use avalio_lite_error::Result;
 
 /// Writes the plan in one transaction: any failure leaves the database as it was.
 pub fn apply_import(connection: &Connection, class_id: i64, plan: &ImportPlan) -> Result<ImportSummary> {

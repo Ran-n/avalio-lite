@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.754894
-+ Revised: 	2026/12/02 14:49:57.380830
++ Revised: 	2026/12/10 11:31:56.494787
 */
 
 //! Fixtures and the Settings navigation the feature modules share: seeded databases, encrypted
@@ -13,7 +13,7 @@ use crate::screens::FIRST_MARK;
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{classes, columns, pupils};
 use avalio_lite::i18n::Language;
-use avalio_lite::platform::config::Preferences;
+use avalio_lite_config::Preferences;
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model, SharedString};

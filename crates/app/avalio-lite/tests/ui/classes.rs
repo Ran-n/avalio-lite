@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.989644
-+ Revised: 	2026/11/23 13:00:30.989644
++ Revised: 	2026/12/10 11:31:56.256524
 */
 
 //! The class list: creating, renaming, deleting and duplicating classes.
@@ -11,8 +11,8 @@ use crate::driver::{
     click, click_menu_option, count, english, error_text, gradebook, press_enter, shows, shows_text, type_into,
 };
 use crate::fixtures::{seeded, with_second_class};
-use avalio_lite::error::AppError;
 use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_error::AppError;
 use slint::Model;
 
 // ---------------------------------------------------------------------------------------------

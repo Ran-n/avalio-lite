@@ -1,18 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.731717
-+ Revised: 	2026/11/24 14:49:43.492088
++ Revised: 	2026/12/10 11:31:55.722541
 */
 
 //! Import of rows: pupils matched by name, unchanged values and the error cells.
 
 use crate::support::Cell::{Empty, Number, Text};
 use crate::support::{Cell, Scratch, pupil_ids, read, small_class, strings};
-use avalio_lite::error::AppError;
 use avalio_lite::gradebook::compute::evaluate_row;
 use avalio_lite::gradebook::model::ColumnType;
 use avalio_lite::gradebook::{cells, classes, pupils, sheet};
 use avalio_lite::spreadsheet::import::{ImportRow, ImportTable, apply_import, plan_import};
+use avalio_lite_error::AppError;
 
 #[test]
 fn pupils_match_in_class_then_elsewhere_then_new() {

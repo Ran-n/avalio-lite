@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:41.603825
-+ Revised: 	2026/11/28 21:28:41.603825
++ Revised: 	2026/12/10 11:31:49.081652
 */
 
 //! The Rust-side texts and error messages in Spanish, one file per topic so a translator sees one
@@ -17,7 +17,7 @@ mod shortcuts;
 mod spreadsheet;
 mod update;
 
-pub(in crate::i18n) use errors::error;
+pub(in crate::i18n) use errors::{error, shortcut_error};
 pub(in crate::i18n) use labels::{EXPORT, SHIFT, action_label, kind_name, new_column_title};
 
 use crate::i18n::messages::Message;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.521636
-+ Revised: 	2026/12/07 15:50:54.888039
++ Revised: 	2026/12/10 11:31:41.683572
 */
 
 //! The settings a column's kind takes, each set on its own and checked: a test's or group's weight
@@ -11,9 +11,9 @@
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{MAX_DECIMALS, MAX_SCORE_LIMIT, MAX_WEIGHT, ROUND_UP_FROM_RANGE};
-use crate::error::{AppError, NumberField, Result};
 use crate::gradebook::compute::parse_number;
 use crate::gradebook::update_one;
+use avalio_lite_error::{AppError, NumberField, Result};
 
 /// Makes a test or a group count on top of the 100 % (extra credit), or back into it.
 #[expect(

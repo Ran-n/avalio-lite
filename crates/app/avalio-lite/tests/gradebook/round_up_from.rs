@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 14:59:28.747890
-+ Revised: 	2026/12/07 15:51:00.350379
++ Revised: 	2026/12/10 11:31:54.968131
 */
 
 //! Where a rounded column rounds up from: a new one rounds half up, a teacher's threshold is kept and
@@ -9,11 +9,11 @@
 //! refuses a rounded column without one or another kind with one.
 
 use crate::support::open;
-use avalio_lite::error::{AppError, NumberField};
 use avalio_lite::gradebook::classes;
 use avalio_lite::gradebook::columns::{self, DEFAULT_ROUND_UP_FROM};
 use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
 use avalio_lite::i18n::Language;
+use avalio_lite_error::{AppError, NumberField};
 use rusqlite::Connection;
 
 /// Class "1A" with a test and a rounded column: (connection's class, test, rounded).

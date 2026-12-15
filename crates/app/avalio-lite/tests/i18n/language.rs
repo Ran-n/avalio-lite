@@ -1,27 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.493117
-+ Revised: 	2026/11/30 14:07:26.296457
++ Revised: 	2026/12/10 11:31:55.158077
 */
 
-//! The language itself: its codes and names, the system's locale, numbers, and the words of the
-//! columns, exports, shortcuts and file dialogs in each language.
+//! The language itself: its names, flags and numbers, and the words of the columns, exports, shortcuts
+//! and file dialogs in each language. Its codes and the system's locale are the config crate's tests.
 
 use avalio_lite::gradebook::model::{ColumnTitles, ColumnType};
 use avalio_lite::i18n::shortcuts::{action_label, display, key_names};
 use avalio_lite::i18n::{
-    LANGUAGES, Language, column_type_name, current, default_column_title, export_labels, localize_number, set_current,
+    LANGUAGES, Language, LanguageDetails, column_type_name, current, default_column_title, export_labels,
+    localize_number, set_current,
 };
 use avalio_lite::shortcuts::{Action, KeyCombo};
-
-#[test]
-fn language_codes_round_trip() {
-    for language in LANGUAGES {
-        assert_eq!(Language::from_code(language.code()), Some(language));
-    }
-    assert_eq!(Language::from_code("xx"), None);
-    assert_eq!(Language::from_code("ES"), None, "codes are lower case, as the folders under lang/");
-}
 
 /// Kills the mutant that makes `native_name` return a made-up name.
 #[test]
@@ -53,31 +45,6 @@ fn the_current_language_is_the_last_one_set() {
         assert_eq!(current(), language);
     }
     set_current(Language::default());
-}
-
-/// Kills the mutant that makes `from_system` return the default language, wherever Windows isn't
-/// set to English.
-#[test]
-fn the_system_language_follows_the_windows_locale() {
-    assert_eq!(Language::from_system(), Language::from_locale(sys_locale::get_locale().as_deref()));
-}
-
-#[test]
-fn windows_locale_picks_its_language_in_any_region_and_english_otherwise() {
-    assert_eq!(Language::from_locale(Some("gl-ES")), Language::Galician);
-    assert_eq!(Language::from_locale(Some("GL")), Language::Galician);
-    assert_eq!(Language::from_locale(Some("es-ES")), Language::Spanish);
-    assert_eq!(Language::from_locale(Some("es-MX")), Language::Spanish);
-    assert_eq!(Language::from_locale(Some("ca_ES")), Language::Catalan);
-    assert_eq!(Language::from_locale(Some("pt-BR")), Language::Portuguese);
-    assert_eq!(Language::from_locale(Some("zh-Hans-CN")), Language::Chinese);
-    assert_eq!(Language::from_locale(Some("ja-JP")), Language::English);
-    assert_eq!(Language::from_locale(Some("")), Language::English);
-    assert_eq!(Language::from_locale(Some("en-GB")), Language::English);
-    for language in LANGUAGES {
-        assert_eq!(Language::from_locale(Some(language.code())), language, "{language:?}");
-    }
-    assert_eq!(Language::from_locale(None), Language::English);
 }
 
 #[test]

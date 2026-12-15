@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:41.624131
-+ Revised: 	2026/12/07 15:50:55.383180
++ Revised: 	2026/12/10 11:31:43.067040
 */
 
 //! The errors about values typed into fields, in Basque: names, numbers, rounding sources and PINs.
 
-use crate::error::{AppError, NumberField};
+use avalio_lite_error::{AppError, NumberField};
 
 /// The errors about a value typed into a field: a name, a number, a rounding source or a PIN.
 pub(super) fn fields(error: &AppError) -> String {

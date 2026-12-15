@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/10 09:11:23.932692
++ Revised: 	2026/12/10 11:31:39.670069
 -->
 
 # TODO
@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **7** | **0** |
+| **6** | **0** |
 
 Next item number: 80
 
@@ -21,7 +21,6 @@ Next item number: 80
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
 - [74. Record the 1280×800 baselines at 150 %](#74-record-the-1280800-baselines-at-150-)
-- [76. Move the platform layer into its own crates](#76-move-the-platform-layer-into-its-own-crates)
 - [77. Move the model layer into its own crates](#77-move-the-model-layer-into-its-own-crates)
 - [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
@@ -212,72 +211,11 @@ the re-recording was stopped for low memory, so the 68 tracked `*-1280x800@150.p
 - [ ] No `*@150.png` baseline has a blank band at the bottom.
 - [ ] The suite passes at 100 %, 1.25 and 1.5.
 
-## 76. Move the platform layer into its own crates
-
-**Why:** D15 puts operating-system access and shared basics in `crates/platform/`. The repository is already a
-Cargo workspace whose one crate is the app, `crates/app/avalio-lite/` (`src/` and `tests/` below are in it); files kept
-at the root are read through `env!("AVALIO_LITE_REPO")` (`.cargo/config.toml`).
-**Goal:** `crates/platform/avalio-lite-{error,config,db,logging,storage,windows}` exist, and the build refuses any of
-them using the model or the UI.
-
-### Behaviour
-- `avalio-lite-error`: `src/error.rs` (`AppError`, `Result`). It loses the variants `InvalidShortcuts` and
-  `Shortcut`, which name the shortcut model's types (a platform crate can't use a model crate). Where they were
-  built (`state/preferences.rs:26`, `shortcuts/ui.rs:48` and `:144`), the code returns a new
-  `ShortcutChangeError { Shortcut(ShortcutError), Invalid(Vec<ShortcutProblem>), App(AppError) }`, kept in the
-  shortcuts code until item 77 moves it; `gradebook/ui/saved.rs:78` matches on the new type; the error texts in every
-  language (`src/i18n/*/errors/shortcut_errors.rs`) take it in place of `AppError`.
-- `avalio-lite-config`: `src/platform/config*`, plus `i18n::Language`, which moves here because the saved settings
-  name it (`platform/config/preferences.rs:13`); `src/i18n.rs` re-exports it as `pub use avalio_lite_config::Language`.
-- `avalio-lite-db`: `src/platform/db*` and `migrations/` (its `include_str!` paths change).
-- `avalio-lite-logging`, `avalio-lite-storage`: their files. `src/platform/personal.rs` (the desktop tests'
-  guard) goes in `avalio-lite-storage` behind a `test-support` feature, since only tests use it; check with
-  `grep -rn personal` first and put it where its callers are if that's wrong.
-- `avalio-lite-windows`: every `windows_sys` call: `update/windows.rs` (uninstall entries) whole,
-  `app/placement/work_area.rs` whole, and the raw calls inside `update/elevated.rs`, `update/install.rs`,
-  `update/ui/old_copy.rs`, `update/ui/schedule.rs`, `app/lifecycle.rs` and `window/dialogs.rs` as small
-  functions named after what they do. The rules (when to run elevated, which copy to remove) stay in place.
-- Every platform crate depends only on `avalio-lite-error` and outside crates.
-
-### Out of scope
-- The model, UI and tools layers (items 77 to 79).
-
-### Implementation
-1. Create each crate (`Cargo.toml` with workspace keys, `src/lib.rs`), one at a time, starting with
-   `avalio-lite-error`, and move its files with `git mv`.
-2. Make the two wrong-way uses point the right way (the shortcut errors, `Language`) as described above.
-3. In the app crate, replace `crate::platform::x` and `crate::error` with the new crate names (grep callers in
-   `src/` and `tests/`); no re-export at the old paths, so nothing can reach them the old way.
-4. Log targets change (`avalio_lite::platform::db` becomes `avalio_lite_db`): update the logging filter in
-   `platform/logging.rs` and any test that checks a target.
-5. Each crate's tests move into `crates/platform/<crate>/tests/it/main.rs` (one binary per crate, `autotests = false`
-   plus one `[[test]]`): `tests/config.rs`, `tests/db/`, `tests/logging.rs`, `tests/storage.rs`,
-   `tests/encryption.rs`, `tests/personal.rs`, `tests/error_logging.rs` as fits their subject. Shared helpers they
-   need from `tests/common/` go behind a `test-support` feature of the crate they stand in for.
-6. `.cargo/mutants.toml`: the new crates are mutation-tested (logic); `crates/platform/avalio-lite-windows` is
-   excluded like the UI, since only the desktop tests reach it.
-7. `metadata -c` on new files, `-m` on edited ones, `-v` on moved ones.
-
-### Tests
-- The moved tests pass unchanged except for paths. New: `shortcut_change_error_texts_every_language` in the i18n
-  tests (every language has a text for each `ShortcutChangeError` case).
-- `tests/architecture.rs` keeps passing (update the file classes it reads to the new paths).
-- Full suite, clippy, release check.
-
-### Docs
-- `docs/design-decisions.md` D3: status `Superseded by D15`. `docs/development.md`: source map.
-- Changelog: "Changed: the platform layer is now its own crates (D15)."
-
-### Done when
-- [ ] `cargo tree -p avalio-lite-db` (and each platform crate) shows no `avalio-lite-*` crate but `avalio-lite-error`.
-- [ ] Full suite, clippy and release check pass.
-
----
-
 ## 77. Move the model layer into its own crates
 
 **Why:** D15 puts the data and rules in `crates/model/`, one crate per domain, so the build stops them from
-using Slint or the UI. After item 76.
+using Slint or the UI. The platform crates are in place (`crates/platform/`, layered: error and windows,
+then storage, then config, db and logging).
 **Goal:** `crates/model/avalio-lite-{backup,gradebook,licence,lock,pupil-view,shortcuts,signature,spreadsheet,state,update}`
 exist; none depends on `slint` or any `avalio-lite-ui-*` crate.
 
@@ -288,7 +226,7 @@ exist; none depends on `slint` or any `avalio-lite-ui-*` crate.
   nothing else of updating.
 - `avalio-lite-state` is `src/state/` and depends on backup, lock, shortcuts, gradebook and the platform crates,
   as today.
-- `ShortcutChangeError` (item 76) moves to `avalio-lite-shortcuts`.
+- `ShortcutChangeError` (now in the app's `src/shortcuts/change_error.rs`) moves to `avalio-lite-shortcuts`.
 - Core logic still doesn't use the translations: the ports such as `ColumnTitles` stay, now in the model crates.
 
 ### Out of scope
@@ -399,7 +337,8 @@ as today, and `tests/architecture.rs` checks every crate's dependencies against 
 - The architecture test reads `cargo metadata --format-version 1 --no-deps` and fails, naming the crate pair, when a
   crate depends on one its layer may not use: `app` → all; `ui/<feature>` → `ui/workspace`, `ui/shared`, `ui/texts`,
   model, platform; `ui/workspace` → `ui/shared`, `ui/texts`, platform; `ui/shared` → platform; `ui/texts` → model, platform; model → model, platform;
-  platform → `avalio-lite-error`; tools → model. It keeps the rule that core logic doesn't use the translations
+  platform → lower platform layers only (the test `platform_crates_use_only_the_layers_below` already checks that
+  part, from the same metadata; fold it in); tools → model. It keeps the rule that core logic doesn't use the translations
   (no model crate depends on `avalio-lite-ui-texts`, which the first rule already covers) and drops the cycle and
   `use`-line checks, which Cargo now enforces.
 - The app crate drops `default-run` (it has one binary left).

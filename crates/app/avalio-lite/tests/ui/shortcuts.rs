@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.003607
-+ Revised: 	2026/11/28 23:15:15.908155
++ Revised: 	2026/12/10 11:31:57.647558
 */
 
 //! Keyboard shortcuts: the defaults, changing them in Settings, and what each does on each screen.
@@ -15,8 +15,8 @@ use crate::fixtures::{
     encrypted, encrypted_fixture, name_fields, open_pin_settings, open_settings, saved_preferences, seeded, unlock,
     with_keys, with_second_class, with_shortcut_config,
 };
-use avalio_lite::platform::config::ThemeChoice;
 use avalio_lite::ui::{Section, Theme};
+use avalio_lite_config::ThemeChoice;
 use slint::platform::Key;
 use slint::{ComponentHandle, Model};
 

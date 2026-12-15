@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 16:34:45.999177
-+ Revised: 	2026/11/23 16:34:45.999177
++ Revised: 	2026/12/10 11:31:52.568968
 */
 
-//! Reading `src/` for tests/architecture.rs: each file's module, whether it is UI, and every
-//! `crate::…` and `super::…` path on its code lines, plus bare paths through a module the file
-//! imports whole (`use crate::gradebook;` then `gradebook::ui::…`).
+//! Reading the app crate's `src/` for tests/architecture.rs: each file's module, whether it is UI, and
+//! every `crate::…` and `super::…` path on its code lines, plus bare paths through a module the file
+//! imports whole (`use crate::gradebook;` then `gradebook::ui::…`); and every crate's files, for the
+//! checks that hold in the whole workspace.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -80,18 +81,13 @@ impl SourceFile {
 }
 
 /// The dependency-graph node a module path belongs to: the top-level module, with each feature's
-/// `ui` and each `platform` module a node of its own.
+/// `ui` a node of its own.
 pub fn node_of(module: &[String]) -> String {
     match module {
         [] => "lib".to_owned(),
-        [platform, name, ..] if platform == "platform" && is_identifier(name) => format!("platform::{name}"),
         [feature, ui, ..] if ui == "ui" => format!("{feature}::ui"),
         [top, ..] => top.clone(),
     }
-}
-
-fn is_identifier(text: &str) -> bool {
-    !text.is_empty() && text.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
 
 /// The crate paths on one code line, as segments after `crate::` (or with `super` first).
@@ -162,7 +158,20 @@ pub fn rust_files(roots: &[&str]) -> Vec<(String, String)> {
     files
 }
 
+/// Every `.rs` file of every crate in the workspace (`crates/`), as its path from the repository root
+/// and its text.
+pub fn workspace_rust_files() -> Vec<(String, String)> {
+    let root = PathBuf::from(env!("AVALIO_LITE_REPO"));
+    let mut files = Vec::new();
+    collect(&root, &root.join("crates"), &mut files);
+    files
+}
+
 fn collect(root: &Path, path: &Path, files: &mut Vec<(String, String)>) {
+    // a crate built on its own keeps a target/ folder of generated code
+    if path.file_name().is_some_and(|name| name == "target") {
+        return;
+    }
     if path.is_dir() {
         for entry in fs::read_dir(path).unwrap() {
             collect(root, &entry.unwrap().path(), files);

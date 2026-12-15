@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:05.327359
-+ Revised: 	2026/11/26 12:13:04.406383
++ Revised: 	2026/12/10 11:31:54.087163
 */
 
 //! The app as users run it: the shipped exe, with no driver, so its real Windows dialogs open and
@@ -13,7 +13,7 @@ use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
-use avalio_lite::platform::config::CONFIG_DIR_ENV;
+use avalio_lite_config::CONFIG_DIR_ENV;
 
 use super::binaries::app_exe;
 use super::window::{AppWindow, OtherWindow, dialog_of};
