@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.993460
-+ Revised: 	2026/11/28 23:15:15.024368
++ Revised: 	2026/12/21 00:42:26.975982
 */
 
 //! The smallest real-world screen (1366×768 at 125 %, taskbar out: 1092×582 logical, where the app
@@ -71,11 +71,11 @@ fn the_settings_page_fits_a_small_screen() {
     app.scroll_main(-10);
     let image = app.capture();
     assert_on_screen(&image, app.located("Encrypt with this PIN"), "Encrypt with this PIN");
-    app.show_folder_cards("Move…");
+    app.show_folder_cards("Database: Move…", "Logs: Move…");
     let image = app.capture();
     assert_on_screen(&image, app.located("Open another database…"), "Open another database…");
-    for (index, what) in ["the database's Move", "the logs' Move"].into_iter().enumerate() {
-        assert_on_screen(&image, app.locate("Move…")[index], what);
+    for button in ["Database: Move…", "Logs: Move…"] {
+        assert_on_screen(&image, app.located(button), button);
     }
     app.quit();
 }

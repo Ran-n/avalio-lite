@@ -1,15 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.003607
-+ Revised: 	2026/12/10 11:31:57.647558
++ Revised: 	2026/12/21 00:42:29.496989
 */
 
 //! Keyboard shortcuts: the defaults, changing them in Settings, and what each does on each screen.
 
 use crate::common::{Fixture, Ui};
 use crate::driver::{
-    choose_language, click, click_element, click_nth, elements, gradebook, key, press_enter, shows, shows_text,
-    type_into, type_text, with_control,
+    choose_language, click, click_element, gradebook, key, press_enter, shows, shows_text, type_into, type_text,
+    with_control,
 };
 use crate::fixtures::{
     encrypted, encrypted_fixture, name_fields, open_pin_settings, open_settings, saved_preferences, seeded, unlock,
@@ -129,7 +129,7 @@ fn a_shortcut_is_changed_by_pressing_change_and_the_new_keys() {
     let ui = seeded();
     open_settings(&ui);
     assert!(ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_all_default());
-    click_nth(&ui, "Change", 0);
+    press_row(&ui, 0, "Change");
     assert_eq!(recording(&ui), 0, "the Lock row records");
     assert!(shows_text(&ui, "Press the new keys…"));
     with_control(&ui, "k");
@@ -150,7 +150,7 @@ fn refused_keys_keep_the_row_recording_with_the_reason() {
     let ui = seeded();
     open_settings(&ui);
     show_every_shortcut(&ui);
-    click_nth(&ui, "Change", 0);
+    press_row(&ui, 0, "Change");
     with_control(&ui, "h");
     assert_eq!(recording(&ui), 0, "still recording after a clash");
     assert_eq!(ui.session.window.get_error_message(), "Ctrl+H is already used by Show or hide weights and scales.");
@@ -173,13 +173,13 @@ fn leaving_settings_or_locking_ends_a_recording() {
     type_into(&ui, "New class", "1A");
     press_enter(&ui);
     open_settings(&ui);
-    click_nth(&ui, "Change", 1);
+    press_row(&ui, 1, "Change");
     with_control(&ui, "l");
     assert!(!ui.session.window.get_locked(), "while recording, Ctrl+L is recorded (and refused), not run");
     click(&ui, "1A");
     assert_eq!(recording(&ui), -1, "leaving Settings cancels");
     open_settings(&ui);
-    click_nth(&ui, "Change", 1);
+    press_row(&ui, 1, "Change");
     click(&ui, "Lock (Ctrl+L)");
     assert_eq!(recording(&ui), -1, "locking cancels");
 }
@@ -189,13 +189,13 @@ fn reset_and_reset_all_bring_back_the_defaults() {
     let ui = seeded();
     open_settings(&ui);
     show_every_shortcut(&ui);
-    click_nth(&ui, "Change", 0);
+    press_row(&ui, 0, "Change");
     with_control(&ui, "k");
-    click_nth(&ui, "Change", 5);
+    press_row(&ui, 5, "Change");
     key(&ui, Key::F8);
     assert_eq!(saved_shortcut(&ui, "next-class"), Some("F8".to_owned()));
-    assert_eq!(elements(&ui, "Reset").len(), 2, "a Reset for each changed row");
-    click_nth(&ui, "Reset", 0);
+    assert_eq!(rows_with(&ui, "Reset"), 2, "a Reset for each changed row");
+    press_row(&ui, 0, "Reset");
     assert!(shortcut_row(&ui, 0).is_default);
     assert_eq!(saved_shortcut(&ui, "lock"), None);
     crate::fixtures::scroll_settings_to(&ui, "Reset all");
@@ -203,7 +203,7 @@ fn reset_and_reset_all_bring_back_the_defaults() {
     assert_eq!(ui.session.window.get_status_message(), "All keyboard shortcuts are back to their defaults.");
     assert!(ui.fixture.store().load().unwrap().unwrap().shortcuts.is_empty());
     assert!(ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_all_default(), "Reset all is greyed again");
-    assert!(!shows(&ui, "Reset"));
+    assert_eq!(rows_with(&ui, "Reset"), 0);
 }
 
 #[test]
@@ -220,17 +220,57 @@ fn a_reset_that_would_clash_names_the_action_with_those_keys() {
     let ui = seeded();
     open_settings(&ui);
     show_every_shortcut(&ui);
-    click_nth(&ui, "Change", 0);
+    press_row(&ui, 0, "Change");
     with_control(&ui, "k");
-    click_nth(&ui, "Change", 2);
+    press_row(&ui, 2, "Change");
     with_control(&ui, "l");
     assert_eq!(shortcut_row(&ui, 2).keys.iter().collect::<Vec<_>>(), ["Ctrl", "L"]);
-    click_nth(&ui, "Reset", 0);
+    press_row(&ui, 0, "Reset");
     assert_eq!(ui.session.window.get_error_message(), "Ctrl+L is already used by Show or hide weights and scales.");
+}
+
+/// The name a screen reader says for `button` of the shortcut in `row`.
+fn row_button(ui: &Ui, row: usize, button: &str) -> String {
+    format!("{}: {button}", shortcut_row(ui, row).label)
+}
+
+fn press_row(ui: &Ui, row: usize, button: &str) {
+    click(ui, &row_button(ui, row, button));
+}
+
+/// How many shortcuts have `button` on screen.
+fn rows_with(ui: &Ui, button: &str) -> usize {
+    (0..avalio_lite::shortcuts::Action::ALL.len()).filter(|row| shows(ui, &row_button(ui, *row, button))).count()
 }
 
 /// The settings page, scrolled until every shortcut's Change button is on screen.
 fn show_every_shortcut(ui: &crate::common::Ui) {
     let rows = avalio_lite::shortcuts::Action::ALL.len();
-    crate::fixtures::scroll_settings_until(ui, "every shortcut", |ui| elements(ui, "Change").len() == rows);
+    crate::fixtures::scroll_settings_until(ui, "every shortcut", |ui| rows_with(ui, "Change") == rows);
+}
+
+/// Each new sheet takes away the cell being typed in, and the focus with it: the window then got no
+/// keys at all, so the next shortcut did nothing.
+#[test]
+fn regression_shortcuts_go_on_working_after_the_sheet_is_drawn_again() {
+    let ui = with_second_class();
+    for next in ["2B", "1A", "2B"] {
+        click_element(&name_fields(&ui, "First name")[0]);
+        with_keys(&ui, false, Key::PageDown);
+        assert_eq!(gradebook(&ui).get_class_name(), next);
+    }
+    with_keys(&ui, false, Key::PageDown);
+    assert_eq!(gradebook(&ui).get_class_name(), "1A", "twice in a row, with no click between");
+}
+
+#[test]
+fn regression_shortcuts_work_after_the_pupil_being_typed_is_removed() {
+    let ui = seeded();
+    click_element(&name_fields(&ui, "First name")[0]);
+    let pupil = gradebook(&ui).get_rows().row_data(0).unwrap().pupil_id;
+    ui.dialogs.answer_next(true);
+    gradebook(&ui).invoke_remove_pupil(pupil);
+    assert_eq!(gradebook(&ui).get_rows().row_count(), 1);
+    with_keys(&ui, false, "h");
+    assert!(!gradebook(&ui).get_show_column_settings());
 }

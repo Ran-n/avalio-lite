@@ -1,6 +1,7 @@
 import { Theme } from "theme.slint";
 import { Tone } from "gradebook.slint";
 import { ScrollingTextInput } from "components/fields.slint";
+import { FocusRing, KeyboardPress } from "components/focus.slint";
 
 // One cell of a sheet. Typed cells are borderless until focused; calculated cells
 // show their value as a pass / fail pill.
@@ -13,13 +14,18 @@ export component GridCell inherits Rectangle {
     in property <bool> provisional;
     // "pupil, column", so a screen reader says which cell this is
     in property <string> spoken-label;
+    // a rounded mark: pressing it asks for the pupil's own rounding, which the cell shows when set
+    in property <bool> rounded;
+    in property <string> own-rounding;
+    callback own-rounding-asked();
     callback edited(string);
     // Enter: the sheet moves on to the cell below
     callback next();
     // the ✓ beside a cell being typed in: the edit is finished, and the sheet says it is saved
     callback confirmed();
     // while it is being typed in, so the sheet can scroll the whole cell (not only its text) into view
-    out property <bool> has-focus: input.has-focus;
+    out property <bool> has-focus: input.has-focus || root.rounding-focused;
+    property <bool> rounding-focused: false;
 
     public function focus-and-select() {
         input.focus-text();
@@ -52,10 +58,39 @@ export component GridCell inherits Rectangle {
     }
     // A calculated cell is one readable item holding its value (and that it is provisional); a typed
     // cell is its own text field. The pill's texts below are drawn only.
-    if root.computed: Rectangle {
+    property <string> spoken-value: root.text == "" ? root.spoken-label
+        : root.spoken-label + ": " + root.text + (root.provisional ? " (" + @tr("provisional") + ")" : "");
+    if root.computed && !root.rounded: Rectangle {
         accessible-role: AccessibleRole.text;
-        accessible-label: root.text == "" ? root.spoken-label
-            : root.spoken-label + ": " + root.text + (root.provisional ? " (" + @tr("provisional") + ")" : "");
+        accessible-label: root.spoken-value;
+    }
+    if root.rounded: Rectangle {
+        accessible-role: button;
+        accessible-label: root.own-rounding == "" ? root.spoken-value
+            : root.spoken-value + " (" + @tr("Up from {}", root.own-rounding) + ")";
+        accessible-action-default => { root.own-rounding-asked(); }
+        background: press.has-hover ? Theme.raised : transparent;
+        press := TouchArea {
+            mouse-cursor: MouseCursor.pointer;
+            clicked => { root.own-rounding-asked(); }
+        }
+        keys := KeyboardPress {
+            pressed => { root.own-rounding-asked(); }
+            changed has-focus => { root.rounding-focused = self.has-focus; }
+        }
+        // where this pupil's mark rounds up from, when it isn't as the column's; a column too
+        // narrow for it still has the pill's outline
+        if root.own-rounding != "" && root.width >= 116px: Text {
+            x: 10px;
+            height: parent.height;
+            vertical-alignment: center;
+            text: root.own-rounding;
+            accessible-role: AccessibleRole.none;
+            font-size: Theme.text-s;
+            font-weight: 600;
+            color: Theme.accent;
+        }
+        if keys.has-focus: FocusRing { border-radius: 3px; }
     }
     // A provisional grade is shown grey with a warning mark instead of pass / fail colours,
     // so it can't be mistaken for a final result while the test weights are wrong.
@@ -65,8 +100,8 @@ export component GridCell inherits Rectangle {
         width: pill.preferred-width;
         height: 26px;
         border-radius: 13px;
-        border-width: root.provisional ? 1px : 0px;
-        border-color: Theme.warn.with-alpha(0.5);
+        border-width: root.own-rounding != "" ? 2px : root.provisional ? 1px : 0px;
+        border-color: root.own-rounding != "" ? Theme.accent : Theme.warn.with-alpha(0.5);
         background: root.provisional ? Theme.raised
             : root.tone == Tone.pass ? Theme.pass-soft
             : root.tone == Tone.fail ? Theme.fail-soft

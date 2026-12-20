@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.148480
-+ Revised: 	2026/12/07 15:50:55.318113
++ Revised: 	2026/12/21 00:42:19.235801
 */
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.
@@ -12,7 +12,9 @@ use super::avatars::initials;
 use super::shown::shown_indexes;
 use super::view::{ui_id, ui_width};
 use crate::gradebook::columns::{DEFAULT_ROUND_UP_FROM, Direction, can_step, parts_of};
-use crate::gradebook::compute::{Tone, depends_on_weights, evaluate_row, format_number, weights_add_up};
+use crate::gradebook::compute::{
+    Tone, depends_on_weights, evaluate_row, format_number, own_round_up_from, weights_add_up,
+};
 use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, SheetRow};
 use crate::i18n;
 use crate::ui::{self, CellItem, ColumnItem, RowItem};
@@ -29,7 +31,19 @@ pub fn round_sources(columns: &[Column]) -> impl Iterator<Item = &Column> {
 /// ("0.5", "0,6"); empty for other kinds.
 fn round_up_from(kind: ColumnKind) -> String {
     match kind {
-        ColumnKind::Round { up_from, .. } => number(f64::from(up_from) / 100.0),
+        ColumnKind::Round { up_from, .. } => from_hundredths(up_from),
+        _ => String::new(),
+    }
+}
+
+fn from_hundredths(up_from: u8) -> String {
+    number(f64::from(up_from) / 100.0)
+}
+
+/// The pupil's own place to round up from, as the column's reads; empty when they have none.
+fn own_rounding(kind: ColumnKind, value: &str) -> String {
+    match kind {
+        ColumnKind::Round { .. } => own_round_up_from(value).map(from_hundredths).unwrap_or_default(),
         _ => String::new(),
     }
 }
@@ -108,8 +122,8 @@ pub fn cell_items(row: &SheetRow, columns: &[Column]) -> Vec<CellItem> {
     let evaluated = evaluate_row(columns, &row.values);
     shown_indexes(columns)
         .into_iter()
-        .map(|index| (evaluated[index].clone(), &columns[index]))
-        .map(|(cell, column)| {
+        .map(|index| (evaluated[index].clone(), &columns[index], &row.values[index]))
+        .map(|(cell, column, value)| {
             // typed cells keep exactly what was typed; calculated ones use the language's decimal separator
             let text = if column.kind.is_computed() { i18n::localize_number(language, &cell.text) } else { cell.text };
             CellItem {
@@ -117,6 +131,7 @@ pub fn cell_items(row: &SheetRow, columns: &[Column]) -> Vec<CellItem> {
                 invalid: cell.is_invalid,
                 tone: to_ui_tone(cell.tone),
                 provisional: !weights_ok && depends_on_weights(columns, column),
+                own_rounding: own_rounding(column.kind, value).into(),
             }
         })
         .collect()

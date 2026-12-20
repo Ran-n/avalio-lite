@@ -1,16 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.782114
-+ Revised: 	2026/12/10 11:31:41.442700
++ Revised: 	2026/12/21 00:42:18.508072
 */
 
 //! Classes: listing, adding, renaming, duplicating and deleting them. A class's columns are in `columns`,
 //! its pupils in `pupils`.
 
+use std::collections::HashSet;
+
 use rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE;
 use rusqlite::{Connection, params};
 
-use super::model::{ClassSummary, DuplicateContents, clean_name, name_sort_key};
+use super::model::{ClassSummary, DuplicateContents, clean_name, name_match_key, name_sort_key};
 use super::{cells, columns, pictures, pupils, sheet, update_one};
 use avalio_lite_error::{AppError, Result};
 
@@ -36,6 +38,7 @@ pub fn class_name(connection: &Connection, class_id: i64) -> Result<String> {
 /// Makes a class with its first-name and surname columns, which the database adds to every class.
 pub fn create_class(connection: &Connection, name: &str) -> Result<i64> {
     let name = clean_name(name)?;
+    refuse_taken(connection, &name, None)?;
     connection
         .execute("INSERT INTO classes (name) VALUES (?1)", [&name])
         .map_err(|error| duplicate_or(error, &name))?;
@@ -47,22 +50,22 @@ pub fn create_class(connection: &Connection, name: &str) -> Result<i64> {
 /// `name` if no class has it yet, else `name (n)` with the lowest free n from 2 up.
 pub fn free_class_name(connection: &Connection, name: &str) -> Result<String> {
     let name = clean_name(name)?;
-    let taken = |candidate: &str| -> Result<bool> {
-        let count: i64 =
-            connection.query_row("SELECT COUNT(*) FROM classes WHERE name = ?1", [candidate], |row| row.get(0))?;
-        Ok(count > 0)
-    };
-    if !taken(&name)? {
+    let keys: HashSet<String> = list_classes(connection)?.iter().map(|class| name_match_key(&class.name)).collect();
+    let free = |candidate: &String| !keys.contains(&name_match_key(candidate));
+    if free(&name) {
         return Ok(name);
     }
-    let mut number = 2;
-    loop {
-        let candidate = format!("{name} ({number})");
-        if !taken(&candidate)? {
-            return Ok(candidate);
-        }
-        number += 1;
-    }
+    Ok((2..).map(|number| format!("{name} ({number})")).find(free).expect("the numbers never run out"))
+}
+
+/// Refuses a name that is another class's, ignoring case and spaces as pupils' names do: "1a" is
+/// "1A". (The database's own rule only knows the exact text. Two such classes made before this rule
+/// both stay, until one is renamed.)
+fn refuse_taken(connection: &Connection, name: &str, renamed: Option<i64>) -> Result<()> {
+    let key = name_match_key(name);
+    let others = list_classes(connection)?;
+    let taken = others.iter().any(|class| Some(class.id) != renamed && name_match_key(&class.name) == key);
+    if taken { Err(AppError::DuplicateClassName(name.to_owned())) } else { Ok(()) }
 }
 
 /// Copies a class into a new one named by `free_class_name` ("1A (2)"), with its columns and,
@@ -98,6 +101,7 @@ pub fn duplicate_class(connection: &Connection, class_id: i64, contents: Duplica
 
 pub fn rename_class(connection: &Connection, class_id: i64, name: &str) -> Result<()> {
     let name = clean_name(name)?;
+    refuse_taken(connection, &name, Some(class_id))?;
     let changed = connection
         .execute("UPDATE classes SET name = ?2 WHERE id = ?1", params![class_id, name])
         .map_err(|error| duplicate_or(error, &name))?;

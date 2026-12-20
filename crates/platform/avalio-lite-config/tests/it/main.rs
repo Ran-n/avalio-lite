@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.961496
-+ Revised: 	2026/12/15 20:13:15.295061
++ Revised: 	2026/12/21 00:42:29.932002
 */
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in; the
@@ -314,7 +314,7 @@ proptest::proptest! {
         )),
         language in any_language(),
         theme in any_theme(),
-        sheet_filter in proptest::sample::select(vec![SheetFilter::All, SheetFilter::Passing, SheetFilter::Failing]),
+        sheet_filter in proptest::sample::select(vec![SheetFilter::All, SheetFilter::Passing, SheetFilter::Failing, SheetFilter::ByRounding]),
         shortcuts in proptest::collection::btree_map("[a-z-]{1,22}", "[ -~]{0,16}", 0..4),
         last_class in proptest::option::of(1i64..1_000_000),
         window in proptest::option::of((proptest::prelude::any::<i32>(), proptest::prelude::any::<i32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<bool>())),

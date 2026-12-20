@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:35.714627
-+ Revised: 	2026/12/10 11:31:47.830326
++ Revised: 	2026/12/21 00:42:21.380239
 */
 
 //! The error texts in Russian, grouped by what went wrong: the database, files and folders, the
@@ -37,7 +37,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -123,6 +124,16 @@ fn files(error: &AppError) -> String {
             "{} не является читаемым изображением. Выберите неповреждённый файл JPEG, PNG или WebP.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "В {} нет учеников: в первой строке нужен заголовок Имя (или имена в первом столбце), а под ним по одному ученику в каждой строке.",
             path.display()
@@ -130,7 +141,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("В файле «{name}» указан дважды; каждый ученик может быть в нём только один раз.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "В этом классе несколько учеников «{name}», и в файле не указано, чьи это оценки. Дайте им разные имена в таблице и в файле или введите эти оценки вручную."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -169,7 +183,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Это значение нельзя изменить.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Столбец округления может округлять только контрольную, итоговую оценку или среднее того же класса."
+            "Столбец округления может округлять только контрольную, группу, итоговую оценку или среднее того же класса."
                 .to_owned()
         }
         AppError::InvalidPin => {

@@ -220,10 +220,10 @@ msgid "Change PIN"
 msgstr "Изменить PIN-код"
 
 msgid "Class average {}"
-msgstr "Средний балл класса: {}"
+msgstr "Средний балл: {}"
 
 msgid "Saves as you type"
-msgstr "Сохраняется при вводе"
+msgstr "Сохраняется само"
 
 msgid "✓ Saved"
 msgstr "✓ Сохранено"
@@ -247,7 +247,7 @@ msgid "Dark mode"
 msgstr "Тёмная тема"
 
 msgid "Decimals: {}"
-msgstr "Знаков после запятой: {}"
+msgstr "Знаков: {}"
 
 msgid "Delete"
 msgstr "Удалить"
@@ -318,6 +318,15 @@ msgstr[0] "{n} успевающий"
 msgstr[1] "{n} успевающих"
 msgstr[2] "{n} успевающих"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} успевает благодаря округлению"
+msgstr[1] "{n} успевают благодаря округлению"
+msgstr[2] "{n} успевают благодаря округлению"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Только для этого ученика. Пусто: как в столбце, от {}."
+
 msgid "Showing {} of {}"
 msgstr "Показано {} из {}"
 
@@ -346,7 +355,7 @@ msgid "Remove PIN and encryption"
 msgstr "Удалить PIN-код и шифрование"
 
 msgid "Erase"
-msgstr "Очистить"
+msgstr "Стереть"
 
 msgid "Unlock"
 msgstr "Разблокировать"
@@ -676,7 +685,7 @@ msgid "Group"
 msgstr "Группа"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Части, каждая со своим максимумом, усреднённые в одну оценку, которая считается как работа"
+msgstr "Части, каждая со своим максимумом, усреднённые в одну оценку, которая считается как контрольная"
 
 msgid "Show the parts of {}"
 msgstr "Показать части «{}»"
@@ -697,7 +706,7 @@ msgid "Parts hidden"
 msgstr "Скрыты"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Группа: среднее её частей, каждой по своему максимуму; учитывается как работа"
+msgstr "Группа: среднее её частей, каждой по своему максимуму; учитывается как контрольная"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Часть: оценка из максимума; она не входит ни в одну группу и поэтому нигде не учитывается"

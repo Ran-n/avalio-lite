@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.673886
-+ Revised: 	2026/12/10 11:31:44.043103
++ Revised: 	2026/12/21 00:42:20.563162
 */
 
 //! The error texts in Galician, grouped by what went wrong: the database, files and folders, the
@@ -36,7 +36,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -124,6 +125,16 @@ fn files(error: &AppError) -> String {
             "{} non é unha imaxe que se poida ler. Escolle un ficheiro JPEG, PNG ou WebP que non estea danado.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} non ten alumnos: a súa primeira fila precisa unha cabeceira Nome (ou os nomes na súa primeira columna), cun alumno en cada fila de debaixo.",
             path.display()
@@ -131,7 +142,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("O ficheiro ten «{name}» dúas veces; cada alumno só pode estar nel unha vez.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Esta clase ten máis dun «{name}», e o ficheiro non di de quen son esas notas. Ponlles nomes distintos na folla e no ficheiro, ou escribe esas notas á man."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -172,7 +186,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Ese valor non se pode editar.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Unha columna de redondeo só pode redondear unha proba, unha nota final ou unha media da mesma clase."
+            "Unha columna de redondeo só pode redondear unha proba, un grupo, unha nota final ou unha media da mesma clase."
                 .to_owned()
         }
         AppError::InvalidPin => "O PIN ten de 4 a 128 caracteres: números, letras, espazos ou símbolos.".to_owned(),

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.826999
-+ Revised: 	2026/12/10 11:31:42.792366
++ Revised: 	2026/12/21 00:42:19.666287
 */
 
 //! Interface language. Slint strings are translated from `lang/<code>/LC_MESSAGES/avalio-lite.po`;
@@ -78,6 +78,7 @@ pub trait LanguageDetails {
     /// A flag for the language, as SVG, which the language picker shows beside its name.
     fn flag_svg(self) -> &'static [u8];
     fn decimal_separator(self) -> char;
+    fn date_format(self) -> &'static str;
 }
 
 impl LanguageDetails for Language {
@@ -91,6 +92,10 @@ impl LanguageDetails for Language {
 
     fn decimal_separator(self) -> char {
         profile(self).decimal_separator
+    }
+
+    fn date_format(self) -> &'static str {
+        profile(self).date_format
     }
 }
 

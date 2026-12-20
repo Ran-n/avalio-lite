@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.883291
-+ Revised: 	2026/12/10 11:31:39.955915
++ Revised: 	2026/12/21 00:42:18.135854
 */
 
 //! The `state` reply: what the window shows, read through the app's own models, and refused if any
@@ -83,6 +83,7 @@ fn rows(window: &AppWindow) -> Vec<Value> {
                         "tone": tone_name(cell.tone),
                         "provisional": cell.provisional,
                         "invalid": cell.invalid,
+                        "own_rounding": cell.own_rounding.as_str(),
                     })
                 })
                 .collect();

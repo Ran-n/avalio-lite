@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.920452
-+ Revised: 	2026/12/02 14:54:00.569837
++ Revised: 	2026/12/21 00:42:29.420511
 */
 
 //! Focus scrolling: the focused cell is scrolled whole into view, and a cell already in view
@@ -82,7 +82,7 @@ fn regression_a_click_in_a_cell_already_in_view_leaves_the_sheet_where_it_is() {
     let before = grid_left(&ui);
     click(&ui, "Ana, Exam");
     assert_eq!(grid_left(&ui), before, "the sheet didn't scroll");
-    assert!(!elements(&ui, "Remove from this class").is_empty(), "the rows' start is still in view");
+    assert!(!elements(&ui, "Ana: Remove from this class").is_empty(), "the rows' start is still in view");
 }
 
 /// Where the sheet's grid starts, in window coordinates: it moves left as the sheet scrolls right.
@@ -107,7 +107,7 @@ fn going_back_to_a_pupil_name_scrolls_the_whole_name_cell_into_view() {
     let (left, _) = sheet_view(&ui);
     // the remove button at the start of the cell is the leftmost thing in it; one scrolled out of
     // the sheet's view isn't found
-    let remove = || elements(&ui, "Remove from this class").first().map(|button| button.absolute_position().x);
+    let remove = || elements(&ui, "Ana: Remove from this class").first().map(|button| button.absolute_position().x);
     click(&ui, "Ana, Notes");
     assert_eq!(remove(), None, "the sheet scrolled the name cells' start away");
     // from Ana's note back past her exam and surname to her first name

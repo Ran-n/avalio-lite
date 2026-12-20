@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.342183
-+ Revised: 	2026/12/10 11:31:55.582823
++ Revised: 	2026/12/21 00:42:28.200443
 */
 
 //! Export: the sheet as written to a file, the columns tab, and the names and file names Excel refuses.
@@ -263,7 +263,7 @@ fn tab_names_excel_refuses_are_changed() {
         ("A class name far longer than Excel allows", "A class name far longer than Ex"),
         ("'Quoted'", "-Quoted-"),
         ("History", "History (1)"),
-        ("Columns", "Columns (1)"),
+        // Excel tells tab names apart ignoring case, so this one is taken too
         ("columns", "columns (1)"),
     ] {
         let class = classes::create_class(&scratch.connection, class_name).unwrap();
@@ -374,4 +374,24 @@ fn the_export_follows_the_sheet_order_with_the_names_in_the_middle() {
     assert_eq!(exported.marks[1], [text("Pérez"), Data::Float(7.0), text("Ana")]);
     let kinds: Vec<Data> = exported.settings[1..].iter().map(|row| row[1].clone()).collect();
     assert_eq!(kinds, [text("Apelidos"), text("Proba"), text("Nome")], "the columns tab lists the names too");
+}
+
+/// The names of a workbook's parts stand as they are in the file, so a part can be looked for there.
+#[test]
+fn a_pupil_s_own_rounding_puts_a_note_on_their_mark() {
+    let scratch = Scratch::new();
+    let connection = &scratch.connection;
+    let class = classes::create_class(connection, "1A").unwrap();
+    columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+    let round = columns::add_column(connection, class, ColumnType::Round, Language::English).unwrap();
+    let ana = pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
+    let path = scratch.dir.path().join("notes.xlsx");
+    let has_notes = || {
+        export_sheet(connection, class, Language::English, &path).unwrap();
+        let file = std::fs::read(&path).unwrap();
+        file.windows(b"xl/comments1.xml".len()).any(|part| part == b"xl/comments1.xml")
+    };
+    assert!(!has_notes());
+    cells::set_own_round_up_from(connection, round, ana, "0.4").unwrap();
+    assert!(has_notes());
 }

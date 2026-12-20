@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.368158
-+ Revised: 	2026/12/10 11:32:00.699979
++ Revised: 	2026/12/21 00:42:30.220642
 */
 
 //! The schema rules: what the file itself refuses, checked through raw SQL.
@@ -108,9 +108,8 @@ fn the_schema_enforces_class_membership() {
     assert!(refused("UPDATE cells SET pupil_id = 2"), "nor can a cell be moved to her");
 }
 
-/// The file refuses typed values in final grade, average and rounded columns.
-#[test]
-fn the_schema_keeps_calculated_columns_free_of_cells() {
+/// A class with a mark in a test, and a final grade, an average and a rounding of the final grade.
+fn calculated_columns() -> (tempfile::TempDir, rusqlite::Connection) {
     let dir = tempfile::tempdir().unwrap();
     let connection = db::open(&dir.path().join("x.db"), None).unwrap();
     connection
@@ -128,8 +127,15 @@ fn the_schema_keeps_calculated_columns_free_of_cells() {
              INSERT INTO cells VALUES (101, 1, '7');",
         )
         .unwrap();
+    (dir, connection)
+}
+
+/// The file refuses typed values in final grade and average columns.
+#[test]
+fn the_schema_keeps_calculated_columns_free_of_cells() {
+    let (_dir, connection) = calculated_columns();
     let refused = |sql: &str| connection.execute_batch(sql).is_err();
-    for column in [102, 103, 104] {
+    for column in [102, 103] {
         assert!(refused(&format!("INSERT INTO cells VALUES ({column}, 1, '9')")), "column {column} is calculated");
     }
     assert!(refused("UPDATE cells SET column_id = 102"), "nor can a cell be moved into one");
@@ -139,6 +145,27 @@ fn the_schema_keeps_calculated_columns_free_of_cells() {
              INSERT INTO cells VALUES (105, 1, 'ok')",
         )
         .unwrap();
+}
+
+/// A rounded column's cell is a pupil's own limit (migration 17), and nothing else.
+#[test]
+fn a_rounded_column_holds_only_own_roundings() {
+    let (_dir, connection) = calculated_columns();
+    let refused = |sql: &str| connection.execute_batch(sql).is_err();
+    for value in ["0", "100", "07", "0.4", "40 ", "x"] {
+        let insert = format!("INSERT INTO cells VALUES (104, 1, '{value}')");
+        assert!(refused(&insert), "a rounded column's cell is 1 to 99 hundredths, not {value:?}");
+    }
+    connection.execute_batch("INSERT INTO cells VALUES (104, 1, '40')").unwrap();
+    assert!(refused("UPDATE cells SET value = '100' WHERE column_id = 104"), "nor is it changed into another");
+    let becomes_rounded = "UPDATE sheet_columns SET kind = 'round', weight = NULL, max_score = NULL, decimals = 0,
+        round_up_from = 50 WHERE id = 101";
+    assert!(refused(becomes_rounded), "a test with marks can't become a rounded column, whatever the marks");
+    assert!(
+        refused("UPDATE sheet_columns SET kind = 'info', decimals = NULL, round_up_from = NULL WHERE id = 104"),
+        "nor a rounded column with a pupil's own rounding a typed one"
+    );
+    assert!(refused("UPDATE cells SET column_id = 104, value = '7,5' WHERE column_id = 101"), "nor a mark moved in");
 }
 
 #[test]

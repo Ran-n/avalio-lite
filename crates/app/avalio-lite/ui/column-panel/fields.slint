@@ -15,20 +15,32 @@ export component NumberField inherits VerticalLayout {
     // what is saved for the column, which the field goes back to when left with something else
     in property <string> saved;
     in property <string> unit;
+    // shown while the box is empty, for one that may be
+    in property <string> placeholder;
+    // what a screen reader calls the box, when its label alone doesn't say enough
+    in property <string> spoken-label: root.label;
     callback edited(string);
+    callback accepted();
+
+    public function focus-and-select() {
+        box.focus-input();
+        box.select-all();
+    }
 
     spacing: 6px;
     FieldLabel { text: root.label; }
     // the box's height, so the layout leaves room for it under the label
     Rectangle {
         height: Theme.control-height;
-        TextField {
+        box := TextField {
             text: root.value;
-            spoken-label: root.label;
+            placeholder: root.placeholder;
+            spoken-label: root.spoken-label;
             restores: true;
             saved: root.saved;
             restored => { Gradebook.field-restored(); }
             edited(text) => { root.edited(text); }
+            accepted => { root.accepted(); }
         }
         if root.unit != "": Text {
             x: parent.width - self.width - 12px;

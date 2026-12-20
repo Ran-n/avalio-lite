@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.096257
-+ Revised: 	2026/12/10 11:31:55.803218
++ Revised: 	2026/12/21 00:42:28.663119
 */
 
 //! The database file: a missing, unreadable or foreign file, and copies kept by an update.
@@ -36,6 +36,45 @@ fn copies_left_by_an_interrupted_change_go_when_the_database_opens() {
     let mut state = fixture.state();
     assert_eq!(state.start(), Startup::Ready);
     assert!(!leftover.exists());
+}
+
+/// A power cut in the middle of a PIN change left only `.previous`: the app asked for a database, and a
+/// new one made there hid where the marks had gone.
+#[test]
+fn regression_a_database_set_aside_by_an_interrupted_change_is_put_back_at_start() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    state.shutdown();
+    let previous = std::path::PathBuf::from(format!("{}.previous", fixture.database().display()));
+    fs::rename(fixture.database(), &previous).unwrap();
+    let mut state = fixture.state();
+    assert_eq!(state.start(), Startup::Ready);
+    assert_eq!(pupil_count(&state), 1, "the marks are back");
+    assert!(!previous.exists());
+}
+
+#[test]
+fn a_locked_database_set_aside_asks_for_its_pin_again() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    state.set_pin("1234", "1234").unwrap();
+    state.shutdown();
+    fs::rename(fixture.database(), format!("{}.previous", fixture.database().display())).unwrap();
+    let mut state = fixture.state();
+    assert_eq!(state.start(), Startup::Locked);
+    state.unlock("1234").unwrap();
+}
+
+#[test]
+fn a_file_set_aside_that_is_no_database_is_left_alone() {
+    let fixture = Fixture::new();
+    fixture.set_up().shutdown();
+    avalio_lite_db::remove_files(&fixture.database()).unwrap();
+    let previous = std::path::PathBuf::from(format!("{}.previous", fixture.database().display()));
+    fs::write(&previous, b"not a database").unwrap();
+    assert!(matches!(fixture.state().start(), Startup::NeedsSetup(SetupReason::DatabaseMissing(_))));
+    assert!(previous.exists() && !fixture.database().exists());
 }
 
 #[test]

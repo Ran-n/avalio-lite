@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:21.470739
-+ Revised: 	2026/12/10 11:31:43.413910
++ Revised: 	2026/12/21 00:42:20.078791
 */
 
 //! The error texts in Chinese, grouped by what went wrong: the database, files and folders, the
@@ -37,7 +37,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -109,6 +110,16 @@ fn files(error: &AppError) -> String {
         AppError::PictureRead { path, .. } => {
             format!("{} 不是可读取的图片。请选择未损坏的 JPEG、PNG 或 WebP 文件。", path.display())
         }
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} 中没有学生：第一行需要“名”标题（或在第一列写上名字），每位学生占一行，位于标题之下。",
             path.display()
@@ -116,7 +127,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("文件中的“{name}”出现了两次；每位学生只能出现一次。")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "本班有不止一位“{name}”，文件无法说明这些分数是谁的。请在表格和文件中使用不同的姓名，或手动输入这些分数。"
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -150,7 +164,7 @@ fn fields(error: &AppError) -> String {
             format!("“{value}”不是有效的向上取整起点。请输入 0.01 到 0.99 之间的数，例如 0.6。")
         }
         AppError::NotEditable => "此内容无法编辑。".to_owned(),
-        AppError::InvalidRoundSource => "取整列只能对同一班级的一项测验、总评成绩或平均分取整。".to_owned(),
+        AppError::InvalidRoundSource => "取整列只能对同一班级的一项测验、一个组、总评成绩或平均分取整。".to_owned(),
         AppError::InvalidPin => "PIN码需为 4 到 128 个字符：数字、字母、空格或符号。".to_owned(),
         AppError::PinMismatch => "两次输入的 PIN码不一致。请输入两次相同的 PIN码。".to_owned(),
         AppError::WrongPin => "PIN码错误。".to_owned(),

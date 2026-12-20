@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:13.845640
-+ Revised: 	2026/11/28 21:27:13.845640
++ Revised: 	2026/12/21 00:42:20.001451
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Chinese.
@@ -46,7 +46,7 @@ fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
 fn classes_added(classes: usize, pupils: usize, existing: usize, file: &str) -> String {
     let already = match existing {
         0 => String::new(),
-        _ => format!("（其中 {existing} 个班级已存在）"),
+        _ => format!("（其中 {existing} 名学生已存在）"),
     };
     format!("已从 {file} 添加 {classes} 个班级和 {pupils} 名学生{already}。")
 }

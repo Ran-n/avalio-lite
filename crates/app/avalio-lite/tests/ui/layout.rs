@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.941290
-+ Revised: 	2026/11/23 13:00:31.941290
++ Revised: 	2026/12/21 00:42:29.038047
 */
 
 //! Layout regressions: each text fits its window at the smallest size and in Galician.
@@ -9,7 +9,7 @@
 use crate::common::{Fixture, Ui};
 use crate::driver::{click, elements, find};
 use crate::fixtures::seeded;
-use avalio_lite::i18n::Language;
+use avalio_lite::i18n::{LANGUAGES, Language};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
@@ -101,4 +101,87 @@ fn regression_number_fields_sit_below_their_labels() {
             field.absolute_position().y
         );
     }
+}
+
+/// The count of those passing thanks to the rounding has a line of its own, since the summary line
+/// is full in the longer languages: it must fit there in all of them.
+#[test]
+fn the_rounding_s_count_fits_the_smallest_window_in_every_language() {
+    for language in LANGUAGES {
+        let fixture = Fixture::new();
+        let mut state = fixture.set_up();
+        crate::common::sample_class(state.connection().unwrap());
+        state.set_language(language).unwrap();
+        state.shutdown();
+        let ui = Ui::open(fixture);
+        ui.session.window.window().set_size(slint::LogicalSize::new(1000.0, 600.0));
+        let counts: Vec<ElementHandle> =
+            ElementHandle::find_by_element_type_name(&ui.session.window, "FilterCount").collect();
+        assert_eq!(counts.len(), 3, "{language:?}: passing, failing and thanks to the rounding");
+        let lifted = counts.iter().max_by(|a, b| a.absolute_position().y.total_cmp(&b.absolute_position().y)).unwrap();
+        let right = lifted.absolute_position().x + lifted.size().width;
+        assert!(right <= 968.0, "{language:?}: the count ends at {right}");
+    }
+}
+
+/// The rows of buttons in Settings ran past their card in the longer languages, the Backup card's in
+/// seven of them: they go on in a second row instead.
+#[test]
+fn regression_settings_buttons_stay_inside_their_cards_in_every_language() {
+    for language in LANGUAGES {
+        let fixture = Fixture::new();
+        let mut state = fixture.set_up();
+        state.set_pin(crate::driver::PIN, crate::driver::PIN).unwrap();
+        state.set_language(language).unwrap();
+        state.shutdown();
+        let ui = Ui::open(fixture);
+        ui.session.window.invoke_unlock(crate::driver::PIN.into());
+        ui.releases.set(Ok(crate::screens::release(&crate::screens::next_version())));
+        crate::screens::automatic_check(&ui);
+        ui.session.window.set_section(avalio_lite::ui::Section::Settings);
+        // tall enough to hold every card, so nothing is scrolled out of the tests' sight
+        ui.session.window.window().set_size(slint::LogicalSize::new(1000.0, 3600.0));
+        let window = &ui.session.window;
+        let card = ElementHandle::find_by_element_type_name(window, "BackupCard").next().unwrap();
+        let (left, right) = (card.absolute_position().x, card.absolute_position().x + card.size().width - 20.0);
+        let buttons: Vec<ElementHandle> = ElementHandle::find_by_element_type_name(window, "ActionButton")
+            .filter(|button| button.absolute_position().x >= left)
+            .collect();
+        assert!(buttons.len() > 20, "{language:?}: the whole page is on screen, {}", buttons.len());
+        for button in buttons {
+            let end = button.absolute_position().x + button.size().width;
+            let label = button.accessible_label().unwrap_or_default();
+            assert!(end <= right + 0.5, "{language:?}: {label:?} ends at {end}, past {right}");
+            assert!(inside_its_card(window, &button), "{language:?}: {label:?} runs past its card's bottom");
+        }
+    }
+}
+
+/// The summary line held more than its width in German and Russian until the first change was saved.
+#[test]
+fn regression_the_summary_line_fits_the_smallest_window_in_every_language() {
+    for language in LANGUAGES {
+        let fixture = Fixture::new();
+        let mut state = fixture.set_up();
+        crate::common::sample_class(state.connection().unwrap());
+        state.set_language(language).unwrap();
+        state.shutdown();
+        let ui = Ui::open(fixture);
+        ui.session.window.window().set_size(slint::LogicalSize::new(1000.0, 600.0));
+        let saved = ElementHandle::find_by_element_type_name(&ui.session.window, "SavedIndicator").next().unwrap();
+        let right = saved.absolute_position().x + saved.size().width;
+        assert!(right <= 968.5, "{language:?}: the line ends at {right}");
+    }
+}
+
+/// Whether `button` ends above the bottom of the card it starts in. A row of buttons that wraps inside a
+/// nested layout didn't make its card taller, so the second row hung over the card's edge.
+fn inside_its_card(window: &avalio_lite::ui::AppWindow, button: &ElementHandle) -> bool {
+    let (top, bottom) = (button.absolute_position().y, button.absolute_position().y + button.size().height);
+    let cards = ElementHandle::find_by_element_type_name(window, "Card");
+    let card = cards.into_iter().find(|card| {
+        let (start, end) = (card.absolute_position().y, card.absolute_position().y + card.size().height);
+        start <= top && top < end
+    });
+    card.is_none_or(|card| bottom <= card.absolute_position().y + card.size().height - 8.0)
 }

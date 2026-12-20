@@ -8,9 +8,9 @@ import { PinField } from "pin-card.slint";
 export component BackupCard inherits Card {
     title: @tr("Backup");
     description: @tr("Save everything (every class, pupil, column and mark) in one .avalio file, to keep it safe or take it to another computer. With a PIN, the file is encrypted with it.");
-    HorizontalLayout {
+    // a second row where a language's words are too long for one
+    FlexboxLayout {
         spacing: 8px;
-        alignment: start;
         ActionButton {
             text: @tr("Export everything…");
             kind: ButtonKind.primary;

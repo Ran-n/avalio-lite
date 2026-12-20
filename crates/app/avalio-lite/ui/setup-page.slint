@@ -32,7 +32,7 @@ export component SetupPage inherits Rectangle {
                 border-color: Theme.line;
                 drop-shadow-blur: 40px;
                 drop-shadow-offset-y: 16px;
-                drop-shadow-color: #00000066;
+                drop-shadow-color: Theme.shadow;
                 VerticalLayout {
                     padding: 32px;
                     spacing: 18px;
@@ -41,6 +41,7 @@ export component SetupPage inherits Rectangle {
                         text: root.notice == SetupNotice.first-run ? @tr("Where should your marks be kept?") : @tr("Find your data");
                         font-size: Theme.text-xl;
                         font-weight: 600;
+                        wrap: word-wrap;
                         color: Theme.text;
                     }
                     Text {
@@ -66,15 +67,15 @@ export component SetupPage inherits Rectangle {
                         value <=> root.log-folder;
                         browse => { root.browse-log-folder(); }
                     }
-                    HorizontalLayout {
+                    FlexboxLayout {
                         spacing: 8px;
                         padding-top: 6px;
+                        alignment: space-between;
                         ActionButton {
                             text: @tr("Open an existing database…");
                             kind: ButtonKind.ghost;
                             clicked => { root.open-existing-database(); }
                         }
-                        Rectangle { horizontal-stretch: 1; }
                         ActionButton {
                             text: @tr("Create database");
                             kind: ButtonKind.primary;

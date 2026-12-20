@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/10 11:31:51.868284
++ Revised: 	2026/12/21 00:42:25.909386
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -46,11 +46,7 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
     clean_leftovers(&updates.downloads, updates.exe.as_deref(), SystemTime::now());
     #[cfg(windows)]
     if let (Build::Release(_), Some(folder)) = (updates.build, updates.exe.as_deref().and_then(|exe| exe.parent())) {
-        let mut entry = crate::update::windows::UninstallEntry::default();
-        match crate::update::registration::bring_up_to_date(&mut entry, folder, &current_version()) {
-            Ok(outcome) => log::info!(target: "avalio_lite::update", "uninstall entry: {outcome:?}"),
-            Err(error) => log::warn!(target: "avalio_lite::update", "couldn't update the uninstall entry: {error}"),
-        }
+        update_uninstall_entries(folder);
         super::old_copy::find(updater, folder);
         super::view::show(window, updater);
     }
@@ -76,6 +72,22 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
     }
 }
 
+/// Brings the uninstall entry of the copy in `folder` to this version: the user's own, and the one for
+/// all users, which only administrator rights can write (the updater's helper does it with them; this
+/// covers an all-users folder the user may write to, when the app runs with those rights).
+#[cfg(windows)]
+fn update_uninstall_entries(folder: &std::path::Path) {
+    use crate::update::windows::UninstallEntry;
+    for (whose, mut entry) in [("own", UninstallEntry::default()), ("all-users", UninstallEntry::all_users())] {
+        match crate::update::registration::bring_up_to_date(&mut entry, folder, &current_version()) {
+            Ok(outcome) => log::info!(target: "avalio_lite::update", "{whose} uninstall entry: {outcome:?}"),
+            Err(error) => {
+                log::warn!(target: "avalio_lite::update", "couldn't update the {whose} uninstall entry: {error}");
+            }
+        }
+    }
+}
+
 /// Starts the automatic checks: the first one `FIRST_CHECK_DELAY` after the window opens (or when
 /// a day has passed since the last successful one), once the settings are read.
 pub fn start(window: &AppWindow, updater: &Updater) {
@@ -98,6 +110,10 @@ const NEWER_DATA_POLL: Duration = Duration::from_millis(500);
 /// automatic setting, so the banner offers that version even on the lock or setup screen. Public
 /// for the headless tests, which have no event loop for the timer.
 pub fn look_for_newer_data(window: &AppWindow, updater: &Updater) {
+    // a check under way may have left out a skipped version: the flag stays for the look after it
+    if updater.inner.borrow().checking {
+        return;
+    }
     if avalio_lite_db::migrations::take_newer_schema_seen() && updater.updates.build != Build::Source {
         log::warn!(target: "avalio_lite::update", "a database from a newer version: checking for it now");
         updater.inner.borrow_mut().dismissed = None;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/15 20:13:14.531437
++ Revised: 	2026/12/21 00:42:19.008485
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -12,7 +12,7 @@ mod cells;
 mod classes;
 mod column_settings;
 mod columns;
-mod filter;
+pub(crate) mod filter;
 pub(crate) mod items;
 mod panel;
 mod pupil_panel;

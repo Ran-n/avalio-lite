@@ -161,6 +161,24 @@ component Summary inherits VerticalLayout {
         }
         SavedIndicator { }
     }
+    // A line of its own: the one above is full in the longer languages at the minimum width. It is
+    // there whenever the final grade is rounded, also for nobody: a line that came with the first such
+    // pupil would push the sheet down under the mark being typed.
+    property <bool> lists-by-rounding: Gradebook.rows-filtered && Gradebook.row-filter == RowFilter.by-rounding;
+    if Gradebook.has-summary && Gradebook.rounds-final-grade: HorizontalLayout {
+        alignment: start;
+        if Gradebook.by-rounding == 0 && !root.lists-by-rounding: Text {
+            text: @tr("{n} passes thanks to rounding" | "{n} pass thanks to rounding" % Gradebook.by-rounding);
+            color: Theme.muted;
+        }
+        // a filter on these pupils keeps their count, as the failing one's does
+        if Gradebook.by-rounding > 0 || root.lists-by-rounding: FilterCount {
+            text: @tr("{n} passes thanks to rounding" | "{n} pass thanks to rounding" % Gradebook.by-rounding);
+            tone: Theme.pass;
+            soft: Theme.pass-soft;
+            filter: RowFilter.by-rounding;
+        }
+    }
     if Gradebook.rows-filtered: FilterNote { }
     if !Gradebook.weights-complete: Text {
         text: @tr("Test weights add up to {}%, not 100%", Gradebook.weight-total);

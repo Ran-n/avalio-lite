@@ -197,13 +197,13 @@ msgid "Same columns and settings, no pupils"
 msgstr "相同的列和设置，没有学生"
 
 msgid "Duplicate with pupils"
-msgstr "复制学生"
+msgstr "复制班级和学生"
 
 msgid "Same columns and pupils, empty marks"
 msgstr "相同的列和学生，成绩为空"
 
 msgid "Duplicate with pupils and marks"
-msgstr "复制学生和成绩"
+msgstr "复制班级、学生和成绩"
 
 msgid "An exact copy"
 msgstr "完全相同的副本"
@@ -233,7 +233,7 @@ msgid "Close"
 msgstr "关闭"
 
 msgid "Counts on top of the 100%"
-msgstr "超出 100% 的部分也计入"
+msgstr "在 100% 之外额外计入"
 
 msgid "Current PIN"
 msgstr "当前 PIN码"
@@ -314,6 +314,13 @@ msgid "{n} passing"
 msgid_plural "{n} passing"
 msgstr[0] "{n} 人及格"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} 人因取整而及格"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "仅适用于该学生。留空：与该列相同，起点为 {}。"
+
 msgid "Showing {} of {}"
 msgstr "显示 {} / {}"
 
@@ -340,7 +347,7 @@ msgid "Remove PIN and encryption"
 msgstr "删除 PIN码和加密"
 
 msgid "Erase"
-msgstr "清除"
+msgstr "退格"
 
 msgid "Unlock"
 msgstr "解锁"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.337118
-+ Revised: 	2026/12/07 15:50:55.173065
++ Revised: 	2026/12/21 00:42:18.870430
 */
 
 //! The gradebook's data types: classes, pupils, the columns and their kinds, and a sheet's rows.
@@ -125,8 +125,9 @@ impl ColumnKind {
         matches!(self, Self::Group { .. } | Self::Weighted { .. } | Self::Average { .. } | Self::Round { .. })
     }
 
-    /// Info, test and part columns hold the cells typed into them; names live with the pupil, and
-    /// the rest are calculated.
+    /// Info, test and part columns hold the marks and notes typed into them; names live with the
+    /// pupil, and the rest are calculated (a rounded column's cells hold a pupil's own rounding, which
+    /// is a setting, not a mark: see `cells::set_own_round_up_from`).
     pub fn holds_cells(&self) -> bool {
         matches!(self, Self::Info | Self::Test { .. } | Self::Part { .. })
     }
@@ -191,7 +192,8 @@ pub fn clamp_width(width: Option<u16>, min: u16) -> Option<u16> {
 }
 
 /// One pupil's row: the value per column, in column order: the pupil's first name or surname in the
-/// name columns, the typed text in the others ("" when empty or computed).
+/// name columns, the typed text in the others ("" when empty or computed). In a rounded column it is
+/// the pupil's own place to round up from, in hundredths ("40"), or "" when they follow the column's.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SheetRow {
     pub pupil: Pupil,

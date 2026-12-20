@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.960717
-+ Revised: 	2026/12/10 11:31:51.958875
++ Revised: 	2026/12/21 00:42:26.086262
 */
 
 //! What updating needs from Windows: the installer's uninstall entries, this user's under `HKCU`
@@ -31,7 +31,7 @@ impl UninstallEntry {
         Self { hive: Hive::CurrentUser, key: key.to_owned() }
     }
 
-    /// The entry of an installation for all users (`HKLM`), only read: writing it needs
+    /// The entry of an installation for all users (`HKLM`): anyone reads it, and writing it needs
     /// administrator rights.
     pub fn all_users() -> Self {
         Self { hive: Hive::LocalMachine, key: uninstall_key() }

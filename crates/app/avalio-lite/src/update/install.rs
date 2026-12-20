@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.606999
-+ Revised: 	2026/12/10 11:31:51.816477
++ Revised: 	2026/12/21 00:42:25.723815
 */
 
 //! Putting a verified download in place of the running program, starting the new one, and
@@ -13,7 +13,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use super::download::PREFIX;
+use super::download::{PREFIX, Verified};
 use super::release::UpdateError;
 use super::target::debug_override;
 use avalio_lite_storage::with_suffix;
@@ -34,13 +34,15 @@ pub fn download_folder() -> PathBuf {
     dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("Breren").join("avalio-lite").join("updates")
 }
 
-/// Puts the verified `new` file in place of the program at `exe` (read before the swap: once it
+/// Puts the `verified` download in place of the program at `exe` (read before the swap: once it
 /// is replaced, asking Windows where the program is gives the old file's new place). On a failure
 /// the program is left as it was.
-pub fn replace(exe: &Path, new: &Path) -> Result<(), UpdateError> {
+pub fn replace(exe: &Path, verified: &Verified) -> Result<(), UpdateError> {
+    let new = verified.file.as_path();
     // a copy installed for all users: its folder takes administrator rights, which Windows asks for
     #[cfg(windows)]
-    let replaced = if folder_is_writable(exe) { swap(exe, new) } else { super::elevated::replace_elevated(exe, new) };
+    let replaced =
+        if folder_is_writable(exe) { swap(exe, new) } else { super::elevated::replace_elevated(exe, verified) };
     #[cfg(not(windows))]
     let replaced = swap(exe, new);
     // the download is no longer needed either way

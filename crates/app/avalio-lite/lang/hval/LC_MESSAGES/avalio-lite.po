@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} trapasan"
 msgstr[1] "{n} trapasai"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} trapasan rōndit bē"
+msgstr[1] "{n} trapasai rōndit bē"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Mēre kesir zȳrī. Mērior: hae kolūmna, hen {}."
+
 msgid "Showing {} of {}"
 msgstr "{} hen {} sōvi"
 
@@ -691,7 +699,7 @@ msgid "{}: mark"
 msgstr "{}: nota"
 
 msgid "Parts hidden"
-msgstr "Ūndegon"
+msgstr "Pāri ōdi"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
 msgstr "Grūpa: mezzon pāri ēza, ōmi sesīr maximon ēza; dīnot hen tēsta"

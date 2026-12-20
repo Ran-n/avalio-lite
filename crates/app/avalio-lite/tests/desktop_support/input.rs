@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.664057
-+ Revised: 	2026/11/24 17:54:09.906916
++ Revised: 	2026/12/21 00:42:27.066315
 */
 
 //! Real input, as a user gives it: clicks, drags, scrolls and key presses, sent through Windows as
@@ -83,6 +83,15 @@ impl App {
         // the driver posts the text on the window's own thread: see `common::win32::post_text`
         self.send(json!({ "cmd": "type", "text": text }));
         self.settle();
+    }
+
+    /// Types `text` into an open popup's field labelled `label`, which must have taken the focus, with
+    /// its text selected, as the popup opened: nothing is clicked or cleared first.
+    pub fn type_in_popup(&mut self, label: &str, text: &str) {
+        assert!(self.popup_is_open(), "no popup is open for {label:?}");
+        self.send(json!({ "cmd": "type", "text": text }));
+        self.settle();
+        assert!(self.wait_for_text(label, text), "{label:?} holds {:?}, not {text:?}", self.text_of(label));
     }
 
     /// Polls the field until it holds `text`, for up to `TYPING_WAIT`.

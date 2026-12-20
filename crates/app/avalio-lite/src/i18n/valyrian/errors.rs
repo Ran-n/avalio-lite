@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.946786
-+ Revised: 	2026/12/10 11:31:50.327521
++ Revised: 	2026/12/21 00:42:21.713110
 */
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the
@@ -36,7 +36,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -112,6 +113,16 @@ fn files(error: &AppError) -> String {
         AppError::PictureRead { path, .. } => {
             format!("{} nē ir imāj ke pōte lēs. Kūdī JPEG, PNG ja WebP fayla ke nē ir dānat.", path.display())
         }
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} nē hanōri zȳrāi: ēs ōrdi ēsse ōmi kōmo Ñoma (ja nōmi ir ēs ōrdi kolūmna), ja zȳrā ir ēnu ordi sōnda.",
             path.display()
@@ -119,7 +130,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("Fayla ir «{name}» du dōvi; ēnu zȳrā pōte ir ēsse nūr ēnu dō.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Kesy hanōr ir tolī «{name}», se fayla nē vestras spāre notai ir. Teptas nōmai tolie hen folya se fayla, ja tajpas notai."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -158,7 +172,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Ēs valōr nē pōte ir emendat.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Rōndit kolūmna pōte rōndit nūr tēsta, fīnal nota ja mezzon dō ēnu hanōr.".to_owned()
+            "Rōndit kolūmna pōte rōndit nūr tēsta, grūpa, fīnal nota ja mezzon dō ēnu hanōr.".to_owned()
         }
         AppError::InvalidPin => "PIN ir 4 ō 128 signai: nōmer, litteron, spāca ja simbōl.".to_owned(),
         AppError::PinMismatch => "Ēs du PIN nē kongruī. Tajpis ēnu PIN dō dōvi.".to_owned(),

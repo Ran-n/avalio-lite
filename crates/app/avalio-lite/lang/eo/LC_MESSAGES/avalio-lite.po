@@ -222,7 +222,7 @@ msgid "Class average {}"
 msgstr "Klasa meznombro {}"
 
 msgid "Saves as you type"
-msgstr "Konserviĝas dum vi tajpas"
+msgstr "Konserviĝas aŭtomate"
 
 msgid "✓ Saved"
 msgstr "✓ Konservita"
@@ -315,6 +315,14 @@ msgid "{n} passing"
 msgid_plural "{n} passing"
 msgstr[0] "{n} trapasinta"
 msgstr[1] "{n} trapasintaj"
+
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} trapasas danke al rondigo"
+msgstr[1] "{n} trapasas danke al rondigo"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Nur por ĉi tiu lernanto. Malplena: kiel la kolumno, ekde {}."
 
 msgid "Showing {} of {}"
 msgstr "Montrataj {} el {}"
@@ -538,7 +546,7 @@ msgid "Open the Breren website"
 msgstr "Malfermi la retejon de Breren"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "avalio lite estas sub la PayBack License (PBL) 2.0: libera por homoj, ne por profito. Ĝi estas farita per malfermitkoda kodo sub siaj propraj licencoj."
+msgstr "avalio lite estas sub la PayBack License (PBL) 2.0: senpaga por homoj, ne por profito. Ĝi estas farita per malfermitkoda kodo sub siaj propraj licencoj."
 
 msgid "Read the licence"
 msgstr "Legi la licencon"
@@ -673,7 +681,7 @@ msgid "Group"
 msgstr "Grupo"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Partoj taksitaj ĉiu laŭ sia propra maksimumo, averaĝitaj en unu noton, kiu kalkuliĝas kiel provo"
+msgstr "Partoj taksitaj ĉiu laŭ sia propra maksimumo, averaĝitaj en unu noton, kiu kalkuliĝas kiel testo"
 
 msgid "Show the parts of {}"
 msgstr "Montri la partojn de {}"
@@ -694,7 +702,7 @@ msgid "Parts hidden"
 msgstr "Kaŝitaj"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Grupo: la averaĝo de ĝiaj partoj, ĉiu laŭ sia propra maksimumo; ĝi kalkuliĝas kiel provo"
+msgstr "Grupo: la averaĝo de ĝiaj partoj, ĉiu laŭ sia propra maksimumo; ĝi kalkuliĝas kiel testo"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Parto: noto el maksimumo; ĝi apartenas al neniu grupo, do ĝi nenie kalkuliĝas"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.375284
-+ Revised: 	2026/12/10 11:31:41.783419
++ Revised: 	2026/12/21 00:42:18.940966
 */
 
 //! How names are cleaned, matched and sorted: the same name in any alphabet, ignoring case and the
@@ -44,11 +44,12 @@ pub fn clean_surname(text: &str) -> String {
     text.trim().to_owned()
 }
 
-/// Names (and titles) are the same name ignoring case and spaces at either end, in any
-/// alphabet: "ÁLVARO " is "álvaro". Accents still count: "Alvaro" is someone else.
+/// Names (and titles) are the same name ignoring case, spaces at either end and how many there are
+/// between words, in any alphabet: "ÁLVARO " is "álvaro". Accents still count: "Alvaro" is someone else.
 pub fn name_match_key(name: &str) -> String {
     let mut key = String::with_capacity(name.len());
-    for character in name.trim().chars().flat_map(char::to_lowercase) {
+    let words = name.split_whitespace().collect::<Vec<_>>().join(" ");
+    for character in words.chars().flat_map(char::to_lowercase) {
         // an accent typed as a mark of its own (a + U+0301, as some spreadsheets store it) is
         // joined to its letter, so it matches the same name typed as "á"
         match key.pop() {
@@ -62,15 +63,17 @@ pub fn name_match_key(name: &str) -> String {
     key
 }
 
-/// The one letter a lower-case Latin letter and a combining accent make, for the accents
-/// Galician, Spanish, Portuguese and French names use.
+/// The one letter a lower-case letter and a combining accent make, for the accents Galician, Spanish,
+/// Portuguese, French and Russian names use.
 fn composed(base: char, mark: char) -> Option<char> {
     const BASES: &str = "aeiouy";
     let row = match mark {
         '\u{301}' => "áéíóúý",
         '\u{300}' => "àèìòù ",
         '\u{302}' => "âêîôû ",
+        '\u{308}' if base == 'е' => return Some('ё'),
         '\u{308}' => "äëïöüÿ",
+        '\u{306}' => return (base == 'и').then_some('й'),
         '\u{303}' => {
             return match base {
                 'a' => Some('ã'),

@@ -92,7 +92,13 @@ Name: "{autodesktop}\avalio lite"; Filename: "{app}\avalio-lite.exe"; Tasks: des
 Filename: "{app}\avalio-lite.exe"; Description: "{cm:LaunchProgram,avalio lite}"; Flags: nowait postinstall skipifsilent
 ; For the bridge: copies 0.6.0 to 0.10.0 run this setup silently with /RELAUNCH=1 and expect it to
 ; open the app again. Remove it with the bridge file names (after 2027-05-15).
-Filename: "{app}\avalio-lite.exe"; Flags: nowait; Check: Relaunch
+; As the user: an all-users setup has administrator rights, which the app must not inherit.
+Filename: "{app}\avalio-lite.exe"; Flags: nowait runasoriginaluser; Check: Relaunch
+
+[UninstallDelete]
+; what an in-app update set aside and could not delete while the old program ran
+Type: files; Name: "{app}\avalio-lite.exe.old"
+Type: files; Name: "{app}\avalio-lite.exe.new"
 
 ; The database, logs and settings are deliberately not removed on uninstall:
 ; they live in folders the user chose and hold their students' records.

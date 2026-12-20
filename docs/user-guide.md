@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/15 20:13:15.450259
++ Revised: 	2026/12/21 00:42:30.993323
 -->
 
 # avalio lite user guide
@@ -30,7 +30,7 @@ The app opens on **Home**, and **Home** at the top of the sidebar brings you bac
 
 ### Classes and pupils
 
-- **Classes** are listed on the left, under **Home**. Type a name in **+ New class** and press Enter. Deleting the last class goes back to Home.
+- **Classes** are listed on the left, under **Home**. Type a name in **+ New class** and press Enter. Two classes can't have the same name, capitals and spaces aside. Deleting the last class goes back to Home.
 - **Pupils** are the rows of a class's sheet. Each has a **first name** and a **surname**, in two columns of their own. To add one, type the first name in the last row (or click **+ Add pupil**), press Enter to go to the surname, and press Enter again (or click the **✓** at the start of the row, shown once a name is typed): the pupil is added and the first-name field is ready for the next one. The surname may be left empty; the first name can't. Pupils from before surnames existed that were typed surname first, as in "Pérez López, Ana", are split into the two columns when you update (also in older backups you restore or add from); the others keep their whole name as the first name, to fix by hand. A pupil can be in several classes (**⋯ → Add from another class**, which lists pupils as "Surname, First name", sorted by surname). Renaming a pupil renames them everywhere. Removing them from one class (the × at the start of their row) deletes only their marks in that class.
 - Under the class name you see the number of pupils, the class average of the final grade, and how many pass and fail.
 - Classes, and lists of pupils to pick from, are sorted alphabetically, ignoring accents and case (Álvaro goes with the A's; Ñ comes after N). The rows of a sheet stay in the order the pupils were added. A pupil's **number** is their place in the class by surname, so it changes when someone before them joins or leaves.
@@ -58,7 +58,9 @@ Drag the right edge of a column's header to change its width (double-click the e
 
 A test's weight can be anything from 0 to 1000 %, and its maximum anything above 0 up to 10 000.
 
-**Rounding.** A rounded column's settings have **Decimals** (0 to 3) and **Round up from**: the part of the last place from which a mark goes up. It starts at 0.5, the usual half up, so 4.5 becomes 5. Type 0.6 and 4.5 becomes 4 while 4.6 becomes 5; type 0.8 and only 4.8 and above go up to 5. It takes anything from 0.01 to 0.99 (0,6 works too), and it counts in the last decimal kept: with 1 decimal and 0.6, 7.45 becomes 7.4 and 7.46 becomes 7.5. When it isn't 0.5, the column's header says so (*Up from 0.6*). The Excel export lists it on the Columns tab.
+**Rounding.** A rounded column's settings have **Decimals** (0 to 3) and **Round up from**: the part of the last place from which a mark goes up. It starts at 0.5, the usual half up, so 4.5 becomes 5. Type 0.6 and 4.5 becomes 4 while 4.6 becomes 5; type 0.8 and only 4.8 and above go up to 5. The grade is rounded as it shows: 4.50 counts as 4.5, whatever is behind its two decimals. It takes anything from 0.01 to 0.99 (0,6 works too), and it counts in the last decimal kept: with 1 decimal and 0.6, 7.45 becomes 7.4 and 7.46 becomes 7.5. When it isn't 0.5, the column's header says so (*Up from 0.6*). The Excel export lists it on the Columns tab.
+
+**A special rounding for one pupil.** Click the pupil's mark in the rounded column (or reach it with Tab and press Enter) and type their own **Round up from**: with 0.4, their 4.4 becomes 5 while the rest of the class keeps the column's 0.7. It is saved as you type; Enter, Esc or a click elsewhere closes the box. A number it can't take is said in the box, and the last good one stays. Empty it to follow the column again. A mark with its own rounding has a blue outline, and its number beside it when the column is wide enough. It still follows the grade: if 4.4 drops to 4.3, it becomes 4 again. The pupil view doesn't show that a rounding is special, and an Excel export says it in a note on the mark.
 
 **Groups.** **+ Add column → Group** adds a group with its first part. A group shows as one block, like merged cells in a spreadsheet: the group's name on a band across the top, and under it the parts, then the group's own mark (headed *Mark*, with its % and maximum). The band has its own buttons for what you do most: **+ Add part** adds one more part at the end of the parts, with the same maximum as the last one, and **‹** folds the parts away so only the mark shows (**›** brings them back). When a group is wider than the window, the band's buttons and name stay in view as you scroll along it; where there is little room, **+ Add part** shows just **+**. Click the band itself or *Mark* to open the group's settings, where the same two are, with the weight and maximum; change each part's maximum in its own settings. The block moves as one: drag the band (or *Mark*) to move the group with all its parts, or move it with **Move left** / **Move right**. A part moves only among its group's parts, and another column dropped inside a block lands at its nearer edge, so nothing ever ends up between a group's columns. Folded (with **‹**, or **Show the parts** off in the settings), the block shows only the group's mark, whose header then says *Parts hidden*; unfold it to see and type in the parts again. The app remembers it for each group. Deleting a group keeps its parts and their marks, as tests weighing 0 %, so the final grade doesn't change. Every part counts the same in the group's mark, whatever its maximum and however many there are (so a pupil can hand in more work, say another book review, to bring the mark up) (1/2, 30/100 and 7/10 are 0.5, 0.3 and 0.7: a mean of 0.5, so 5.5 in a group out of 11), and a part with no mark yet is left out rather than counted as 0.
 
@@ -73,6 +75,8 @@ While you type in a mark or info cell, a blue **✓** sits at its right end. Pre
 - Calculated marks are shown to two decimals, rounded half up. They show as green pills when the shown mark is half the maximum or more (5 out of 10), and as rose pills below that. Failing test scores are shown in rose too.
 
 **Who passes.** The line under the class name counts the pupils passing and failing (also on the class's card on **Home**). A pupil passes when their final grade is half its maximum or more, as it shows. If the class has a rounded column of its final grade, that rounded mark decides instead: rounding to whole marks, 4.6 becomes 5 and passes, and with **Round up from** 0.6, 4.5 becomes 4 and fails. Pupils without a grade yet count as neither. The class average is still the average of the final grades.
+
+**Who passes thanks to the rounding.** In a class that rounds its final grade, a line under the counts says how many pupils the rounding turned from fail to pass: **1 passes thanks to rounding**. They are among those passing: their final grade is below half, and their rounded one isn't. Pupils lifted by their own special rounding count too. Click it to show only them.
 
 **Showing only those passing or failing.** Click **N passing** to show only the pupils who pass, or **N failing** for those who don't. The count you clicked is shaded, and a line says **Showing 3 of 25** with **Show all pupils** to bring everyone back (clicking the shaded count again does the same). The choice is remembered: it stays when you open another class or start the app again, and it does nothing in a class with no final grade. A row you type in stays on the sheet even if its pupil no longer matches, so it never disappears mid-edit; it goes once the sheet is drawn again (another class, or clicking a count). Adding a pupil shows everyone again, so the new row is in view.
 
@@ -225,14 +229,15 @@ What the licence screen can say:
 | What you see | What to do |
 |---|---|
 | The lock screen asks for a PIN you can't remember | Your marks can't be recovered, by anyone. Press **Forgot the PIN?** to open or create another database; the locked file stays exactly as it is. |
-| *The database isn't at … any more.* (at start-up) | The app never recreates a missing database by itself. Press **Open another database…** to point it at the file where it is now, or start a new one yourself. |
+| *The database isn't at … any more.* (at start-up) | The app never recreates a missing database by itself. Press **Open an existing database…** to point it at the file where it is now, or start a new one yourself. |
 | *Too many wrong PINs. Try again in 30 s.* | Wait the time shown, then type the PIN again. After five wrong PINs, each further try waits 30 seconds. |
 | *This key is already in use on another computer.* | A key works on one computer at a time. Write to support.avalio.lite@breren.com to move it here. |
 | *Connect to the internet so avalio lite can confirm your licence.* | The app has gone 30 days without a check, or the computer's clock was set back. Connect to the internet and press **Check again**. |
 | Windows shows *"Windows protected your PC"* | The files aren't code-signed for Windows. Click **More info**, then **Run anyway**; or right-click the file, choose **Properties** and tick **Unblock**. |
-| It asks where to keep your data although you set it up long ago, then says *This database was made by a newer version of avalio-lite* | You opened an old copy, usually from an old icon. Open avalio lite from the Start menu instead; it offers to remove the old copy. Your data is fine. |
+| It asks where to keep your data although you set it up long ago, then says *This database was made by a newer version of avalio lite* | You opened an old copy, usually from an old icon. Open avalio lite from the Start menu instead; it offers to remove the old copy. Your data is fine. |
 | *The download of avalio lite … didn't match its checksum* or *isn't signed with avalio lite's release key* | The update was refused and nothing was installed. Download the new version by hand from the release page the message names. |
 | *Left out: …* or *… rows with no first name were skipped.* (Excel import) | Give each pupil a first name in the file and import again, or add them by hand. Cells with Excel errors are skipped too; type those marks again. |
+| *This class has more than one …* (Excel import) | Nothing was imported, since the file doesn't say whose marks those are. Give them different names, in the class and in the file, and import again, or type those marks in. |
 | *This backup is encrypted. Type the PIN it was made with.* | A backup of this database opens with the app's PIN. A backup made with another PIN asks for that one; if you no longer have it, the backup can't be opened. |
 | The message ends with *the log has the details* | Open **Settings → Logs** to see the log's folder, then send `avalio-lite.log` with your report. It holds file paths, so look it over first. |
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.784631
-+ Revised: 	2026/11/23 11:49:20.086564
++ Revised: 	2026/12/21 00:42:24.700036
 */
 
 //! Reads pupils and marks from the first tab of a workbook into a class: the names from the columns
@@ -17,8 +17,8 @@ mod read;
 
 pub use apply::apply_import;
 pub use cell::{cell_text, clock, iso_seconds, without_float_noise};
-use plan::PlannedPupil;
 pub use plan::plan_import;
+use plan::{PlannedPupil, Target};
 pub use read::read_table;
 
 /// The labels a file's name columns may be headed by: those of every language, so a file made in
@@ -89,4 +89,11 @@ pub struct ImportPlan {
     pub summary: ImportSummary,
     /// marks or notes already in the class that the import replaces with a different value
     pub overwrites: usize,
+}
+
+impl ImportPlan {
+    /// Whether anyone joins the class, so the sheet gets new rows.
+    pub fn adds_pupils(&self) -> bool {
+        self.pupils.iter().any(|pupil| !matches!(pupil.target, Target::InClass(_)))
+    }
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/15 20:13:14.104723
++ Revised: 	2026/12/21 00:42:17.893246
 -->
 
 <div align="center">
@@ -125,7 +125,8 @@ Each test counts for the share of the final grade you give it. Here is Ana's row
 - A test with no mark yet counts as 0.
 - A **group** gathers several parts, such as projects, each marked out of its own maximum (8 / 10 and 50 / 100 make 6.5 out of 10). Only the group counts, with its own share. The group shows as one block under its name, like merged cells in a spreadsheet, and moves as one; its parts can be folded away so the sheet shows the group alone.
 - You can also add an **average** column, or a **rounded** column for report cards (9.4 → 9), where you choose from what a mark goes up (half up, or 4.5 → 4 if you prefer).
-- A pupil passes at half the final grade's maximum; when you round the final grade, the rounded mark decides (4.6 → 5 passes). Click **passing** or **failing** under the class name to see just those pupils.
+- A pupil passes at half the final grade's maximum; when you round the final grade, the rounded mark decides (4.6 → 5 passes). Click **passing** or **failing** under the class name to see just those pupils; **pass thanks to rounding** lists the ones the rounding lifted.
+- To help one pupil up, click their rounded mark and give them their own **Round up from**.
 
 ---
 

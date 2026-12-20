@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 20:13:12.509164
-+ Revised: 	2026/12/15 20:13:12.509164
++ Revised: 	2026/12/21 00:42:28.886423
 */
 
 //! The sheet's filter: a click on the summary's "passing" or "failing" count shows only those
@@ -155,4 +155,39 @@ fn the_rounded_final_grade_decides_who_passes() {
     assert_eq!((gradebook(&ui).get_passing(), gradebook(&ui).get_failing()), (1, 1), "4.6 rounds to a 5");
     click(&ui, "1 passing");
     assert_eq!(shown_names(&ui), ["Ana"]);
+}
+
+#[test]
+fn the_pupils_the_rounding_lifts_are_counted_and_listed() {
+    let ui = with_rounded_final_grade();
+    type_into(&ui, "Ana, Exam", "4.6");
+    type_into(&ui, "Bea, Exam", "8");
+    assert_eq!((gradebook(&ui).get_passing(), gradebook(&ui).get_by_rounding()), (2, 1));
+    click(&ui, "1 passes thanks to rounding");
+    assert_eq!(shown_names(&ui), ["Ana"]);
+    assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::ByRounding);
+    // Ana passes by herself now: the count stays, to be clicked off
+    type_into(&ui, "Ana, Exam", "6");
+    click(&ui, "0 pass thanks to rounding");
+    assert_eq!(shown_names(&ui), ["Ana", "Bea"]);
+    assert!(shows_text(&ui, "0 pass thanks to rounding"), "still said, with nobody to list");
+}
+
+#[test]
+fn a_class_that_doesn_t_round_its_final_grade_shows_everyone_under_that_filter() {
+    let ui = marked();
+    gradebook(&ui).invoke_filter_rows(RowFilter::ByRounding);
+    assert_eq!(shown_names(&ui), ["Ana", "Bea"]);
+    assert!(!gradebook(&ui).get_rows_filtered());
+}
+
+/// The filter used to go off, and be saved so, before the adding was known to work.
+#[test]
+fn regression_a_pupil_that_isn_t_added_leaves_the_filter_on() {
+    let ui = marked();
+    click(&ui, "1 passing");
+    assert!(!gradebook(&ui).invoke_add_new_pupil("".into(), "Pérez".into()), "no first name");
+    assert_eq!(shown_names(&ui), ["Ana"]);
+    assert_eq!(gradebook(&ui).get_row_filter(), RowFilter::Passing);
+    assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::Passing);
 }

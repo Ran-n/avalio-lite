@@ -79,8 +79,9 @@ export global ColumnWidths {
 
 export enum Tone { neutral, pass, fail }
 
-// Which pupils the sheet shows: everyone, or only those passing or failing the class
-export enum RowFilter { all, passing, failing }
+// Which pupils the sheet shows: everyone, or only those passing or failing the class, or
+// passing it only thanks to the rounding of the final grade
+export enum RowFilter { all, passing, failing, by-rounding }
 
 export struct CellItem {
     text: string,
@@ -88,6 +89,9 @@ export struct CellItem {
     tone: Tone,
     // a final grade (or a rounding of one) while the test weights don't add up to 100 %
     provisional: bool,
+    // in a rounded column, the pupil's own place to round up from ("0.4"); empty when they follow
+    // the column's
+    own-rounding: string,
 }
 
 // A pupil who could be added to the open class from another one
@@ -147,6 +151,10 @@ export global Gradebook {
     in property <string> class-average;
     in property <int> passing;
     in property <int> failing;
+    // of those passing, the ones who do only thanks to the rounding of the final grade
+    in property <int> by-rounding;
+    // the final grade is rounded, so `by-rounding` says something even when it is 0
+    in property <bool> rounds-final-grade;
     // every pupil of the class, shown or not, and which of them `rows` holds; `rows-filtered` is
     // true while the filter hides someone's row or could (it has a final grade to go by)
     in property <int> pupil-count;
@@ -232,8 +240,25 @@ export global Gradebook {
     // asks first
     callback remove-picture(int);
 
+    // the cell of `rows` that has the keyboard ("2:5"), or empty: new rows take that cell away without a
+    // word, and the window must take the keyboard back then
+    in-out property <string> focused-cell;
+    public function cell-focus-changed(row: int, column: int, focused: bool) {
+        let cell = row + ":" + column;
+        if (focused) {
+            root.focused-cell = cell;
+        } else if (root.focused-cell == cell) {
+            root.focused-cell = "";
+        }
+    }
+
     // row index, column index, typed text
     callback cell-edited(int, int, string);
+    // why what is typed in the own-rounding box was refused; empty when it wasn't
+    in-out property <string> own-rounding-error;
+    // row index, column index, typed text: the pupil's own place to round up from in a rounded
+    // column, or empty for the column's
+    callback set-own-rounding(int, int, string);
 
     // Ctrl+S: says that everything is saved; nothing is written
     callback confirm-saved();

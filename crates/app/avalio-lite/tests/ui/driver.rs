@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.491228
-+ Revised: 	2026/12/10 11:31:56.300706
++ Revised: 	2026/12/21 00:42:28.812349
 */
 
 //! Driving the real window: finding, clicking, typing and reading the controls.
@@ -63,10 +63,6 @@ pub(crate) fn click_menu_option(ui: &Ui, title: &str) {
         .collect();
     assert_eq!(options.len(), 1, "expected one menu option {title:?}");
     click_element(&options[0]);
-}
-
-pub(crate) fn click_nth(ui: &Ui, label: &str, index: usize) {
-    click_element(&elements(ui, label)[index]);
 }
 
 pub(crate) fn key(ui: &Ui, text: impl Into<SharedString>) {

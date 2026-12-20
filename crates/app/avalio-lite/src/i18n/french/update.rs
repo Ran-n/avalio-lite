@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:53.513140
-+ Revised: 	2026/11/30 21:57:40.339087
++ Revised: 	2026/12/21 00:42:20.489978
 */
 
 //! The update texts in French: the Settings status lines, the banner and the note after an update.
@@ -46,7 +46,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             format!("Un ancien avalio lite pour tous les utilisateurs se trouve encore dans {location} ; ses icônes ouvrent l'ancienne version.")
         }
         UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("L'ancienne copie n'a pas pu être supprimée : {reason}. Désinstallez « avalio-lite » dans Paramètres › Applications de Windows.")
+            format!("L'ancienne copie n'a pas pu être supprimée : {reason}. Désinstalle « avalio-lite » dans Paramètres › Applications de Windows.")
         }
     }
 }

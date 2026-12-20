@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/15 20:13:14.608960
++ Revised: 	2026/12/21 00:42:19.464933
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -17,8 +17,11 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
 use super::items::{cell_items, column_items, number, round_sources, row_item, short_class_name};
 use super::{filter, panel, pupil_panel, saved};
-use crate::gradebook::compute::{DISPLAY_DECIMALS, Standing, grade_summary, judges_standing, round_to, standing};
-use crate::gradebook::model::{ClassSummary, Column, Sheet, SheetRow};
+use crate::gradebook::compute::{
+    DISPLAY_DECIMALS, Standing, grade_summary, judges_standing, passes_by_rounding, round_to, rounds_final_grade,
+    standing,
+};
+use crate::gradebook::model::{ClassSummary, Column, SheetRow};
 use crate::gradebook::{classes, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
 use crate::window::view::model;
@@ -147,23 +150,31 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
     gradebook.set_columns(model(column_items(&loaded.columns)));
     headers::show_header_blocks(window, &loaded.columns);
     let mut avatars = class_avatars(connection, class_id, Size::Row)?;
-    let shown = shown_rows(&loaded, filter::current(window));
-    gradebook.set_rows_filtered(shown.is_some());
+    let filter = applied_filter(&loaded.columns, filter::current(window));
+    gradebook.set_rows_filtered(filter != SheetFilter::All);
     gradebook.set_pupil_count(i32::try_from(loaded.rows.len()).unwrap_or(i32::MAX));
-    let rows =
-        loaded.rows.iter().filter(|row| shown.is_none_or(|wanted| standing_of(&loaded, row) == Some(wanted))).map(
-            |row| {
-                let avatar = avatars.remove(&row.pupil.id).unwrap_or_default();
-                row_item(row, &loaded.columns, avatar)
-            },
-        );
+    let rows = loaded.rows.iter().filter(|row| keeps(filter, &loaded.columns, row)).map(|row| {
+        let avatar = avatars.remove(&row.pupil.id).unwrap_or_default();
+        row_item(row, &loaded.columns, avatar)
+    });
     gradebook.set_rows(model(rows.collect()));
+    keep_the_keyboard(window);
     gradebook.set_addable_pupils(model(addable));
     show_round_sources(window, &loaded.columns);
     show_weight_total(window, &loaded.columns);
     show_summary(window, &loaded);
     panel::keep_in_sync(window, &loaded.columns);
     pupil_panel::keep_in_sync(window, connection)
+}
+
+/// New rows take away the cell that was being typed in, and the focus with it. Without a focus the
+/// window gets no keys at all, so the window takes it back and the shortcuts go on working.
+fn keep_the_keyboard(window: &AppWindow) {
+    let gradebook = window.global::<Gradebook>();
+    if !gradebook.get_focused_cell().is_empty() {
+        gradebook.set_focused_cell(SharedString::new());
+        window.invoke_take_keyboard();
+    }
 }
 
 /// The typed-in name field already shows the new name; this updates what the rest of the window
@@ -202,19 +213,24 @@ fn show_round_sources(window: &AppWindow, columns: &[Column]) {
     window.global::<Gradebook>().set_round_sources(model(titles));
 }
 
-/// The standing a filter keeps, or `None` when every row shows: the filter is off, or the class has
-/// no final grade to go by.
-fn shown_rows(loaded: &Sheet, filter: SheetFilter) -> Option<Standing> {
-    let wanted = match filter {
-        SheetFilter::All => return None,
-        SheetFilter::Passing => Standing::Passing,
-        SheetFilter::Failing => Standing::Failing,
+/// The filter as this class can apply it: `All` when it has no final grade to go by, or doesn't
+/// round it.
+fn applied_filter(columns: &[Column], filter: SheetFilter) -> SheetFilter {
+    let applies = match filter {
+        SheetFilter::All => true,
+        SheetFilter::Passing | SheetFilter::Failing => judges_standing(columns),
+        SheetFilter::ByRounding => rounds_final_grade(columns),
     };
-    judges_standing(&loaded.columns).then_some(wanted)
+    if applies { filter } else { SheetFilter::All }
 }
 
-fn standing_of(loaded: &Sheet, row: &SheetRow) -> Option<Standing> {
-    standing(&loaded.columns, &row.values)
+fn keeps(filter: SheetFilter, columns: &[Column], row: &SheetRow) -> bool {
+    match filter {
+        SheetFilter::All => true,
+        SheetFilter::Passing => standing(columns, &row.values) == Some(Standing::Passing),
+        SheetFilter::Failing => standing(columns, &row.values) == Some(Standing::Failing),
+        SheetFilter::ByRounding => passes_by_rounding(columns, &row.values),
+    }
 }
 
 /// Recalculates cells in place (the row at index `only` of the sheet, or all) without rebuilding the

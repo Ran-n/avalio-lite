@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.834531
-+ Revised: 	2026/12/10 11:31:46.309094
++ Revised: 	2026/12/21 00:42:20.956171
 */
 
 //! The error texts in Latin, grouped by what went wrong: the database, files and folders, the
@@ -36,7 +36,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -123,6 +124,16 @@ fn files(error: &AppError) -> String {
         AppError::PictureRead { path, .. } => {
             format!("{} imago legi non potest. Elige fasciculum JPEG, PNG aut WebP non laesum.", path.display())
         }
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} discipulos non habet: primus eius ordo titulum Praenomen (aut nomina in prima columna) requirit, cum uno discipulo in quoque ordine infra.",
             path.display()
@@ -130,7 +141,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("Fasciculus «{name}» bis habet; quisque discipulus in eo semel tantum esse potest.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Haec classis plures «{name}» habet, nec fasciculus dicit cuius illae notae sint. Da eis nomina diversa in folio et in fasciculo, aut notas ipse scribe."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -171,7 +185,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Id valorem emendari non potest.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Columna rotundata tantum probationem, notam finalem aut medium eiusdem classis rotundare potest."
+            "Columna rotundata tantum probationem, gregem, notam finalem aut medium eiusdem classis rotundare potest."
                 .to_owned()
         }
         AppError::InvalidPin => "PIN ex 4 ad 128 notas constat: numeros, litteras, spatia aut signa.".to_owned(),

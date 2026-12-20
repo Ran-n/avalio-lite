@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:55.694639
-+ Revised: 	2026/12/10 11:31:43.227899
++ Revised: 	2026/12/21 00:42:19.875480
 */
 
 //! The error texts in Catalan, grouped by what went wrong: the database, files and folders, the
@@ -38,7 +38,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -127,6 +128,16 @@ fn files(error: &AppError) -> String {
             "{} no és una imatge que es pugui llegir. Tria un fitxer JPEG, PNG o WebP que no estigui malmès.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} no té alumnes: la seva primera fila necessita una capçalera Nom (o els noms a la primera columna), amb un alumne a cada fila de sota.",
             path.display()
@@ -134,7 +145,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("El fitxer té «{name}» dues vegades; cada alumne només pot ser-hi una vegada.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Aquesta classe té més d'un «{name}», i el fitxer no diu de qui són aquestes notes. Posa'ls noms diferents al full i al fitxer, o escriu aquestes notes a mà."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 

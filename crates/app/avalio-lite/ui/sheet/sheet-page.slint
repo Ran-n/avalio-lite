@@ -3,6 +3,7 @@ import { Gradebook } from "../gradebook.slint";
 import { MessageBanner } from "../components/surfaces.slint";
 import { ColumnPanel } from "../column-panel/column-panel.slint";
 import { ClassPictureMenuContent, ColumnMenuContent, MoreMenuContent, PupilMenuContent } from "menus.slint";
+import { OwnRounding } from "own-rounding.slint";
 import { PupilPanel } from "pupil-panel.slint";
 import { SheetGrid } from "sheet-grid.slint";
 import { SheetTitle } from "sheet-header.slint";
@@ -22,7 +23,17 @@ export component SheetPage inherits Rectangle {
         column-menu.close();
         pupil-menu.close();
         picture-menu.close();
+        own-rounding.close();
     }
+
+    // the rounded mark whose box is open, and where the box goes: under the mark, or over it when
+    // there is no room below
+    property <int> rounding-row: -1;
+    property <int> rounding-column: -1;
+    property <length> rounding-x;
+    property <length> rounding-y;
+    property <length> rounding-width: 300px;
+    property <length> rounding-height: 184px;
 
     VerticalLayout {
         padding: 32px;
@@ -52,6 +63,16 @@ export component SheetPage inherits Rectangle {
                 // where a side panel starts covering the sheet; with none open, nothing covers it
                 panel-left: root.absolute-position.x + root.width
                     - (Gradebook.panel-column.length > 0 || Gradebook.panel-pupil.length > 0 ? Theme.panel-width : 0px);
+                own-rounding-asked(row, column, right, top) => {
+                    Gradebook.own-rounding-error = "";
+                    root.rounding-row = row;
+                    root.rounding-column = column;
+                    root.rounding-x = max(8px, right - root.absolute-position.x - root.rounding-width);
+                    let y = top - root.absolute-position.y;
+                    let below = y + Theme.row-height + 4px;
+                    root.rounding-y = below + root.rounding-height <= root.height - 8px ? below : y - root.rounding-height - 4px;
+                    own-rounding.show();
+                }
             }
         }
         if Gradebook.columns.length == 0: Text {
@@ -100,6 +121,19 @@ export component SheetPage inherits Rectangle {
         width: 260px;
         ClassPictureMenuContent {
             close => { picture-menu.close(); }
+        }
+    }
+
+    own-rounding := PopupWindow {
+        x: root.rounding-x;
+        y: root.rounding-y;
+        width: root.rounding-width;
+        height: root.rounding-height;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        OwnRounding {
+            sheet-row: root.rounding-row;
+            sheet-column: root.rounding-column;
+            close => { own-rounding.close(); }
         }
     }
 

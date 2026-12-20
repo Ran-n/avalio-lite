@@ -16,6 +16,8 @@ export component AppearanceCard inherits Card {
             icon: IconKind.sun;
             shows-icon: true;
             kind: Theme.dark ? ButtonKind.secondary : ButtonKind.primary;
+            choice: true;
+            chosen: !Theme.dark;
             clicked => { root.choose-theme(false); }
         }
         ActionButton {
@@ -23,6 +25,8 @@ export component AppearanceCard inherits Card {
             icon: IconKind.moon;
             shows-icon: true;
             kind: Theme.dark ? ButtonKind.primary : ButtonKind.secondary;
+            choice: true;
+            chosen: Theme.dark;
             clicked => { root.choose-theme(true); }
         }
     }

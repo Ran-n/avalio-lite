@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.369463
-+ Revised: 	2026/12/10 11:31:53.957213
++ Revised: 	2026/12/21 00:42:26.908325
 */
 
 //! The Settings page: its looks in English and Galician (the top, the shortcuts, a row recording its
@@ -19,10 +19,10 @@ use super::screens::{NORMAL, assert_on_screen, every_look, every_look_after, gal
 /// Moves the logs to `moved-logs`, relative to the scratch folder the app runs in, so later screens
 /// show a stable path.
 fn move_logs(app: &mut App) {
-    app.show_folder_cards("Move…");
+    app.show_folder_cards("Database: Move…", "Logs: Move…");
     let destination = PathBuf::from("moved-logs");
     app.answer_dialogs(&[&destination], &[], &[]);
-    app.click_nth("Move…", 1);
+    app.click("Logs: Move…");
 }
 
 /// The sample class, with its logs moved to `moved-logs` as a user would have: the Galician looks
@@ -90,12 +90,11 @@ fn the_folder_cards_look_right() {
     every_look_after(
         &mut app,
         "settings-folders",
-        |app| app.show_folder_cards("Move…"),
+        |app| app.show_folder_cards("Database: Move…", "Logs: Move…"),
         |app, image, _, _| {
             assert_on_screen(image, app.located("Open another database…"), "Open another database");
-            for (index, what) in ["the database's Move", "the logs' Move"].into_iter().enumerate() {
-                let found = app.locate("Move…");
-                assert_on_screen(image, found[index], what);
+            for button in ["Database: Move…", "Logs: Move…"] {
+                assert_on_screen(image, app.located(button), button);
             }
         },
     );
@@ -145,10 +144,12 @@ fn a_row_recording_its_keys_in_galician() {
     // the window the Galician looks leave is the one the row is clicked at, and it is scrolled first
     galician_window(&mut app);
     app.scroll("Idioma: Galego", -4);
-    app.click_nth("Cambiar", 1);
+    // a screen reader hears each row's button with the row's name
+    app.click("Cambiar entre claro e escuro: Cambiar");
     let image = galician_look(&mut app, "settings-recording");
-    assert_on_screen(&image, app.located("Cancelar"), "Cancelar");
-    app.click("Cancelar");
+    let cancel = "Cambiar entre claro e escuro: Cancelar";
+    assert_on_screen(&image, app.located(cancel), cancel);
+    app.click(cancel);
     app.quit();
 }
 
@@ -161,7 +162,7 @@ fn the_folder_cards_in_galician() {
     app.click("Axustes");
     // the window the Galician looks leave, before the cards are scrolled into view
     galician_window(&mut app);
-    app.show_folder_cards("Mover…");
+    app.show_folder_cards("Base de datos: Mover…", "Rexistros: Mover…");
     let image = galician_look(&mut app, "settings-folders");
     assert_on_screen(&image, app.located("Abrir outra base de datos…"), "Abrir outra base de datos…");
     app.quit();

@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} aprovado"
 msgstr[1] "{n} aprovados"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} aprovado graças ao arredondamento"
+msgstr[1] "{n} aprovados graças ao arredondamento"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Só para este aluno. Vazio: como a coluna, a partir de {}."
+
 msgid "Showing {} of {}"
 msgstr "A mostrar {} de {}"
 
@@ -538,7 +546,7 @@ msgid "Open the Breren website"
 msgstr "Abrir o site da Breren"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "O avalio lite está sob a PayBack License (PBL) 2.0: livre para as pessoas, não para fins lucrativos. Foi feito com código aberto, sob as suas próprias licenças."
+msgstr "O avalio lite está sob a PayBack License (PBL) 2.0: gratuito para as pessoas, não para fins lucrativos. Foi feito com código aberto, sob as suas próprias licenças."
 
 msgid "Read the licence"
 msgstr "Ler a licença"
@@ -673,7 +681,7 @@ msgid "Group"
 msgstr "Grupo"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Partes classificadas sobre o seu próprio máximo, cuja média dá uma nota que conta como uma prova"
+msgstr "Partes classificadas sobre o seu próprio máximo, cuja média dá uma nota que conta como um teste"
 
 msgid "Show the parts of {}"
 msgstr "Mostrar as partes de {}"
@@ -694,7 +702,7 @@ msgid "Parts hidden"
 msgstr "Ocultas"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Grupo: a média das suas partes, cada uma sobre o seu próprio máximo; conta como uma prova"
+msgstr "Grupo: a média das suas partes, cada uma sobre o seu próprio máximo; conta como um teste"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Parte: uma nota sobre um máximo; não pertence a nenhum grupo, por isso não conta em lado nenhum"

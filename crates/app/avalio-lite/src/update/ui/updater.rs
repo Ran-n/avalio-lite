@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/09 22:04:19.031767
++ Revised: 	2026/12/21 00:42:25.988203
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -18,7 +18,7 @@ use ed25519_dalek::VerifyingKey;
 use jiff::ZonedDateTime;
 
 use crate::update::check::{Offer, Status};
-use crate::update::download::Limits;
+use crate::update::download::{Limits, Verified};
 use crate::update::registration::OldCopy;
 use crate::update::release::UpdateError;
 use crate::update::source::{Http, SharedSource};
@@ -48,7 +48,7 @@ pub struct Updates {
     pub worker: SharedWorker,
     /// puts the verified download in place of the program: `install::replace` in the app, a plain
     /// move of scratch files in the tests (never the test's own exe)
-    pub replace: fn(&std::path::Path, &std::path::Path) -> Result<(), UpdateError>,
+    pub replace: fn(&std::path::Path, &Verified) -> Result<(), UpdateError>,
 }
 
 /// A download under way.

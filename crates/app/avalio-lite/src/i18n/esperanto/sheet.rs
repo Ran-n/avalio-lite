@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:36.783637
-+ Revised: 	2026/11/30 08:21:08.783407
++ Revised: 	2026/12/21 00:42:20.281329
 */
 
 //! The sheet's texts in Esperanto: the confirmations and the note on Ctrl+S.
@@ -21,7 +21,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
             format!("Ĉu forigi la kolumnon «{column}» kaj ĉion, kio estas tajpita en ĝi?")
         }
         SheetMessage::ConfirmDeleteGroup { column } => format!(
-            "Ĉu forigi la grupon «{column}»?\n\nĜiaj partoj restas, kun siaj notoj, kiel provoj kun pezo de 0 %."
+            "Ĉu forigi la grupon «{column}»?\n\nĜiaj partoj restas, kun siaj notoj, kiel testoj kun pezo de 0 %."
         ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("Ĉu forigi la lernanton {pupil}? Lernanto ne estas en iu ajn klaso; tio ne eblas malfari.")

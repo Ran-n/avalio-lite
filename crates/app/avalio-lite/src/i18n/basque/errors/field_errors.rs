@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:41.624131
-+ Revised: 	2026/12/10 11:31:43.067040
++ Revised: 	2026/12/21 00:42:19.803346
 */
 
 //! The errors about values typed into fields, in Basque: names, numbers, rounding sources and PINs.
@@ -27,7 +27,7 @@ pub(super) fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Balio hori ezin da editatu.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Biribilduzko zutabe batek proba bat, azken nota bat edo klase bereko batez besteko bat bakarrik biribil dezake."
+            "Biribilduzko zutabe batek proba bat, talde bat, azken nota bat edo klase bereko batez besteko bat bakarrik biribil dezake."
                 .to_owned()
         }
         AppError::InvalidPin => {

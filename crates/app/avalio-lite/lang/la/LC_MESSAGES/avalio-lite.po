@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} probatus"
 msgstr[1] "{n} probati"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} probatus rotundatione"
+msgstr[1] "{n} probati rotundatione"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Huic discipulo soli. Vacuum: ut columna, ab {}."
+
 msgid "Showing {} of {}"
 msgstr "{} ex {} ostenduntur"
 
@@ -331,7 +339,7 @@ msgid "PIN and encryption"
 msgstr "PIN et cryptatio"
 
 msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
-msgstr "Fasciculus tabulae datorum PIN tuo cryptatur. Applicatio id petit cum aperitur; obsera id quovis tempore cum button Obserare aut {}."
+msgstr "Fasciculus tabulae datorum PIN tuo cryptatur. Applicatio id petit cum aperitur; obsera id quovis tempore per «Obsera» aut {}."
 
 msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
 msgstr "Fasciculum tabulae datorum cum PIN quattuor vel plurium notarum, numerorum vel litterarum crypta. Qui fasciculi exemplar habet, sine fine coniecturas facere potest: PIN breve solum oculos cursores arcet, longum symbolum secretum cum litteris omnes arcet. Si oblitus es, nemo data restituere potest; itaque in loco tuto serva."

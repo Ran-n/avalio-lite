@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.933016
-+ Revised: 	2026/12/15 20:13:15.267507
++ Revised: 	2026/12/21 00:42:29.843973
 */
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
@@ -30,8 +30,8 @@ pub struct Preferences {
     /// not the default, before each pupil.
     #[serde(default, skip_serializing_if = "PupilViewPin::is_default")]
     pub pupil_view_pin: PupilViewPin,
-    /// Which pupils the sheet shows: everyone (the default, then not written), or only those passing
-    /// or failing (a click on the summary's counts).
+    /// Which pupils the sheet shows: everyone (the default, then not written), or only those passing,
+    /// failing or passing thanks to the rounding (a click on the summary's counts).
     #[serde(default, skip_serializing_if = "SheetFilter::is_default")]
     pub sheet_filter: SheetFilter,
     /// Whether the app looks for new versions by itself (Settings › Updates). Written as
@@ -108,6 +108,8 @@ pub enum SheetFilter {
     All,
     Passing,
     Failing,
+    /// those who pass only thanks to the rounding of the final grade
+    ByRounding,
 }
 
 impl SheetFilter {

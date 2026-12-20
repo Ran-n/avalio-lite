@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:07.796861
-+ Revised: 	2026/12/10 11:31:45.092256
++ Revised: 	2026/12/21 00:42:20.745406
 */
 
 //! The error texts in Italian, grouped by what went wrong: the database, files and folders, the fields
@@ -38,7 +38,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -126,6 +127,16 @@ fn files(error: &AppError) -> String {
             "{} non è un'immagine leggibile. Scegli un file JPEG, PNG o WebP che non sia danneggiato.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} non contiene alunni: la prima riga deve avere un'intestazione Nome (o i nomi nella prima colonna), con un alunno per ogni riga sotto.",
             path.display()
@@ -133,7 +144,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("Il file contiene «{name}» due volte; ogni alunno può comparirvi una sola volta.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Questa classe ha più di un «{name}» e il file non dice di chi sono quei voti. Dai loro nomi diversi nel foglio e nel file, oppure scrivi quei voti a mano."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -174,7 +188,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Quel valore non si può modificare.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Una colonna di arrotondamento può arrotondare solo una verifica, un voto finale o una media della stessa classe."
+            "Una colonna di arrotondamento può arrotondare solo una verifica, un gruppo, un voto finale o una media della stessa classe."
                 .to_owned()
         }
         AppError::InvalidPin => "Un PIN va da 4 a 128 caratteri: cifre, lettere, spazi o simboli.".to_owned(),

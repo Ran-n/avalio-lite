@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.534581
-+ Revised: 	2026/11/23 11:49:20.805997
++ Revised: 	2026/12/21 00:42:25.437774
 */
 
 //! The verified download. Order matters: the `.b3` and the `.minisig` are fetched and the
@@ -71,10 +71,19 @@ pub struct Saving<'a> {
     pub cancel: &'a AtomicBool,
 }
 
+/// A download whose proof held: the file, and the signed hash it was checked against, which whoever
+/// puts it in place checks again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Verified {
+    pub file: PathBuf,
+    /// lowercase hex
+    pub blake3: String,
+}
+
 /// Downloads the offered asset into a new temporary file in `saving.folder` once its proof holds,
 /// and returns the file, verified. `saving.cancel` is checked between chunks and once more after
 /// the hash check, so a quit or Cancel never lets a download through.
-pub fn download(fetch: &Fetch, saving: &Saving, mut progress: impl FnMut(Progress)) -> Result<PathBuf, UpdateError> {
+pub fn download(fetch: &Fetch, saving: &Saving, mut progress: impl FnMut(Progress)) -> Result<Verified, UpdateError> {
     let (Fetch { http, offer, keys }, Saving { folder, limits, cancel }) = (fetch, saving);
     let (offer, folder, limits, cancel): (&Offer, &Path, Limits, &AtomicBool) = (offer, folder, *limits, cancel);
     let proof = proof(http, offer, keys)?;
@@ -90,15 +99,15 @@ pub fn download(fetch: &Fetch, saving: &Saving, mut progress: impl FnMut(Progres
     let mut file = file;
     let client = http.for_download(limits.stall, limits.total);
     let streaming = Saving { folder, limits, cancel };
-    stream((&client, offer), &mut file, &streaming, &mut progress).and_then(|got| {
+    let blake3 = stream((&client, offer), &mut file, &streaming, &mut progress).and_then(|got| {
         proof.check(&got, &offer.asset.name)?;
         if cancel.load(Ordering::SeqCst) {
             return Err(UpdateError::Cancelled);
         }
-        Ok(())
+        Ok(got.blake3)
     })?;
     let (_, path) = file.keep().map_err(|error| UpdateError::Disk(error.to_string()))?;
-    Ok(path)
+    Ok(Verified { file: path, blake3 })
 }
 
 /// Streams the asset into `file` in 64 KiB chunks and returns its hashes.

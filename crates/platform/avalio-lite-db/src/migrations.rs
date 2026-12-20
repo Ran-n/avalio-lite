@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.660497
-+ Revised: 	2026/12/10 11:31:58.836444
++ Revised: 	2026/12/21 00:42:30.023393
 */
 
-//! Brings a database up to the current schema, one numbered file of `migrations/` at a time, each in its own
+//! Brings a database up to the current schema, one numbered file of `migrations/` after another, all in one
 //! transaction. Opening and closing the database is in the crate's root.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -36,6 +36,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/014_test_groups.sql"),
     include_str!("../migrations/015_group_blocks.sql"),
     include_str!("../migrations/016_round_up_from.sql"),
+    include_str!("../migrations/017_pupil_rounding.sql"),
 ];
 
 pub fn latest_version() -> usize {
@@ -77,16 +78,20 @@ pub fn migrate_to(connection: &mut Connection, target: usize) -> Result<()> {
 /// it; for the tests of the migration runner itself.
 #[doc(hidden)]
 pub fn apply_unrecorded(connection: &mut Connection, version: usize, sql: &str) -> Result<()> {
-    with_foreign_keys_off(connection, |connection| apply_one(connection, version, sql, Record::Nothing))
+    with_foreign_keys_off(connection, |connection| apply_together(connection, &[(version, sql)], Record::Nothing))
+}
+
+/// Runs `pending` as the real migrations run; for the tests of the migration runner itself.
+#[doc(hidden)]
+pub fn apply_recorded(connection: &mut Connection, pending: &[(usize, &str)]) -> Result<()> {
+    apply(connection, pending)
 }
 
 fn apply(connection: &mut Connection, pending: &[(usize, &str)]) -> Result<()> {
     if pending.is_empty() {
         return Ok(());
     }
-    with_foreign_keys_off(connection, |connection| {
-        pending.iter().try_for_each(|(version, sql)| apply_one(connection, *version, sql, Record::Version))
-    })
+    with_foreign_keys_off(connection, |connection| apply_together(connection, pending, Record::Version))
 }
 
 /// Runs `task` with foreign keys off, then puts them back as they were, on every path.
@@ -111,21 +116,45 @@ enum Record {
     Nothing,
 }
 
-/// One migration in its own transaction, committed only when `foreign_key_check` finds no
-/// dangling reference (foreign keys being off meanwhile, nothing else would catch one). Its notes
-/// are logged as warnings only once it is committed, since a rolled-back migration changed nothing.
-fn apply_one(connection: &mut Connection, version: usize, sql: &str, record: Record) -> Result<()> {
+/// What one migration did, for the log once it is committed.
+struct Applied {
+    version: usize,
+    changed: u64,
+    notes: Vec<String>,
+}
+
+/// All of `pending` in one transaction, so an update that fails or is cut off leaves the file as it
+/// was, at the version its `.before-update` copy was made from. What they did is logged only once
+/// it is committed, since migrations rolled back changed nothing.
+fn apply_together(connection: &mut Connection, pending: &[(usize, &str)], record: Record) -> Result<()> {
     let transaction = connection.transaction()?;
+    let done = pending
+        .iter()
+        .map(|(version, sql)| apply_one(&transaction, *version, sql, record))
+        .collect::<Result<Vec<_>>>()?;
+    transaction.commit()?;
+    for Applied { version, changed, notes } in done {
+        log::info!("applied schema migration {version} ({changed} rows changed)");
+        for note in notes {
+            log::warn!("schema migration {version}: {note}");
+        }
+    }
+    Ok(())
+}
+
+/// One migration, good only when `foreign_key_check` finds no dangling reference (foreign keys
+/// being off meanwhile, nothing else would catch one).
+fn apply_one(transaction: &Transaction, version: usize, sql: &str, record: Record) -> Result<Applied> {
     let before = transaction.total_changes();
     transaction.execute_batch(NOTES_TABLE_SQL)?;
     transaction.execute_batch(sql)?;
     let changed = transaction.total_changes() - before;
-    let notes = take_notes(&transaction)?;
+    let notes = take_notes(transaction)?;
     let broken: Option<String> = transaction
         .query_row("SELECT \"table\" FROM pragma_foreign_key_check LIMIT 1", [], |row| row.get(0))
         .optional()?;
     if let Some(table) = broken {
-        // dropping the transaction rolls the migration back
+        // the caller drops the transaction, which rolls every pending migration back
         log::error!("schema migration {version} left a dangling reference in table {table}; rolled back");
         let code = rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_CONSTRAINT_FOREIGNKEY);
         let message = format!("schema migration {version} left a dangling reference in table {table}");
@@ -134,12 +163,7 @@ fn apply_one(connection: &mut Connection, version: usize, sql: &str, record: Rec
     if record == Record::Version {
         transaction.pragma_update(None, "user_version", version as i64)?;
     }
-    transaction.commit()?;
-    log::info!("applied schema migration {version} ({changed} rows changed)");
-    for note in notes {
-        log::warn!("schema migration {version}: {note}");
-    }
-    Ok(())
+    Ok(Applied { version, changed, notes })
 }
 
 /// The notes a migration left in `temp.migration_notes`, which are then dropped.

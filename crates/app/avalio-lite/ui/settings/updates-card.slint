@@ -36,8 +36,8 @@ export component UpdatesCard inherits Card {
             accessible-role: none;
         }
     }
-    if !Update.source-build: HorizontalLayout {
-        alignment: start;
+    // a second row where a language's words are too long for one
+    if !Update.source-build: FlexboxLayout {
         spacing: 8px;
         ActionButton {
             text: Update.checking ? @tr("Checking…") : @tr("Check now");

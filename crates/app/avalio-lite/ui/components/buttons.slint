@@ -12,6 +12,10 @@ export component ActionButton inherits Rectangle {
     in property <string> spoken-label: root.text;
     in property <ButtonKind> kind: ButtonKind.secondary;
     in property <bool> enabled: true;
+    // one of several choices, and whether it is the one in use: the colour says it to the eye, this to
+    // a screen reader
+    in property <bool> choice;
+    in property <bool> chosen;
     // a ⌄ after the text, for a button that opens a list
     in property <bool> opens-list;
     // a small picture before the text (a language's flag), when given
@@ -35,6 +39,8 @@ export component ActionButton inherits Rectangle {
     accessible-role: button;
     accessible-label: root.spoken-label;
     accessible-enabled: root.enabled;
+    accessible-checkable: root.choice;
+    accessible-checked: root.chosen;
     HorizontalLayout {
         padding-left: 14px;
         padding-right: 14px;
@@ -196,6 +202,7 @@ export component Toggle inherits Rectangle {
     border-radius: 11px;
     background: root.checked ? Theme.accent : Theme.line-strong;
     accessible-role: checkbox;
+    accessible-checkable: true;
     accessible-checked: root.checked;
     accessible-label: root.label;
     Rectangle {

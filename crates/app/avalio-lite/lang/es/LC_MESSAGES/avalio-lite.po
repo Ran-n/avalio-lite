@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} aprobado"
 msgstr[1] "{n} aprobados"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} aprueba gracias al redondeo"
+msgstr[1] "{n} aprueban gracias al redondeo"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Solo para este alumno. Vacío: como la columna, desde {}."
+
 msgid "Showing {} of {}"
 msgstr "Se muestran {} de {}"
 
@@ -539,7 +547,7 @@ msgid "Open the Breren website"
 msgstr "Abrir la web de Breren"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "avalio lite está bajo la PayBack License (PBL) 2.0: libre para las personas, sin ánimo de lucro. Está hecho con código abierto, bajo sus propias licencias."
+msgstr "avalio lite está bajo la PayBack License (PBL) 2.0: gratis para las personas, no para obtener beneficios. Está hecho con código abierto, bajo sus propias licencias."
 
 msgid "Read the licence"
 msgstr "Leer la licencia"

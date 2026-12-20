@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.370989
-+ Revised: 	2026/12/15 20:13:15.157069
++ Revised: 	2026/12/21 00:42:29.262304
 */
 
 //! The real window, wired as in the app, driven on Slint's headless backend: elements are found
@@ -40,6 +40,7 @@ mod licence_screen;
 mod locations;
 mod lock;
 mod messages;
+mod own_rounding;
 mod pupil_panel;
 mod pupil_screens;
 mod pupil_view;

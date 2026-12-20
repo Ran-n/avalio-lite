@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.195618
-+ Revised: 	2026/12/10 11:31:56.849554
++ Revised: 	2026/12/21 00:42:29.194248
 */
 
 //! Settings › data locations: moving the database and the logs, and opening another database.
 
 use crate::common::Fixture;
-use crate::driver::{click, click_nth, english, error_text, gradebook};
+use crate::driver::{click, english, error_text, gradebook};
 use crate::fixtures::{encrypted_fixture, open_folder_settings, seeded};
 use avalio_lite::gradebook::classes;
 use avalio_lite::i18n::{DataMessage, Message};
@@ -25,7 +25,7 @@ fn moving_the_database_shows_where_it_went() {
     open_folder_settings(&ui);
     let destination = ui.fixture.path("moved");
     ui.dialogs.pick_folder_next(Some(&destination));
-    click_nth(&ui, "Move…", 0);
+    click(&ui, "Database: Move…");
     let moved = destination.join(DATABASE_FILE_NAME);
     assert!(moved.is_file());
     assert!(!ui.fixture.database().exists());
@@ -45,7 +45,7 @@ fn regression_a_move_that_cannot_delete_the_original_still_shows_the_new_locatio
     let destination = ui.fixture.path("moved");
     let _held = avalio_lite_storage::test_support::hold_against_removal(&ui.fixture.database());
     ui.dialogs.pick_folder_next(Some(&destination));
-    click_nth(&ui, "Move…", 0);
+    click(&ui, "Database: Move…");
     let moved = destination.join(DATABASE_FILE_NAME);
     assert!(moved.is_file(), "the app switched to the copy");
     assert_eq!(ui.session.window.get_database_path(), moved.display().to_string());
@@ -60,7 +60,7 @@ fn moving_the_database_onto_another_file_is_refused() {
     fs::create_dir_all(&destination).unwrap();
     fs::write(destination.join(DATABASE_FILE_NAME), b"someone else's").unwrap();
     ui.dialogs.pick_folder_next(Some(&destination));
-    click_nth(&ui, "Move…", 0);
+    click(&ui, "Database: Move…");
     let error = AppError::AlreadyExists(destination.join(DATABASE_FILE_NAME));
     assert_eq!(ui.session.window.get_error_message(), error_text(&error));
     assert!(ui.fixture.database().is_file(), "the database stays where it was");
@@ -72,8 +72,8 @@ fn cancelled_moves_change_nothing() {
     open_folder_settings(&ui);
     ui.dialogs.pick_folder_next(None);
     ui.dialogs.pick_folder_next(None);
-    click_nth(&ui, "Move…", 0);
-    click_nth(&ui, "Move…", 1);
+    click(&ui, "Database: Move…");
+    click(&ui, "Logs: Move…");
     assert!(ui.fixture.database().is_file());
     assert!(ui.session.window.get_status_message().is_empty());
     assert!(ui.session.window.get_error_message().is_empty());
@@ -85,7 +85,7 @@ fn moving_the_logs_shows_where_they_went() {
     open_folder_settings(&ui);
     let destination = ui.fixture.path("new-logs");
     ui.dialogs.pick_folder_next(Some(&destination));
-    click_nth(&ui, "Move…", 1);
+    click(&ui, "Logs: Move…");
     assert!(destination.join(LOG_FILE_NAME).is_file());
     assert_eq!(ui.session.window.get_log_folder(), destination.display().to_string());
     let path = destination.display().to_string();
@@ -100,7 +100,7 @@ fn moving_the_logs_onto_another_log_file_is_refused() {
     fs::create_dir_all(&destination).unwrap();
     fs::write(destination.join(LOG_FILE_NAME), b"other log").unwrap();
     ui.dialogs.pick_folder_next(Some(&destination));
-    click_nth(&ui, "Move…", 1);
+    click(&ui, "Logs: Move…");
     let error = AppError::AlreadyExists(destination.join(LOG_FILE_NAME));
     assert_eq!(ui.session.window.get_error_message(), error_text(&error));
     assert_eq!(ui.session.window.get_log_folder(), ui.fixture.path("logs").display().to_string());

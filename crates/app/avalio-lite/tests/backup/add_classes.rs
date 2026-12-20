@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.583684
-+ Revised: 	2026/12/10 11:31:52.719861
++ Revised: 	2026/12/21 00:42:26.168082
 */
 
 //! Adding the classes of a backup: columns, pupils matched by name, and the names taken.
@@ -377,4 +377,20 @@ fn an_added_class_keeps_its_column_order_with_the_names() {
     assert_eq!(kinds(&target, added), kinds(&source, class));
     assert_eq!(kinds(&target, added)[3], "Surname");
     assert_eq!(crate::common::name_widths(&target, added), (Some(200), Some(120)));
+}
+
+#[test]
+fn a_pupil_s_own_rounding_comes_with_the_class() {
+    let fixture = Fixture::new();
+    let source = database(&fixture, "source.db");
+    let class = classes::create_class(&source, "1A").unwrap();
+    columns::add_column(&source, class, ColumnType::Test, Language::English).unwrap();
+    let round = columns::add_column(&source, class, ColumnType::Round, Language::English).unwrap();
+    let ana = pupils::add_new_pupil(&source, class, "Ana", "").unwrap();
+    cells::set_own_round_up_from(&source, round, ana, "0.4").unwrap();
+
+    let target = database(&fixture, "target.db");
+    let summary = backup::add_classes(&target, &source).unwrap();
+    let added = sheet::load_sheet(&target, summary.class_ids[0]).unwrap();
+    assert_eq!(added.rows[0].values.last().unwrap(), "40");
 }

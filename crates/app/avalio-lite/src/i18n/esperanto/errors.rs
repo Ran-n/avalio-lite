@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:34.261231
-+ Revised: 	2026/12/10 11:31:43.706030
++ Revised: 	2026/12/21 00:42:20.219123
 */
 
 //! The error texts in Esperanto, grouped by what went wrong: the database, files and folders, the
@@ -36,7 +36,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -124,6 +125,16 @@ fn files(error: &AppError) -> String {
             "{} ne estas bildo, kiu povas esti legita. Elektu JPEG-, PNG- aŭ WebP-dosieron, kiu ne estas difektita.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} ne havas lernantojn: ĝia unua vico bezonas kapon Antaŭnomo (aŭ la nomojn en ĝia unua kolumno), kun unu lernanto en ĉiu vico sube.",
             path.display()
@@ -131,7 +142,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("La dosiero havas «{name}» du fojojn; ĉiu lernanto povas esti en ĝi nur unufoje.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Ĉi tiu klaso havas pli ol unu «{name}», do la dosiero ne diras, kies estas tiuj notoj. Donu al ili malsamajn nomojn en la folio kaj en la dosiero, aŭ tajpu tiujn notojn mem."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -172,7 +186,8 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Tiu valoro ne povas esti redaktita.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Rondigita kolumno povas rondigi nur teston, finan takson aŭ meznombron de la sama klaso.".to_owned()
+            "Rondigita kolumno povas rondigi nur teston, grupon, finan takson aŭ meznombron de la sama klaso."
+                .to_owned()
         }
         AppError::InvalidPin => "PIN havas 4 ĝis 128 signojn: ciferojn, literojn, spacojn aŭ simbolojn.".to_owned(),
         AppError::PinMismatch => "La du PIN ne kongruas. Tajpu la saman PIN dufoje.".to_owned(),

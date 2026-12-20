@@ -1,14 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.592331
-+ Revised: 	2026/12/07 15:50:55.024868
++ Revised: 	2026/12/21 00:42:18.805930
 */
 
 //! The number behind every cell of a row: the typed scores, the groups made of their parts, the
 //! final grades and averages made of the tests and groups, and the roundings of any of those.
 
-use super::numbers::{parse_number, round_from};
+use super::numbers::{DISPLAY_DECIMALS, parse_number, round_from};
+use super::shown_number;
 use super::weights::FULL_WEIGHT;
+use crate::gradebook::columns::ROUND_UP_FROM_RANGE;
 use crate::gradebook::model::{Column, ColumnKind};
 
 /// The number of every cell of a row, in four steps, each using the ones before: the typed scores
@@ -44,16 +46,30 @@ pub(super) fn row_numbers(columns: &[Column], values: &[String]) -> Vec<Option<f
             _ => *mark,
         })
         .collect();
+    rounded(columns, values, &first_pass)
+}
+
+/// `numbers` with the rounded columns filled in, each from its source's number and the pupil's own
+/// place to round up from (in `values`) when they have one.
+fn rounded(columns: &[Column], values: &[String], numbers: &[Option<f64>]) -> Vec<Option<f64>> {
     columns
         .iter()
-        .zip(&first_pass)
-        .map(|(column, number)| match column.kind {
+        .zip(numbers)
+        .zip(values)
+        .map(|((column, number), raw)| match column.kind {
             ColumnKind::Round { source, decimals, up_from } => {
-                source_number(columns, &first_pass, source).map(|value| round_from(value, decimals, up_from))
+                let up_from = own_round_up_from(raw).unwrap_or(up_from);
+                rounding_source(columns, numbers, source, decimals).map(|value| round_from(value, decimals, up_from))
             }
             _ => *number,
         })
         .collect()
+}
+
+/// The pupil's own place to round up from, in hundredths, from their row's value in a rounded
+/// column; `None` when they follow the column's.
+pub fn own_round_up_from(value: &str) -> Option<u8> {
+    value.parse().ok().filter(|hundredths| ROUND_UP_FROM_RANGE.contains(hundredths))
 }
 
 /// A test's or part's typed score when it is a number within its maximum.
@@ -111,7 +127,14 @@ fn average(marks: &[TestMark], max_score: f64) -> Option<f64> {
     Some(graded.iter().sum::<f64>() / graded.len() as f64 * max_score)
 }
 
-fn source_number(columns: &[Column], numbers: &[Option<f64>], source: Option<i64>) -> Option<f64> {
+/// The number a rounded column rounds: its source's as the sheet shows it, so a 4.495 that shows as
+/// 4.5 rounds as a 4.5, unless the exact one is higher (a mark never goes down for it). A column
+/// that keeps as many decimals as the sheet shows, or more, rounds the exact number.
+fn rounding_source(columns: &[Column], numbers: &[Option<f64>], source: Option<i64>, decimals: u8) -> Option<f64> {
     let index = columns.iter().position(|column| Some(column.id) == source)?;
-    numbers[index]
+    let exact = numbers[index]?;
+    if decimals >= DISPLAY_DECIMALS {
+        return Some(exact);
+    }
+    shown_number(columns[index].kind, Some(exact)).map(|shown| shown.max(exact))
 }

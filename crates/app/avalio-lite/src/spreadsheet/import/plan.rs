@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.545991
-+ Revised: 	2026/12/10 11:31:51.060228
++ Revised: 	2026/12/21 00:42:24.929826
 */
 
 //! Matching the workbook's rows and columns to the class, before anything changes.
@@ -46,7 +46,7 @@ pub fn plan_import(connection: &Connection, class_id: i64, table: &ImportTable) 
     let mut overwrites = 0;
     let mut planned = Vec::new();
     for row in &table.rows {
-        let (pupil, replaced) = matching.plan_row(row);
+        let (pupil, replaced) = matching.plan_row(row)?;
         overwrites += replaced;
         planned.push(pupil);
     }
@@ -59,30 +59,35 @@ pub fn plan_import(connection: &Connection, class_id: i64, table: &ImportTable) 
 struct Matching<'a> {
     sheet: &'a Sheet,
     targets: &'a [Option<(usize, i64)>],
-    in_class: HashMap<String, &'a SheetRow>,
+    in_class: HashMap<String, Vec<&'a SheetRow>>,
     elsewhere: HashMap<String, Vec<i64>>,
 }
 
 impl<'a> Matching<'a> {
     fn new(sheet: &'a Sheet, targets: &'a [Option<(usize, i64)>], elsewhere: HashMap<String, Vec<i64>>) -> Self {
-        let mut in_class = HashMap::new();
+        let mut in_class: HashMap<String, Vec<&SheetRow>> = HashMap::new();
         for row in &sheet.rows {
-            in_class.entry(name_match_key(&row.pupil.full_name())).or_insert(row);
+            in_class.entry(name_match_key(&row.pupil.full_name())).or_default().push(row);
         }
         Self { sheet, targets, in_class, elsewhere }
     }
 
-    /// Who the row is, and how many marks it overwrites.
-    fn plan_row(&self, row: &ImportRow) -> (PlannedPupil, usize) {
+    /// Who the row is, and how many marks it overwrites. A name that several pupils of the class
+    /// share is refused: the marks could go to the wrong one.
+    fn plan_row(&self, row: &ImportRow) -> Result<(PlannedPupil, usize)> {
         let key = name_match_key(&row.full_name());
-        let existing = self.in_class.get(&key).copied();
+        let existing = match self.in_class.get(&key).map(Vec::as_slice) {
+            None | Some([]) => None,
+            Some([only]) => Some(*only),
+            Some(_) => return Err(AppError::AmbiguousPupilInFile(row.full_name())),
+        };
         let target = match (existing, self.elsewhere.get(&key).map(Vec::as_slice)) {
             (Some(same), _) => Target::InClass(same.pupil.id),
             (None, Some([pupil_id])) => Target::Enroll(*pupil_id),
             (None, _) => Target::New { first_name: row.first_name.clone(), surname: row.surname.clone() },
         };
         let (writes, overwrites) = self.writes(row, existing);
-        (PlannedPupil { target, writes }, overwrites)
+        Ok((PlannedPupil { target, writes }, overwrites))
     }
 
     /// The cells that change: each value the row gives, where the class's cell holds something else.

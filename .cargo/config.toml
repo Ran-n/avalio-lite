@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/10 08:55:16.339560
-#+ Revised: 	2026/12/10 08:55:16.339560
+#+ Revised: 	2026/12/21 00:42:17.746337
 # ------------------------------------------------------------------------------
 
 # Cargo settings for this repository.
@@ -11,3 +11,8 @@
 # the folder holding .cargo/; env!("AVALIO_LITE_REPO") reads it at compile time.
 [env]
 AVALIO_LITE_REPO = { value = "", relative = true }
+
+# The vendored OpenSSL is compiled without its debug database, and the linker warns about that for every
+# one of its object files (LNK4099); there is nothing to fix on this side.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/IGNORE:4099"]

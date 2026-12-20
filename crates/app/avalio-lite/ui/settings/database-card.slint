@@ -33,6 +33,8 @@ export component DatabaseCard inherits Card {
         alignment: start;
         ActionButton {
             text: @tr("Move…");
+            // the Logs card has a Move… too
+            spoken-label: @tr("Database") + ": " + @tr("Move…");
             clicked => { root.move-database(); }
         }
         ActionButton {

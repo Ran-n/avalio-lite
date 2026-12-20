@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.625518
-+ Revised: 	2026/12/10 11:31:54.890226
++ Revised: 	2026/12/21 00:42:27.711676
 */
 
 //! Names: sorting and matching them in any alphabet, and first names with surnames.
@@ -40,6 +40,20 @@ fn regression_names_match_ignoring_case_in_any_alphabet() {
     let found: Vec<i64> =
         pupils::pupils_named(&connection, "  ÁLVARO NÚÑEZ ").unwrap().into_iter().map(|pupil| pupil.id).collect();
     assert_eq!(found, [alvaro], "case is ignored, accents are not");
+}
+
+#[test]
+fn a_class_name_is_taken_whatever_its_case_and_spaces() {
+    let (_dir, connection) = open();
+    let class = classes::create_class(&connection, "1A bis").unwrap();
+    let other = classes::create_class(&connection, "2B").unwrap();
+    for taken in ["1a BIS", " 1A  bis "] {
+        assert!(matches!(classes::create_class(&connection, taken), Err(AppError::DuplicateClassName(_))), "{taken:?}");
+        let renamed = classes::rename_class(&connection, other, taken);
+        assert!(matches!(renamed, Err(AppError::DuplicateClassName(_))), "{taken:?}");
+    }
+    classes::rename_class(&connection, class, "1a bis").unwrap();
+    assert_eq!(classes::class_name(&connection, class).unwrap(), "1a bis", "its own name in another case is fine");
 }
 
 mod name_keys {
@@ -91,6 +105,9 @@ mod decomposed_accents {
             ("o\u{303}", "õ"),
             ("n\u{303}", "ñ"),
             ("c\u{327}", "ç"),
+            ("и\u{306}", "й"),
+            ("е\u{308}", "ё"),
+            ("ana  maría\u{a0}pérez", "ana maría pérez"),
         ] {
             assert_eq!(name_match_key(marked), whole, "{whole}");
         }

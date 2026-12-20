@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.754894
-+ Revised: 	2026/12/10 11:31:56.494787
++ Revised: 	2026/12/21 00:42:28.963404
 */
 
 //! Fixtures and the Settings navigation the feature modules share: seeded databases, encrypted
@@ -148,7 +148,9 @@ pub(crate) fn open_pin_settings(ui: &Ui) {
 /// The settings page, scrolled until the Database, Backup and Logs cards are all on screen: both
 /// Move… buttons show, so the Backup card between them does too.
 pub(crate) fn scroll_to_the_folder_cards(ui: &Ui) {
-    scroll_settings_until(ui, "the Database, Backup and Logs cards", |ui| elements(ui, "Move…").len() == 2);
+    scroll_settings_until(ui, "the Database, Backup and Logs cards", |ui| {
+        shows(ui, "Database: Move…") && shows(ui, "Logs: Move…")
+    });
 }
 
 /// The settings page, scrolled down to the database and log folders.

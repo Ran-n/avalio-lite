@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.084891
-+ Revised: 	2026/12/10 11:31:59.686990
++ Revised: 	2026/12/21 00:42:30.117681
 */
 
 //! The migration steps: each version upgrades the data it must, and a copy is kept before an update.
@@ -229,4 +229,19 @@ fn a_migration_that_breaks_a_foreign_key_is_rolled_back() {
     assert!(matches!(broken, Err(AppError::Database(_))), "{message}");
     assert!(message.contains("migration 99") && message.contains("sheet_columns"), "names the migration: {message}");
     assert_eq!(count(&connection, "SELECT COUNT(*) FROM sheet_columns WHERE class_id = 42"), 0, "rolled back");
+}
+
+/// Each migration used to commit on its own: one that failed half-way left the file between two
+/// versions, and the next start then replaced the copy kept from before the update.
+#[test]
+fn regression_a_failed_update_leaves_the_file_at_the_version_it_had() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut connection = Connection::open(dir.path().join("x.db")).unwrap();
+    migrations::migrate_to(&mut connection, 7).unwrap();
+    let pending = [(8, "CREATE TABLE first (id INTEGER)"), (9, "CREATE TABLE first (id INTEGER)")];
+    assert!(migrations::apply_recorded(&mut connection, &pending).is_err(), "the table is there already");
+    assert_eq!(migrations::schema_version(&connection).unwrap(), 7);
+    let left: i64 =
+        connection.query_row("SELECT COUNT(*) FROM sqlite_master WHERE name = 'first'", [], |row| row.get(0)).unwrap();
+    assert_eq!(left, 0, "what the first one did is undone too");
 }

@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} réussi"
 msgstr[1] "{n} réussis"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} réussit grâce à l'arrondi"
+msgstr[1] "{n} réussissent grâce à l'arrondi"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Seulement pour cet élève. Vide : comme la colonne, dès {}."
+
 msgid "Showing {} of {}"
 msgstr "{} sur {} affichés"
 
@@ -538,7 +546,7 @@ msgid "Open the Breren website"
 msgstr "Ouvrir le site de Breren"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "avalio lite est sous la PayBack License (PBL) 2.0 : libre pour les personnes, sans but lucratif. Il est construit avec du code libre, sous ses propres licences."
+msgstr "avalio lite est sous la PayBack License (PBL) 2.0 : gratuit pour les personnes, pas pour un but lucratif. Il est construit avec du code libre, sous ses propres licences."
 
 msgid "Read the licence"
 msgstr "Lire la licence"
@@ -673,7 +681,7 @@ msgid "Group"
 msgstr "Groupe"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Des parties notées chacune sur son propre maximum, dont la moyenne donne une note qui compte comme une épreuve"
+msgstr "Des parties notées chacune sur son propre maximum, dont la moyenne donne une note qui compte comme un contrôle"
 
 msgid "Show the parts of {}"
 msgstr "Afficher les parties de {}"
@@ -694,7 +702,7 @@ msgid "Parts hidden"
 msgstr "Masquées"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Groupe : la moyenne de ses parties, chacune sur son propre maximum ; il compte comme une épreuve"
+msgstr "Groupe : la moyenne de ses parties, chacune sur son propre maximum ; il compte comme un contrôle"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Partie : une note sur un maximum ; elle n'appartient à aucun groupe, elle ne compte donc nulle part"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.190729
-+ Revised: 	2026/12/10 11:32:00.750352
++ Revised: 	2026/12/21 00:42:30.357472
 */
 
 //! The app's one error type, `AppError`: what failed, with the details a person needs. How an error reads
@@ -95,7 +95,7 @@ pub enum AppError {
     #[error("that value can't be edited")]
     NotEditable,
 
-    #[error("a rounded column can only round a test, final grade or average column of the same class")]
+    #[error("a rounded column can only round a test, group, final grade or average column of the same class")]
     InvalidRoundSource,
 
     #[error("a PIN must be 4 to 128 characters, without control characters")]
@@ -127,6 +127,9 @@ pub enum AppError {
     /// the name is for the user's message only: this text, which goes to the log, leaves it out
     #[error("the file has a pupil's name more than once")]
     DuplicatePupilInFile(String),
+
+    #[error("the class has more than one pupil named {0:?}, so the file doesn't say whose row it is")]
+    AmbiguousPupilInFile(String),
 }
 
 /// Builds a `map_err` adapter that tags an I/O error with the path it happened on.

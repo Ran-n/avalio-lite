@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.917995
-+ Revised: 	2026/12/10 11:31:41.490033
++ Revised: 	2026/12/21 00:42:18.587220
 */
 
 //! A class's columns: listing, adding, copying, renaming, width and deleting them. The settings each
@@ -17,7 +17,9 @@ mod settings;
 pub use blocks::can_step;
 pub use groups::{add_part, parts_of, set_parts_hidden};
 pub use order::{Direction, move_column, move_column_to};
-pub use settings::{set_bonus, set_decimals, set_max_score, set_round_source, set_round_up_from, set_weight};
+pub use settings::{
+    parse_round_up_from, set_bonus, set_decimals, set_max_score, set_round_source, set_round_up_from, set_weight,
+};
 
 use std::collections::HashMap;
 

@@ -1,13 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:15:10.391667
-+ Revised: 	2026/12/01 16:40:27.093403
++ Revised: 	2026/12/21 00:42:29.683737
 */
 
 //! The updater's helper with administrator rights, for a copy installed for all users. Run here
 //! without those rights, on scratch files, so nothing asks Windows' question: what it is tested for
 //! is the swap and its check against the hash the app verified.
 
+use avalio_lite::update::download::Verified;
 use avalio_lite::update::elevated::{
     DONE, ENTRY_NOT_UPDATED, FAILED, REPLACE_ARGUMENT, helper_outcome, launch_error, replace_elevated, replace_helper,
     version_in,
@@ -151,6 +152,7 @@ fn a_download_that_is_gone_is_refused_before_anything_moves() {
 #[test]
 fn the_elevated_update_of_a_missing_program_fails_without_asking() {
     let (dir, _exe, new) = scratch();
-    let error = replace_elevated(&dir.path().join("missing.exe"), &new).unwrap_err();
+    let verified = Verified { blake3: blake3(&new), file: new };
+    let error = replace_elevated(&dir.path().join("missing.exe"), &verified).unwrap_err();
     assert_eq!(error.kind(), io::ErrorKind::NotFound, "{error}");
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/10 11:31:51.652310
++ Revised: 	2026/12/21 00:42:25.361257
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -152,9 +152,10 @@ impl AppState {
     }
 }
 
-/// Checks the database `config` names before anything opens it: the file must be there, and be an
-/// avalio-lite database. `Err` is the answer `start` gives when it isn't.
+/// Checks the database `config` names before anything opens it: the file must be there (one set aside
+/// by an interrupted change is put back first), and be an avalio-lite database. `Err` is the answer `start` gives when it isn't.
 fn check_database(config: &AppConfig) -> std::result::Result<FileKind, Startup> {
+    super::protection::put_back_interrupted(&config.database_path);
     if !config.database_path.is_file() {
         log::warn!("database missing at {}", config.database_path.display());
         return Err(Startup::NeedsSetup(SetupReason::DatabaseMissing(config.database_path.clone())));

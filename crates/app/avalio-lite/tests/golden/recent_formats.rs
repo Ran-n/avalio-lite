@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.240369
-+ Revised: 	2026/12/10 11:31:54.488526
++ Revised: 	2026/12/21 00:42:27.342741
 */
 
 //! Database samples of versions 8 to 15: each upgrades to the current schema with all its
@@ -108,6 +108,21 @@ fn a_version_15_database_upgrades_with_all_its_data() {
     let (_dir, path) = scratch_copy("db-v15.db");
     let old = Connection::open(&path).unwrap();
     assert_eq!(migrations::schema_version(&old).unwrap(), 15, "the sample really is version 15");
+    drop(old);
+    let connection = db::open(&path, None).unwrap();
+    assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
+    assert_current_sheet(&connection);
+    assert_eq!(sheet_widths(&connection), [Some(260), None, Some(180), None, None, Some(300)], "the widths");
+    assert_group_class(&connection);
+}
+
+/// The v16 sample is the current one of the day migration 17 (a pupil's own rounding) was written: it
+/// has none yet, so all it asks is that nothing else changes.
+#[test]
+fn a_version_16_database_upgrades_with_all_its_data() {
+    let (_dir, path) = scratch_copy("db-v16.db");
+    let old = Connection::open(&path).unwrap();
+    assert_eq!(migrations::schema_version(&old).unwrap(), 16, "the sample really is version 16");
     drop(old);
     let connection = db::open(&path, None).unwrap();
     assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/15 20:13:15.324176
++ Revised: 	2026/12/21 00:42:30.488851
 -->
 
 # Design decisions
@@ -274,7 +274,7 @@ splitting it there would be permanent code; that can be a decision of its own.
 
 ## D11. The schema is checked for BCNF, table by table
 
-**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `014_test_groups.sql`.
+**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `017_pupil_rounding.sql`.
 
 **Decision:** the check, table by table:
 
@@ -283,7 +283,7 @@ splitting it there would be permanent code; that can be a decision of its own.
 | `classes(id, name, created_at)` | `id`; `name` (UNIQUE, 001) | `id → name, created_at`; `name → id, created_at` | BCNF: both determinants are keys |
 | `pupils(id, first_name, surname, created_at)` | `id` | `id → first_name, surname, created_at` | BCNF. `first_name` isn't a key, since two pupils may share a name and none is merged by guess |
 | `class_pupils(class_id, pupil_id, position)` | `(class_id, pupil_id)` | `(class_id, pupil_id) → position` | BCNF. `position` depends on the whole key. A UNIQUE `(class_id, position)` added later would be a second key, and the table would still be BCNF |
-| `cells(column_id, pupil_id, value)` | `(column_id, pupil_id)` | `(column_id, pupil_id) → value` | BCNF. Nothing reachable through `column_id → sheet_columns.class_id` is copied; "the pupil is in the column's class" is a trigger (003), not a dependency inside `cells` |
+| `cells(column_id, pupil_id, value)` | `(column_id, pupil_id)` | `(column_id, pupil_id) → value` | BCNF. In a rounded column `value` is the pupil's own limit (017, D17), which depends on the whole key as a mark does. Nothing reachable through `column_id → sheet_columns.class_id` is copied; "the pupil is in the column's class" is a trigger (003), not a dependency inside `cells` |
 | `sheet_columns` | `id`. The partial UNIQUE `(class_id, kind)` (007) covers name rows only, so it is not a key of the table | `id →` every column | BCNF. The rounding source is not stored here (see `round_sources`) |
 | `round_sources(column_id, source_column_id)` | `column_id` (the primary key) | `column_id → source_column_id` | BCNF. `source_column_id` determines nothing in the table, and the class of the two columns is not copied: the triggers of 011 keep them in one class |
 | `group_parts(column_id, group_column_id)` | `column_id` (the primary key: a part is in one group) | `column_id → group_column_id` | BCNF, for the same reasons as `round_sources`: the part's and the group's class is not copied, and the triggers of 014 keep the two in one class |
@@ -444,6 +444,25 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 - A row's cells are refreshed in place by pupil, not by place, since a filtered sheet holds only some pupils. A row whose grade changes while it is shown stays until the sheet is drawn again, as a spreadsheet's filter does: a row that vanished while it is typed in would lose the cell and the caret.
 - Adding a pupil turns the filter off first, so the new, ungraded row isn't hidden as it is added. Pupils with no grade yet are neither passing nor failing.
 
+- **Passing thanks to the rounding** (2026-12-20): `compute::passes_by_rounding`, a final grade that fails as it shows and a rounding that passes. Its count has a line of its own whenever the final grade is rounded, also at 0: the summary line is full in the longer languages at the minimum width, and a line that came with the first such pupil pushed the sheet down under the mark being typed. It filters like the other two (`by_rounding`), and in a class that doesn't round its final grade it does nothing.
+
+- **Rounding starts from the number shown** (2026-12-20, the user's choice): `rounding_source` rounds the grade to the two decimals the sheet shows before the column's own rounding, when the column keeps fewer. A teacher checks the rounding by eye, and 4.497 shows as 4.50. It never lowers a mark: the larger of the two numbers is rounded.
+
 **Consequences:** the pass rule lives in one place for the pills, the counts and the filter. A class that rounds its final grade can count a pupil as passing whose final grade pill (4.6) is rose; the rounded column's own pill, green, is the one that decides.
+
+**Status:** Done
+
+## D17. A pupil's own rounding is the rounded column's cell
+
+**Context:** a teacher wants to help one pupil up with a special rounding. Of three ways offered (round up or down by a click, an own limit, a typed mark), the user chose the pupil's own **Round up from** (2026-12-20).
+
+**Decision:** the limit is a row of `cells`, the one for that pupil in the rounded column, in hundredths like the column's (`'1'` to `'99'`, kept by triggers of migration 17). It depends on the whole key (column, pupil) and on nothing else, as a typed mark does, so no new table is needed, and what already holds for marks holds for it: it goes with the column and with the pupil's place in the class, and comes along in backups, in a merged backup and in **Everything** copies of a class. `SheetRow::values` carries it, so every calculation uses it without another argument.
+
+- `ColumnKind::holds_cells` still says no for a rounded column: it means marks and notes typed on the sheet, which an import may fill. `cells::set_own_round_up_from` is the only way to write one; `set_cell` refuses.
+- It is typed in a small box under the mark, not in the cell, because the cell shows the result. "0" and "0." on the way to "0.4" are neither saved nor refused. What is refused is said inside the box, not in the page's banner, which would move the sheet under it.
+- A popup gets the keys to itself, so the box looks them up in the shortcuts and hands the action to the window (`Shortcuts.requested`).
+- The cell shows it (outline and number), so a special rounding is never unseen. The pupil view says nothing about it, since a pupil may be beside others; the Excel export, which is the teacher's, says it in a note.
+
+**Consequences:** a file with schema 17 can't be opened by older versions, as after every migration.
 
 **Status:** Done

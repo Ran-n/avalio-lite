@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.464308
-+ Revised: 	2026/11/23 23:19:31.504179
++ Revised: 	2026/12/21 00:42:25.822470
 */
 
 //! Update and restart: the download on its own thread, the verified file put in place of the
@@ -17,7 +17,7 @@ use slint::ComponentHandle;
 use crate::i18n::{self, Message, UpdateMessage};
 use crate::ui::{AppWindow, Update, UpdateBanner};
 use crate::update::check::Offer;
-use crate::update::download::{self, Fetch, Progress, Saving};
+use crate::update::download::{self, Fetch, Progress, Saving, Verified};
 use crate::update::release::UpdateError;
 use crate::update::target::current_version;
 use crate::window::view;
@@ -75,7 +75,7 @@ fn start_download(window: &AppWindow, updater: &Updater, placing: Placing, finis
         fetched
     };
     let (offer, shared) = (placing.offer.clone(), updater.clone());
-    let done = move |window: &AppWindow, fetched: Result<Result<PathBuf, UpdateError>, Panicked>| {
+    let done = move |window: &AppWindow, fetched: Result<Result<Verified, UpdateError>, Panicked>| {
         let fetched = fetched.unwrap_or(Err(UpdateError::BrokeOff));
         downloaded(window, &shared, &placing, fetched);
     };
@@ -116,7 +116,7 @@ fn progress_reporter(window: &AppWindow, version: String) -> impl FnMut(Progress
 
 /// A finished download: the download is no longer under way, then the verified file replaces the
 /// program and the app restarts, or the failure is shown.
-fn downloaded(window: &AppWindow, updater: &Updater, placing: &Placing, fetched: Result<PathBuf, UpdateError>) {
+fn downloaded(window: &AppWindow, updater: &Updater, placing: &Placing, fetched: Result<Verified, UpdateError>) {
     let offer = &placing.offer;
     // told apart by its own flag, not its version: Cancel then Update again downloads the same one,
     // and the cancelled download's late result must not end the new one
@@ -125,7 +125,7 @@ fn downloaded(window: &AppWindow, updater: &Updater, placing: &Placing, fetched:
     if still_ours {
         updater.inner.borrow_mut().download = None;
     }
-    let placed = fetched.and_then(|file| place(updater, placing, file));
+    let placed = fetched.and_then(|verified| place(updater, placing, &verified));
     match placed {
         Ok(()) => close_for_restart(window, updater, placing),
         Err(UpdateError::Cancelled) => {
@@ -142,15 +142,15 @@ fn downloaded(window: &AppWindow, updater: &Updater, placing: &Placing, fetched:
 
 /// Replaces the program with the verified download. A Cancel or quit during the hash check must not
 /// replace it: then the file is removed and nothing is replaced.
-fn place(updater: &Updater, placing: &Placing, file: PathBuf) -> Result<(), UpdateError> {
+fn place(updater: &Updater, placing: &Placing, verified: &Verified) -> Result<(), UpdateError> {
     if placing.cancel.load(Ordering::SeqCst) {
-        if let Err(error) = std::fs::remove_file(&file) {
+        if let Err(error) = std::fs::remove_file(&verified.file) {
             log::warn!(target: "avalio_lite::update", "couldn't remove the cancelled download: {error}");
         }
         return Err(UpdateError::Cancelled);
     }
     log::info!(target: "avalio_lite::update", "avalio-lite {} downloaded and verified", placing.offer.version());
-    (updater.updates.replace)(&placing.exe, &file)
+    (updater.updates.replace)(&placing.exe, verified)
 }
 
 /// The new version is in place: notes this version, sets the program to start after the quit, and

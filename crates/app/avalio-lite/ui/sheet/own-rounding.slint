@@ -1,0 +1,64 @@
+import { Theme } from "../theme.slint";
+import { Gradebook } from "../gradebook.slint";
+import { MenuSurface } from "../components/menu.slint";
+import { NumberField } from "../column-panel/fields.slint";
+import { ShortcutAction, Shortcuts } from "../shortcuts.slint";
+
+// The box under a pupil's rounded mark: their own place to round up from, saved as it is typed.
+// Emptied, the pupil follows the column's again.
+export component OwnRounding inherits MenuSurface {
+    in property <int> sheet-row;
+    in property <int> sheet-column;
+    callback close();
+
+    init => { field.focus-and-select(); }
+    FocusScope {
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close();
+                return accept;
+            }
+            // a popup has the keys to itself, so the window's shortcuts are handed on from here
+            let action = Shortcuts.find(event.text, event.modifiers.control, event.modifiers.shift, event.modifiers.alt);
+            if (action != ShortcutAction.none) {
+                Shortcuts.requested = action;
+                root.close();
+                return accept;
+            }
+            if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && (event.text == "s" || event.text == "S")) {
+                if (Gradebook.own-rounding-error == "") {
+                    Gradebook.confirm-saved();
+                }
+                return accept;
+            }
+            return reject;
+        }
+        VerticalLayout {
+            padding: 16px;
+            spacing: 10px;
+            alignment: start;
+            Text {
+                text: Gradebook.rows[root.sheet-row].full-name;
+                font-weight: 600;
+                color: Theme.text;
+                overflow: elide;
+            }
+            field := NumberField {
+                label: @tr("Round up from");
+                spoken-label: Gradebook.rows[root.sheet-row].full-name + ", " + @tr("Round up from");
+                placeholder: Gradebook.columns[root.sheet-column].round-up-from;
+                value: Gradebook.rows[root.sheet-row].cells[root.sheet-column].own-rounding;
+                saved: Gradebook.rows[root.sheet-row].cells[root.sheet-column].own-rounding;
+                edited(text) => { Gradebook.set-own-rounding(root.sheet-row, root.sheet-column, text); }
+                accepted => { root.close(); }
+            }
+            Text {
+                text: Gradebook.own-rounding-error != "" ? Gradebook.own-rounding-error
+                    : @tr("Only for this pupil. Empty: as the column, from {}.", Gradebook.columns[root.sheet-column].round-up-from);
+                font-size: Theme.text-s;
+                color: Gradebook.own-rounding-error != "" ? Theme.fail : Theme.muted;
+                wrap: word-wrap;
+            }
+        }
+    }
+}

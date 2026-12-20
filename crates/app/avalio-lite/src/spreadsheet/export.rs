@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/10 11:31:50.967483
++ Revised: 	2026/12/21 00:42:24.399891
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -15,10 +15,10 @@ use std::fs;
 use std::path::Path;
 
 use rusqlite::Connection;
-use rust_xlsxwriter::{ColNum, Format, FormatBorder, RowNum, Workbook, Worksheet, XlsxError};
+use rust_xlsxwriter::{ColNum, Format, FormatBorder, Note, RowNum, Workbook, Worksheet, XlsxError};
 
 use crate::gradebook::compute::{
-    Evaluated, evaluate_row, format_number, grades_are_provisional, parse_number, weight_total,
+    Evaluated, evaluate_row, format_number, grades_are_provisional, own_round_up_from, parse_number, weight_total,
 };
 use crate::gradebook::model::{Column, ColumnKind, Sheet};
 use crate::gradebook::{classes, sheet};
@@ -81,7 +81,15 @@ fn write_marks(tab: &mut Worksheet, sheet: &Sheet, language: Language) -> std::r
         let excel_row = row_number(index + 1)?;
         let shown = evaluate_row(&sheet.columns, &row.values);
         for (index, ((column, raw), shown)) in sheet.columns.iter().zip(&row.values).zip(&shown).enumerate() {
-            write_value(tab, excel_row, column_number(index)?, exported_value(column.kind, raw, shown))?;
+            let excel_column = column_number(index)?;
+            write_value(tab, excel_row, excel_column, exported_value(column.kind, raw, shown))?;
+            if let (ColumnKind::Round { .. }, Some(up_from)) = (column.kind, own_round_up_from(raw)) {
+                tab.insert_note(
+                    excel_row,
+                    excel_column,
+                    &Note::new(own_rounding_text(up_from, language)).add_author_prefix(false),
+                )?;
+            }
         }
     }
     tab.set_freeze_panes(1, frozen_columns(&sheet.columns))?;
@@ -94,6 +102,14 @@ fn write_marks(tab: &mut Worksheet, sheet: &Sheet, language: Language) -> std::r
         tab.write_string_with_format(row_number(sheet.rows.len() + 2)?, 0, note, &Format::new().set_italic())?;
     }
     Ok(())
+}
+
+/// Says, on the mark of a pupil with their own rounding, where it rounds up from: the Columns tab
+/// gives only the column's.
+fn own_rounding_text(up_from: u8, language: Language) -> String {
+    let label = i18n::export_labels(language).column_headers[usize::from(settings::ROUNDS_UP_FROM)];
+    let number = i18n::localize_number(language, &format_number(f64::from(up_from) / 100.0));
+    format!("{label}: {number}")
 }
 
 /// A column's header in the workbook: a name column's in `language`, the others' their title.
@@ -170,8 +186,15 @@ fn write_error(path: &Path, error: impl Display) -> AppError {
 
 #[cfg(test)]
 mod tests {
-    use super::frozen_columns;
+    use super::{frozen_columns, own_rounding_text};
     use crate::gradebook::model::{Column, ColumnKind};
+    use crate::i18n::Language;
+
+    #[test]
+    fn an_own_rounding_s_note_reads_as_the_columns_tab_does() {
+        assert_eq!(own_rounding_text(40, Language::English), "Rounds up from: 0.4");
+        assert!(own_rounding_text(45, Language::Galician).ends_with(": 0,45"), "the language's decimal separator");
+    }
 
     fn columns(kinds: &[ColumnKind]) -> Vec<Column> {
         (1..).zip(kinds).map(|(id, kind)| Column { id, title: String::new(), kind: *kind, width: None }).collect()

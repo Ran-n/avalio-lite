@@ -21,6 +21,7 @@ export component NavItem inherits Rectangle {
     background: root.selected ? Theme.accent-soft : touch.has-hover ? Theme.raised : transparent;
     accessible-role: button;
     accessible-label: root.label;
+    accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     if root.compact && root.picture.width > 0: Image {
         x: (parent.width - self.width) / 2;
@@ -90,6 +91,7 @@ export component IconNavItem inherits Rectangle {
     background: root.selected ? Theme.accent-soft : touch.has-hover ? Theme.raised : transparent;
     accessible-role: button;
     accessible-label: root.label;
+    accessible-item-selectable: true;
     accessible-item-selected: root.selected;
     if root.compact: Icon {
         x: (parent.width - self.width) / 2;

@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 20:13:12.331712
-+ Revised: 	2026/12/15 20:13:12.331712
++ Revised: 	2026/12/21 00:42:19.151274
 */
 
-//! Which pupils the sheet shows: a click on the summary's "passing" or "failing" count keeps only
-//! those rows, a second click (or "Show all pupils") brings everyone back. The choice is remembered
+//! Which pupils the sheet shows: a click on one of the summary's counts (passing, failing, passing
+//! thanks to the rounding) keeps only those rows, a second click (or "Show all pupils") brings everyone back. The choice is remembered
 //! in the settings file; who passes is `gradebook::compute::standing`, and the rows are picked in
 //! `view::show_sheet`.
 
@@ -34,15 +34,19 @@ pub fn show_saved(window: &AppWindow, filter: SheetFilter) {
     window.global::<Gradebook>().set_row_filter(to_ui(filter));
 }
 
-/// Shows every pupil again, before a pupil is added, so the new row is never hidden. The sheet is
-/// redrawn by the adding.
-pub fn show_everyone(window: &AppWindow, state: &SharedState) {
+/// Runs `add`, which adds pupils and redraws the sheet, with every pupil shown, so a new row is never
+/// hidden. When it fails, the filter stays as it was. True when it worked.
+pub fn showing_everyone(window: &AppWindow, state: &SharedState, add: impl FnOnce() -> bool) -> bool {
     let gradebook = window.global::<Gradebook>();
-    if gradebook.get_row_filter() == RowFilter::All {
-        return;
-    }
+    let before = gradebook.get_row_filter();
     gradebook.set_row_filter(RowFilter::All);
-    remember(window, state, RowFilter::All);
+    let added = add();
+    if !added {
+        gradebook.set_row_filter(before);
+    } else if before != RowFilter::All {
+        remember(window, state, RowFilter::All);
+    }
+    added
 }
 
 /// The filter the window holds, as the sheet applies it.
@@ -61,6 +65,7 @@ fn to_ui(filter: SheetFilter) -> RowFilter {
         SheetFilter::All => RowFilter::All,
         SheetFilter::Passing => RowFilter::Passing,
         SheetFilter::Failing => RowFilter::Failing,
+        SheetFilter::ByRounding => RowFilter::ByRounding,
     }
 }
 
@@ -69,5 +74,6 @@ fn from_ui(filter: RowFilter) -> SheetFilter {
         RowFilter::All => SheetFilter::All,
         RowFilter::Passing => SheetFilter::Passing,
         RowFilter::Failing => SheetFilter::Failing,
+        RowFilter::ByRounding => SheetFilter::ByRounding,
     }
 }

@@ -37,11 +37,13 @@ export component ShortcutsCard inherits Card {
             }
             if !item.is-default: ActionButton {
                 text: @tr("Reset");
+                spoken-label: item.label + ": " + self.text;
                 kind: ButtonKind.ghost;
                 clicked => { Shortcuts.reset(index); }
             }
             ActionButton {
                 text: Shortcuts.recording == index ? @tr("Cancel") : @tr("Change");
+                spoken-label: item.label + ": " + self.text;
                 clicked => { Shortcuts.recording = Shortcuts.recording == index ? -1 : index; }
             }
         }

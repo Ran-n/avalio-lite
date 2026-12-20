@@ -24,15 +24,15 @@ BEGIN
 END;
 
 CREATE TRIGGER cells_only_in_typed_columns_on_insert BEFORE INSERT ON cells
-WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test', 'part'))
+WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test', 'part', 'round'))
 BEGIN
-    SELECT RAISE(ABORT, 'only info, test and part columns hold typed cells');
+    SELECT RAISE(ABORT, 'only info, test, part and rounded columns hold typed cells');
 END;
 
 CREATE TRIGGER cells_only_in_typed_columns_on_update BEFORE UPDATE OF column_id ON cells
-WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test', 'part'))
+WHEN NOT EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind IN ('info', 'test', 'part', 'round'))
 BEGIN
-    SELECT RAISE(ABORT, 'only info, test and part columns hold typed cells');
+    SELECT RAISE(ABORT, 'only info, test, part and rounded columns hold typed cells');
 END;
 
 CREATE TABLE class_pictures (
@@ -95,6 +95,14 @@ CREATE TRIGGER columns_have_titles_on_update BEFORE UPDATE OF title, kind ON she
 WHEN NEW.kind NOT IN ('first_name', 'surname') AND trim(NEW.title) = ''
 BEGIN
     SELECT RAISE(ABORT, 'a column other than the names needs a title');
+END;
+
+CREATE TRIGGER columns_with_cells_keep_what_they_mean BEFORE UPDATE OF kind ON sheet_columns
+WHEN NEW.kind <> OLD.kind
+    AND (OLD.kind = 'round' OR NEW.kind NOT IN ('info', 'test', 'part'))
+    AND EXISTS (SELECT 1 FROM cells WHERE column_id = OLD.id)
+BEGIN
+    SELECT RAISE(ABORT, 'a column with cells can''t become one whose cells mean something else');
 END;
 
 CREATE TABLE group_parts (
@@ -228,6 +236,20 @@ CREATE TRIGGER round_up_from_on_update BEFORE UPDATE OF kind, round_up_from ON s
 WHEN (NEW.kind = 'round') <> (NEW.round_up_from IS NOT NULL)
 BEGIN
     SELECT RAISE(ABORT, 'every rounded column, and no other kind, says where it rounds up from');
+END;
+
+CREATE TRIGGER rounded_cells_hold_hundredths_on_insert BEFORE INSERT ON cells
+WHEN NEW.value NOT GLOB '[1-9]' AND NEW.value NOT GLOB '[1-9][0-9]'
+    AND EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind = 'round')
+BEGIN
+    SELECT RAISE(ABORT, 'a rounded column''s cell says where it rounds up from, 1 to 99 hundredths');
+END;
+
+CREATE TRIGGER rounded_cells_hold_hundredths_on_update BEFORE UPDATE OF column_id, value ON cells
+WHEN NEW.value NOT GLOB '[1-9]' AND NEW.value NOT GLOB '[1-9][0-9]'
+    AND EXISTS (SELECT 1 FROM sheet_columns WHERE id = NEW.column_id AND kind = 'round')
+BEGIN
+    SELECT RAISE(ABORT, 'a rounded column''s cell says where it rounds up from, 1 to 99 hundredths');
 END;
 
 CREATE TABLE "sheet_columns" (

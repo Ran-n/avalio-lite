@@ -15,6 +15,8 @@ import { PupilButton } from "pupil-panel.slint";
 export component SheetGrid inherits Rectangle {
     // where the column panel's left edge is, in window coordinates; the grid keeps columns left of it
     in property <length> panel-left;
+    // a rounded mark was pressed: its row and column, and its right and top edges in the window
+    callback own-rounding-asked(int, int, length, length);
     // the column whose edge is being dragged (-1 for none) and the width it shows meanwhile: only
     // the release saves, so the cells follow the drag through this rather than through the model
     property <int> dragged-column: -1;
@@ -306,7 +308,7 @@ export component SheetGrid inherits Rectangle {
                             x: 40px;
                             y: (parent.height - self.height) / 2;
                             glyph: "×";
-                            tooltip: @tr("Remove from this class");
+                            tooltip: row.full-name + ": " + @tr("Remove from this class");
                             destructive: true;
                             clicked => { Gradebook.remove-pupil(row.pupil-id); }
                         }
@@ -318,6 +320,7 @@ export component SheetGrid inherits Rectangle {
                             width: parent.width;
                             pupil: row;
                             changed has-focus => {
+                                Gradebook.cell-focus-changed(r, c, self.has-focus);
                                 if (self.has-focus) {
                                     // the remove button at the row's start comes into view too
                                     // when the first name is the first column
@@ -329,6 +332,7 @@ export component SheetGrid inherits Rectangle {
                             width: parent.width;
                             pupil: row;
                             changed has-focus => {
+                                Gradebook.cell-focus-changed(r, c, self.has-focus);
                                 if (self.has-focus) {
                                     root.reveal(slot.x, slot.width);
                                 }
@@ -344,9 +348,16 @@ export component SheetGrid inherits Rectangle {
                             computed: Gradebook.columns[c].kind != ColumnType.info && Gradebook.columns[c].kind != ColumnType.test
                                 && Gradebook.columns[c].kind != ColumnType.part;
                             numeric: Gradebook.columns[c].kind != ColumnType.info;
+                            rounded: Gradebook.columns[c].kind == ColumnType.round;
+                            own-rounding: cell.own-rounding;
+                            own-rounding-asked => {
+                                root.reveal(slot.x, slot.width);
+                                root.own-rounding-asked(r, c, slot.absolute-position.x + slot.width, slot.absolute-position.y);
+                            }
                             edited(text) => { Gradebook.cell-edited(r, c, text); }
                             confirmed => { Gradebook.confirm-saved(); }
                             changed has-focus => {
+                                Gradebook.cell-focus-changed(r, c, self.has-focus);
                                 if (self.has-focus) {
                                     root.reveal(slot.x, slot.width);
                                 }

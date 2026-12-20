@@ -1,15 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.152677
-+ Revised: 	2026/12/02 02:58:29.154241
++ Revised: 	2026/12/21 00:42:28.748467
 */
 
 //! Name columns among the other columns, and dragging a column header to move it.
 
 use crate::common::Ui;
 use crate::driver::{
-    click, click_element, click_nth, count, english, find, gradebook, key, press_enter, shows, shows_text, type_into,
-    type_text,
+    click, click_element, count, english, find, gradebook, key, press_enter, shows, shows_text, type_into, type_text,
 };
 use crate::fixtures::{header, seeded};
 use crate::screens::{
@@ -86,7 +85,7 @@ fn the_remove_button_works_with_the_names_moved() {
     key(&ui, Key::Escape);
     assert_eq!(all_titles(&ui), ["Surname", "Exam", "First name", "Final grade"]);
     ui.dialogs.answer_next(true);
-    click_nth(&ui, "Remove from this class", 0);
+    click(&ui, "Ana: Remove from this class");
     assert_eq!(
         ui.dialogs.questions.borrow()[0],
         english(&Message::Sheet(SheetMessage::ConfirmRemovePupil { pupil: "Ana", class: "1A" }))

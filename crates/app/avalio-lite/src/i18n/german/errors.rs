@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:57.175635
-+ Revised: 	2026/12/10 11:31:44.308915
++ Revised: 	2026/12/21 00:42:20.622523
 */
 
 //! The error texts in German, grouped by what went wrong: the database, files and folders, the
@@ -37,7 +37,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -125,6 +126,16 @@ fn files(error: &AppError) -> String {
             "{} ist kein lesbares Bild. Wählen Sie eine JPEG-, PNG- oder WebP-Datei, die nicht beschädigt ist.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} enthält keine Schüler: Die erste Zeile braucht eine Überschrift Vorname (oder die Namen in der ersten Spalte), mit einem Schüler in jeder Zeile darunter.",
             path.display()
@@ -132,7 +143,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("Die Datei enthält „{name}“ zweimal; jeder Schüler darf nur einmal vorkommen.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Diese Klasse hat mehr als einen Eintrag „{name}“; die Datei sagt nicht, wessen Noten das sind. Geben Sie ihnen im Blatt und in der Datei verschiedene Namen, oder tragen Sie diese Noten von Hand ein."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -181,7 +195,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Dieser Wert kann nicht bearbeitet werden.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Eine Rundungsspalte kann nur einen Test, eine Gesamtnote oder einen Durchschnitt derselben Klasse runden."
+            "Eine Rundungsspalte kann nur einen Test, eine Gruppe, eine Gesamtnote oder einen Durchschnitt derselben Klasse runden."
                 .to_owned()
         }
         AppError::InvalidPin => {

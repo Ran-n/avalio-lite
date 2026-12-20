@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:40.429773
-+ Revised: 	2026/12/10 11:31:42.993674
++ Revised: 	2026/12/21 00:42:19.732038
 */
 
 //! The error texts in Basque, grouped by what went wrong: the database, files and folders, the
@@ -38,7 +38,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -128,6 +129,16 @@ fn files(error: &AppError) -> String {
             "{} ez da irakur daitekeen irudi bat. Aukeratu hondatuta ez dagoen JPEG, PNG edo WebP fitxategi bat.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} ez du ikaslerik: lehen lerroak Izena goiburua behar du (edo izenak lehen zutabean), ikasle bat behean lerro bakoitzean.",
             path.display()
@@ -135,7 +146,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("Fitxategian «{name}» bi aldiz dago; ikasle bakoitza behin bakarrik egon daiteke bertan.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "Klase honek «{name}» bat baino gehiago ditu, eta fitxategiak ez du esaten noren notak diren. Eman izen desberdinak orrian eta fitxategian, edo idatzi nota horiek eskuz."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 

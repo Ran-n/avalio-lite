@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} promosso"
 msgstr[1] "{n} promossi"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} promosso grazie all'arrotondamento"
+msgstr[1] "{n} promossi grazie all'arrotondamento"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Solo per questo alunno. Vuoto: come la colonna, da {}."
+
 msgid "Showing {} of {}"
 msgstr "{} di {} mostrati"
 
@@ -673,7 +681,7 @@ msgid "Group"
 msgstr "Gruppo"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Parti valutate ciascuna sul proprio massimo, mediate in un voto che conta come una prova"
+msgstr "Parti valutate ciascuna sul proprio massimo, mediate in un voto che conta come una verifica"
 
 msgid "Show the parts of {}"
 msgstr "Mostra le parti di {}"
@@ -694,7 +702,7 @@ msgid "Parts hidden"
 msgstr "Nascoste"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Gruppo: la media delle sue parti, ciascuna sul proprio massimo; conta come una prova"
+msgstr "Gruppo: la media delle sue parti, ciascuna sul proprio massimo; conta come una verifica"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Parte: un voto su un massimo; non appartiene a nessun gruppo, quindi non conta da nessuna parte"

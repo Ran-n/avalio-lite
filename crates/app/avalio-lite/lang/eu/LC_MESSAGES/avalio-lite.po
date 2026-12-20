@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} gainditu"
 msgstr[1] "{n} gainditu"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} gaindituta biribilketari esker"
+msgstr[1] "{n} gaindituta biribilketari esker"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Ikasle honentzat bakarrik. Hutsik: zutabeak bezala, {} baliotik gora."
+
 msgid "Showing {} of {}"
 msgstr "{} / {} erakusten"
 
@@ -539,7 +547,7 @@ msgid "Open the Breren website"
 msgstr "Ireki Breren-en webgunea"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "avalio lite PayBack License (PBL) 2.0 lizentziapean dago: pertsonentzat librea, irabazi asmorik gabe. Kode irekiarekin egina dago, bere lizentzia propioen pean."
+msgstr "avalio lite PayBack License (PBL) 2.0 lizentziapean dago: doakoa pertsonentzat, ez irabazi asmorako. Kode irekiarekin egina dago, bere lizentzia propioen pean."
 
 msgid "Read the licence"
 msgstr "Irakurri lizentzia"

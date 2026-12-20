@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/14 22:47:09.678780
-+ Revised: 	2026/12/10 11:31:42.616679
++ Revised: 	2026/12/21 00:42:19.396496
 */
 
 //! The acknowledgement on the sheet's summary line that changes are saved: the app saves as you
@@ -51,7 +51,8 @@ pub fn leaves_typed_data_unsaved(error: &AppError) -> bool {
         | AppError::SpreadsheetWrite { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => false,
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => false,
         AppError::Io { .. }
         | AppError::Database(_)
         | AppError::ConfigParse { .. }
@@ -93,6 +94,7 @@ mod tests {
             AppError::PictureRead { path: file(), reason: String::new() },
             AppError::NoPupilsInFile(file()),
             AppError::DuplicatePupilInFile("Ana".into()),
+            AppError::AmbiguousPupilInFile("Ana".into()),
         ] {
             assert!(!leaves_typed_data_unsaved(&error), "{error:?}");
         }

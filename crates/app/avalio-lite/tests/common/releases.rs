@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.418192
-+ Revised: 	2026/11/24 17:54:07.076955
++ Revised: 	2026/12/21 00:42:26.311748
 */
 
 //! Releases published on the fixture server for the updater tests: the asset this build updates
@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use avalio_lite::update::check::Offer;
-use avalio_lite::update::download::Limits;
+use avalio_lite::update::download::{Limits, Verified};
 use avalio_lite::update::release::{Asset, Release, UpdateError};
 use avalio_lite::update::signature::checksum_line;
 use avalio_lite::update::signature::hashes::{self, Hashes};
@@ -139,10 +139,10 @@ pub fn http() -> Http {
 
 /// Tests replace a scratch exe, never their own: a plain move of the verified file onto it. Like
 /// `install::replace`, the download is gone afterwards either way.
-pub fn replace_scratch(exe: &Path, new: &Path) -> Result<(), UpdateError> {
-    let moved = std::fs::rename(new, exe);
+pub fn replace_scratch(exe: &Path, verified: &Verified) -> Result<(), UpdateError> {
+    let moved = std::fs::rename(&verified.file, exe);
     if moved.is_err() {
-        std::fs::remove_file(new).unwrap();
+        std::fs::remove_file(&verified.file).unwrap();
     }
     moved.map_err(|error| UpdateError::Replace {
         path: exe.display().to_string(),

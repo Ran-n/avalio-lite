@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.861001
-+ Revised: 	2026/12/07 15:50:57.397136
++ Revised: 	2026/12/21 00:42:24.542367
 */
 
 //! The export's second tab: one row per column with its title, kind and the settings that kind has
@@ -21,7 +21,7 @@ const MAXIMUM: ColNum = 3;
 const BONUS: ColNum = 4;
 const ROUNDS: ColNum = 5;
 const DECIMALS: ColNum = 6;
-const ROUNDS_UP_FROM: ColNum = 7;
+pub(super) const ROUNDS_UP_FROM: ColNum = 7;
 const PART_OF: ColNum = 8;
 
 /// One row per column: its kind, and the settings that kind has.

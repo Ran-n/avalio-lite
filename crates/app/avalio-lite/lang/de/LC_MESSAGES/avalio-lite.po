@@ -222,7 +222,7 @@ msgid "Class average {}"
 msgstr "Klassendurchschnitt {}"
 
 msgid "Saves as you type"
-msgstr "Wird beim Schreiben gespeichert"
+msgstr "Speichert automatisch"
 
 msgid "✓ Saved"
 msgstr "✓ Gespeichert"
@@ -316,6 +316,14 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} bestanden"
 msgstr[1] "{n} bestanden"
 
+msgid "{n} passes thanks to rounding"
+msgid_plural "{n} pass thanks to rounding"
+msgstr[0] "{n} besteht dank Rundung"
+msgstr[1] "{n} bestehen dank Rundung"
+
+msgid "Only for this pupil. Empty: as the column, from {}."
+msgstr "Nur für diesen Schüler. Leer: wie die Spalte, ab {}."
+
 msgid "Showing {} of {}"
 msgstr "{} von {} angezeigt"
 
@@ -343,7 +351,7 @@ msgid "Remove PIN and encryption"
 msgstr "PIN und Verschlüsselung entfernen"
 
 msgid "Erase"
-msgstr "Leeren"
+msgstr "Löschen"
 
 msgid "Unlock"
 msgstr "Entsperren"
@@ -673,7 +681,7 @@ msgid "Group"
 msgstr "Gruppe"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Teile, jeweils mit eigener Höchstpunktzahl bewertet, gemittelt zu einer Note, die wie eine Prüfung zählt"
+msgstr "Teile, jeweils mit eigener Höchstpunktzahl bewertet, gemittelt zu einer Note, die wie ein Test zählt"
 
 msgid "Show the parts of {}"
 msgstr "Teile von {} anzeigen"
@@ -694,7 +702,7 @@ msgid "Parts hidden"
 msgstr "Ausgeblendet"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Gruppe: der Mittelwert ihrer Teile, jeder mit eigener Höchstpunktzahl; sie zählt wie eine Prüfung"
+msgstr "Gruppe: der Mittelwert ihrer Teile, jeder mit eigener Höchstpunktzahl; sie zählt wie ein Test"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Teil: eine Note von einer Höchstpunktzahl; er gehört zu keiner Gruppe und zählt daher nirgends"

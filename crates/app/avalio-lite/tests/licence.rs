@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.257330
-+ Revised: 	2026/12/09 22:04:19.252370
++ Revised: 	2026/12/21 00:42:28.095931
 */
 
 //! The licence logic: what the licence screen says for each answer of the Clavren client, when it
@@ -56,6 +56,17 @@ fn a_licence_ending_past_the_year_9999_still_names_a_day() {
         panic!("an ended licence")
     };
     assert!(day.year() >= 9999, "held at the end of the range: {day}");
+}
+
+/// 30 June 2027 as each language writes it.
+fn last_of_june(language: Language) -> &'static str {
+    match language {
+        Language::English => "30 June 2027",
+        Language::German | Language::Russian => "30.06.2027",
+        Language::Chinese => "2027-06-30",
+        Language::Basque => "2027/06/30",
+        _ => "30/06/2027",
+    }
 }
 
 #[test]
@@ -120,12 +131,12 @@ fn notices_that_need_help_name_the_support_email_in_every_language() {
 }
 
 #[test]
-fn an_ended_licence_shows_its_day_as_day_month_year() {
+fn an_ended_licence_shows_its_day_as_the_language_writes_it() {
     let notice = Notice::Expired(Some(jiff::civil::date(2027, 6, 30)));
     for language in LANGUAGES {
-        assert!(licence_notice(language, &notice).contains("30/06/2027"), "{language:?}");
+        assert!(licence_notice(language, &notice).contains(last_of_june(language)), "{language:?}");
     }
-    assert!(!licence_notice(Language::English, &Notice::Expired(None)).contains('/'));
+    assert!(!licence_notice(Language::English, &Notice::Expired(None)).contains("2027"));
 }
 
 #[test]
@@ -227,9 +238,9 @@ fn the_card_shows_how_long_the_licence_lasts() {
 fn the_warnings_are_worded_in_every_language() {
     let day = jiff::civil::date(2027, 6, 30);
     for language in LANGUAGES {
-        assert!(licence_reminder(language, Reminder::ConnectBy(day)).contains("30/06/2027"));
+        assert!(licence_reminder(language, Reminder::ConnectBy(day)).contains(last_of_june(language)));
         let ends = licence_reminder(language, Reminder::EndsOn(day));
-        assert!(ends.contains("30/06/2027") && ends.contains(SUPPORT_EMAIL), "{ends}");
+        assert!(ends.contains(last_of_june(language)) && ends.contains(SUPPORT_EMAIL), "{ends}");
     }
     assert_ne!(
         licence_reminder(Language::English, Reminder::ConnectBy(day)),

@@ -1,17 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/10 11:31:57.980023
++ Revised: 	2026/12/21 00:42:29.760120
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
 
 use crate::common::releases::{TARGET, version};
 use crate::support::files_in;
-use avalio_lite::update::download::PREFIX;
+use avalio_lite::update::download::{PREFIX, Verified};
 use avalio_lite::update::install::{LEFTOVER_AGE, clean_leftovers, relaunch, replace};
 use avalio_lite::update::registration::{self, APP_ID, DISPLAY_NAME, Outcome, Record, Value};
 use avalio_lite::update::release::UpdateError;
+use avalio_lite::update::signature::hashes;
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -83,6 +84,11 @@ fn regression_a_program_that_cannot_be_replaced_stays_in_place() {
     }
 }
 
+/// `file` as a download whose proof held.
+fn verified(file: &Path) -> Verified {
+    Verified { file: file.to_path_buf(), blake3: hashes::of_file(file).unwrap().blake3 }
+}
+
 /// Something in the way of moving it aside: the program is left as it was.
 #[test]
 fn a_program_that_cannot_move_aside_stays_in_place() {
@@ -91,7 +97,7 @@ fn a_program_that_cannot_move_aside_stays_in_place() {
     fs::write(&exe, b"old version").unwrap();
     fs::write(&new, b"new version").unwrap();
     fs::create_dir(&aside).unwrap();
-    let error = replace(&exe, &new).unwrap_err();
+    let error = replace(&exe, &verified(&new)).unwrap_err();
     assert!(matches!(&error, UpdateError::Replace { path, .. } if path.ends_with("app.exe")), "{error:?}");
     assert_eq!(fs::read(&exe).unwrap(), b"old version");
     assert!(!new.exists(), "the download is removed either way");
@@ -313,7 +319,7 @@ fn a_program_in_a_missing_folder_is_reported_without_asking_for_rights() {
     let dir = tempfile::tempdir().unwrap();
     let (exe, new) = (dir.path().join("gone").join("app.exe"), dir.path().join("new.exe"));
     fs::write(&new, b"new version").unwrap();
-    let error = replace(&exe, &new).unwrap_err();
+    let error = replace(&exe, &verified(&new)).unwrap_err();
     assert!(matches!(&error, UpdateError::Replace { path, .. } if path.ends_with("app.exe")), "{error:?}");
     assert!(!new.exists(), "the download is removed either way");
 }

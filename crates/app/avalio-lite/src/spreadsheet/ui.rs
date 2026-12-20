@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.870291
-+ Revised: 	2026/11/23 00:26:15.862804
++ Revised: 	2026/12/21 00:42:25.079909
 */
 
 //! The sheet's Excel menu entries: export the open class to a workbook, and import pupils and
@@ -13,8 +13,8 @@ use std::rc::Rc;
 
 use slint::ComponentHandle;
 
-use crate::gradebook::ui::run;
 use crate::gradebook::ui::view::{Refresh, current_class_id};
+use crate::gradebook::ui::{filter, run};
 use crate::i18n::{self, Language, Message, SheetMessage, SpreadsheetMessage};
 use crate::spreadsheet::export;
 use crate::spreadsheet::import::{self, ImportSummary, LeftOut};
@@ -85,10 +85,13 @@ fn wire_import(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
             }
         }
         let mut summary = None;
-        let imported = run(window, &shared, "import sheet", |connection| {
-            summary = Some(import::apply_import(connection, class_id, &plan)?);
-            Ok(Refresh::All { select: Some(class_id) })
-        });
+        let mut import = || {
+            run(window, &shared, "import sheet", |connection| {
+                summary = Some(import::apply_import(connection, class_id, &plan)?);
+                Ok(Refresh::All { select: Some(class_id) })
+            })
+        };
+        let imported = if plan.adds_pupils() { filter::showing_everyone(window, &shared, import) } else { import() };
         if let (true, Some(summary)) = (imported, summary) {
             show_status(window, import_report(language, &class, &summary));
         }

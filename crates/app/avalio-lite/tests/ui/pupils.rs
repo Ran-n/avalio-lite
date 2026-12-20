@@ -1,15 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.566425
-+ Revised: 	2026/12/10 11:31:57.264620
++ Revised: 	2026/12/21 00:42:29.345893
 */
 
 //! Pupils: adding, renaming and removing them, and pupils from other classes or with no class.
 
 use crate::common::{Fixture, Ui};
 use crate::driver::{
-    click, click_element, click_nth, count, english, error_text, gradebook, key, press_enter, replace_text, shows,
-    shows_text, type_into, type_text,
+    click, click_element, count, english, error_text, gradebook, key, press_enter, replace_text, shows, shows_text,
+    type_into, type_text,
 };
 use crate::fixtures::{name_fields, seeded, with_second_class};
 use crate::screens::{error_on_screen, field_text};
@@ -49,7 +49,7 @@ fn regression_a_renamed_pupil_is_asked_about_by_the_new_name() {
     replace_text(&ui, "Ana María");
     assert_eq!(gradebook(&ui).get_rows().row_data(0).unwrap().full_name, "Ana María");
     ui.dialogs.answer_next(false);
-    click_nth(&ui, "Remove from this class", 0);
+    click(&ui, "Ana María: Remove from this class");
     let question = english(&Message::Sheet(SheetMessage::ConfirmRemovePupil { pupil: "Ana María", class: "1A" }));
     assert_eq!(ui.dialogs.questions.borrow()[0], question);
 }
@@ -73,13 +73,13 @@ fn regression_a_renamed_class_is_asked_about_by_the_new_name() {
 fn removing_a_pupil_asks_first() {
     let ui = seeded();
     ui.dialogs.answer_next(false);
-    click_nth(&ui, "Remove from this class", 0);
+    click(&ui, "Ana: Remove from this class");
     assert_eq!(gradebook(&ui).get_rows().row_count(), 2);
     let question = english(&Message::Sheet(SheetMessage::ConfirmRemovePupil { pupil: "Ana", class: "1A" }));
     assert_eq!(ui.dialogs.questions.borrow()[0], question);
 
     ui.dialogs.answer_next(true);
-    click_nth(&ui, "Remove from this class", 0);
+    click(&ui, "Ana: Remove from this class");
     assert_eq!(gradebook(&ui).get_rows().row_count(), 1);
     assert_eq!(count(&ui, "SELECT COUNT(*) FROM pupils"), 2, "the pupil itself stays");
 }
@@ -293,7 +293,7 @@ fn removing_a_pupil_quotes_the_full_name() {
     click_element(&name_fields(&ui, "Surname")[0]);
     type_text(&ui, "Pérez");
     ui.dialogs.answer_next(false);
-    click_nth(&ui, "Remove from this class", 0);
+    click(&ui, "Ana Pérez: Remove from this class");
     let question = english(&Message::Sheet(SheetMessage::ConfirmRemovePupil { pupil: "Ana Pérez", class: "1A" }));
     assert_eq!(ui.dialogs.questions.borrow()[0], question);
 }

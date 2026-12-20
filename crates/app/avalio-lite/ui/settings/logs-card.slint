@@ -14,6 +14,7 @@ export component LogsCard inherits Card {
         alignment: start;
         ActionButton {
             text: @tr("Move…");
+            spoken-label: @tr("Logs") + ": " + @tr("Move…");
             clicked => { root.move-logs(); }
         }
     }

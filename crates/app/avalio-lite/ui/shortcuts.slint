@@ -29,4 +29,6 @@ export global Shortcuts {
     callback record(int, string, bool, bool, bool);
     callback reset(int);
     callback reset-all();
+    // a shortcut pressed in a popup, which gets its own keys: the window runs it and sets this back to none
+    in-out property <ShortcutAction> requested: ShortcutAction.none;
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.521636
-+ Revised: 	2026/12/10 11:31:41.683572
++ Revised: 	2026/12/21 00:42:18.663210
 */
 
 //! The settings a column's kind takes, each set on its own and checked: a test's or group's weight
@@ -77,8 +77,7 @@ pub fn set_decimals(connection: &Connection, column_id: i64, text: &str) -> Resu
 /// Sets where a rounded column starts rounding up, typed as a part of its last place: "0.6" (or
 /// "0,6", ".6") rounds 4.5 down to 4 and 4.6 up to 5. From 0.01 to 0.99, at most two decimals.
 pub fn set_round_up_from(connection: &Connection, column_id: i64, text: &str) -> Result<()> {
-    let up_from = parse_round_up_from(text)
-        .ok_or_else(|| AppError::InvalidNumber { field: NumberField::RoundUpFrom, value: text.to_owned() })?;
+    let up_from = parse_round_up_from(text)?;
     update_one(
         connection,
         "UPDATE sheet_columns SET round_up_from = ?2 WHERE id = ?1 AND kind = 'round'",
@@ -88,8 +87,12 @@ pub fn set_round_up_from(connection: &Connection, column_id: i64, text: &str) ->
     Ok(())
 }
 
-/// "0.6" as 60 hundredths; `None` outside 0.01 to 0.99 or with more than two decimals.
-fn parse_round_up_from(text: &str) -> Option<u8> {
+/// "0.6" as 60 hundredths; refused outside 0.01 to 0.99 or with more than two decimals.
+pub fn parse_round_up_from(text: &str) -> Result<u8> {
+    hundredths(text).ok_or_else(|| AppError::InvalidNumber { field: NumberField::RoundUpFrom, value: text.to_owned() })
+}
+
+fn hundredths(text: &str) -> Option<u8> {
     let hundredths = parse_number(text)? * 100.0;
     let whole = hundredths.round();
     if (hundredths - whole).abs() > 1e-9 {

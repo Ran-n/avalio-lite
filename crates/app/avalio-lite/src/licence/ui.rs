@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/09 22:04:18.773117
++ Revised: 	2026/12/21 00:42:22.140175
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
@@ -121,13 +121,14 @@ fn show_standing(window: &AppWindow, outcome: &Outcome) {
     let language = i18n::current();
     if let Some(standing) = standing(outcome) {
         let term = match standing.ends_on {
-            Some(day) => {
-                i18n::text(language, &Message::Licence(LicenceMessage::Until { date: &i18n::licence_day(day) }))
-            }
+            Some(day) => i18n::text(
+                language,
+                &Message::Licence(LicenceMessage::Until { date: &i18n::licence_day(language, day) }),
+            ),
             None => i18n::text(language, &Message::Licence(LicenceMessage::Permanent)),
         };
         licence.set_term(term.into());
-        let offline = i18n::licence_day(standing.offline_until);
+        let offline = i18n::licence_day(language, standing.offline_until);
         licence.set_offline_until(
             i18n::text(language, &Message::Licence(LicenceMessage::OfflineUntil { date: &offline })).into(),
         );

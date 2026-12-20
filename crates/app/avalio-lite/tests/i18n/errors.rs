@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.411982
-+ Revised: 	2026/12/10 11:31:55.116702
++ Revised: 	2026/12/21 00:42:27.880853
 */
 
 //! The error texts, grouped as the translations group them (database, files and folders, fields and
@@ -48,6 +48,7 @@ pub fn every_file_error() -> Vec<AppError> {
         AppError::PictureRead { path: "D:\\x".into(), reason: "not a picture".into() },
         AppError::NoPupilsInFile("D:\\x".into()),
         AppError::DuplicatePupilInFile("Ana".into()),
+        AppError::AmbiguousPupilInFile("Ana".into()),
     ]
 }
 
@@ -107,7 +108,8 @@ fn error_group(error: &AppError) -> &'static str {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => "files",
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => "files",
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }

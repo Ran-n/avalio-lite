@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.721797
-+ Revised: 	2026/12/10 11:31:46.643277
++ Revised: 	2026/12/21 00:42:21.098167
 */
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation
@@ -15,7 +15,7 @@ mod shortcuts;
 mod spreadsheet;
 mod update;
 
-use super::{Language, words_of};
+use super::{Language, LanguageDetails, words_of};
 use jiff::civil::Date;
 
 use crate::licence::{Notice, Reminder, SUPPORT_EMAIL};
@@ -47,20 +47,21 @@ pub enum Message<'a> {
     App(AppMessage<'a>),
 }
 
-/// A day as the licence texts show it, in both languages: 30/06/2027.
-pub fn licence_day(day: Date) -> String {
-    day.strftime("%d/%m/%Y").to_string()
+/// A day as the licence texts show it, the way `language` writes dates.
+pub fn licence_day(language: Language, day: Date) -> String {
+    day.strftime(language.date_format()).to_string()
 }
 
 /// The sheet's warning for `reminder`.
 pub fn licence_reminder(language: Language, reminder: Reminder) -> String {
     match reminder {
         Reminder::ConnectBy(day) => {
-            text(language, &Message::Licence(LicenceMessage::ConnectBy { date: &licence_day(day) }))
+            text(language, &Message::Licence(LicenceMessage::ConnectBy { date: &licence_day(language, day) }))
         }
-        Reminder::EndsOn(day) => {
-            text(language, &Message::Licence(LicenceMessage::EndsOn { date: &licence_day(day), email: SUPPORT_EMAIL }))
-        }
+        Reminder::EndsOn(day) => text(
+            language,
+            &Message::Licence(LicenceMessage::EndsOn { date: &licence_day(language, day), email: SUPPORT_EMAIL }),
+        ),
     }
 }
 
@@ -68,7 +69,7 @@ pub fn licence_reminder(language: Language, reminder: Reminder) -> String {
 pub fn licence_notice(language: Language, notice: &Notice) -> String {
     let email = SUPPORT_EMAIL;
     let date = match notice {
-        Notice::Expired(Some(day)) => licence_day(*day),
+        Notice::Expired(Some(day)) => licence_day(language, *day),
         _ => String::new(),
     };
     let message = match notice {

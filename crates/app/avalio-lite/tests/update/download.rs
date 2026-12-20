@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.654639
-+ Revised: 	2026/11/24 16:26:03.183317
++ Revised: 	2026/12/21 00:42:29.565758
 */
 
 //! The download and its proof: size, progress, checksum and the signed hash.
@@ -10,12 +10,12 @@ use crate::common::http::{self, Served, UNKNOWN_LENGTH};
 use crate::common::release_key;
 use crate::common::releases::{self, Published, version};
 use crate::support::{files_in, hash_of, hashes_of, keys, signed, stranger};
-use avalio_lite::update::download::{self, Fetch, Limits, PREFIX, Progress, Saving, proof};
+use avalio_lite::update::download::{self, Fetch, Limits, PREFIX, Progress, Saving, Verified, proof};
 use avalio_lite::update::release::{NetworkError, UpdateError};
 use avalio_lite::update::signature::hashes::Hashes;
 use avalio_lite::update::signature::{SigError, bridge, minisign};
 use std::fs;
-use std::path::PathBuf;
+
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -26,7 +26,7 @@ fn fetch(
     published: &Published,
     limits: Limits,
     cancel: &AtomicBool,
-) -> (Result<PathBuf, UpdateError>, tempfile::TempDir) {
+) -> (Result<Verified, UpdateError>, tempfile::TempDir) {
     let folder = tempfile::tempdir().unwrap();
     let got = download::download(
         &Fetch { http: &releases::http(), offer: &published.offer(), keys: &keys() },
@@ -40,7 +40,8 @@ fn fetch(
 fn a_good_download_verifies() {
     let published = Published::new("1.1.0", b"the new version", &release_key());
     let (got, folder) = fetch(&published, Limits::default(), &AtomicBool::new(false));
-    let file = got.unwrap();
+    let Verified { file, blake3 } = got.unwrap();
+    assert_eq!(blake3, published.hash, "the hash the signature proved goes with the file");
     assert_eq!(fs::read(&file).unwrap(), b"the new version");
     assert!(file.file_name().unwrap().to_string_lossy().starts_with(PREFIX));
     assert_eq!(file.parent().unwrap(), folder.path());

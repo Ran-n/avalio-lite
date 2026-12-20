@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.731717
-+ Revised: 	2026/12/10 11:31:55.722541
++ Revised: 	2026/12/21 00:42:28.558606
 */
 
 //! Import of rows: pupils matched by name, unchanged values and the error cells.
@@ -59,6 +59,19 @@ fn a_name_twice_in_the_file_is_refused_and_changes_nothing() {
     let before = scratch.rows(class);
     let error = plan_import(&scratch.connection, class, &read(&path).unwrap()).unwrap_err();
     assert!(matches!(&error, AppError::DuplicatePupilInFile(name) if name == "ana pérez"), "{error:?}");
+    assert_eq!(scratch.rows(class), before);
+}
+
+/// Two pupils of the class with the name in the file: the marks went to one of them, chosen by place.
+#[test]
+fn regression_a_name_two_pupils_of_the_class_share_is_refused() {
+    let scratch = Scratch::new();
+    let (class, ..) = small_class(&scratch);
+    pupils::add_new_pupil(&scratch.connection, class, "ana", "").unwrap();
+    let path = scratch.workbook("x.xlsx", &[vec![Text("Pupil"), Text("Exam")], vec![Text("Ana"), Number(5.0)]]);
+    let before = scratch.rows(class);
+    let error = plan_import(&scratch.connection, class, &read(&path).unwrap()).unwrap_err();
+    assert!(matches!(&error, AppError::AmbiguousPupilInFile(name) if name == "Ana"), "{error:?}");
     assert_eq!(scratch.rows(class), before);
 }
 

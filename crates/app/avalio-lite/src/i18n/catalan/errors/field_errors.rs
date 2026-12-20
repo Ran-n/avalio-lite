@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:56.387253
-+ Revised: 	2026/12/10 11:31:43.272484
++ Revised: 	2026/12/21 00:42:19.936094
 */
 
 //! The errors about values typed into fields, in Catalan: names, numbers, rounding sources and PINs.
@@ -27,7 +27,7 @@ pub(super) fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Aquest valor no es pot editar.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Una columna d'arrodoniment només pot arrodonir una prova, una nota final o una mitjana de la mateixa classe."
+            "Una columna d'arrodoniment només pot arrodonir una prova, un grup, una nota final o una mitjana de la mateixa classe."
                 .to_owned()
         }
         AppError::InvalidPin => {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.840131
-+ Revised: 	2026/12/10 11:31:43.517389
++ Revised: 	2026/12/21 00:42:20.154763
 */
 
 //! The error texts in English, grouped by what went wrong: the database, files and folders, the
@@ -36,7 +36,8 @@ pub(in crate::i18n) fn error(error: &AppError) -> String {
         | AppError::SpreadsheetRead { .. }
         | AppError::PictureRead { .. }
         | AppError::NoPupilsInFile(_)
-        | AppError::DuplicatePupilInFile(_) => files(error),
+        | AppError::DuplicatePupilInFile(_)
+        | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
         | AppError::InvalidNumber { .. }
@@ -116,6 +117,16 @@ fn files(error: &AppError) -> String {
             "{} isn't a picture that can be read. Choose a JPEG, PNG or WebP file that isn't damaged.",
             path.display()
         ),
+        AppError::NoPupilsInFile(_) | AppError::DuplicatePupilInFile(_) | AppError::AmbiguousPupilInFile(_) => {
+            pupils_in_file(error)
+        }
+        _ => unreachable!("error() sends only file errors to files()"),
+    }
+}
+
+/// The errors about the pupils a spreadsheet names.
+fn pupils_in_file(error: &AppError) -> String {
+    match error {
         AppError::NoPupilsInFile(path) => format!(
             "{} has no pupils: its first row needs a First name header (or the names in its first column), with one pupil on each row below.",
             path.display()
@@ -123,7 +134,10 @@ fn files(error: &AppError) -> String {
         AppError::DuplicatePupilInFile(name) => {
             format!("The file has \"{name}\" twice; each pupil can only be in it once.")
         }
-        _ => unreachable!("error() sends only file errors to files()"),
+        AppError::AmbiguousPupilInFile(name) => format!(
+            "This class has more than one \"{name}\", so the file doesn't say whose marks those are. Give them different names on the sheet and in the file, or type those marks in."
+        ),
+        _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
 }
 
@@ -164,7 +178,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "That value can't be edited.".to_owned(),
         AppError::InvalidRoundSource => {
-            "A rounded column can only round a test, final grade or average of the same class.".to_owned()
+            "A rounded column can only round a test, group, final grade or average of the same class.".to_owned()
         }
         AppError::InvalidPin => "A PIN is 4 to 128 characters: digits, letters, spaces or symbols.".to_owned(),
         AppError::PinMismatch => "The two PINs don't match. Type the same PIN twice.".to_owned(),

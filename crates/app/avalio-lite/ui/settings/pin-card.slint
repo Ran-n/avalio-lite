@@ -72,33 +72,38 @@ export component PinCard inherits Card {
             clicked => { root.remove-pin(); }
         }
     }
-    // how often the pupil view asks for the PIN; only there is a PIN to ask for
-    if root.pin-set: VerticalLayout {
-        spacing: 8px;
-        padding-top: 6px;
-        Text {
-            text: @tr("Showing pupils their grades");
-            font-weight: 600;
-            color: Theme.text;
+    // How often the pupil view asks for the PIN; only there is a PIN to ask for. Each part is the card's
+    // own child: a wrapped text inside a nested layout asks for one line's height, and the card came out
+    // too short for its last buttons.
+    if root.pin-set: Text {
+        text: @tr("Showing pupils their grades");
+        font-weight: 600;
+        color: Theme.text;
+    }
+    if root.pin-set: Text {
+        text: @tr("Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades.");
+        wrap: word-wrap;
+        color: Theme.muted;
+    }
+    // one under the other: side by side they don't fit the card in several languages
+    if root.pin-set: HorizontalLayout {
+        alignment: start;
+        ActionButton {
+            text: @tr("Ask for the PIN before each pupil");
+            kind: PupilView.pin-asked == PinAsked.each-pupil ? ButtonKind.primary : ButtonKind.secondary;
+            choice: true;
+            chosen: PupilView.pin-asked == PinAsked.each-pupil;
+            clicked => { PupilView.choose-pin-asked(PinAsked.each-pupil); }
         }
-        Text {
-            text: @tr("Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades.");
-            wrap: word-wrap;
-            color: Theme.muted;
-        }
-        HorizontalLayout {
-            spacing: 8px;
-            alignment: start;
-            ActionButton {
-                text: @tr("Ask for the PIN before each pupil");
-                kind: PupilView.pin-asked == PinAsked.each-pupil ? ButtonKind.primary : ButtonKind.secondary;
-                clicked => { PupilView.choose-pin-asked(PinAsked.each-pupil); }
-            }
-            ActionButton {
-                text: @tr("Only to go back to the sheet");
-                kind: PupilView.pin-asked == PinAsked.only-to-leave ? ButtonKind.primary : ButtonKind.secondary;
-                clicked => { PupilView.choose-pin-asked(PinAsked.only-to-leave); }
-            }
+    }
+    if root.pin-set: HorizontalLayout {
+        alignment: start;
+        ActionButton {
+            text: @tr("Only to go back to the sheet");
+            kind: PupilView.pin-asked == PinAsked.only-to-leave ? ButtonKind.primary : ButtonKind.secondary;
+            choice: true;
+            chosen: PupilView.pin-asked == PinAsked.only-to-leave;
+            clicked => { PupilView.choose-pin-asked(PinAsked.only-to-leave); }
         }
     }
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.266960
-+ Revised: 	2026/12/15 20:13:14.562722
++ Revised: 	2026/12/21 00:42:19.313652
 */
 
 //! The pupils on the sheet: adding, renaming, taking out of the class, and deleting one who is in no class,
@@ -33,15 +33,19 @@ fn wire_add_new_pupil(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     let weak = window.as_weak();
     window.global::<Gradebook>().on_add_new_pupil(move |first_name: SharedString, surname: SharedString| {
-        alive(&weak).is_some_and(|window| {
-            let class_id = current_class_id(&window);
-            filter::show_everyone(&window, &shared);
-            run(&window, &shared, "add pupil", |connection| {
-                pupils::add_new_pupil(connection, class_id, &first_name, &surname)?;
-                Ok(Refresh::All { select: None })
-            })
-        })
+        alive(&weak).is_some_and(|window| add_new_pupil(&window, &shared, &first_name, &surname))
     });
+}
+
+/// Adds the new pupil to the open class with the whole class shown; whether it worked.
+fn add_new_pupil(window: &AppWindow, state: &SharedState, first_name: &str, surname: &str) -> bool {
+    let class_id = current_class_id(window);
+    filter::showing_everyone(window, state, || {
+        run(window, state, "add pupil", |connection| {
+            pupils::add_new_pupil(connection, class_id, first_name, surname)?;
+            Ok(Refresh::All { select: None })
+        })
+    })
 }
 
 /// Adds a pupil from the list of those not in the open class.
@@ -49,12 +53,13 @@ fn wire_add_existing_pupil(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<Gradebook>().on_add_existing_pupil(with_window1(window, move |window, index| {
         let class_id = current_class_id(window);
-        filter::show_everyone(window, &shared);
-        run(window, &shared, "add existing pupil", |connection| {
-            let candidates = pupils::pupils_not_in_class(connection, class_id)?;
-            let pupil = pupil_at(&candidates, index)?;
-            pupils::add_existing_pupil(connection, class_id, pupil.id)?;
-            Ok(Refresh::All { select: None })
+        filter::showing_everyone(window, &shared, || {
+            run(window, &shared, "add existing pupil", |connection| {
+                let candidates = pupils::pupils_not_in_class(connection, class_id)?;
+                let pupil = pupil_at(&candidates, index)?;
+                pupils::add_existing_pupil(connection, class_id, pupil.id)?;
+                Ok(Refresh::All { select: None })
+            })
         });
     }));
 }

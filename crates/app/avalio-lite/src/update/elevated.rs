@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:03:30.230376
-+ Revised: 	2026/12/10 11:31:51.738912
++ Revised: 	2026/12/21 00:42:25.570456
 */
 
 //! What needs administrator rights, for a copy installed for all users (`C:\Program Files\...`),
@@ -17,9 +17,9 @@ use std::time::Duration;
 
 use avalio_lite_windows::elevation::{ERROR_CANCELLED, run_as_administrator};
 
+use super::download::Verified;
 use super::install::replace_checked;
 use super::registration::{self, Record};
-use super::signature::hashes;
 use super::windows::UninstallEntry;
 
 /// The first argument that makes the program the helper with administrator rights:
@@ -40,9 +40,11 @@ fn run_elevated(file: &Path, parameters: &str, wait: Option<Duration>) -> io::Re
     run_as_administrator(file, parameters, wait).map_err(launch_error)
 }
 
-/// Puts the verified `new` in place of `exe` through the helper with administrator rights.
-pub fn replace_elevated(exe: &Path, new: &Path) -> io::Result<()> {
-    let hash = hashes::of_file(new)?.blake3;
+/// Puts the `verified` download in place of `exe` through the helper with administrator rights, which
+/// is told the hash the release's signature proved: one read from the file now would vouch for whatever
+/// the file has become.
+pub fn replace_elevated(exe: &Path, verified: &Verified) -> io::Result<()> {
+    let Verified { file: new, blake3: hash } = verified;
     let parameters = format!("{REPLACE_ARGUMENT} \"{}\" \"{}\" {hash}", exe.display(), new.display());
     log::info!(target: "avalio_lite::update", "{} can't be written to; asking for administrator rights", exe.display());
     helper_outcome(run_elevated(exe, &parameters, Some(HELPER_WAIT))?)

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:10:25.359630
-+ Revised: 	2026/12/10 11:31:54.138501
++ Revised: 	2026/12/21 00:42:27.254950
 */
 
 //! Duplicating a class: its columns, and on request its pupils and marks (`classes::duplicate_class`).
@@ -322,5 +322,21 @@ fn a_duplicate_keeps_the_name_columns_where_they_were_moved() {
         let copy = classes::duplicate_class(&connection, class, contents).unwrap();
         assert_eq!(kinds(copy), kinds(class), "{contents:?}");
         assert_eq!(common::name_widths(&connection, copy), (Some(200), Some(120)), "{contents:?}");
+    }
+}
+
+#[test]
+fn a_pupil_s_own_rounding_is_copied_with_their_marks_and_only_then() {
+    let (_dir, connection) = open();
+    let class = sample_class(&connection);
+    let original = sheet::load_sheet(&connection, class).unwrap();
+    let rounded = original.columns.iter().position(|column| matches!(column.kind, ColumnKind::Round { .. })).unwrap();
+    let ana = original.rows[0].pupil.id;
+    cells::set_own_round_up_from(&connection, original.columns[rounded].id, ana, "0.4").unwrap();
+    for (contents, expected) in [(DuplicateContents::Everything, "40"), (DuplicateContents::ColumnsAndPupils, "")] {
+        let copy = classes::duplicate_class(&connection, class, contents).unwrap();
+        let copied = sheet::load_sheet(&connection, copy).unwrap();
+        assert_eq!(copied.rows[0].values[rounded], expected, "{contents:?}");
+        assert_eq!(copied.rows[1].values[rounded], "", "{contents:?}");
     }
 }

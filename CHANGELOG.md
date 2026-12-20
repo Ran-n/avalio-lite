@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/19 23:33:09.132455
++ Revised: 	2026/12/21 00:42:17.829275
 -->
 
 # Changelog
@@ -14,6 +14,8 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Added
 
+- **N pass thanks to rounding** under the class name counts the pupils whose final grade fails but whose rounded one passes; click it to show only them
+- A pupil can have their own **Round up from**: click their mark in a Rounded column and type it, such as 0.4, to help one pupil up without changing the column. The mark is outlined with that number beside it, and an Excel export puts it in a note. It is kept in backups and in class copies with marks. Files saved by this version can't be opened by older ones
 - Click **N passing** or **N failing** under the class name to show only those pupils; **Show all pupils**, or a second click, brings everyone back. The choice is remembered between classes and runs
 
 ### Changed
@@ -21,8 +23,32 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Who passes is decided by the rounded final grade when the class has a rounded column of its final grade (with rounding to whole marks, a 4.6 passes), on the sheet and on the Home cards. The class average stays the average of the final grades
 - The rendered desktop tests run at 100 % display scale only: the 125 % and 150 % screenshots, `AVALIO_TEST_SCALE` and their two runs in the release check are gone. Nothing changes in the app
 - Dates and times are handled by jiff instead of chrono, which is no longer maintained (RUSTSEC-2026-0543). Nothing looks different: the same dates, log times and backup names. chrono stays only where the licence check hands over its times, until Clavren moves too
+- A Rounded column rounds the number its source shows: a grade shown as 4.50 goes up to 5, also when it is 4.497 behind the two decimals. No mark goes down by this
+- Two classes can't have names that differ only in capitals or spaces (*1A* and *1a*), as pupils' names already worked. Such classes made before stay
+- An import from Excel is refused when a name in the file is shared by several pupils of the class, instead of filling in the marks of one of them
+- **Ctrl+PageDown** and the other shortcuts work while the rounding box is open
+- The grey small print is darker (lighter in the dark look), easier to read
+- The licence's dates are written as each language writes them, such as 30 June 2027 or 30.06.2027
+- The release workflow runs fixed versions of its tools
 - The code is a Cargo workspace: the app is the crate `crates/app/avalio-lite`, the first step of splitting it into one crate per part (decision D15). Nothing changes in the app
 - The platform layer is its own crates (D15): the error type, file moves, settings, database, log and Win32 calls, under `crates/platform/`. Run every crate's tests with `cargo test --workspace`. Nothing changes in the app
+
+### Fixed
+
+- If the computer stopped in the middle of setting, changing or removing the PIN, or of restoring a backup, the next start said the database was missing although it was whole beside its place. It is put back by itself now
+- A database brought up to date over several versions is updated in one go: a failure halfway leaves the file as it was
+- Keyboard shortcuts stopped after the sheet was drawn again with the cursor in a cell, for example after changing class twice with Ctrl+PageDown
+- The *showing only* filter stays on when adding a pupil or importing fails
+- Buttons in Settings ran past their card in several languages; they continue on a second line
+- The lock screen shows the app's own messages, such as a shortcut that couldn't be saved
+- Screen readers say which theme, language and PIN choice is in use, which page is open, and which pupil, shortcut or folder a repeated button is for
+- Wordings corrected in most languages: among others, *group* texts use the language's own word for a test, and adding classes from a backup in Chinese and Russian says *pupils* were already here, not classes
+- Uninstalling removes the old program file an in-app update could leave in the app's folder
+
+### Security
+
+- The update of a copy installed for all users is checked, with administrator rights, against the hash its signature proved, not one read again from the downloaded file
+- A setup for all users started by an old version opens the app as you, not as administrator
 
 ## [0.15.0] - 2026-12-09
 

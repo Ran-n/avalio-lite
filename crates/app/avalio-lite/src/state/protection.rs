@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/10 11:31:51.456752
++ Revised: 	2026/12/21 00:42:25.221902
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -9,11 +9,13 @@
 
 mod swap;
 
+use std::fs;
 use std::path::Path;
 
 use rusqlite::Connection;
 
 use super::AppState;
+use super::file_kind::existing_kind;
 use crate::lock::{Pin, pins_match, validate_new_pin};
 use avalio_lite_db as db;
 use avalio_lite_error::{AppError, Result};
@@ -21,6 +23,25 @@ use avalio_lite_storage::with_suffix;
 
 const REKEY_SUFFIX: &str = ".rekey";
 const BACKUP_SUFFIX: &str = ".previous";
+
+/// A crash or power cut in the middle of a PIN change or restore, after the old file was set aside and
+/// before the new one took its place, leaves no database at `path` and the whole old one at
+/// `.previous`: it goes back, so the next start opens it as if the change had not been asked for. A file
+/// there that can't be an avalio-lite database is left alone.
+pub(super) fn put_back_interrupted(path: &Path) {
+    let previous = with_suffix(path, BACKUP_SUFFIX);
+    if path.exists() || !previous.is_file() {
+        return;
+    }
+    if let Err(error) = existing_kind(&previous) {
+        log::warn!("{} is not put back: {error}", previous.display());
+        return;
+    }
+    match fs::rename(&previous, path) {
+        Ok(()) => log::warn!("a change was interrupted; the database set aside was put back at {}", path.display()),
+        Err(error) => log::error!("couldn't put {} back: {error}", previous.display()),
+    }
+}
 
 /// Removes what a crash or power cut in the middle of a PIN change or a backup could leave next to
 /// the database at `path`: the half-made copy (`.rekey`), the file set aside (`.previous`) and the

@@ -42,6 +42,8 @@ export component LanguageCard inherits Rectangle {
                 text: language.name;
                 leading-image: language.flag;
                 kind: root.language-code == language.code ? ButtonKind.primary : ButtonKind.ghost;
+                choice: true;
+                chosen: root.language-code == language.code;
                 // chosen before the list closes, which takes this button away
                 clicked => {
                     root.choose-language(language.code);

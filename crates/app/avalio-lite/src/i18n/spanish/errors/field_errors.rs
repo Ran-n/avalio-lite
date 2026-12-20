@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:46.986787
-+ Revised: 	2026/12/10 11:31:49.979127
++ Revised: 	2026/12/21 00:42:21.611593
 */
 
 //! The errors about values typed into fields, in Spanish: names, numbers, rounding sources and PINs.
@@ -27,7 +27,7 @@ pub(super) fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Ese valor no se puede editar.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Una columna de redondeo solo puede redondear una prueba, una nota final o una media de la misma clase."
+            "Una columna de redondeo solo puede redondear una prueba, un grupo, una nota final o una media de la misma clase."
                 .to_owned()
         }
         AppError::InvalidPin => "El PIN tiene de 4 a 128 caracteres: números, letras, espacios o símbolos.".to_owned(),

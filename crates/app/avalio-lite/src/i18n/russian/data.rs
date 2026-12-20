@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:34.831957
-+ Revised: 	2026/11/28 21:28:34.831957
++ Revised: 	2026/12/21 00:42:21.292700
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Russian.
@@ -49,7 +49,7 @@ fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
 fn classes_added(classes: usize, pupils: usize, existing: usize, file: &str) -> String {
     let already = match existing {
         0 => String::new(),
-        _ => format!(" ({})", counted(existing, "класс уже был", "класса уже были", "классов уже были")),
+        _ => format!(" ({})", counted(existing, "ученик уже был", "ученика уже были", "учеников уже были")),
     };
     format!(
         "Из {file} добавлено: {} и {}{already}.",

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:05.236066
-+ Revised: 	2026/11/24 17:54:10.253122
++ Revised: 	2026/12/21 00:42:27.151507
 */
 
 //! Page-level moves the tests repeat: scrolling a card of Settings into view, opening the sheet's menus,
@@ -28,17 +28,17 @@ impl App {
 
     /// Settings scrolled from the top until both `move_label` buttons (the database's and the logs')
     /// are wholly on screen, and with them the Database, Backup and Logs cards between them.
-    pub fn show_folder_cards(&mut self, move_label: &str) {
+    pub fn show_folder_cards(&mut self, database_move: &str, logs_move: &str) {
         self.scroll_main(60);
         for _ in 0..80 {
             let height = self.capture().height;
-            let found = self.locate(move_label);
-            if found.len() == 2 && found[1].bottom() + self.px(16.0) <= height {
+            let (database, logs) = (self.locate(database_move), self.locate(logs_move));
+            if !database.is_empty() && logs.first().is_some_and(|logs| logs.bottom() + self.px(16.0) <= height) {
                 return;
             }
             self.scroll_main(-1);
         }
-        panic!("both {move_label:?} buttons never came into view");
+        panic!("{database_move:?} and {logs_move:?} never came into view");
     }
 
     /// The About card scrolled into view, down to Slint's badge at its bottom.
