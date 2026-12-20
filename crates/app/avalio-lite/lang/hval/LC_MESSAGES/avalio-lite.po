@@ -316,6 +316,12 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} trapasan"
 msgstr[1] "{n} trapasai"
 
+msgid "Showing {} of {}"
+msgstr "{} hen {} sōvi"
+
+msgid "Show all pupils"
+msgstr "Sōvi zȳrāi ēza"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} nē trapasan"

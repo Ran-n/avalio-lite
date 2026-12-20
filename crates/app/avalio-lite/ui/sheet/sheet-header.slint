@@ -1,10 +1,10 @@
 import { Theme } from "../theme.slint";
-import { Gradebook } from "../gradebook.slint";
+import { Gradebook, RowFilter } from "../gradebook.slint";
 import { ActionButton, ButtonKind, IconActionButton } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
 import { IconKind } from "../components/icons.slint";
 import { Avatar } from "../components/avatar.slint";
-import { KeyboardPress } from "../components/focus.slint";
+import { FocusRing, KeyboardPress } from "../components/focus.slint";
 
 // Says that the sheet saves by itself, and lights up for a moment after each change that was
 // written: the app has no Save button, so this is where a teacher sees a change was kept.
@@ -47,6 +47,84 @@ component SavedIndicator inherits Text {
     accessible-label: self.text;
 }
 
+// A count on the summary line ("12 passing") that shows only those pupils when clicked, and
+// everyone again when clicked while it does. It sits in the line as plain text; the pill while it
+// filters is drawn around it, so choosing a filter never moves the numbers.
+component FilterCount inherits Rectangle {
+    in property <string> text;
+    in property <color> tone;
+    in property <color> soft;
+    in property <RowFilter> filter;
+    property <bool> active: Gradebook.row-filter == root.filter && Gradebook.rows-filtered;
+
+    width: label.preferred-width;
+    height: label.preferred-height;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-checkable: true;
+    accessible-checked: root.active;
+    accessible-action-default => { root.toggle(); }
+    function toggle() {
+        Gradebook.filter-rows(root.active ? RowFilter.all : root.filter);
+    }
+    pill := Rectangle {
+        x: -8px;
+        y: -3px;
+        width: parent.width + 16px;
+        height: parent.height + 6px;
+        border-radius: self.height / 2;
+        background: root.active ? root.soft : touch.has-hover ? Theme.raised : transparent;
+    }
+    label := Text {
+        text: root.text;
+        color: root.tone;
+        font-weight: 600;
+    }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.toggle(); }
+    }
+    keys := KeyboardPress {
+        pressed => { root.toggle(); }
+    }
+    if keys.has-focus: FocusRing {
+        x: pill.x;
+        y: pill.y;
+        width: pill.width;
+        height: pill.height;
+        border-radius: pill.border-radius;
+    }
+}
+
+// While the sheet shows only some pupils: how many of the class, and the way back to everyone.
+component FilterNote inherits HorizontalLayout {
+    spacing: 12px;
+    alignment: start;
+    Text {
+        text: @tr("Showing {} of {}", Gradebook.rows.length, Gradebook.pupil-count);
+        color: Theme.muted;
+    }
+    Rectangle {
+        width: show-all.preferred-width;
+        accessible-role: button;
+        accessible-label: show-all.text;
+        accessible-action-default => { Gradebook.filter-rows(RowFilter.all); }
+        show-all := Text {
+            text: @tr("Show all pupils");
+            color: Theme.accent;
+            font-weight: 600;
+        }
+        TouchArea {
+            mouse-cursor: MouseCursor.pointer;
+            clicked => { Gradebook.filter-rows(RowFilter.all); }
+        }
+        keys := KeyboardPress {
+            pressed => { Gradebook.filter-rows(RowFilter.all); }
+        }
+        if keys.has-focus: FocusRing { }
+    }
+}
+
 component Summary inherits VerticalLayout {
     spacing: 4px;
     HorizontalLayout {
@@ -56,22 +134,25 @@ component Summary inherits VerticalLayout {
             spacing: 22px;
             alignment: start;
             Text {
-                text: @tr("{n} pupil" | "{n} pupils" % Gradebook.rows.length);
+                text: @tr("{n} pupil" | "{n} pupils" % Gradebook.pupil-count);
                 color: Theme.muted;
             }
             if Gradebook.has-summary: Text {
                 text: @tr("Class average {}", Gradebook.class-average);
                 color: Theme.muted;
             }
-            if Gradebook.has-summary: Text {
+            if Gradebook.has-summary: FilterCount {
                 text: @tr("{n} passing" | "{n} passing" % Gradebook.passing);
-                color: Theme.pass;
-                font-weight: 600;
+                tone: Theme.pass;
+                soft: Theme.pass-soft;
+                filter: RowFilter.passing;
             }
-            if Gradebook.has-summary && Gradebook.failing > 0: Text {
+            // a filter on failing pupils keeps its count, so it can be clicked off again
+            if Gradebook.has-summary && (Gradebook.failing > 0 || (Gradebook.rows-filtered && Gradebook.row-filter == RowFilter.failing)): FilterCount {
                 text: @tr("{n} failing" | "{n} failing" % Gradebook.failing);
-                color: Theme.fail;
-                font-weight: 600;
+                tone: Theme.fail;
+                soft: Theme.fail-soft;
+                filter: RowFilter.failing;
             }
         }
         // the acknowledgement sits at the far right, where it never moves the numbers
@@ -80,6 +161,7 @@ component Summary inherits VerticalLayout {
         }
         SavedIndicator { }
     }
+    if Gradebook.rows-filtered: FilterNote { }
     if !Gradebook.weights-complete: Text {
         text: @tr("Test weights add up to {}%, not 100%", Gradebook.weight-total);
         color: Theme.warn;

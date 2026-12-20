@@ -316,6 +316,12 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} trapasinta"
 msgstr[1] "{n} trapasintaj"
 
+msgid "Showing {} of {}"
+msgstr "Montrataj {} el {}"
+
+msgid "Show all pupils"
+msgstr "Montri ĉiujn lernantojn"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} malsukcesinta"

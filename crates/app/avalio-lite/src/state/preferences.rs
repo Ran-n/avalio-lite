@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/10 11:31:51.404174
++ Revised: 	2026/12/15 20:13:14.637350
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -13,7 +13,7 @@ use jiff::Timestamp;
 use super::AppState;
 use crate::i18n::Language;
 use crate::shortcuts::{Action, KeyCombo, ShortcutChangeError, ShortcutProblem, Shortcuts};
-use avalio_lite_config::{AppConfig, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
+use avalio_lite_config::{AppConfig, Preferences, PupilViewPin, SheetFilter, ThemeChoice, WindowPlace};
 use avalio_lite_error::Result;
 
 impl AppState {
@@ -85,6 +85,14 @@ impl AppState {
 
     pub fn set_pupil_view_pin(&mut self, pin: PupilViewPin) -> Result<()> {
         self.update_preferences(|preferences| preferences.pupil_view_pin = pin)
+    }
+
+    /// Which pupils the sheet shows; only written when it changed.
+    pub fn set_sheet_filter(&mut self, filter: SheetFilter) -> Result<()> {
+        if self.preferences().sheet_filter == filter {
+            return Ok(());
+        }
+        self.update_preferences(|preferences| preferences.sheet_filter = filter)
     }
 
     pub fn set_theme(&mut self, theme: ThemeChoice) -> Result<()> {

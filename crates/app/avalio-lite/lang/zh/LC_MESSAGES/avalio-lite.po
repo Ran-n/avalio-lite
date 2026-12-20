@@ -314,6 +314,12 @@ msgid "{n} passing"
 msgid_plural "{n} passing"
 msgstr[0] "{n} 人及格"
 
+msgid "Showing {} of {}"
+msgstr "显示 {} / {}"
+
+msgid "Show all pupils"
+msgstr "显示所有学生"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} 人不及格"

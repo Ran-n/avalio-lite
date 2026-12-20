@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.961496
-+ Revised: 	2026/12/10 11:31:58.584046
++ Revised: 	2026/12/15 20:13:15.295061
 */
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in; the
@@ -15,7 +15,7 @@ use std::path::PathBuf;
 
 use avalio_lite_config::Language;
 use avalio_lite_config::{
-    APP_DIR_NAME, AppConfig, CONFIG_FILE_NAME, ConfigStore, Preferences, VENDOR_DIR_NAME, WindowPlace,
+    APP_DIR_NAME, AppConfig, CONFIG_FILE_NAME, ConfigStore, Preferences, SheetFilter, VENDOR_DIR_NAME, WindowPlace,
     default_data_dir, move_legacy_settings,
 };
 use avalio_lite_error::AppError;
@@ -120,6 +120,19 @@ fn unknown_language_codes_are_reported() {
     let store = ConfigStore::in_dir(dir.path());
     fs::write(store.path(), "database_path = 'a'\nlog_dir = 'b'\n[preferences]\nlanguage = 'xx'\n").unwrap();
     assert!(matches!(store.load(), Err(AppError::ConfigParse { .. })));
+}
+
+#[test]
+fn the_sheet_filter_is_written_only_when_it_hides_someone() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = ConfigStore::in_dir(dir.path());
+    let mut config = sample();
+    store.save(&config).unwrap();
+    assert!(!fs::read_to_string(store.path()).unwrap().contains("sheet_filter"), "showing everyone is the default");
+    config.preferences.sheet_filter = SheetFilter::Failing;
+    store.save(&config).unwrap();
+    assert!(fs::read_to_string(store.path()).unwrap().contains("sheet_filter = \"failing\""));
+    assert_eq!(store.load().unwrap().unwrap().preferences.sheet_filter, SheetFilter::Failing);
 }
 
 #[test]
@@ -301,6 +314,7 @@ proptest::proptest! {
         )),
         language in any_language(),
         theme in any_theme(),
+        sheet_filter in proptest::sample::select(vec![SheetFilter::All, SheetFilter::Passing, SheetFilter::Failing]),
         shortcuts in proptest::collection::btree_map("[a-z-]{1,22}", "[ -~]{0,16}", 0..4),
         last_class in proptest::option::of(1i64..1_000_000),
         window in proptest::option::of((proptest::prelude::any::<i32>(), proptest::prelude::any::<i32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<bool>())),
@@ -316,6 +330,7 @@ proptest::proptest! {
                 theme,
                 sidebar_collapsed: collapsed,
                 pupil_view_pin: avalio_lite_config::PupilViewPin::EachPupil,
+                sheet_filter,
                 check_automatically,
                 last_check,
                 skipped_version: skipped.clone(),

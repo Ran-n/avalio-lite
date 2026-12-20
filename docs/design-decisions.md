@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/10 11:32:01.203633
++ Revised: 	2026/12/15 20:13:15.324176
 -->
 
 # Design decisions
@@ -434,3 +434,16 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 `avalio_lite_gradebook`) and the paths in `.cargo/mutants.toml`, `scripts/`, the CI and the docs.
 
 **Status:** Accepted (TODO items 77 to 79). The workspace and the platform crates are in place: the app crate, `crates/app/avalio-lite`, and `crates/platform/avalio-lite-{error,storage,config,db,logging,windows}`.
+
+## D16. Who passes: the rounded final grade decides, and the sheet can show only one side
+
+**Context:** the summary counted passes from the final grade as it shows (two decimals), but a teacher who rounds the final grade for the report card passes or fails pupils by that rounded mark: 4.6 is a 5, a pass. The teacher also wants to see who passed, not only how many.
+
+**Decision:** `gradebook::compute::standing` judges a pupil by the first rounded column whose source is the class's first final grade column, else by that final grade as it shows; at half the maximum they pass. The summary's counts (sheet and Home cards) use it; the class average stays the average of the final grades, which rounding would only blur. The counts are buttons: a click shows only those pupils (`view::show_sheet` leaves the others out of `Gradebook.rows`), a second click or **Show all pupils** brings everyone back, and a **Showing n of m** line says the sheet is filtered. The choice is a view preference, `sheet_filter` in `[preferences]`, remembered like every other; in a class with no final grade it does nothing.
+
+- A row's cells are refreshed in place by pupil, not by place, since a filtered sheet holds only some pupils. A row whose grade changes while it is shown stays until the sheet is drawn again, as a spreadsheet's filter does: a row that vanished while it is typed in would lose the cell and the caret.
+- Adding a pupil turns the filter off first, so the new, ungraded row isn't hidden as it is added. Pupils with no grade yet are neither passing nor failing.
+
+**Consequences:** the pass rule lives in one place for the pills, the counts and the filter. A class that rounds its final grade can count a pupil as passing whose final grade pill (4.6) is rose; the rounded column's own pill, green, is the one that decides.
+
+**Status:** Done

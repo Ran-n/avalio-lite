@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.047841
-+ Revised: 	2026/12/07 15:50:54.953081
++ Revised: 	2026/12/15 20:13:14.503765
 */
 
 //! Grade calculation: the number, the text and the tone of every cell in a row, and a class's summary. Pure
@@ -39,7 +39,8 @@ pub struct Evaluated {
     pub tone: Tone,
 }
 
-/// The class at a glance, from its first final grade column.
+/// The class at a glance, from its first final grade column. The average is the final grade's; who
+/// passes is judged by `standing`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct GradeSummary {
     pub average: f64,
@@ -47,17 +48,51 @@ pub struct GradeSummary {
     pub failing: usize,
 }
 
-/// `None` when the class has no final grade column or nobody has a final grade yet.
-pub fn grade_summary(columns: &[Column], rows: &[Vec<String>]) -> Option<GradeSummary> {
-    let (index, max_score) = columns.iter().enumerate().find_map(|(index, column)| match column.kind {
-        ColumnKind::Weighted { max_score } => Some((index, max_score)),
+/// Whether a pupil passes the class, by the grade `standing` judges.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Standing {
+    Passing,
+    Failing,
+}
+
+/// The column a pupil passes or fails by: the first rounding of the class's first final grade when
+/// there is one (a 4.5 rounded up from 0.6 is a 4, so it fails), otherwise that final grade as it
+/// shows. Its index and the final grade's maximum; `None` without a final grade column.
+fn judged_column(columns: &[Column]) -> Option<(usize, f64)> {
+    let (index, final_id, max_score) = columns.iter().enumerate().find_map(|(index, column)| match column.kind {
+        ColumnKind::Weighted { max_score } => Some((index, column.id, max_score)),
         _ => None,
     })?;
+    let rounding = columns.iter().position(|column| match column.kind {
+        ColumnKind::Round { source, .. } => source == Some(final_id),
+        _ => false,
+    });
+    Some((rounding.unwrap_or(index), max_score))
+}
+
+/// Whether the class has a grade to tell who passes by: a final grade column.
+pub fn judges_standing(columns: &[Column]) -> bool {
+    judged_column(columns).is_some()
+}
+
+/// Whether one row passes, by `judged_column`; `None` when the class has no final grade column or
+/// the pupil has no grade yet.
+pub fn standing(columns: &[Column], values: &[String]) -> Option<Standing> {
+    let (index, max_score) = judged_column(columns)?;
+    // as the cell shows it, so the count and the pill always agree
+    let grade = shown_number(columns[index].kind, row_numbers(columns, values)[index])?;
+    Some(if passes(grade, max_score) { Standing::Passing } else { Standing::Failing })
+}
+
+/// `None` when the class has no final grade column or nobody has a final grade yet.
+pub fn grade_summary(columns: &[Column], rows: &[Vec<String>]) -> Option<GradeSummary> {
+    let (index, _) =
+        columns.iter().enumerate().find(|(_, column)| matches!(column.kind, ColumnKind::Weighted { .. }))?;
     let grades: Vec<f64> = rows.iter().filter_map(|values| row_numbers(columns, values)[index]).collect();
     if grades.is_empty() {
         return None;
     }
-    let passing = grades.iter().filter(|grade| passes(round_to(**grade, DISPLAY_DECIMALS), max_score)).count();
+    let passing = rows.iter().filter(|values| standing(columns, values) == Some(Standing::Passing)).count();
     Some(GradeSummary {
         average: grades.iter().sum::<f64>() / grades.len() as f64,
         passing,

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/10 11:31:42.658707
++ Revised: 	2026/12/15 20:13:14.608960
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -16,12 +16,13 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
 use super::items::{cell_items, column_items, number, round_sources, row_item, short_class_name};
-use super::{panel, pupil_panel, saved};
-use crate::gradebook::compute::{DISPLAY_DECIMALS, grade_summary, round_to};
-use crate::gradebook::model::{ClassSummary, Column};
+use super::{filter, panel, pupil_panel, saved};
+use crate::gradebook::compute::{DISPLAY_DECIMALS, Standing, grade_summary, judges_standing, round_to, standing};
+use crate::gradebook::model::{ClassSummary, Column, Sheet, SheetRow};
 use crate::gradebook::{classes, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
 use crate::window::view::model;
+use avalio_lite_config::SheetFilter;
 use avalio_lite_error::Result;
 use headers::{refresh_headers, refresh_widths};
 use totals::{show_summary, show_weight_total};
@@ -146,10 +147,16 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
     gradebook.set_columns(model(column_items(&loaded.columns)));
     headers::show_header_blocks(window, &loaded.columns);
     let mut avatars = class_avatars(connection, class_id, Size::Row)?;
-    let rows = loaded.rows.iter().map(|row| {
-        let avatar = avatars.remove(&row.pupil.id).unwrap_or_default();
-        row_item(row, &loaded.columns, avatar)
-    });
+    let shown = shown_rows(&loaded, filter::current(window));
+    gradebook.set_rows_filtered(shown.is_some());
+    gradebook.set_pupil_count(i32::try_from(loaded.rows.len()).unwrap_or(i32::MAX));
+    let rows =
+        loaded.rows.iter().filter(|row| shown.is_none_or(|wanted| standing_of(&loaded, row) == Some(wanted))).map(
+            |row| {
+                let avatar = avatars.remove(&row.pupil.id).unwrap_or_default();
+                row_item(row, &loaded.columns, avatar)
+            },
+        );
     gradebook.set_rows(model(rows.collect()));
     gradebook.set_addable_pupils(model(addable));
     show_round_sources(window, &loaded.columns);
@@ -195,15 +202,37 @@ fn show_round_sources(window: &AppWindow, columns: &[Column]) {
     window.global::<Gradebook>().set_round_sources(model(titles));
 }
 
-/// Recalculates cells in place (one row, or all) without rebuilding the sheet.
+/// The standing a filter keeps, or `None` when every row shows: the filter is off, or the class has
+/// no final grade to go by.
+fn shown_rows(loaded: &Sheet, filter: SheetFilter) -> Option<Standing> {
+    let wanted = match filter {
+        SheetFilter::All => return None,
+        SheetFilter::Passing => Standing::Passing,
+        SheetFilter::Failing => Standing::Failing,
+    };
+    judges_standing(&loaded.columns).then_some(wanted)
+}
+
+fn standing_of(loaded: &Sheet, row: &SheetRow) -> Option<Standing> {
+    standing(&loaded.columns, &row.values)
+}
+
+/// Recalculates cells in place (the row at index `only` of the sheet, or all) without rebuilding the
+/// sheet. Rows are matched by pupil, since a filter shows only some; a filtered row whose grade
+/// changes stays until the sheet is drawn again, so it never vanishes while it is typed in.
 fn refresh_rows(window: &AppWindow, connection: &Connection, only: Option<usize>) -> Result<()> {
     let loaded = sheet::load_sheet(connection, current_class_id(window))?;
-    let rows = window.global::<Gradebook>().get_rows();
-    if rows.row_count() != loaded.rows.len() {
+    let gradebook = window.global::<Gradebook>();
+    let rows = gradebook.get_rows();
+    let all_shown = !gradebook.get_rows_filtered();
+    let find = |pupil_id: i32| loaded.rows.iter().find(|row| row.pupil.id == i64::from(pupil_id));
+    let stale = rows.iter().any(|item| find(item.pupil_id).is_none());
+    if stale || (all_shown && rows.row_count() != loaded.rows.len()) {
         return show_sheet(window, connection, current_class_id(window));
     }
-    for (index, row) in loaded.rows.iter().enumerate().filter(|(index, _)| only.is_none_or(|row| row == *index)) {
+    for index in (0..rows.row_count()).filter(|index| only.is_none_or(|row| row == *index)) {
         let Some(item) = rows.row_data(index) else { continue };
+        let Some(row) = find(item.pupil_id) else { continue };
         for (column, cell) in cell_items(row, &loaded.columns).into_iter().enumerate() {
             if item.cells.row_data(column).as_ref() != Some(&cell) {
                 item.cells.set_row_data(column, cell);

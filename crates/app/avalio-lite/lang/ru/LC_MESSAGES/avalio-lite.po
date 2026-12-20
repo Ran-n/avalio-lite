@@ -318,6 +318,12 @@ msgstr[0] "{n} успевающий"
 msgstr[1] "{n} успевающих"
 msgstr[2] "{n} успевающих"
 
+msgid "Showing {} of {}"
+msgstr "Показано {} из {}"
+
+msgid "Show all pupils"
+msgstr "Показать всех учеников"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} неуспевающий"

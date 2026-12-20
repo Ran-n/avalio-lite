@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/10 11:31:42.087841
++ Revised: 	2026/12/15 20:13:14.531437
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -12,6 +12,7 @@ mod cells;
 mod classes;
 mod column_settings;
 mod columns;
+mod filter;
 pub(crate) mod items;
 mod panel;
 mod pupil_panel;
@@ -38,6 +39,7 @@ pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     columns::wire(window, state, dialogs);
     column_settings::wire(window, state);
     cells::wire(window, state);
+    filter::wire(window, state);
     panel::wire(window, state);
     pupil_panel::wire(window, state, dialogs);
     wire_preferences(window, state);
@@ -130,6 +132,7 @@ pub fn show_database(window: &AppWindow, state: &SharedState) -> bool {
     let preferences = state.borrow().preferences();
     window.global::<Gradebook>().set_show_column_settings(preferences.show_column_settings);
     window.global::<Gradebook>().set_sidebar_collapsed(preferences.sidebar_collapsed);
+    filter::show_saved(window, preferences.sheet_filter);
     let remembered = state.borrow().last_class();
     let loaded = run(window, state, "load classes", |connection| {
         view::show_new_database(window, connection, remembered)?;

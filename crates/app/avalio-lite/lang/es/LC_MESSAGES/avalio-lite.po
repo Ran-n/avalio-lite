@@ -316,6 +316,12 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} aprobado"
 msgstr[1] "{n} aprobados"
 
+msgid "Showing {} of {}"
+msgstr "Se muestran {} de {}"
+
+msgid "Show all pupils"
+msgstr "Mostrar todos los alumnos"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} suspenso"

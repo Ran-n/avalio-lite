@@ -79,6 +79,9 @@ export global ColumnWidths {
 
 export enum Tone { neutral, pass, fail }
 
+// Which pupils the sheet shows: everyone, or only those passing or failing the class
+export enum RowFilter { all, passing, failing }
+
 export struct CellItem {
     text: string,
     invalid: bool,
@@ -144,6 +147,11 @@ export global Gradebook {
     in property <string> class-average;
     in property <int> passing;
     in property <int> failing;
+    // every pupil of the class, shown or not, and which of them `rows` holds; `rows-filtered` is
+    // true while the filter hides someone's row or could (it has a final grade to go by)
+    in property <int> pupil-count;
+    in property <RowFilter> row-filter;
+    in property <bool> rows-filtered;
 
     // the acknowledgement on the summary line: a change was written in this run of the app, the
     // last change failed (the screen may show what the database doesn't hold), and how many
@@ -160,6 +168,8 @@ export global Gradebook {
     // the pupil whose panel is open: zero or one item, in the column panel's place
     in property <[PupilPanelItem]> panel-pupil;
 
+    // shows only the pupils passing or failing (a click on the summary's counts), or everyone again
+    callback filter-rows(RowFilter);
     callback toggle-column-settings();
     callback toggle-sidebar();
     callback open-column-panel(int);

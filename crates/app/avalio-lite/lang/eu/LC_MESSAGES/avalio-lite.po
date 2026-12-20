@@ -316,6 +316,12 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} gainditu"
 msgstr[1] "{n} gainditu"
 
+msgid "Showing {} of {}"
+msgstr "{} / {} erakusten"
+
+msgid "Show all pupils"
+msgstr "Erakutsi ikasle guztiak"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} suspentso"

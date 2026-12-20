@@ -316,6 +316,12 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} probatus"
 msgstr[1] "{n} probati"
 
+msgid "Showing {} of {}"
+msgstr "{} ex {} ostenduntur"
+
+msgid "Show all pupils"
+msgstr "Omnes discipulos ostende"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} reiectus"

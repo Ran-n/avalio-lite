@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.933016
-+ Revised: 	2026/12/10 11:31:58.435795
++ Revised: 	2026/12/15 20:13:15.267507
 */
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
@@ -30,6 +30,10 @@ pub struct Preferences {
     /// not the default, before each pupil.
     #[serde(default, skip_serializing_if = "PupilViewPin::is_default")]
     pub pupil_view_pin: PupilViewPin,
+    /// Which pupils the sheet shows: everyone (the default, then not written), or only those passing
+    /// or failing (a click on the summary's counts).
+    #[serde(default, skip_serializing_if = "SheetFilter::is_default")]
+    pub sheet_filter: SheetFilter,
     /// Whether the app looks for new versions by itself (Settings › Updates). Written as
     /// `check_updates` before 0.11.0.
     #[serde(default = "shown", alias = "check_updates")]
@@ -95,6 +99,23 @@ impl PupilViewPin {
     }
 }
 
+/// Which pupils the sheet shows, by whether they pass (`gradebook::compute::standing`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SheetFilter {
+    /// every pupil of the class
+    #[default]
+    All,
+    Passing,
+    Failing,
+}
+
+impl SheetFilter {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ThemeChoice {
@@ -110,6 +131,7 @@ impl Default for Preferences {
             theme: None,
             sidebar_collapsed: false,
             pupil_view_pin: PupilViewPin::EachPupil,
+            sheet_filter: SheetFilter::All,
             check_automatically: shown(),
             last_check: None,
             skipped_version: None,

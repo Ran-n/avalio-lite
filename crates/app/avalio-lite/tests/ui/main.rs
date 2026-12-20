@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.370989
-+ Revised: 	2026/12/07 15:50:59.279607
++ Revised: 	2026/12/15 20:13:15.157069
 */
 
 //! The real window, wired as in the app, driven on Slint's headless backend: elements are found
@@ -28,6 +28,7 @@ mod driver;
 mod excel;
 mod field_text;
 mod fields;
+mod filter;
 mod fixtures;
 mod group_blocks;
 mod groups;

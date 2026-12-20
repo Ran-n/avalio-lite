@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.266960
-+ Revised: 	2026/12/10 11:31:42.555156
++ Revised: 	2026/12/15 20:13:14.562722
 */
 
 //! The pupils on the sheet: adding, renaming, taking out of the class, and deleting one who is in no class,
@@ -10,7 +10,7 @@
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::{Refresh, current_class_id};
-use super::{SharedState, run};
+use super::{SharedState, filter, run};
 use crate::gradebook::model::Pupil;
 use crate::gradebook::pupils;
 use crate::i18n::{self, Message, SheetMessage};
@@ -35,6 +35,7 @@ fn wire_add_new_pupil(window: &AppWindow, state: &SharedState) {
     window.global::<Gradebook>().on_add_new_pupil(move |first_name: SharedString, surname: SharedString| {
         alive(&weak).is_some_and(|window| {
             let class_id = current_class_id(&window);
+            filter::show_everyone(&window, &shared);
             run(&window, &shared, "add pupil", |connection| {
                 pupils::add_new_pupil(connection, class_id, &first_name, &surname)?;
                 Ok(Refresh::All { select: None })
@@ -48,6 +49,7 @@ fn wire_add_existing_pupil(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<Gradebook>().on_add_existing_pupil(with_window1(window, move |window, index| {
         let class_id = current_class_id(window);
+        filter::show_everyone(window, &shared);
         run(window, &shared, "add existing pupil", |connection| {
             let candidates = pupils::pupils_not_in_class(connection, class_id)?;
             let pupil = pupil_at(&candidates, index)?;

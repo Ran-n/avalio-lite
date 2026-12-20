@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/10 11:31:39.161433
++ Revised: 	2026/12/19 23:33:09.132455
 -->
 
 # Changelog
@@ -12,8 +12,13 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### Added
+
+- Click **N passing** or **N failing** under the class name to show only those pupils; **Show all pupils**, or a second click, brings everyone back. The choice is remembered between classes and runs
+
 ### Changed
 
+- Who passes is decided by the rounded final grade when the class has a rounded column of its final grade (with rounding to whole marks, a 4.6 passes), on the sheet and on the Home cards. The class average stays the average of the final grades
 - Dates and times are handled by jiff instead of chrono, which is no longer maintained (RUSTSEC-2026-0543). Nothing looks different: the same dates, log times and backup names. chrono stays only where the licence check hands over its times, until Clavren moves too
 - The code is a Cargo workspace: the app is the crate `crates/app/avalio-lite`, the first step of splitting it into one crate per part (decision D15). Nothing changes in the app
 - The platform layer is its own crates (D15): the error type, file moves, settings, database, log and Win32 calls, under `crates/platform/`. Run every crate's tests with `cargo test --workspace`. Nothing changes in the app

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/07 15:50:54.525702
++ Revised: 	2026/12/15 20:13:15.450259
 -->
 
 # avalio lite user guide
@@ -71,6 +71,10 @@ While you type in a mark or info cell, a blue **✓** sits at its right end. Pre
 - Scores can be typed as `7.5` or `7,5`: digits with one decimal point or comma (`1e1` and `+5` aren't accepted). A score that isn't a number in the test's range is shaded red and left out of the calculations.
 - Press Enter to go to the same column in the next pupil's row, with its mark selected so typing replaces it; after the last pupil Enter leaves the sheet.
 - Calculated marks are shown to two decimals, rounded half up. They show as green pills when the shown mark is half the maximum or more (5 out of 10), and as rose pills below that. Failing test scores are shown in rose too.
+
+**Who passes.** The line under the class name counts the pupils passing and failing (also on the class's card on **Home**). A pupil passes when their final grade is half its maximum or more, as it shows. If the class has a rounded column of its final grade, that rounded mark decides instead: rounding to whole marks, 4.6 becomes 5 and passes, and with **Round up from** 0.6, 4.5 becomes 4 and fails. Pupils without a grade yet count as neither. The class average is still the average of the final grades.
+
+**Showing only those passing or failing.** Click **N passing** to show only the pupils who pass, or **N failing** for those who don't. The count you clicked is shaded, and a line says **Showing 3 of 25** with **Show all pupils** to bring everyone back (clicking the shaded count again does the same). The choice is remembered: it stays when you open another class or start the app again, and it does nothing in a class with no final grade. A row you type in stays on the sheet even if its pupil no longer matches, so it never disappears mid-edit; it goes once the sheet is drawn again (another class, or clicking a count). Adding a pupil shows everyone again, so the new row is in view.
 
 ### Class pictures
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.739793
-+ Revised: 	2026/12/07 15:50:57.973982
++ Revised: 	2026/12/15 20:13:14.958342
 */
 
 //! Grade calculation, pure functions over the model: numbers, weights, bonuses, rounding, tones and
@@ -11,3 +11,4 @@
 mod grades;
 mod groups;
 mod round_from;
+mod standing;

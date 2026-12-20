@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.462388
-+ Revised: 	2026/11/26 05:25:10.912424
++ Revised: 	2026/12/15 20:13:14.986257
 */
 
 //! The class sheet: how it looks in light and dark, and in Galician, and a mark typed into it.
@@ -76,5 +76,34 @@ fn a_typed_mark_changes_the_final_grade() {
     let after = app.state();
     assert_eq!(cells(&after, 3)[0]["text"], "9");
     assert_eq!(cells(&after, 3)[3]["tone"], "pass", "{after}");
+    app.quit();
+}
+
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn a_click_on_the_passing_count_shows_only_those_pupils() {
+    let _turn = desktop_support::turn();
+    let colours = ThemeColours::load();
+    let fixture = with_sample_class();
+    let mut app = App::start(&config(&fixture), "en");
+    // the report card rounds Brais's 4.7 to a 5, so he passes with Ana and Carla
+    app.click("3 passing");
+    let state = app.wait_for("only the passing pupils", |state| state["rows"].as_array().unwrap().len() == 3);
+    let mut names: Vec<&str> =
+        state["rows"].as_array().unwrap().iter().map(|row| row["name"].as_str().unwrap()).collect();
+    names.sort_unstable();
+    assert_eq!(names, ["Ana Pérez", "Brais Otero", "Carla Iglesias"]);
+    // the clicked count sits in a green pill, so the filter is never on unseen
+    let dark = state["dark"].as_bool().unwrap();
+    let image = app.capture();
+    let count = app.located("3 passing");
+    let pills = image.blobs(colours.get("pass-soft", dark), 4, app.area(60.0));
+    let around = pills.iter().find(|pill| {
+        pill.x <= count.x && pill.y <= count.y && pill.right() >= count.right() && pill.bottom() >= count.bottom()
+    });
+    assert!(around.is_some(), "no pill around the count {count:?}: {pills:?}");
+    assert_on_screen(&image, app.located("Show all pupils"), "Show all pupils");
+    app.click("Show all pupils");
+    app.wait_for("everyone again", |state| state["rows"].as_array().unwrap().len() == 5);
     app.quit();
 }

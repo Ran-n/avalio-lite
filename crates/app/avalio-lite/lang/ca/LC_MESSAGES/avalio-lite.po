@@ -316,6 +316,12 @@ msgid_plural "{n} passing"
 msgstr[0] "{n} aprovat"
 msgstr[1] "{n} aprovats"
 
+msgid "Showing {} of {}"
+msgstr "Es mostren {} de {}"
+
+msgid "Show all pupils"
+msgstr "Mostra tots els alumnes"
+
 msgid "{n} failing"
 msgid_plural "{n} failing"
 msgstr[0] "{n} suspès"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.272016
-+ Revised: 	2026/12/10 11:31:54.529337
++ Revised: 	2026/12/15 20:13:15.129582
 */
 
 //! The settings file: the current one is written byte for byte as its sample, and every older one
@@ -11,7 +11,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use avalio_lite::i18n::Language;
-use avalio_lite_config::{AppConfig, ConfigStore, Preferences, PupilViewPin, ThemeChoice, WindowPlace};
+use avalio_lite_config::{AppConfig, ConfigStore, Preferences, PupilViewPin, SheetFilter, ThemeChoice, WindowPlace};
 
 use crate::{golden, updating};
 
@@ -25,6 +25,7 @@ fn current_config() -> AppConfig {
             theme: Some(ThemeChoice::Dark),
             sidebar_collapsed: true,
             pupil_view_pin: PupilViewPin::EachPupil,
+            sheet_filter: SheetFilter::Passing,
             check_automatically: false,
             last_check: Some(1_800_000_000),
             skipped_version: Some("0.6.0".to_owned()),
@@ -74,8 +75,9 @@ fn a_settings_file_from_before_the_update_standard_keeps_its_update_settings() {
     fs::copy(golden("config-v3.toml"), dir.path().join("config.toml")).unwrap();
     let config = ConfigStore::in_dir(dir.path()).load().unwrap().unwrap();
     let mut expected = current_config();
-    // the window's place was first kept by 0.11.0
+    // the window's place was first kept by 0.11.0, the sheet's filter by 0.16.0
     expected.preferences.window = None;
+    expected.preferences.sheet_filter = SheetFilter::All;
     assert_eq!(config, expected, "every setting reads as the current names hold it");
 }
 

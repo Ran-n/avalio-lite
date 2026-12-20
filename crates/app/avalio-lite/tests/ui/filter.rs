@@ -1,0 +1,158 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/15 20:13:12.509164
++ Revised: 	2026/12/15 20:13:12.509164
+*/
+
+//! The sheet's filter: a click on the summary's "passing" or "failing" count shows only those
+//! pupils, judged by the rounded final grade when the class has one; it is remembered.
+
+use crate::common::{Fixture, Ui};
+use crate::driver::{click, gradebook, shows, shows_text, type_into};
+use crate::fixtures::{saved_preferences, seeded, with_second_class};
+use crate::screens::FIRST_MARK;
+use avalio_lite::gradebook::model::ColumnType;
+use avalio_lite::gradebook::{classes, columns, pupils};
+use avalio_lite::i18n::Language;
+use avalio_lite::ui::{RowFilter, Tone};
+use avalio_lite_config::SheetFilter;
+use slint::Model;
+
+fn shown_names(ui: &Ui) -> Vec<String> {
+    gradebook(ui).get_rows().iter().map(|row| row.full_name.to_string()).collect()
+}
+
+/// `seeded` with Ana at 8 (passing) and Bea at 3 (failing).
+fn marked() -> Ui {
+    let ui = seeded();
+    type_into(&ui, "Ana, Exam", "8");
+    type_into(&ui, "Bea, Exam", "3");
+    ui
+}
+
+#[test]
+fn a_click_on_passing_shows_only_those_pupils_and_a_second_click_everyone() {
+    let ui = marked();
+    click(&ui, "1 passing");
+    assert_eq!(shown_names(&ui), ["Ana"]);
+    assert!(gradebook(&ui).get_rows_filtered());
+    assert!(shows_text(&ui, "Showing 1 of 2"), "the sheet says it shows only some");
+    assert!(shows_text(&ui, "2 pupils"), "the class's size stays the whole class");
+    click(&ui, "1 passing");
+    assert_eq!(shown_names(&ui), ["Ana", "Bea"]);
+    assert!(!gradebook(&ui).get_rows_filtered());
+    assert!(!shows_text(&ui, "Showing 1 of 2"));
+}
+
+#[test]
+fn failing_pupils_are_shown_alone_until_show_all_pupils() {
+    let ui = marked();
+    click(&ui, "1 failing");
+    assert_eq!(shown_names(&ui), ["Bea"]);
+    click(&ui, "Show all pupils");
+    assert_eq!(shown_names(&ui), ["Ana", "Bea"]);
+    assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::All);
+}
+
+#[test]
+fn ungraded_pupils_are_neither_passing_nor_failing() {
+    let ui = seeded();
+    type_into(&ui, "Ana, Exam", "8");
+    click(&ui, "1 passing");
+    assert_eq!(shown_names(&ui), ["Ana"]);
+    gradebook(&ui).invoke_filter_rows(RowFilter::Failing);
+    assert!(shown_names(&ui).is_empty(), "Bea has no grade yet");
+    assert!(shows_text(&ui, "Showing 0 of 2"));
+}
+
+#[test]
+fn the_filter_is_remembered_after_a_restart() {
+    let ui = marked();
+    click(&ui, "1 failing");
+    assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::Failing);
+    let ui = ui.restart();
+    assert_eq!(gradebook(&ui).get_row_filter(), RowFilter::Failing);
+    assert_eq!(shown_names(&ui), ["Bea"]);
+    assert!(shows_text(&ui, "Showing 1 of 2"), "a remembered filter says so at once");
+}
+
+#[test]
+fn a_row_typed_into_stays_until_the_sheet_is_drawn_again() {
+    let ui = marked();
+    click(&ui, "1 passing");
+    type_into(&ui, "Ana, Exam", "2");
+    assert_eq!(shown_names(&ui), ["Ana"], "the row being typed in never vanishes");
+    let final_grade = gradebook(&ui).get_rows().row_data(0).unwrap().cells.row_data(FIRST_MARK + 1).unwrap();
+    assert_eq!(final_grade.tone, Tone::Fail, "it shows the new grade");
+    assert_eq!((gradebook(&ui).get_passing(), gradebook(&ui).get_failing()), (0, 2));
+    gradebook(&ui).invoke_filter_rows(RowFilter::Passing);
+    assert!(shown_names(&ui).is_empty(), "drawn again, the filter applies");
+}
+
+#[test]
+fn adding_a_pupil_shows_everyone_so_the_new_row_is_seen() {
+    let ui = marked();
+    click(&ui, "1 passing");
+    assert!(gradebook(&ui).invoke_add_new_pupil("Carla".into(), "".into()));
+    assert_eq!(shown_names(&ui), ["Ana", "Bea", "Carla"]);
+    assert_eq!(gradebook(&ui).get_row_filter(), RowFilter::All);
+    assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::All);
+}
+
+#[test]
+fn a_class_without_a_final_grade_shows_everyone_whatever_the_filter() {
+    let ui = with_second_class();
+    gradebook(&ui).invoke_filter_rows(RowFilter::Passing);
+    assert_eq!(shown_names(&ui), ["Ana"]);
+    assert!(!gradebook(&ui).get_rows_filtered(), "nothing to filter by, so nothing is said");
+    assert!(!shows(&ui, "Show all pupils"));
+}
+
+#[test]
+fn the_filter_follows_into_another_class() {
+    let ui = marked();
+    click(&ui, "1 failing");
+    {
+        let state = ui.session.state.borrow();
+        let connection = state.connection().unwrap();
+        let class = classes::create_class(connection, "2B").unwrap();
+        pupils::add_new_pupil(connection, class, "Dora", "").unwrap();
+    }
+    gradebook(&ui).invoke_refresh_classes();
+    let second = gradebook(&ui).get_classes().iter().find(|class| class.name == "2B").unwrap().id;
+    gradebook(&ui).invoke_select_class(second);
+    assert_eq!(shown_names(&ui), ["Dora"], "2B has no final grade, so everyone shows");
+    let first = gradebook(&ui).get_classes().iter().find(|class| class.name == "1A").unwrap().id;
+    gradebook(&ui).invoke_select_class(first);
+    assert_eq!(shown_names(&ui), ["Bea"]);
+}
+
+/// Class "1A" with Ana and Bea, a test "Exam" worth 100 % out of 10, a final grade and a rounding
+/// of it to whole marks.
+fn with_rounded_final_grade() -> Ui {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    {
+        let connection = state.connection().unwrap();
+        let class = classes::create_class(connection, "1A").unwrap();
+        pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
+        pupils::add_new_pupil(connection, class, "Bea", "").unwrap();
+        let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        columns::rename_column(connection, exam, "Exam").unwrap();
+        columns::add_column(connection, class, ColumnType::Weighted, Language::English).unwrap();
+        // rounds the final grade, the last column that can be rounded
+        columns::add_column(connection, class, ColumnType::Round, Language::English).unwrap();
+    }
+    state.shutdown();
+    Ui::open(fixture)
+}
+
+#[test]
+fn the_rounded_final_grade_decides_who_passes() {
+    let ui = with_rounded_final_grade();
+    type_into(&ui, "Ana, Exam", "4.6");
+    type_into(&ui, "Bea, Exam", "4.4");
+    assert_eq!((gradebook(&ui).get_passing(), gradebook(&ui).get_failing()), (1, 1), "4.6 rounds to a 5");
+    click(&ui, "1 passing");
+    assert_eq!(shown_names(&ui), ["Ana"]);
+}
