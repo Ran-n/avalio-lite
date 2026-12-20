@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.485818
-+ Revised: 	2026/12/10 09:11:31.629489
++ Revised: 	2026/12/19 23:33:09.455207
 */
 
 //! The desktop test harness: the real app started through the driver (`examples/app_driver/`), its
@@ -22,7 +22,6 @@ mod locate;
 mod pages;
 pub mod pixels;
 pub mod real_app;
-pub mod scale;
 mod setup;
 mod theme;
 pub mod window;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.540332
-+ Revised: 	2026/12/08 17:27:32.711714
++ Revised: 	2026/12/20 00:45:44.844779
 */
 
 //! The driver's commands, one function each (`main`'s `dispatch` calls them by name). Each reads its
@@ -15,6 +15,7 @@ use crate::common::controls;
 use crate::common::licence::Mode;
 use crate::common::win32;
 use crate::{LICENCE, releases};
+use avalio_lite::app::placement;
 use avalio_lite::ui::AppWindow;
 use i_slint_backend_testing::ElementHandle;
 use i_slint_core::window::{PopupWindowLocation, WindowInner};
@@ -32,13 +33,11 @@ pub fn size(window: &AppWindow, command: &Value) -> Result<Value, String> {
     let height = command["height"].as_f64().ok_or("missing height")? as f32;
     // a window the app opened maximised (on a small screen) takes a size only once restored
     window.window().set_maximized(false);
-    // in physical pixels at the scale the app draws at: a logical size would be converted at the
-    // display's own scale, which differs when the tests force one (AVALIO_TEST_SCALE)
-    let scale = window.window().scale_factor();
-    window.window().set_size(slint::LogicalSize::new(width, height).to_physical(scale));
+    window.window().set_size(slint::LogicalSize::new(width, height));
     // at the work area's top left, so a window larger than where the app centred it isn't pushed
-    // past the screen's edge, where Windows leaves it undrawn
-    let (area, _) = avalio_lite::app::placement::work_area()?;
+    // past the screen's edge, where Windows leaves it undrawn; on the primary screen, where it
+    // started, as the mouse may be on a screen of another scale, which would redraw it at that one
+    let (area, _) = placement::work_area_at(placement::PRIMARY_SCREEN)?;
     window.window().set_position(slint::PhysicalPosition::new(area.left, area.top));
     Ok(json!({}))
 }

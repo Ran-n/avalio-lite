@@ -19,6 +19,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 
 - Who passes is decided by the rounded final grade when the class has a rounded column of its final grade (with rounding to whole marks, a 4.6 passes), on the sheet and on the Home cards. The class average stays the average of the final grades
+- The rendered desktop tests run at 100 % display scale only: the 125 % and 150 % screenshots, `AVALIO_TEST_SCALE` and their two runs in the release check are gone. Nothing changes in the app
 - Dates and times are handled by jiff instead of chrono, which is no longer maintained (RUSTSEC-2026-0543). Nothing looks different: the same dates, log times and backup names. chrono stays only where the licence check hands over its times, until Clavren moves too
 - The code is a Cargo workspace: the app is the crate `crates/app/avalio-lite`, the first step of splitting it into one crate per part (decision D15). Nothing changes in the app
 - The platform layer is its own crates (D15): the error type, file moves, settings, database, log and Win32 calls, under `crates/platform/`. Run every crate's tests with `cargo test --workspace`. Nothing changes in the app

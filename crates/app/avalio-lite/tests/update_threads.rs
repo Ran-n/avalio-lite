@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.098075
-+ Revised: 	2026/11/23 23:19:32.226287
++ Revised: 	2026/12/20 00:45:45.590198
 */
 
 //! A download on its real thread, with the event loop running: its progress on the banner, Cancel,
@@ -13,7 +13,7 @@ mod common;
 use std::fs;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use avalio_lite::app::{self, Ports, Session};
 use avalio_lite::i18n::{self, Language, Message, UpdateMessage};
@@ -128,10 +128,13 @@ fn updating_again_after_cancel_downloads_afresh_and_can_be_cancelled_too() {
     app.install();
     app.update().invoke_cancel();
     app.update().invoke_install();
-    // the first one ends meanwhile
-    run_for(Duration::from_millis(500));
-    assert_eq!(banner(&app.session.window), UpdateBanner::Downloading, "the second one is under way");
+    // the first one ends meanwhile; a busy machine takes longer to start the second
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while app.published.server.count(&app.published.asset_path()) < 2 && Instant::now() < deadline {
+        run_for(Duration::from_millis(20));
+    }
     assert_eq!(app.published.server.count(&app.published.asset_path()), 2);
+    assert_eq!(banner(&app.session.window), UpdateBanner::Downloading, "the second one is under way");
     app.update().invoke_cancel();
     app.until_no_downloads();
     app.nothing_replaced();

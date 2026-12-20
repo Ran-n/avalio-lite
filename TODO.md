@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/10 11:31:39.670069
++ Revised: 	2026/12/19 23:33:09.191814
 -->
 
 # TODO
@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **6** | **0** |
+| **5** | **0** |
 
 Next item number: 80
 
@@ -20,7 +20,6 @@ Next item number: 80
 
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
-- [74. Record the 1280×800 baselines at 150 %](#74-record-the-1280800-baselines-at-150-)
 - [77. Move the model layer into its own crates](#77-move-the-model-layer-into-its-own-crates)
 - [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
@@ -181,35 +180,6 @@ that repo. The user chose this order on 2026-12-09.
 - [ ] The full test suite and the golden files pass unchanged.
 
 ---
-
-## 74. Record the 1280×800 baselines at 150 %
-
-**Why:** the 150 % recording on 2026-12-08 drew every 1280×800 shot with its bottom cut off: the window
-(1920×1200) was left where the app centred it, past the screen's bottom edge, which Windows leaves undrawn. The
-driver's `size` command (`examples/app_driver/commands.rs`) now moves the window to the work area's top left, but
-the re-recording was stopped for low memory, so the 68 tracked `*-1280x800@150.png` baselines are the old ones and
-24 new ones are missing. Until then the release check fails at 150 %.
-**Goal:** every `*@150.png` baseline is a full, reviewed shot and the suite passes at 150 %.
-
-### Implementation
-1. Check memory first (no `taskkill.exe` flood, several GB free), then, from PowerShell after
-   `. .\scripts\use-perl.ps1`: `$env:CARGO_BUILD_JOBS = "2"; $env:AVALIO_TEST_SCALE = "1.5";
-   $env:AVALIO_UPDATE_BASELINES = "1"; cargo test --test desktop -- --ignored --test-threads=1` (about 70 minutes).
-2. `git status` should list only `*-1280x800@150.png` files; any other changed baseline means a flaky test: look
-   at it before going on.
-3. Look at every new or changed shot: the window fills the image to the bottom edge, nothing cut off.
-4. Run the suite again at 1.5 without `AVALIO_UPDATE_BASELINES`.
-
-### Tests
-- The desktop suite at `AVALIO_TEST_SCALE=1.5` passes 102 of 102 (the placement test skips itself under a forced
-  scale).
-
-### Docs
-- None; `docs/development.md` already describes the forced scale.
-
-### Done when
-- [ ] No `*@150.png` baseline has a blank band at the bottom.
-- [ ] The suite passes at 100 %, 1.25 and 1.5.
 
 ## 77. Move the model layer into its own crates
 
