@@ -452,7 +452,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "avalio-lite"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-db",
@@ -502,7 +502,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-config"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-storage",
@@ -519,7 +519,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-db"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "avalio-lite-db",
  "avalio-lite-error",
@@ -533,7 +533,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-error"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "rusqlite",
  "thiserror 2.0.21",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-logging"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-storage",
@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-storage"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-storage",
@@ -564,7 +564,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-windows"
-version = "0.16.0"
+version = "0.16.1"
 dependencies = [
  "windows-sys 0.61.2",
 ]
