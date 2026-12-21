@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.084891
-+ Revised: 	2026/12/21 00:42:30.117681
++ Revised: 	2026/12/21 03:03:31.341031
 */
 
 //! The migration steps: each version upgrades the data it must, and a copy is kept before an update.
@@ -212,6 +212,10 @@ fn the_migration_runner_turns_foreign_keys_back_on() {
     let failed = migrations::apply_unrecorded(&mut connection, 99, "SELECT * FROM no_such_table;");
     assert!(matches!(failed, Err(AppError::Database(_))), "{failed:?}");
     assert!(enforced(&connection), "on again after a failing migration too");
+    migrations::apply_unrecorded(&mut connection, 99, "SELECT 1;").unwrap();
+    assert!(enforced(&connection), "and after one that worked");
+    let version: i64 = connection.pragma_query_value(None, "user_version", |row| row.get(0)).unwrap();
+    assert_ne!(version, 99, "an unrecorded migration leaves the version as it was");
 }
 
 #[test]

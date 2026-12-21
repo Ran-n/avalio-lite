@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 20:13:12.453670
-+ Revised: 	2026/12/21 00:42:26.506202
++ Revised: 	2026/12/21 02:59:04.736721
 */
 
 //! Who passes the class: by the rounded final grade when the class rounds its final grade, by the
@@ -129,6 +129,8 @@ fn nobody_is_lifted_without_a_rounding_of_the_final_grade() {
         assert!(!rounds_final_grade(&columns));
     }
     assert!(rounds_final_grade(&sheet(&[rounding(3, FINAL, 50)])));
+    let exam_only = [column(EXAM, ColumnKind::Test { weight: 100.0, max_score: 10.0, bonus: false })];
+    assert!(!passes_by_rounding(&exam_only, &["4.7".to_owned()]), "no final grade at all");
 }
 
 #[test]

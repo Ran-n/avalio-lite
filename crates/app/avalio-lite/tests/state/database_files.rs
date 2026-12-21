@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.096257
-+ Revised: 	2026/12/21 00:42:28.663119
++ Revised: 	2026/12/21 02:59:04.571151
 */
 
 //! The database file: a missing, unreadable or foreign file, and copies kept by an update.
@@ -95,7 +95,10 @@ fn unreadable_settings_ask_for_setup() {
     let fixture = Fixture::new();
     fs::create_dir_all(fixture.path("config")).unwrap();
     fs::write(fixture.store().path(), "not = = toml").unwrap();
-    assert!(matches!(fixture.state().start(), Startup::NeedsSetup(SetupReason::ConfigUnreadable(_))));
+    let mut state = fixture.state();
+    assert!(matches!(state.start(), Startup::NeedsSetup(SetupReason::ConfigUnreadable(_))));
+    assert!(!state.is_locked(), "no database chosen is nothing to unlock");
+    assert!(!state.is_protected());
 }
 
 #[test]

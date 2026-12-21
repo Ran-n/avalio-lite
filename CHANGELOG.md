@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/21 00:42:17.829275
++ Revised: 	2026/12/21 03:29:59.548863
 -->
 
 # Changelog
@@ -32,6 +32,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The release workflow runs fixed versions of its tools
 - The code is a Cargo workspace: the app is the crate `crates/app/avalio-lite`, the first step of splitting it into one crate per part (decision D15). Nothing changes in the app
 - The platform layer is its own crates (D15): the error type, file moves, settings, database, log and Win32 calls, under `crates/platform/`. Run every crate's tests with `cargo test --workspace`. Nothing changes in the app
+- Tests cover a sheet without a final grade, a one-column export, a start with no database chosen and a migration run without recording its version, so branch coverage stays above its 92 % gate. Nothing changes in the app
 
 ### Fixed
 

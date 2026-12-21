@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/21 00:42:24.399891
++ Revised: 	2026/12/21 02:59:04.670060
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -207,5 +207,7 @@ mod tests {
         assert_eq!(frozen_columns(&columns(&[Surname, FirstName, Info])), 2, "in either order");
         assert_eq!(frozen_columns(&columns(&[FirstName, Info, Surname])), 0, "a mark between them: only the header");
         assert_eq!(frozen_columns(&columns(&[Info, FirstName, Surname])), 0);
+        assert_eq!(frozen_columns(&columns(&[FirstName])), 0, "a single column: only the header");
+        assert_eq!(frozen_columns(&[]), 0);
     }
 }
