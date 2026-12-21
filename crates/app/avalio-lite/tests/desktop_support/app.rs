@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.410584
-+ Revised: 	2026/12/19 23:33:09.533392
++ Revised: 	2026/12/21 11:20:27.588040
 */
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test
@@ -42,6 +42,8 @@ pub struct App {
 
 /// What the driver reads to stay on the home page (`examples/app_driver/startup.rs`).
 const ON_HOME_VARIABLE: &str = "AVALIO_DRIVER_ON_HOME";
+/// What the driver reads to start on a Windows set to dark for apps.
+const WINDOWS_DARK_VARIABLE: &str = "AVALIO_DRIVER_WINDOWS_DARK";
 
 /// Passes the driver's replies (its `@@`-marked output lines) to the test, until the driver ends.
 fn forward_replies(stdout: ChildStdout, sender: &mpsc::Sender<Value>) {
@@ -82,6 +84,11 @@ impl App {
     /// Like `start`, on the page the app really opens on: the home page (others start on the sheet).
     pub fn start_on_home(config_dir: &Path, language: &str) -> Self {
         Self::start_with_env(config_dir, language, &[], &[(ON_HOME_VARIABLE, "1")])
+    }
+
+    /// Like `start`, on a Windows set to dark for apps: the look of a user who hasn't picked one.
+    pub fn start_on_dark_windows(config_dir: &Path, language: &str) -> Self {
+        Self::start_with_env(config_dir, language, &[], &[(WINDOWS_DARK_VARIABLE, "1")])
     }
 
     fn start_with(config_dir: &Path, language: &str, extra: &[&str]) -> Self {

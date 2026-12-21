@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.332977
-+ Revised: 	2026/11/24 17:54:07.604485
++ Revised: 	2026/12/21 11:20:27.499007
 */
 
 //! The first-run setup screen: how it looks in English and Galician, and creating the database from it.
@@ -45,6 +45,21 @@ fn the_setup_screen_looks_right() {
     assert_on_screen(&image, create, "Crear base de datos");
     let open = app.located("Abrir unha base de datos existente…");
     assert_on_screen(&image, open, "Abrir…");
+    app.quit();
+}
+
+/// The setup screen asked the window whether Windows was dark before the window was on the screen,
+/// which always answered light: a dark Windows got a light first run.
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn regression_the_setup_screen_follows_a_dark_windows() {
+    let _turn = desktop_support::turn();
+    let colours = ThemeColours::load();
+    let fixture = Fixture::new();
+    let mut app = App::start_on_dark_windows(&config(&fixture), "en");
+    let image = app.capture();
+    let corner = image.pixel(app.px(8.0), image.height - app.px(8.0));
+    assert!(corner.near(colours.get("canvas", true), 6), "the dark canvas, not {corner:?}");
     app.quit();
 }
 

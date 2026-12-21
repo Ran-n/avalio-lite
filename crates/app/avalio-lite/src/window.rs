@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.432066
-+ Revised: 	2026/11/07 20:25:36.632123
++ Revised: 	2026/12/21 11:20:27.308093
 */
 
 //! The UI kit every feature's `ui` module uses: the shared state and dialogs handles, the callback

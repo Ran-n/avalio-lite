@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:05.327359
-+ Revised: 	2026/12/10 11:31:54.087163
++ Revised: 	2026/12/21 11:30:15.098207
 */
 
 //! The app as users run it: the shipped exe, with no driver, so its real Windows dialogs open and
@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use avalio_lite_config::CONFIG_DIR_ENV;
 
 use super::binaries::app_exe;
+use super::pixels::Image;
 use super::window::{AppWindow, OtherWindow, dialog_of};
 
 /// The first-run card is centred; its database "Browse…" sits this far from the window's centre
@@ -55,6 +56,28 @@ impl RealApp {
         let window = AppWindow::of_process(pid, WINDOW_TIMEOUT).expect("the app shows its window");
         wait_for_the_card(&window);
         Self { child, window, pid }
+    }
+
+    /// Like `start`, looking at the window from the moment it exists until `watch` has passed: each
+    /// look says whether the window was cloaked (off the screen) and what it showed.
+    pub fn start_watched(config_dir: &Path, working_dir: &Path, watch: Duration) -> (Self, Vec<(bool, Image)>) {
+        let child = Command::new(app_exe())
+            .env(CONFIG_DIR_ENV, config_dir)
+            .current_dir(working_dir)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("the app starts");
+        let pid = child.id();
+        let window = AppWindow::of_process(pid, WINDOW_TIMEOUT).expect("the app shows its window");
+        let until = Instant::now() + watch;
+        let mut looks = Vec::new();
+        while Instant::now() < until {
+            looks.push((window.is_hidden(), window.capture()));
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        wait_for_the_card(&window);
+        (Self { child, window, pid }, looks)
     }
 
     /// A real click on the first-run card's database "Browse…", sized from the window's own size.
@@ -107,8 +130,9 @@ impl Drop for RealApp {
 }
 
 /// Waits until the first-run card is drawn, which makes the window's centre differ from its corner,
-/// and the picture has stayed the same for `SETTLED_FOR`. A fixed pause was too short on a busy
-/// machine, so the click on "Browse…" landed before the card and opened nothing.
+/// the picture has stayed the same for `SETTLED_FOR`, and the window is on the screen (the app keeps it
+/// cloaked until its first frame, and captures see a cloaked window too). A fixed pause was too short
+/// on a busy machine, so the click on "Browse…" landed before the card and opened nothing.
 fn wait_for_the_card(window: &AppWindow) {
     let deadline = Instant::now() + WINDOW_TIMEOUT;
     let mut previous = window.capture();
@@ -121,7 +145,7 @@ fn wait_for_the_card(window: &AppWindow) {
             same_since = Instant::now();
         }
         let card = current.pixel(current.width / 2, current.height / 2) != current.pixel(2, 2);
-        if card && same_since.elapsed() >= SETTLED_FOR {
+        if card && same_since.elapsed() >= SETTLED_FOR && !window.is_hidden() {
             return;
         }
         assert!(Instant::now() < deadline, "the first-run card wasn't drawn within {WINDOW_TIMEOUT:?}");

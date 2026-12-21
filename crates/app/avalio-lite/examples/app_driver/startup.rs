@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.790097
-+ Revised: 	2026/12/10 11:31:39.846190
++ Revised: 	2026/12/21 11:20:27.128750
 */
 
 //! The driver's start: its options from the command line, and the session the window runs on (a
@@ -30,6 +30,8 @@ use crate::{DRIVEN, LICENCE, releases};
 
 /// Set by a test that wants the run on the page the app really opens on, the home page.
 const ON_HOME_VARIABLE: &str = "AVALIO_DRIVER_ON_HOME";
+/// Set: the run is on a Windows set to dark for apps (`tests/desktop_support/app.rs`); unset, light.
+const WINDOWS_DARK_VARIABLE: &str = "AVALIO_DRIVER_WINDOWS_DARK";
 
 const USAGE: &str = "usage: app_driver <settings folder> [en|gl] [licensed|unlicensed|offline-soon] [source]";
 
@@ -90,7 +92,8 @@ pub fn open(options: Options) -> Result<AppWindow, String> {
         config_dir.join("downloads"),
         Rc::new(ThreadWorker::default()),
     );
-    let ports = Ports { dialogs: dialogs.clone(), licence: client, worker, updates };
+    let system_dark = std::env::var_os(WINDOWS_DARK_VARIABLE).is_some();
+    let ports = Ports { dialogs: dialogs.clone(), licence: client, worker, updates, system_dark };
     let session = app::open(ConfigStore::in_dir(&config_dir), logger, ports, language)
         .map_err(|reason| format!("the window failed: {reason}"))?;
     let window = session.window.clone_strong();

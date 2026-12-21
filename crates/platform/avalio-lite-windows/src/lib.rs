@@ -1,17 +1,22 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 11:31:38.459006
-+ Revised: 	2026/12/10 11:31:38.459006
++ Revised: 	2026/12/21 11:20:27.828556
 */
 
 //! Every Win32 call the app makes, each wrapped in a small function named after what it does: reading
 //! and writing registry values (`registry`), starting a program with administrator rights
-//! (`elevation`), opening a file or link with its default program and reaching the terminal
+//! (`elevation`), keeping a window off the screen while it is drawn (`cloak`) until its first paint
+//! (`first_paint`), opening a file or link with its default program and reaching the terminal
 //! (`shell`), and the screens' work areas (`screen`). When to call them is decided where they are
 //! used. Off Windows the crate is empty.
 
 #[cfg(windows)]
+pub mod cloak;
+#[cfg(windows)]
 pub mod elevation;
+#[cfg(windows)]
+pub mod first_paint;
 #[cfg(windows)]
 pub mod registry;
 #[cfg(windows)]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.446699
-+ Revised: 	2026/12/10 11:31:40.408754
++ Revised: 	2026/12/21 11:20:27.240966
 */
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater
@@ -18,8 +18,8 @@ use crate::i18n::{self, AppMessage, Language, Message};
 use crate::update::ui::Updates;
 use crate::window::SharedDialogs;
 use crate::window::dialogs::NativeDialogs;
-use crate::window::view;
 use crate::window::worker::ThreadWorker;
+use crate::window::{theme, view};
 use crate::{licence, update};
 use avalio_lite_config::ConfigStore;
 use avalio_lite_logging::{self as logging, FileLogger};
@@ -79,14 +79,43 @@ fn log_panics() {
     }));
 }
 
+/// The longest the window stays hidden waiting for its first frame.
+const FIRST_FRAME_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Keeps the window hidden until its first frame is on it (Windows showed it unpainted for a moment: a
+/// white flash before a dark look), at most `FIRST_FRAME_WAIT`. Only the real start does this: the
+/// desktop tests keep their windows hidden their own way.
+#[cfg(windows)]
+fn hide_until_painted() {
+    use avalio_lite_windows::first_paint;
+    if let Err(error) = first_paint::hide_until_painted() {
+        log::warn!("the window shows before its first frame: {error}");
+        return;
+    }
+    slint::Timer::single_shot(FIRST_FRAME_WAIT, || match first_paint::show_now() {
+        Ok(true) => log::warn!("the window's first frame took over {FIRST_FRAME_WAIT:?}; it shows anyway"),
+        Ok(false) => {}
+        Err(error) => log::warn!("couldn't keep the window hidden until its first frame: {error}"),
+    });
+}
+
+#[cfg(not(windows))]
+fn hide_until_painted() {}
+
 /// Opens the window, runs the event loop, then shuts down in order: the checks, the updater and the
 /// worker stop, the database closes, and only then a pending update is started.
 fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: Language) -> Result<(), String> {
     let store = ConfigStore::default_location().map_err(|error| i18n::error_message(i18n::current(), &error))?;
     let client = licence::windows_client();
-    let ports =
-        Ports { dialogs, licence: client.clone(), worker: Rc::new(ThreadWorker::default()), updates: real_updates() };
+    let ports = Ports {
+        dialogs,
+        licence: client.clone(),
+        worker: Rc::new(ThreadWorker::default()),
+        updates: real_updates(),
+        system_dark: theme::windows_prefers_dark(),
+    };
     let session = open(store, logger, ports, system_language)?;
+    hide_until_painted();
     let checks = licence::ui::start_checks(&session.window, &client);
     update::ui::after_start(&session.window, &session.updater);
     // the first automatic check a minute after the window opens, then daily; stops with the window

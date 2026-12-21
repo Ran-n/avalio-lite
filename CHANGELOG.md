@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/21 06:18:21.402939
++ Revised: 	2026/12/21 11:20:28.255685
 -->
 
 # Changelog
@@ -11,6 +11,11 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed
+
+- On a Windows set to dark, the first-run screen opens dark too, and so does every screen until you pick a look in Settings: the app asked the window before it was on the screen, which always said light
+- The window no longer flashes white for a moment as it opens: it stays hidden until its first frame is drawn, at most two seconds
 
 ## [0.16.0] - 2026-12-21
 

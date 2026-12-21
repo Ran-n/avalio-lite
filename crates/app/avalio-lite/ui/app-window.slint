@@ -60,11 +60,6 @@ export component AppWindow inherits Window {
     callback change-pin();
     callback remove-pin();
 
-    /// Whether Windows is set to dark mode; used until the user picks a theme.
-    public pure function system-prefers-dark() -> bool {
-        return Palette.color-scheme == ColorScheme.dark;
-    }
-
     /// Switches every colour, the standard widgets included.
     public function apply-theme(dark: bool) {
         Theme.dark = dark;

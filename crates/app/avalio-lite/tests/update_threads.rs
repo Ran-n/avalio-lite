@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.098075
-+ Revised: 	2026/12/20 00:45:45.590198
++ Revised: 	2026/12/21 11:20:27.710270
 */
 
 //! A download on its real thread, with the event loop running: its progress on the banner, Cancel,
@@ -54,7 +54,7 @@ impl App {
         };
         let updates = updates_on(vec![published.source("GitHub")], running, fixture.path("downloads"), worker.clone());
         let licence = FakeLicence::activated().client();
-        let ports = Ports { dialogs: Rc::new(FakeDialogs::default()), licence, worker, updates };
+        let ports = Ports { dialogs: Rc::new(FakeDialogs::default()), licence, worker, updates, system_dark: false };
         let session = app::open(fixture.store(), leaked_logger(), ports, Language::English).unwrap();
         automatic_check(&session.window, &session.updater);
         let app = Self { fixture, session, published, exe };

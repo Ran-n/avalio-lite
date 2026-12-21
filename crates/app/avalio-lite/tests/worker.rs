@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 12:17:33.982538
-+ Revised: 	2026/11/24 17:54:11.896491
++ Revised: 	2026/12/21 11:20:27.748701
 */
 
 //! The app's real worker and its daily licence check: work runs on its own thread, and its result
@@ -40,7 +40,8 @@ fn open(fixture: &Fixture, worker: SharedWorker, client: Arc<Client>) -> Session
         common::releases::Running { build: Build::Release(common::releases::TARGET), exe: None, automatic: false },
         fixture.path("downloads"),
     );
-    let ports = Ports { dialogs: Rc::new(FakeDialogs::default()), licence: client, worker, updates };
+    let ports =
+        Ports { dialogs: Rc::new(FakeDialogs::default()), licence: client, worker, updates, system_dark: false };
     app::open(fixture.store(), leaked_logger(), ports, Language::English).unwrap()
 }
 

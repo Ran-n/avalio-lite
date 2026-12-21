@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.224094
-+ Revised: 	2026/12/10 11:31:40.266035
++ Revised: 	2026/12/21 11:20:27.179003
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
@@ -51,6 +51,8 @@ pub struct Ports {
     pub worker: SharedWorker,
     /// where new versions are looked for, checked against and downloaded to
     pub updates: Updates,
+    /// whether Windows is set to dark for apps: the look until the user picks one
+    pub system_dark: bool,
 }
 
 /// Builds the window with the saved language (or `system_language` until one is chosen) and theme,
@@ -62,13 +64,13 @@ pub fn open(
     ports: Ports,
     system_language: Language,
 ) -> Result<Session, String> {
-    let Ports { dialogs, licence, worker, updates } = ports;
+    let Ports { dialogs, licence, worker, updates, system_dark } = ports;
     let preferences = saved_preferences(&store);
     let state = Rc::new(RefCell::new(AppState::new(store, logger)));
     let window = AppWindow::new().map_err(|error| error.to_string())?;
     language::list(&window);
     language::apply(&window, preferences.language.unwrap_or(system_language));
-    theme::apply_preference(&window, &preferences);
+    theme::apply_preference(&window, &preferences, system_dark);
     pupil_view::ui::show_pin_choice(&window, preferences.pupil_view_pin);
     setup::wire(&window, &state, &dialogs);
     let updater = Updater::new(&state, updates);

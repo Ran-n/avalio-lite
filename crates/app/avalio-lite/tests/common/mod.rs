@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.324440
-+ Revised: 	2026/12/10 11:31:53.335532
++ Revised: 	2026/12/21 11:20:27.443576
 */
 
 //! Helpers shared by the integration tests. Each test binary uses only some of them.
@@ -394,7 +394,8 @@ impl Ui {
         let sources: Vec<SharedSource> = vec![releases.clone(), gitlab.clone()];
         let worker = Rc::new(TestWorker::default());
         let updates = releases::updates_on(sources, running, fixture.path("downloads"), worker.clone());
-        let ports = Ports { dialogs: dialogs.clone(), licence: client, worker: worker.clone(), updates };
+        let ports =
+            Ports { dialogs: dialogs.clone(), licence: client, worker: worker.clone(), updates, system_dark: false };
         let session = app::open(fixture.store(), leaked_logger(), ports, system_language).unwrap();
         // the size the app opens at (its preferred size); headless windows otherwise get a default
         session.window.window().set_size(slint::LogicalSize::new(1280.0, 800.0));

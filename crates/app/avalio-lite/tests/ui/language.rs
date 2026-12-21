@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.847939
-+ Revised: 	2026/12/10 11:31:56.558274
++ Revised: 	2026/12/21 11:20:27.672029
 */
 
 //! Settings › language and theme, and the keyboard and screen-reader reach of those controls.
@@ -10,6 +10,7 @@ use crate::driver::{PIN, choose_language, click, find, gradebook, key, press_ent
 use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded};
 use avalio_lite::i18n::{Language, LanguageDetails};
 use avalio_lite::ui::Theme;
+use avalio_lite::window::theme::{apply_preference, dark_from, windows_prefers_dark};
 use avalio_lite_config::ThemeChoice;
 use slint::ComponentHandle;
 use slint::platform::Key;
@@ -50,6 +51,34 @@ fn the_theme_buttons_and_sidebar_toggle_switch_and_save() {
     click(&ui, "Light mode");
     assert!(!theme.get_dark());
     assert_eq!(saved_preferences(&ui.fixture).theme, Some(ThemeChoice::Light));
+}
+
+#[test]
+fn without_a_choice_the_look_is_windows_own_and_a_choice_wins_over_it() {
+    let ui = seeded();
+    let theme = ui.session.window.global::<Theme>();
+    let mut preferences = saved_preferences(&ui.fixture);
+    preferences.theme = None;
+    apply_preference(&ui.session.window, &preferences, true);
+    assert!(theme.get_dark(), "a dark Windows");
+    apply_preference(&ui.session.window, &preferences, false);
+    assert!(!theme.get_dark(), "a light Windows");
+    preferences.theme = Some(ThemeChoice::Light);
+    apply_preference(&ui.session.window, &preferences, true);
+    assert!(!theme.get_dark(), "the light choice on a dark Windows");
+    preferences.theme = Some(ThemeChoice::Dark);
+    apply_preference(&ui.session.window, &preferences, false);
+    assert!(theme.get_dark(), "the dark choice on a light Windows");
+}
+
+#[test]
+fn windows_dark_setting_is_read_as_windows_means_it() {
+    assert!(dark_from(Ok(Some(0))), "AppsUseLightTheme 0 is dark");
+    assert!(!dark_from(Ok(Some(1))));
+    assert!(!dark_from(Ok(None)), "no value: Windows' own default, light");
+    assert!(!dark_from(Err(std::io::Error::other("denied"))), "an unreadable registry: light, logged");
+    // whatever this computer is set to, reading it works
+    let _ = windows_prefers_dark();
 }
 
 #[test]
