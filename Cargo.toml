@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/10 11:31:39.369559
+#+ Revised: 	2026/12/21 06:18:21.422809
 # ------------------------------------------------------------------------------
 
 # The workspace: one crate per part of the app, grouped by layer under crates/<layer>/<name> (decision
@@ -12,7 +12,7 @@ default-members = ["crates/app/avalio-lite"]
 resolver = "3"
 
 [workspace.package]
-version = "0.15.0"
+version = "0.16.0"
 edition = "2024"
 authors = ["Ran# <ran.hash@proton.me>"]
 license-file = "LICENSE"
