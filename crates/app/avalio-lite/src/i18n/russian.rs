@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:32.658795
-+ Revised: 	2026/12/10 11:31:47.225556
++ Revised: 	2026/12/21 14:01:26.241787
 */
 
 //! The Rust-side texts and error messages in Russian, one file per topic so a translator sees one
@@ -50,5 +50,18 @@ pub(super) fn message(message: &Message) -> String {
         Message::Licence(message) => licence::message(message),
         Message::Update(message) => update::message(message),
         Message::App(message) => app::message(message),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::plural;
+
+    #[test]
+    fn eleven_to_fourteen_take_the_many_form_whatever_their_last_digit() {
+        let form = |count| plural(count, "one", "few", "many");
+        assert_eq!([1, 21, 101].map(form), ["one"; 3]);
+        assert_eq!([2, 4, 22, 104].map(form), ["few"; 4]);
+        assert_eq!([0, 5, 11, 12, 14, 111, 112, 25].map(form), ["many"; 8]);
     }
 }

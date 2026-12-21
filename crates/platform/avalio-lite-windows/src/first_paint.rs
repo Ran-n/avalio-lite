@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/21 10:59:13.646243
-+ Revised: 	2026/12/21 11:30:15.286064
++ Revised: 	2026/12/21 14:01:26.343051
 */
 
 //! Keeps this thread's next main window off the screen until it has painted while shown. Windows
@@ -166,13 +166,13 @@ fn has_title_bar(hwnd: isize) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{HIDDEN, HOOK, created, hide_until_painted, show_now};
+    use super::{HIDDEN, HOOK, PAINTED, created, hide_until_painted, on_message, show_now};
     use crate::cloak::{is_cloaked, set_cloaked};
     use crate::wide;
     use windows_sys::Win32::Graphics::Gdi::{RDW_INVALIDATE, RDW_UPDATENOW, RedrawWindow};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, SW_SHOWNOACTIVATE, ShowWindow,
-        WS_OVERLAPPEDWINDOW, WS_POPUP,
+        CreateWindowExW, DestroyWindow, DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, SW_SHOWNOACTIVATE,
+        SendMessageW, ShowWindow, WM_PAINT, WS_OVERLAPPEDWINDOW, WS_POPUP,
     };
 
     /// Handles this thread's messages for `millis`, as an event loop would.
@@ -283,5 +283,65 @@ mod tests {
         HIDDEN.set(Some(gone));
         assert!(show_now().is_err(), "it couldn't be shown again");
         assert!(show_now().is_ok(), "reported once");
+    }
+
+    #[test]
+    fn a_paint_while_not_shown_does_not_count() {
+        hide_until_painted().unwrap();
+        let window = TestWindow::new(WS_OVERLAPPEDWINDOW);
+        // SAFETY: a message to the window this test created, on its thread.
+        unsafe { SendMessageW(window.0 as _, WM_PAINT, 0, 0) };
+        assert!(!PAINTED.get(), "a window not shown has drawn nothing anyone sees");
+        pump(u64::from(super::PRESENTED_MS) * 4);
+        assert!(is_cloaked(window.0).unwrap(), "still waiting for a paint while shown");
+        assert!(show_now().unwrap());
+    }
+
+    #[test]
+    fn a_second_paint_before_the_frame_is_presented_changes_nothing() {
+        hide_until_painted().unwrap();
+        let window = TestWindow::new(WS_OVERLAPPEDWINDOW);
+        window.show_and_paint();
+        window.show_and_paint();
+        assert!(is_cloaked(window.0).unwrap());
+        pump(u64::from(super::PRESENTED_MS) * 4);
+        assert!(!is_cloaked(window.0).unwrap(), "shown once, by the first paint's timer");
+        assert!(!show_now().unwrap());
+    }
+
+    #[test]
+    fn a_window_destroyed_while_hidden_is_let_go() {
+        hide_until_painted().unwrap();
+        let window = TestWindow::new(WS_OVERLAPPEDWINDOW);
+        assert!(HIDDEN.get().is_some());
+        drop(window);
+        assert!(HIDDEN.get().is_none(), "forgotten as it is destroyed");
+        // uncloaking a window being destroyed may fail; either way nothing is left hidden
+        assert!(!matches!(show_now(), Ok(true)));
+    }
+
+    #[test]
+    fn a_window_of_another_thread_cannot_be_followed_so_it_shows_at_once() {
+        let (made, handle) = std::sync::mpsc::channel();
+        let (finish, finished) = std::sync::mpsc::channel::<()>();
+        let owner = std::thread::spawn(move || {
+            let window = TestWindow::new(WS_OVERLAPPEDWINDOW);
+            made.send(window.0).unwrap();
+            finished.recv().unwrap();
+        });
+        let hwnd = handle.recv().unwrap();
+        created(hwnd);
+        assert!(HIDDEN.get().is_none(), "let go");
+        assert!(show_now().is_err(), "the subclass failure is reported");
+        assert!(!is_cloaked(hwnd).unwrap(), "not left invisible");
+        finish.send(()).unwrap();
+        owner.join().unwrap();
+    }
+
+    #[test]
+    fn a_message_a_hook_must_not_handle_is_passed_on() {
+        // SAFETY: a negative code carries no message: `lparam` is never read.
+        unsafe { on_message(-1, 0, 0) };
+        assert!(HIDDEN.get().is_none());
     }
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/21 11:20:28.255685
++ Revised: 	2026/12/21 14:02:11.949853
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- Tests cover the window kept hidden until its first frame (a paint while hidden, a second paint, a window closed or out of reach), Russian plurals from 11 to 14 and the user names the screenshot guard looks for, so branch coverage stays above its 92 % gate. Nothing changes in the app
 
 ### Fixed
 

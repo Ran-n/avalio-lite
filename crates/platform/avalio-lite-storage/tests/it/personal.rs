@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/22 21:06:23.753690
-+ Revised: 	2026/12/10 11:32:01.114627
++ Revised: 	2026/12/21 14:01:26.310746
 */
 
 //! The guard against personal data on screen (src/personal.rs) and the scratch folders that rely on
 //! it (src/test_support.rs).
 
-use avalio_lite_storage::personal::{first_naming, names_any, names_the_user, user_names};
+use avalio_lite_storage::personal::{distinct_names, first_naming, names_any, names_the_user, user_names};
 use avalio_lite_storage::test_support::{scratch_dir, scratch_dir_in, scratch_root};
 use serde_json::json;
 
@@ -61,6 +61,11 @@ fn the_user_names_have_no_empties_or_repeats() {
     for (index, name) in found.iter().enumerate() {
         assert!(!found[index + 1..].iter().any(|other| other.eq_ignore_ascii_case(name)), "{name} twice");
     }
+}
+
+#[test]
+fn names_are_trimmed_and_kept_once_whatever_their_case() {
+    assert_eq!(distinct_names(names(&[" Ana ", "", "  ", "ANA", "luis", "Luis"])), names(&["Ana", "luis"]));
 }
 
 #[test]

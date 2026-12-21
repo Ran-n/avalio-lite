@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/22 21:06:23.514646
-+ Revised: 	2026/12/10 11:32:01.062164
++ Revised: 	2026/12/21 14:01:26.275024
 */
 
 //! A guard for the desktop tests: what they capture becomes committed baselines and README
@@ -17,8 +17,13 @@ pub fn user_names() -> Vec<String> {
     let profile = std::env::var("USERPROFILE")
         .ok()
         .and_then(|path| std::path::Path::new(&path).file_name().map(|name| name.to_string_lossy().into_owned()));
+    distinct_names([std::env::var("USERNAME").ok(), profile].into_iter().flatten())
+}
+
+/// `candidates` trimmed, without empties or repeats in any case, in their order.
+pub fn distinct_names(candidates: impl IntoIterator<Item = String>) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
-    for name in [std::env::var("USERNAME").ok(), profile].into_iter().flatten() {
+    for name in candidates {
         let name = name.trim().to_owned();
         if !name.is_empty() && !names.iter().any(|known| known.eq_ignore_ascii_case(&name)) {
             names.push(name);
