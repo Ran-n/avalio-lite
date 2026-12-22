@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/21 21:23:27.092237
++ Revised: 	2026/12/22 12:39:03.922891
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs the same on the PC before a push. Nothing in the app changes
 
 ## [0.16.1] - 2026-12-21
 

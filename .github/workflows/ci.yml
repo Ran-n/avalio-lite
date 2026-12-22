@@ -1,13 +1,14 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/22 21:06:24.382430
-#+ Revised: 	2026/12/10 11:31:39.109115
+#+ Revised: 	2026/12/22 12:37:22.778964
 # ------------------------------------------------------------------------------
 
-# Checks every push and pull request to main: Clippy with the clean-code limits (clippy.toml) and
-# warnings as errors, the formatting, the default test suite, and the dependencies against the RustSec
-# advisories (cargo audit). The desktop tests open real
-# windows and run on the maintainer's machine before a release (scripts/release-check.ps1).
+# Checks every push and pull request to main. The checks themselves are in scripts/ci.sh, which the
+# maintainer runs on the PC before a push (docs/development.md): Clippy with the clean-code limits
+# (clippy.toml) and warnings as errors, the formatting, the default test suite, and the dependencies
+# against the RustSec advisories (cargo audit). This file only sets up the runners. The desktop tests
+# open real windows and run on the maintainer's machine before a release (scripts/release-check.ps1).
 
 name: ci
 
@@ -35,31 +36,13 @@ jobs:
         # target folder sits under the checkout. Set in a step because a job's env can't read `runner`.
         run: Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_DIR=$env:RUNNER_TEMP\target"
 
-      - name: Clippy, warnings as errors
-        shell: pwsh
-        run: |
-          # Strawberry Perl is on the runner; the toolchain comes from rust-toolchain.toml
-          . .\scripts\use-perl.ps1
-          cargo clippy --workspace --all-targets --test desktop_real --locked -- -D warnings
-          if ($LASTEXITCODE -ne 0) { throw "clippy failed with exit code $LASTEXITCODE" }
-
-      - name: Formatting
-        shell: pwsh
-        run: |
-          cargo fmt --check
-          if ($LASTEXITCODE -ne 0) { throw "cargo fmt --check found unformatted code; run cargo fmt" }
-
-      - name: Default test suite
-        shell: pwsh
-        run: |
-          . .\scripts\use-perl.ps1
-          # --workspace: every crate's tests, not only the app's (the default member)
-          cargo test --workspace --locked
-          if ($LASTEXITCODE -ne 0) { throw "cargo test failed with exit code $LASTEXITCODE" }
+      - name: Clippy, formatting and default tests
+        # Strawberry Perl is on the runner, the toolchain comes from rust-toolchain.toml; the script finds both
+        shell: bash
+        run: bash scripts/ci.sh check
 
   audit:
-    # Fails on a dependency with a known vulnerability (RustSec advisory database); unmaintained
-    # crates are listed as warnings. It reads only Cargo.lock, so a Linux runner is enough.
+    # Reads only Cargo.lock, so a Linux runner is enough. The script installs cargo-audit if it is missing.
     name: dependency advisories
     runs-on: ubuntu-latest
     steps:
@@ -68,6 +51,4 @@ jobs:
           persist-credentials: false
 
       - name: cargo audit
-        run: |
-          cargo install cargo-audit --version 0.22.2 --locked
-          cargo audit
+        run: bash scripts/ci.sh audit
