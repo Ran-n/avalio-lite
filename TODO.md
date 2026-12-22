@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/21 00:42:18.053445
++ Revised: 	2026/12/22 09:52:52.383173
 -->
 
 # TODO
@@ -12,9 +12,9 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **5** | **0** |
+| **8** | **0** |
 
-Next item number: 82
+Next item number: 85
 
 ## Index
 
@@ -23,6 +23,9 @@ Next item number: 82
 - [77. Move the model layer into its own crates](#77-move-the-model-layer-into-its-own-crates)
 - [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
+- [82. Cache pupil and class pictures instead of decoding them on every redraw](#82-cache-pupil-and-class-pictures-instead-of-decoding-them-on-every-redraw)
+- [83. Let a very long text cell no longer block a class's Excel export](#83-let-a-very-long-text-cell-no-longer-block-a-classs-excel-export)
+- [84. Remember "Skip this version" when it is clicked on the setup screen](#84-remember-skip-this-version-when-it-is-clicked-on-the-setup-screen)
 
 ## Adding an item
 
@@ -335,5 +338,105 @@ as today, and `tests/architecture.rs` checks every crate's dependencies against 
 ### Done when
 - [ ] Both exes build with their old names, and the release check signs with them.
 - [ ] The architecture test fails on the made-up wrong-way dependency and passes on the real tree.
+
+---
+
+## 82. Cache pupil and class pictures instead of decoding them on every redraw
+
+**Why:** `crates/app/avalio-lite/src/gradebook/ui/view.rs` decodes and resizes every picture each time it redraws. `show_sheet` (a filter click, a column moved, groups folded) runs `class_avatars(.., Size::Row)` over every pupil's 256 px JPEG, up to 200 pupils. `show_class_list` → `class_item` reloads every class's whole sheet and decodes every class picture; it runs on every keystroke in the class name. Found in the 0.16.0 full sweep; the delay was not measured.
+**Goal:** filtering, moving columns and renaming a class feel instant on a 200-pupil class with pictures.
+
+### Behaviour
+- A picture is decoded once per pupil (or class) and size, then reused until it changes.
+- Setting, changing or removing a picture, restoring a backup, switching or locking the database all drop the affected cached pictures, so no stale or foreign picture can show.
+- Renaming a class updates only that class's item in the class list, not every class.
+
+### Out of scope
+- How pictures are stored (table `pupil_pictures` / `class_pictures`, D13) and their 256 px size.
+
+### Implementation
+1. `src/gradebook/ui/avatars.rs`: a cache keyed by (pupil or class id, `Size`) holding the `slint::Image`, owned by the window's state, with `forget(id)` and `clear()`.
+2. `src/gradebook/ui/view.rs`: `show_sheet`, `class_item` and `show_class_name` read through the cache.
+3. Clear or forget in each place a picture or the database changes: the picture handlers in `src/gradebook/ui/`, `restore_backup` (`src/state/backups.rs`), database switch and lock (`src/state.rs`).
+4. `show_class_name`: update the one renamed `ClassItem` in the model instead of `show_class_list`.
+
+### Tests
+- Unit: a second `show_sheet` decodes nothing (count decodes through a test hook); a changed picture is decoded again.
+- Integration (`tests/gradebook/`): after a restore or a database switch, the rows show the new database's pictures.
+- Desktop: the existing picture baselines are unchanged.
+- Measure `show_sheet` on 200 pupils with pictures before and after; note both numbers in the commit body.
+
+### Docs
+- `docs/development.md`: where pictures are cached and what clears them. Changelog: "Changed: the sheet and the class list no longer decode every picture again on each redraw, so filtering and renaming are faster in large classes."
+
+### Done when
+- [ ] Decoding happens once per picture and size, proved by the test hook.
+- [ ] Restore, switch and lock never show a stale picture (tests).
+- [ ] Before/after timings recorded.
+
+---
+
+## 83. Let a very long text cell no longer block a class's Excel export
+
+**Why:** `src/spreadsheet/export.rs` `write_value` calls `write_string`, which refuses text longer than Excel's cell limit of 32,767 characters (`XlsxError::MaxStringLengthExceeded`). Text cells have no length limit, so one very long note makes the whole export fail, with an error that doesn't name the cell. Found in the 0.16.0 full sweep.
+**Goal:** the export always works; a cell that was too long is cut, and the user is told which one.
+
+### Behaviour
+- Text up to 32,767 characters is written as it is.
+- Longer text is cut to 32,766 characters plus "…", on a character boundary.
+- After an export that cut cells, the success message says how many and names the first one (pupil and column, as the sheet labels it), in every language.
+- Nothing changes in the database: only the exported file is cut.
+
+### Out of scope
+- Limiting the length of text cells in the app.
+
+### Implementation
+1. `src/spreadsheet/export.rs`: `write_value` cuts over-long text and returns whether it cut; `export` collects the cut cells.
+2. `src/spreadsheet/ui.rs`: the success message includes the cut count and the first cell when any.
+3. `src/i18n/*/`: the new message in all 15 languages.
+
+### Tests
+- Unit: 32,767 characters are written whole; 32,768 are cut to 32,767 ending in "…"; a multi-byte character at the limit is not split.
+- Integration (`tests/spreadsheet/`): exporting a class with one 40,000-character note succeeds, the file reopens, and the cell holds the cut text.
+- i18n completeness test covers the new message.
+
+### Docs
+- `docs/user-guide.md` (export section): over-long cells are cut. Changelog: "Fixed: one very long note no longer stops a class from being exported to Excel; the cell is cut, and the message says which."
+
+### Done when
+- [ ] Export with a 40,000-character note succeeds and names the cut cell.
+- [ ] All languages have the message.
+
+---
+
+## 84. Remember "Skip this version" when it is clicked on the setup screen
+
+**Why:** the update banner also shows on the first-run (setup) screen, before a database is chosen. **Skip this version** there calls `set_skipped_version` (`src/state/preferences.rs`), which goes through `update_config` (`src/state.rs`) and fails with `NoDatabaseOpen` because no config exists yet, so the user sees an error. Updating from there works. Found in the 0.16.0 full sweep.
+**Goal:** skipping works on the setup screen too, and the skip is kept once the database is created or opened.
+
+### Behaviour
+- On the setup screen, **Skip this version** hides the offer at once, with no error.
+- The skip is saved with the first config the setup writes (new database or existing one opened).
+- **Stop skipping** on the setup screen forgets the pending skip.
+- If the app is closed before a database is chosen, the skip is lost (nothing is saved anywhere yet); the offer shows again next start.
+
+### Out of scope
+- Where settings live once a database is chosen.
+
+### Implementation
+1. `src/state.rs`: a pending skipped version held in memory while `config` is `None`.
+2. `src/state/preferences.rs` `set_skipped_version`: with no config, set the pending value instead of failing.
+3. The setup's first save (where the new `AppConfig` is built) applies the pending skip.
+4. `src/update/ui/schedule.rs` (line ~171): read the pending value too, so a check on the setup screen respects it.
+
+### Tests
+- `tests/state/`: skip with no database → `Ok`; create the database → the saved config holds the version; stop skipping → nothing saved.
+- `tests/update/` or desktop: click Skip on the setup screen → no error shown, banner gone.
+
+### Docs
+- `docs/development.md` (updater): the pending skip before setup. Changelog: "Fixed: **Skip this version** on the first-run screen no longer shows an error, and the skip is kept once the database is chosen."
+
+### Done when
+- [ ] Skip on the setup screen shows no error and survives choosing a database (tests).
 
 ---
