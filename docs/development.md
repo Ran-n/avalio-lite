@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/21 11:20:39.487782
++ Revised: 	2026/12/22 12:38:12.553684
 -->
 
 # Developing avalio-lite
@@ -57,10 +57,10 @@ To update later: `git pull`, then `cargo build --release` again.
 
 ## Working on it
 
+Run `bash scripts/ci.sh` from Git Bash before every push. It runs the checks CI runs, with the same flags: `check` (Windows) is Clippy with warnings as errors over every crate and the real-input tests named, `cargo fmt --check`, and the default test suite; `audit` is `cargo audit` on the dependencies, and installs cargo-audit 0.22.2 when it is missing. Run one of them alone with `bash scripts/ci.sh check` or `bash scripts/ci.sh audit`. CI calls the same script on its runners (`.github/workflows/ci.yml`), so a push that passes here passes there; the first run after a clean checkout is slow because nothing is built yet. `scripts/release-check.ps1` adds the coverage gates and the desktop tests.
+
 ```powershell
 cargo run                  # debug build, keeps a console for log output
-cargo clippy --workspace --all-targets --test desktop_real -- -D warnings   # the lint gate, every crate (the real-input tests named, as --all-targets skips them); CI and release-check.ps1 run it too
-cargo audit                # known vulnerabilities in the dependencies (cargo install cargo-audit); CI runs it on every push
 cargo fmt
 cargo run --example demo_data -- D:\somewhere\avalio-lite.db gl   # sample classes to try the app with (en or gl)
 ```
@@ -149,7 +149,7 @@ crates/
     avalio-lite-windows/  every Win32 call, each a small function named after what it does: registry values, running as administrator, opening with the default program, the terminal, the screens' work areas
 assets/         logo (SVG source, generated .ico/.png; regenerate with cargo run --example render_logo -- <preview folder>); breren-logo.svg, Breren's original mark for the README footer, copied unchanged (it switches colours for light and dark by itself); screenshots/, the README's screenshots: each SVG holds a screen's light and dark baseline and shows the one for the reader's mode (GitLab and Codeberg strip `<picture>`), written by `tests/readme.rs`
 packaging/      windows/: the Inno Setup script (avalio-lite.iss), build-installer.ps1 and test-installer.ps1
-scripts/        release-check (tests before tagging), release (after CI), release-common (shared helpers), coverage gate, Perl setup
+scripts/        ci.sh (the checks CI and the PC run before a push), release-check (tests before tagging), release (after CI), release-common (shared helpers), coverage gate, Perl setup
 .github/        workflows/release.yml: the release build on a tag
 ```
 
