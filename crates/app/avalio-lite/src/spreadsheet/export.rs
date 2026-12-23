@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/21 02:59:04.670060
++ Revised: 	2026/12/23 18:01:13.772428
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -21,7 +21,7 @@ use crate::gradebook::compute::{
     Evaluated, evaluate_row, format_number, grades_are_provisional, own_round_up_from, parse_number, weight_total,
 };
 use crate::gradebook::model::{Column, ColumnKind, Sheet};
-use crate::gradebook::{classes, sheet};
+use crate::gradebook::{classes, evaluations, sheet};
 use crate::i18n::{self, Language, Message, SpreadsheetMessage};
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_storage::partial_path;
@@ -30,13 +30,13 @@ use names::TAKEN_SUFFIX;
 pub use names::{file_name, tab_name};
 use settings::write_settings;
 
-/// Saves class `class_id` to `path`, replacing the file there.
-pub fn export_sheet(connection: &Connection, class_id: i64, language: Language, path: &Path) -> Result<()> {
-    let class_name = classes::class_name(connection, class_id)?;
-    let sheet = sheet::load_sheet(connection, class_id)?;
+/// Saves the sheet of evaluation `evaluation_id` to `path`, replacing the file there.
+pub fn export_sheet(connection: &Connection, evaluation_id: i64, language: Language, path: &Path) -> Result<()> {
+    let class_name = classes::class_name(connection, evaluations::class_of(connection, evaluation_id)?)?;
+    let sheet = sheet::load_sheet(connection, evaluation_id)?;
     let mut workbook = sheet_workbook(&class_name, &sheet, language).map_err(|error| write_error(path, error))?;
     save(&mut workbook, path)?;
-    log::info!("exported class {class_id} to {}", path.display());
+    log::info!("exported evaluation {evaluation_id} to {}", path.display());
     Ok(())
 }
 

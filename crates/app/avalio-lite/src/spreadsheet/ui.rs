@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.870291
-+ Revised: 	2026/12/21 00:42:25.079909
++ Revised: 	2026/12/23 18:01:14.145644
 */
 
-//! The sheet's Excel menu entries: export the open class to a workbook, and import pupils and
+//! The sheet's Excel menu entries: export the open evaluation to a workbook, and import pupils and
 //! marks from one.
 
 use std::cell::RefCell;
@@ -13,7 +13,7 @@ use std::rc::Rc;
 
 use slint::ComponentHandle;
 
-use crate::gradebook::ui::view::{Refresh, current_class_id};
+use crate::gradebook::ui::view::{Refresh, current_evaluation_id};
 use crate::gradebook::ui::{filter, run};
 use crate::i18n::{self, Language, Message, SheetMessage, SpreadsheetMessage};
 use crate::spreadsheet::export;
@@ -37,9 +37,9 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
         let start = last_folder.borrow().clone().or_else(dirs::document_dir).unwrap_or_default();
         let proposed = format!("{}.{}", export::file_name(&class), FileKind::Spreadsheet.save_extensions()[0]);
         let Some(path) = dialogs.save_file(FileKind::Spreadsheet, &start, &proposed) else { return };
-        let class_id = current_class_id(window);
+        let evaluation_id = current_evaluation_id(window);
         let exported = run(window, &shared, "export sheet", |connection| {
-            export::export_sheet(connection, class_id, i18n::current(), &path)?;
+            export::export_sheet(connection, evaluation_id, i18n::current(), &path)?;
             Ok(Refresh::Nothing)
         });
         if exported {
@@ -62,14 +62,14 @@ fn wire_import(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
     window.global::<Gradebook>().on_import_sheet(with_window(window, move |window| {
         let Some(path) = dialogs.pick_file(FileKind::Spreadsheet) else { return };
         let class = window.global::<Gradebook>().get_class_name();
-        let class_id = current_class_id(window);
+        let evaluation_id = current_evaluation_id(window);
         let mut plan = None;
         run(window, &shared, "read import", |connection| {
             let (first_name, surname): (Vec<&str>, Vec<&str>) =
                 (i18n::first_name_headers().collect(), i18n::surname_headers().collect());
             let names = import::NameHeaders { first_name: &first_name, surname: &surname };
             let table = import::read_table(&path, &names)?;
-            plan = Some(import::plan_import(connection, class_id, &table)?);
+            plan = Some(import::plan_import(connection, evaluation_id, &table)?);
             Ok(Refresh::Nothing)
         });
         let Some(plan) = plan else { return };
@@ -80,15 +80,18 @@ fn wire_import(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
                 class: &class,
             });
             if !dialogs.confirm(&i18n::text(language, &question)) {
-                log::info!("import into class {class_id} cancelled before replacing {} values", plan.overwrites);
+                log::info!(
+                    "import into evaluation {evaluation_id} cancelled before replacing {} values",
+                    plan.overwrites
+                );
                 return;
             }
         }
         let mut summary = None;
         let mut import = || {
             run(window, &shared, "import sheet", |connection| {
-                summary = Some(import::apply_import(connection, class_id, &plan)?);
-                Ok(Refresh::All { select: Some(class_id) })
+                summary = Some(import::apply_import(connection, evaluation_id, &plan)?);
+                Ok(Refresh::All { select: None })
             })
         };
         let imported = if plan.adds_pupils() { filter::showing_everyone(window, &shared, import) } else { import() };

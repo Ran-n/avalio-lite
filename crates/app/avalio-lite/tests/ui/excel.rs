@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.580780
-+ Revised: 	2026/12/10 11:31:56.374971
++ Revised: 	2026/12/23 18:01:15.494541
 */
 
 //! Export to and import from Excel: the menu entries, the file dialogs and the reports afterwards.
@@ -194,4 +194,22 @@ fn an_unreadable_file_shows_the_error() {
     import_through_the_menu(&ui, Some(&twice));
     assert_eq!(ui.session.window.get_error_message(), error_text(&AppError::DuplicatePupilInFile("eva".into())));
     assert_eq!(count(&ui, "SELECT COUNT(*) FROM pupils"), 2, "nothing was added");
+}
+
+/// Was: the class's id was taken for its evaluation's, so another evaluation was saved, and an import
+/// put its marks there.
+#[test]
+fn regression_excel_works_on_the_evaluation_that_is_open() {
+    let ui = seeded();
+    gradebook(&ui).invoke_cell_edited(0, 2, "8".into());
+    click(&ui, "+ Evaluation");
+    gradebook(&ui).invoke_cell_edited(0, 2, "5".into());
+    assert_ne!(gradebook(&ui).get_current_class_id(), gradebook(&ui).get_current_evaluation_id());
+    let second = ui.fixture.path("second.xlsx");
+    export_through_the_menu(&ui, Some(&second));
+    gradebook(&ui).invoke_cell_edited(0, 2, "".into());
+    import_through_the_menu(&ui, Some(&second));
+    assert_eq!(cell_text(&ui, 0, 0), "5", "the open evaluation's mark went out and came back");
+    click(&ui, "1st evaluation");
+    assert_eq!(cell_text(&ui, 0, 0), "8", "and the first one's stayed");
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.545991
-+ Revised: 	2026/12/21 00:42:24.929826
++ Revised: 	2026/12/23 18:01:14.452505
 */
 
 //! Matching the workbook's rows and columns to the class, before anything changes.
@@ -14,7 +14,7 @@ use rust_xlsxwriter::utility::column_number_to_name;
 use super::{ImportPlan, ImportRow, ImportSummary, ImportTable, LeftOut};
 use crate::gradebook::compute::parse_number;
 use crate::gradebook::model::{ColumnKind, Sheet, SheetRow, name_match_key};
-use crate::gradebook::{pupils, sheet};
+use crate::gradebook::{evaluations, pupils, sheet};
 use avalio_lite_error::{AppError, Result};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -36,10 +36,12 @@ pub(super) enum Target {
     },
 }
 
-/// Works out who each row is and which cells change. Reads only.
-pub fn plan_import(connection: &Connection, class_id: i64, table: &ImportTable) -> Result<ImportPlan> {
+/// Works out who each row is in the class of evaluation `evaluation_id`, and which cells of its sheet
+/// change. Reads only.
+pub fn plan_import(connection: &Connection, evaluation_id: i64, table: &ImportTable) -> Result<ImportPlan> {
     refuse_repeated_names(table)?;
-    let sheet = sheet::load_sheet(connection, class_id)?;
+    let sheet = sheet::load_sheet(connection, evaluation_id)?;
+    let class_id = evaluations::class_of(connection, evaluation_id)?;
     let mut left_out = Vec::new();
     let targets = match_headers(&sheet.columns, table, &mut left_out);
     let matching = Matching::new(&sheet, &targets, pupils_elsewhere(connection, class_id)?);

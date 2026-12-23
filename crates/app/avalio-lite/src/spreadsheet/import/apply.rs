@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.617467
-+ Revised: 	2026/12/10 11:31:51.018190
++ Revised: 	2026/12/23 18:01:14.905918
 */
 
 //! Writing a checked import plan into the class.
@@ -10,11 +10,12 @@ use rusqlite::Connection;
 
 use super::plan::Target;
 use super::{ImportPlan, ImportSummary};
-use crate::gradebook::{cells, pupils};
+use crate::gradebook::{cells, evaluations, pupils};
 use avalio_lite_error::Result;
 
-/// Writes the plan in one transaction: any failure leaves the database as it was.
-pub fn apply_import(connection: &Connection, class_id: i64, plan: &ImportPlan) -> Result<ImportSummary> {
+/// Writes the plan made for evaluation `evaluation_id`, in one transaction: any failure leaves the database as it was.
+pub fn apply_import(connection: &Connection, evaluation_id: i64, plan: &ImportPlan) -> Result<ImportSummary> {
+    let class_id = evaluations::class_of(connection, evaluation_id)?;
     let transaction = connection.unchecked_transaction()?;
     for pupil in &plan.pupils {
         let pupil_id = match &pupil.target {
@@ -33,6 +34,6 @@ pub fn apply_import(connection: &Connection, class_id: i64, plan: &ImportPlan) -
     }
     transaction.commit()?;
     let ImportSummary { pupils, new_pupils, marks, .. } = &plan.summary;
-    log::info!("imported {pupils} pupils ({new_pupils} new) and {marks} values into class {class_id}");
+    log::info!("imported {pupils} pupils ({new_pupils} new) and {marks} values into evaluation {evaluation_id}");
     Ok(plan.summary.clone())
 }
