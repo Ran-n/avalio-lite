@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:17.247074
-+ Revised: 	2026/12/23 17:19:39.369326
++ Revised: 	2026/12/23 19:52:09.788553
 */
 
 //! What the pupil view's pages hold: the list of pupils with their numbers and pictures, and one
@@ -13,10 +13,11 @@ use slint::{ComponentHandle, Image, ModelRc, SharedString};
 use crate::gradebook::model::Pupil;
 use crate::gradebook::ui::avatars::{Size, class_avatars, initials, pupil_avatar};
 use crate::gradebook::ui::items::{number, to_ui_tone};
-use crate::gradebook::ui::view::{current_class_id, current_evaluation_id, ui_id};
+use crate::gradebook::ui::view::{FINAL_TAB, current_class_id, current_evaluation_id, ui_id};
+use crate::gradebook::year::load_year;
 use crate::gradebook::{pupils, sheet};
 use crate::i18n;
-use crate::pupil_view::{Grade, pupil_grades};
+use crate::pupil_view::{Grade, pupil_grades, pupil_year};
 use crate::ui::{AppWindow, GradeItem, PupilCard, PupilView};
 use crate::window::{SharedState, view};
 use avalio_lite_error::{AppError, Result};
@@ -75,17 +76,20 @@ pub fn next_pupil(window: &AppWindow, state: &SharedState, pupil_id: i32) -> Res
     Ok(listed.iter().map(|(_, pupil)| ui_id(pupil.id)).skip_while(|id| *id != pupil_id).nth(1))
 }
 
-/// The pupil and their grades in the open class; `None` when they aren't in it.
+/// The pupil and their grades in the open evaluation, or of the year on the Final tab; `None` when they aren't in it.
 pub fn load_grades(window: &AppWindow, state: &SharedState, pupil_id: i32) -> Result<Option<Shown>> {
     reading(state, |connection| {
         let listed = listed(window, connection)?;
         let Some((number, pupil)) = listed.iter().find(|(_, pupil)| ui_id(pupil.id) == pupil_id) else {
             return Ok(None);
         };
-        let loaded = sheet::load_sheet(connection, current_evaluation_id(window))?;
         let card = card(*number, pupil, pupil_avatar(connection, pupil.id, Size::Card)?);
         let has_next = listed.last().is_some_and(|(last, _)| last > number);
-        Ok(pupil_grades(&loaded, pupil.id).map(|grades| Shown { card, has_next, grades }))
+        let grades = match current_evaluation_id(window) {
+            FINAL_TAB => pupil_year(&load_year(connection, current_class_id(window))?, pupil.id, i18n::current()),
+            evaluation_id => pupil_grades(&sheet::load_sheet(connection, evaluation_id)?, pupil.id),
+        };
+        Ok(grades.map(|grades| Shown { card, has_next, grades }))
     })
 }
 

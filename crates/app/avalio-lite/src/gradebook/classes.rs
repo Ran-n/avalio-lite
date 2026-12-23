@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.782114
-+ Revised: 	2026/12/23 17:18:49.466978
++ Revised: 	2026/12/23 19:51:48.659944
 */
 
 //! Classes: listing, adding, renaming, duplicating and deleting them. A class's evaluations are in
@@ -13,7 +13,7 @@ use rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE;
 use rusqlite::{Connection, params};
 
 use super::model::{ClassSummary, DuplicateContents, clean_name, name_match_key, name_sort_key};
-use super::{cells, evaluations, pictures, pupils, update_one};
+use super::{cells, evaluations, pictures, pupils, update_one, year};
 use avalio_lite_error::{AppError, Result};
 
 pub fn list_classes(connection: &Connection) -> Result<Vec<ClassSummary>> {
@@ -82,9 +82,10 @@ pub fn duplicate_class(connection: &Connection, class_id: i64, contents: Duplica
         pictures::set_class_picture(&transaction, new_id, &picture)?;
     }
 
+    let shared = pupils::list_class_pupils(&transaction, class_id)?;
     if contents != DuplicateContents::Columns {
         // enrolling appends, so this keeps the row order
-        for pupil in pupils::list_class_pupils(&transaction, class_id)? {
+        for pupil in &shared {
             pupils::add_existing_pupil(&transaction, new_id, pupil.id)?;
         }
     }
@@ -99,6 +100,8 @@ pub fn duplicate_class(connection: &Connection, class_id: i64, contents: Duplica
                 )?;
             }
         }
+        let same_pupils = shared.iter().map(|pupil| (pupil.id, pupil.id)).collect();
+        year::copy_year_marks(&transaction, new_id, (&transaction, class_id), &same_pupils)?;
     }
     transaction.commit()?;
     log::info!("duplicated class {class_id} as {new_id} ({contents:?})");

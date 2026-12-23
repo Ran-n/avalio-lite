@@ -2,6 +2,7 @@
 
 import { Theme } from "../theme.slint";
 import { EvaluationItem, Gradebook } from "../gradebook.slint";
+import { YearSheet } from "../year.slint";
 import { TextField } from "../components/fields.slint";
 import { FocusRing, KeyboardPress } from "../components/focus.slint";
 import { Icon, IconKind } from "../components/icons.slint";
@@ -80,6 +81,18 @@ export component EvaluationTabs inherits Rectangle {
             EvaluationTab {
                 text: @tr("+ Evaluation");
                 clicked => { Gradebook.add-evaluation(); }
+            }
+            // the year is made of several evaluations; another click opens how it is graded
+            if Gradebook.evaluations.length > 1: EvaluationTab {
+                text: @tr("Final");
+                selected: Gradebook.current-evaluation-id == YearSheet.tab-id;
+                clicked => {
+                    if (self.selected) {
+                        YearSheet.open-panel();
+                    } else {
+                        Gradebook.select-evaluation(YearSheet.tab-id);
+                    }
+                }
             }
         }
     }

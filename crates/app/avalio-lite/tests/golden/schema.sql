@@ -55,7 +55,13 @@ CREATE TABLE classes (
     id          INTEGER PRIMARY KEY,
     name        TEXT NOT NULL UNIQUE,
     created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-);
+, year_max_score REAL NOT NULL DEFAULT 10
+    CHECK (year_max_score > 0 AND year_max_score <= 10000), year_decimals INTEGER NOT NULL DEFAULT 0
+    CHECK (year_decimals BETWEEN 0 AND 3), year_round_up_from INTEGER NOT NULL DEFAULT 50
+    CHECK (year_round_up_from BETWEEN 1 AND 99), after_fail TEXT NOT NULL DEFAULT 'new_mark'
+    CHECK (after_fail IN ('new_mark', 'higher', 'average', 'higher_up_to_pass')), after_pass TEXT NOT NULL DEFAULT 'higher'
+    CHECK (after_pass IN ('higher', 'new_mark', 'average')), resits_shown INTEGER NOT NULL DEFAULT 0
+    CHECK (resits_shown IN (0, 1)));
 
 CREATE TRIGGER classes_get_their_first_evaluation AFTER INSERT ON classes
 BEGIN
@@ -120,7 +126,9 @@ CREATE TABLE evaluations (
     class_id  INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
     position  INTEGER NOT NULL,
     title     TEXT NOT NULL DEFAULT ''
-);
+, weight REAL
+    CHECK (weight IS NULL OR weight BETWEEN 0 AND 1000), must_pass INTEGER NOT NULL DEFAULT 0
+    CHECK (must_pass IN (0, 1)));
 
 CREATE TRIGGER evaluations_get_their_name_columns AFTER INSERT ON evaluations
 BEGIN
@@ -173,6 +181,8 @@ CREATE INDEX idx_evaluations_class ON evaluations (class_id, position);
 
 CREATE INDEX idx_group_parts_group ON group_parts (group_column_id);
 
+CREATE INDEX idx_resits_pupil ON resits (pupil_id);
+
 CREATE INDEX idx_round_sources_source ON round_sources (source_column_id);
 
 CREATE INDEX idx_sheet_columns_evaluation ON sheet_columns (evaluation_id, position);
@@ -223,6 +233,38 @@ BEGIN
           SELECT sc.id FROM sheet_columns sc JOIN evaluations e ON e.id = sc.evaluation_id
           WHERE e.class_id = OLD.class_id
       );
+END;
+
+CREATE TRIGGER remove_resits_when_pupil_leaves_class AFTER DELETE ON class_pupils
+BEGIN
+    DELETE FROM resits
+    WHERE pupil_id = OLD.pupil_id
+      AND evaluation_id IN (SELECT id FROM evaluations WHERE class_id = OLD.class_id);
+END;
+
+CREATE TABLE resits (
+    evaluation_id  INTEGER NOT NULL REFERENCES evaluations (id) ON DELETE CASCADE,
+    pupil_id       INTEGER NOT NULL REFERENCES pupils (id) ON DELETE CASCADE,
+    mark           TEXT NOT NULL CHECK (trim(mark) <> ''),
+    PRIMARY KEY (evaluation_id, pupil_id)
+);
+
+CREATE TRIGGER resits_keep_a_pupil_of_the_class BEFORE UPDATE OF evaluation_id, pupil_id ON resits
+WHEN NOT EXISTS (
+    SELECT 1 FROM evaluations e JOIN class_pupils cp ON cp.class_id = e.class_id
+    WHERE e.id = NEW.evaluation_id AND cp.pupil_id = NEW.pupil_id
+)
+BEGIN
+    SELECT RAISE(ABORT, 'a resit must belong to a pupil of its evaluation''s class');
+END;
+
+CREATE TRIGGER resits_need_a_pupil_of_the_class BEFORE INSERT ON resits
+WHEN NOT EXISTS (
+    SELECT 1 FROM evaluations e JOIN class_pupils cp ON cp.class_id = e.class_id
+    WHERE e.id = NEW.evaluation_id AND cp.pupil_id = NEW.pupil_id
+)
+BEGIN
+    SELECT RAISE(ABORT, 'a resit must belong to a pupil of its evaluation''s class');
 END;
 
 CREATE TABLE round_sources (
@@ -319,4 +361,12 @@ CREATE TABLE "sheet_columns" (
         ELSE weight IS NULL AND max_score IS NOT NULL AND max_score > 0
             AND decimals IS NULL
     END)
+);
+
+CREATE TABLE year_exams (
+    class_id  INTEGER NOT NULL,
+    pupil_id  INTEGER NOT NULL,
+    mark      TEXT NOT NULL CHECK (trim(mark) <> ''),
+    PRIMARY KEY (class_id, pupil_id),
+    FOREIGN KEY (class_id, pupil_id) REFERENCES class_pupils (class_id, pupil_id) ON DELETE CASCADE
 );

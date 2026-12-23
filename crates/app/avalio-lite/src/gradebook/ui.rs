@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/23 17:18:55.182362
++ Revised: 	2026/12/23 19:51:51.413708
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -21,6 +21,7 @@ mod pupils;
 pub mod saved;
 pub(crate) mod shown;
 pub mod view;
+mod year;
 
 use rusqlite::Connection;
 use slint::ComponentHandle;
@@ -44,6 +45,7 @@ pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     filter::wire(window, state);
     panel::wire(window, state);
     pupil_panel::wire(window, state, dialogs);
+    year::wire(window, state);
     wire_preferences(window, state);
     window.global::<Gradebook>().on_field_restored(with_window(window, |window| {
         window_view::clear_error(window);

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:43.679671
-+ Revised: 	2026/12/23 17:19:01.301579
++ Revised: 	2026/12/23 19:51:51.741662
 */
 
 //! The column panel: opening it on a column, and keeping it showing that column as the sheet changes. What
@@ -14,7 +14,7 @@ use super::shown::shown_columns;
 use super::{SharedState, run, view::Refresh};
 use crate::gradebook::columns::list_columns;
 use crate::gradebook::model::Column;
-use crate::ui::{AppWindow, ColumnItem, Gradebook};
+use crate::ui::{AppWindow, ColumnItem, Gradebook, YearSheet};
 use crate::window::view::model;
 use crate::window::{with_window, with_window1};
 
@@ -53,10 +53,12 @@ fn show(window: &AppWindow, column: &Column, columns: &[Column], index: i32) {
     gradebook.set_panel_column(model(vec![column_item(column, columns)]));
 }
 
+/// Closes the panel, and the year's settings, which take the same place.
 pub fn close(window: &AppWindow) {
     let gradebook = window.global::<Gradebook>();
     gradebook.set_panel_index(CLOSED);
     gradebook.set_panel_column(model(Vec::<ColumnItem>::new()));
+    window.global::<YearSheet>().set_panel_open(false);
 }
 
 /// After the sheet is reloaded (a column moved, added or deleted, a group's parts shown or hidden),

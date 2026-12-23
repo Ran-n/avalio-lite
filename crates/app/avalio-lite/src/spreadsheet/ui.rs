@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.870291
-+ Revised: 	2026/12/23 18:01:14.145644
++ Revised: 	2026/12/23 19:52:11.797397
 */
 
 //! The sheet's Excel menu entries: export the open evaluation to a workbook, and import pupils and
@@ -11,9 +11,10 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Model};
 
-use crate::gradebook::ui::view::{Refresh, current_evaluation_id};
+use crate::gradebook::model::ColumnType;
+use crate::gradebook::ui::view::{FINAL_TAB, Refresh, current_class_id, current_evaluation_id};
 use crate::gradebook::ui::{filter, run};
 use crate::i18n::{self, Language, Message, SheetMessage, SpreadsheetMessage};
 use crate::spreadsheet::export;
@@ -35,11 +36,16 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
     window.global::<Gradebook>().on_export_sheet(with_window(window, move |window| {
         let class = window.global::<Gradebook>().get_class_name();
         let start = last_folder.borrow().clone().or_else(dirs::document_dir).unwrap_or_default();
-        let proposed = format!("{}.{}", export::file_name(&class), FileKind::Spreadsheet.save_extensions()[0]);
+        let proposed =
+            format!("{}.{}", export::file_name(&proposed_name(window)), FileKind::Spreadsheet.save_extensions()[0]);
         let Some(path) = dialogs.save_file(FileKind::Spreadsheet, &start, &proposed) else { return };
         let evaluation_id = current_evaluation_id(window);
         let exported = run(window, &shared, "export sheet", |connection| {
-            export::export_sheet(connection, evaluation_id, i18n::current(), &path)?;
+            if evaluation_id == FINAL_TAB {
+                export::export_year(connection, current_class_id(window), i18n::current(), &path)?;
+            } else {
+                export::export_sheet(connection, evaluation_id, i18n::current(), &path)?;
+            }
             Ok(Refresh::Nothing)
         });
         if exported {
@@ -54,6 +60,22 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
             );
         }
     }));
+}
+
+/// The class's name, with the open tab's once it has several, so one file doesn't replace another's.
+fn proposed_name(window: &AppWindow) -> String {
+    let gradebook = window.global::<Gradebook>();
+    let class = gradebook.get_class_name();
+    let evaluations = gradebook.get_evaluations();
+    if evaluations.row_count() < 2 {
+        return class.to_string();
+    }
+    let open = gradebook.get_current_evaluation_id();
+    let tab = evaluations.iter().find(|evaluation| evaluation.id == open).map_or_else(
+        || i18n::default_column_title(i18n::current(), ColumnType::Weighted, 1),
+        |evaluation| evaluation.name.to_string(),
+    );
+    format!("{class} - {tab}")
 }
 
 /// Reads and plans first, so the question about replacing marks comes before anything changes.
@@ -74,18 +96,9 @@ fn wire_import(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
         });
         let Some(plan) = plan else { return };
         let language = i18n::current();
-        if plan.overwrites > 0 {
-            let question = Message::Spreadsheet(SpreadsheetMessage::ConfirmImportOverwrite {
-                count: plan.overwrites,
-                class: &class,
-            });
-            if !dialogs.confirm(&i18n::text(language, &question)) {
-                log::info!(
-                    "import into evaluation {evaluation_id} cancelled before replacing {} values",
-                    plan.overwrites
-                );
-                return;
-            }
+        if plan.overwrites > 0 && !confirms_overwrite(&dialogs, plan.overwrites, &class) {
+            log::info!("import into evaluation {evaluation_id} cancelled before replacing {} values", plan.overwrites);
+            return;
         }
         let mut summary = None;
         let mut import = || {
@@ -99,6 +112,12 @@ fn wire_import(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
             show_status(window, import_report(language, &class, &summary));
         }
     }));
+}
+
+/// Asks before an import replaces `count` marks already in the sheet.
+fn confirms_overwrite(dialogs: &SharedDialogs, count: usize, class: &str) -> bool {
+    let question = Message::Spreadsheet(SpreadsheetMessage::ConfirmImportOverwrite { count, class });
+    dialogs.confirm(&i18n::text(i18n::current(), &question))
 }
 
 /// What the import did, then what it left out, each sentence only when it has something to say.

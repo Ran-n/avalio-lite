@@ -748,3 +748,54 @@ msgstr "Ezabatu ebaluazioa"
 
 msgid "Evaluations"
 msgstr "Ebaluazioak"
+
+msgid "Final"
+msgstr "Amaiera"
+
+msgid "Resit"
+msgstr "Errekuperazioa"
+
+msgid "Year exam"
+msgstr "Ikasturteko azterketa"
+
+msgid "Must pass"
+msgstr "Derrigorrezkoa"
+
+msgid "How the year is graded"
+msgstr "Nola kalifikatzen den ikasturtea"
+
+msgid "Must be passed"
+msgstr "Gainditu behar da"
+
+msgid "Resits and year exam"
+msgstr "Errekuperazioak eta ikasturteko azterketa"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Idazteko zutabeak erakusten ditu. Ezkutatuta ere, idatzitakoek balio dute."
+
+msgid "After a fail"
+msgstr "Gainditu gabe egonez gero"
+
+msgid "After a pass, to raise the grade"
+msgstr "Gaindituta egonez gero, nota igotzeko"
+
+msgid "The new mark counts"
+msgstr "Nota berriak balio du"
+
+msgid "The higher mark counts"
+msgstr "Nota altuenak balio du"
+
+msgid "The average counts"
+msgstr "Batezbestekoak balio du"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "Altuenak balio du, gainditu justuraino"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Pisurik gabeko ebaluazio batek besteek uzten dutenaren zati berdina hartzen du. Gainditu beharreko bat ez gainditzeak ikasturtea ez gainditzea dakar, batezbestekoa edozein dela ere."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "Idatzitako pisuen batura {} % da jada, beraz, pisurik gabeko ebaluazio batek ez du ezer balio"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "Ebaluazioen pisuen batura {} %, ez 100 %"

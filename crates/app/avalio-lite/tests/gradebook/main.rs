@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.519994
-+ Revised: 	2026/12/23 17:19:46.053339
++ Revised: 	2026/12/23 19:52:14.315573
 */
 
 //! The gradebook model: classes, columns and their settings, cells, names and the storage errors.
@@ -27,3 +27,4 @@ mod round_up_from;
 mod rounding;
 mod stored_pictures;
 mod support;
+mod year;

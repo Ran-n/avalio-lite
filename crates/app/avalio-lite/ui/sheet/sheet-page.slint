@@ -8,6 +8,9 @@ import { OwnRounding } from "own-rounding.slint";
 import { PupilPanel } from "pupil-panel.slint";
 import { SheetGrid } from "sheet-grid.slint";
 import { SheetTitle } from "sheet-header.slint";
+import { YearSheet, YearWeights } from "../year.slint";
+import { YearGrid } from "year-grid.slint";
+import { YearPanel, YearWeightsWarning } from "year-panel.slint";
 
 export component SheetPage inherits Rectangle {
     in property <string> error-message;
@@ -28,8 +31,13 @@ export component SheetPage inherits Rectangle {
         own-rounding.close();
     }
 
+    // the Final tab is open: the year's sheet takes the evaluation's place
+    property <bool> shows-year: Gradebook.current-evaluation-id == YearSheet.tab-id;
+
     // the evaluation whose menu is open
     property <EvaluationItem> menu-evaluation;
+    // "+ Add pupil" was pressed; the sheet's add row takes the keyboard
+    property <bool> new-pupil-wanted: false;
 
     // the rounded mark whose box is open, and where the box goes: under the mark, or over it when
     // there is no room below
@@ -46,7 +54,7 @@ export component SheetPage inherits Rectangle {
         spacing: 20px;
         alignment: start;
         title := SheetTitle {
-            add-pupil => { grid.focus-new-pupil(); }
+            add-pupil => { root.new-pupil-wanted = true; }
             picture-menu => { picture-menu.show(); }
             add-column => { column-menu.show(); }
             more => { more-menu.show(); }
@@ -66,11 +74,27 @@ export component SheetPage inherits Rectangle {
             message: root.status-message;
             is-error: false;
         }
-        HorizontalLayout {
+        if root.shows-year && YearSheet.weights != YearWeights.good: YearWeightsWarning { }
+        if root.shows-year: HorizontalLayout {
+            alignment: start;
+            vertical-stretch: 1;
+            YearGrid {
+                panel-left: root.absolute-position.x + root.width
+                    - (YearSheet.panel-open || Gradebook.panel-pupil.length > 0 ? Theme.panel-width : 0px);
+            }
+        }
+        if !root.shows-year: HorizontalLayout {
             alignment: start;
             vertical-stretch: 1;
             // the sheet hugs its rows and columns, and scrolls when it outgrows the window
-            grid := SheetGrid {
+            SheetGrid {
+                property <bool> new-pupil-wanted: root.new-pupil-wanted;
+                changed new-pupil-wanted => {
+                    if (self.new-pupil-wanted) {
+                        root.new-pupil-wanted = false;
+                        self.focus-new-pupil();
+                    }
+                }
                 // where a side panel starts covering the sheet; with none open, nothing covers it
                 panel-left: root.absolute-position.x + root.width
                     - (Gradebook.panel-column.length > 0 || Gradebook.panel-pupil.length > 0 ? Theme.panel-width : 0px);
@@ -86,7 +110,7 @@ export component SheetPage inherits Rectangle {
                 }
             }
         }
-        if Gradebook.columns.length == 0: Text {
+        if !root.shows-year && Gradebook.columns.length == 0: Text {
             text: @tr("Next, add a column: a test to mark, or an info column for notes.");
             color: Theme.muted;
         }
@@ -98,6 +122,12 @@ export component SheetPage inherits Rectangle {
         height: root.height;
         column: column;
         index: Gradebook.panel-index;
+    }
+
+    if root.shows-year && YearSheet.panel-open: YearPanel {
+        x: root.width - self.width;
+        y: 0px;
+        height: root.height;
     }
 
     for pupil in Gradebook.panel-pupil: PupilPanel {

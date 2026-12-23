@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:35.002427
-+ Revised: 	2026/12/23 17:19:13.869125
++ Revised: 	2026/12/23 19:51:57.674863
 */
 
 //! The fixed words in Esperanto: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -16,6 +16,8 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Familinomo",
     sheet: "Folio",
     columns_tab: "Kolumnoj",
+    resit: "Reekzameno",
+    year_exam: "Jara ekzameno",
     column_headers: [
         "Kolumno",
         "Speco",

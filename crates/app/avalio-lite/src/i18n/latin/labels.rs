@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:18.476431
-+ Revised: 	2026/12/23 17:19:25.143855
++ Revised: 	2026/12/23 19:52:04.579517
 */
 
 //! The fixed words in Latin: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -16,6 +16,8 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Cognomen",
     sheet: "Charta",
     columns_tab: "Columnae",
+    resit: "Probatio iterata",
+    year_exam: "Examen annuum",
     column_headers: [
         "Columna",
         "Genus",

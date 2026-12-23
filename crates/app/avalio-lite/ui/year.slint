@@ -1,0 +1,81 @@
+// Data and actions of the Final tab: a class's year, made of its evaluations. The pupils' names and
+// pictures stay in `Gradebook.rows`; `rows` here holds the marks of the same pupils, in the same order.
+
+import { Tone } from "gradebook.slint";
+
+// One evaluation, as its column's header and the settings panel show it
+export struct YearColumn {
+    evaluation-id: int,
+    title: string,
+    // what its final grade is out of; empty when its sheet has no final grade
+    max-score: string,
+    // what the teacher typed, or empty for an equal share of what the others leave; and what it counts
+    typed-weight: string,
+    weight: string,
+    must-pass: bool,
+}
+
+// One pupil's evaluation
+export struct YearCell {
+    // the exact final grade, before any resit
+    grade: string,
+    tone: Tone,
+    // some test of the evaluation isn't marked for anyone yet, so it doesn't count
+    provisional: bool,
+    resit: string,
+    resit-invalid: bool,
+}
+
+// One pupil's year
+export struct YearRow {
+    cells: [YearCell],
+    exam: string,
+    exam-invalid: bool,
+    grade: string,
+    grade-tone: Tone,
+    rounded: string,
+    // whether the pupil passes the year
+    standing: Tone,
+    provisional: bool,
+}
+
+export struct YearSettingsItem {
+    max-score: string,
+    decimals: string,
+    round-up-from: string,
+    rounds-half-up: bool,
+    // positions in the panel's lists, in the order of compute::AfterFail and AfterPass
+    after-fail: int,
+    after-pass: int,
+    resits-shown: bool,
+}
+
+// What is wrong with the evaluations' weights (compute::WeightProblem)
+export enum YearWeights { good, not-the-hundred, nothing-left }
+
+export global YearSheet {
+    // the tab's place among the evaluations' ids, which start at 1 (gradebook::ui::view::FINAL_TAB)
+    out property <int> tab-id: 0;
+    in property <[YearColumn]> columns;
+    in property <[YearRow]> rows;
+    in property <YearSettingsItem> settings;
+    in property <YearWeights> weights;
+    // what the typed weights add up to
+    in property <string> weight-total;
+    in property <bool> panel-open;
+
+    callback open-panel();
+    callback close-panel();
+    // evaluation id, typed text; empty for a share of the rest
+    callback set-weight(int, string);
+    callback set-must-pass(int, bool);
+    callback set-max-score(string);
+    callback set-decimals(string);
+    callback set-round-up-from(string);
+    callback set-after-fail(int);
+    callback set-after-pass(int);
+    callback set-resits-shown(bool);
+    // row, column of `columns`, typed text
+    callback resit-edited(int, int, string);
+    callback exam-edited(int, string);
+}

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.093509
-+ Revised: 	2026/12/23 17:19:53.247320
++ Revised: 	2026/12/23 19:51:50.747787
 */
 
 //! A class's evaluations (first, second, third...): listing, adding, naming and deleting them. Each
@@ -16,6 +16,7 @@ use super::columns::{copy_columns, list_columns};
 use super::model::{Evaluation, Sheet};
 use super::sheet::load_sheet;
 use super::update_one;
+use super::year::copy_year;
 use avalio_lite_error::{AppError, Result};
 
 /// The class's evaluations in order, numbered from 1; never empty for a class that exists.
@@ -75,7 +76,7 @@ pub struct CopiedEvaluation {
 
 /// Gives class `class_id`, newly made (so it has only its first, empty evaluation), copies of every
 /// evaluation of `source_class` in `source` (the same database or another one): names, columns,
-/// settings and widths, but no pupils or marks, which the caller copies. Callers hold a transaction.
+/// settings, widths and how they make the year, but no pupils or marks, which the caller copies. Callers hold a transaction.
 pub fn copy_evaluations(
     connection: &Connection,
     class_id: i64,
@@ -95,6 +96,7 @@ pub fn copy_evaluations(
         let columns = copy_columns(connection, copy, &original.columns)?;
         copies.push(CopiedEvaluation { original, columns });
     }
+    copy_year(connection, class_id, source, source_class)?;
     Ok(copies)
 }
 

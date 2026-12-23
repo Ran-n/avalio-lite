@@ -752,3 +752,54 @@ msgstr "Удалить аттестацию"
 
 msgid "Evaluations"
 msgstr "Аттестации"
+
+msgid "Final"
+msgstr "Итог"
+
+msgid "Resit"
+msgstr "Пересдача"
+
+msgid "Year exam"
+msgstr "Годовой экзамен"
+
+msgid "Must pass"
+msgstr "Обязательна"
+
+msgid "How the year is graded"
+msgstr "Как оценивается год"
+
+msgid "Must be passed"
+msgstr "Нужно сдать"
+
+msgid "Resits and year exam"
+msgstr "Пересдачи и годовой экзамен"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Показывает столбцы для ввода. Введённые оценки учитываются и в скрытых столбцах."
+
+msgid "After a fail"
+msgstr "После несдачи"
+
+msgid "After a pass, to raise the grade"
+msgstr "После сдачи, для повышения оценки"
+
+msgid "The new mark counts"
+msgstr "Учитывается новая оценка"
+
+msgid "The higher mark counts"
+msgstr "Учитывается более высокая"
+
+msgid "The average counts"
+msgstr "Учитывается среднее"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "Более высокая, но не выше минимальной проходной"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Аттестация без веса получает равную долю того, что оставляют другие. Несдача обязательной аттестации означает несдачу года при любом среднем."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "Введённые веса уже дают {} %, поэтому аттестация без веса не учитывается"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "Веса аттестаций в сумме дают {} %, а не 100 %"

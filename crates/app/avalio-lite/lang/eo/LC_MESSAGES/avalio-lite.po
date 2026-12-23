@@ -747,3 +747,54 @@ msgstr "Forigi taksadon"
 
 msgid "Evaluations"
 msgstr "Taksadoj"
+
+msgid "Final"
+msgstr "Fino"
+
+msgid "Resit"
+msgstr "Reekzameno"
+
+msgid "Year exam"
+msgstr "Jara ekzameno"
+
+msgid "Must pass"
+msgstr "Deviga"
+
+msgid "How the year is graded"
+msgstr "Kiel la jaro estas taksata"
+
+msgid "Must be passed"
+msgstr "Devas esti trapasita"
+
+msgid "Resits and year exam"
+msgstr "Reekzamenoj kaj jara ekzameno"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Montras la kolumnojn por tajpi ilin. Kaŝitaj, la tajpitaj plu validas."
+
+msgid "After a fail"
+msgstr "Post malsukceso"
+
+msgid "After a pass, to raise the grade"
+msgstr "Post sukceso, por altigi la noton"
+
+msgid "The new mark counts"
+msgstr "La nova noto validas"
+
+msgid "The higher mark counts"
+msgstr "La pli alta noto validas"
+
+msgid "The average counts"
+msgstr "La meznombro validas"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "La pli alta validas, ĝis apenaŭa sukceso"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Taksado sen pezo ricevas egalan parton de tio, kion lasas la aliaj. Malsukcesi en taksado, kiu devas esti trapasita, malsukcesigas la jaron, kia ajn estas la meznombro."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "La tajpitaj pezoj jam sumiĝas al {} %, do taksado sen pezo nenion valoras"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "La pezoj de la taksadoj sumiĝas al {} %, ne 100 %"

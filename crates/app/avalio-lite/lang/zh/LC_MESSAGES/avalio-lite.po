@@ -742,3 +742,54 @@ msgstr "删除评估"
 
 msgid "Evaluations"
 msgstr "评估"
+
+msgid "Final"
+msgstr "总评"
+
+msgid "Resit"
+msgstr "补考"
+
+msgid "Year exam"
+msgstr "学年考试"
+
+msgid "Must pass"
+msgstr "必须及格"
+
+msgid "How the year is graded"
+msgstr "学年成绩的计算方式"
+
+msgid "Must be passed"
+msgstr "必须及格"
+
+msgid "Resits and year exam"
+msgstr "补考和学年考试"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "显示用于输入的列。隐藏后，已输入的成绩仍然计入。"
+
+msgid "After a fail"
+msgstr "不及格之后"
+
+msgid "After a pass, to raise the grade"
+msgstr "及格之后（提高成绩）"
+
+msgid "The new mark counts"
+msgstr "以新成绩为准"
+
+msgid "The higher mark counts"
+msgstr "以较高成绩为准"
+
+msgid "The average counts"
+msgstr "以平均分为准"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "以较高成绩为准，最高只到及格线"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "没有权重的评估平分其他评估剩下的权重。必须及格的评估不及格，则无论平均分多少，学年都不及格。"
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "已输入的权重合计已达 {}%，因此没有权重的评估不计入"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "评估权重合计 {}%，而不是 100%"

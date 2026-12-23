@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/21 00:42:17.893246
++ Revised: 	2026/12/23 19:51:37.948527
 -->
 
 <div align="center">
@@ -55,6 +55,7 @@ A gradebook for teachers that works like a spreadsheet, does the maths for you, 
 
 - **As easy as a spreadsheet.** Each class is one sheet: pupils down the side, your tests and notes across the top. Type a mark and you're done. Everything saves as you type, and the sheet tells you so; the ✓ beside a mark you are typing confirms it.
 - **The maths is done for you.** Give each test a weight and a maximum, and the app works out final grades, averages and roundings straight away. Extra-credit tests are supported, and passing and failing marks are colour-coded.
+- **The whole year in one place.** Split a class into evaluations, each with its own tests, and the **Final** tab makes the year's grade from them, with weights, resits and a year exam.
 - **Private by design.** No cloud, no tracking. Your marks live in one file in a folder you choose; add a PIN and the file is encrypted. The app goes online only to check its licence and to look for a new version.
 - **Show a pupil their grades.** Let a pupil come to the computer: the whole window shows only their own grades, and your PIN guards everyone else's.
 - **Pictures.** Give each pupil and each class a picture, kept with your data and encrypted with your PIN.

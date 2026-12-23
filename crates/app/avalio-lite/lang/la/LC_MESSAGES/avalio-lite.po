@@ -747,3 +747,54 @@ msgstr "Aestimationem dele"
 
 msgid "Evaluations"
 msgstr "Aestimationes"
+
+msgid "Final"
+msgstr "Finis"
+
+msgid "Resit"
+msgstr "Probatio iterata"
+
+msgid "Year exam"
+msgstr "Examen annuum"
+
+msgid "Must pass"
+msgstr "Necessaria"
+
+msgid "How the year is graded"
+msgstr "Quomodo annus aestimetur"
+
+msgid "Must be passed"
+msgstr "Superanda est"
+
+msgid "Resits and year exam"
+msgstr "Probationes iteratae et examen annuum"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Columnas ostendit in quibus scribantur. Occultae quoque notae scriptae valent."
+
+msgid "After a fail"
+msgstr "Post repulsam"
+
+msgid "After a pass, to raise the grade"
+msgstr "Post successum, ad notam augendam"
+
+msgid "The new mark counts"
+msgstr "Nota nova valet"
+
+msgid "The higher mark counts"
+msgstr "Nota altior valet"
+
+msgid "The average counts"
+msgstr "Media valet"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "Altior valet, usque ad minimam probationem"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Aestimatio sine pondere partem aequam capit eius quod ceterae relinquunt. Qui aestimationem superandam non superat, annum non superat, quaecumque est media."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "Pondera scripta iam {} % efficiunt, itaque aestimatio sine pondere nihil valet"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "Pondera aestimationum summam {} % efficiunt, non 100 %"

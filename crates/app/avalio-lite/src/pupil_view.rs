@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.667334
-+ Revised: 	2026/11/30 08:21:10.316196
++ Revised: 	2026/12/23 19:52:09.178294
 */
 
 //! What one pupil is shown of a class: their own marks and grades, and nothing else. Info columns
@@ -10,8 +10,12 @@
 
 pub mod ui;
 
-use crate::gradebook::compute::{Tone, depends_on_weights, evaluate_row, scale, weights_add_up};
-use crate::gradebook::model::{Column, ColumnKind, Sheet};
+use crate::gradebook::compute::{
+    DISPLAY_DECIMALS, Standing, Tone, depends_on_weights, evaluate_row, format_number, round_to, scale, weights_add_up,
+};
+use crate::gradebook::model::{Column, ColumnKind, ColumnType, Sheet};
+use crate::gradebook::year::ClassYear;
+use crate::i18n::{self, Language};
 
 /// A test's or group's share of the final grade; a bonus one's counts on top of the others' 100 %.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -56,6 +60,54 @@ pub fn pupil_grades(sheet: &Sheet, pupil_id: i64) -> Option<Vec<Grade>> {
         })
         .collect();
     Some(grades)
+}
+
+/// The year of `pupil_id`: what each evaluation counts as, after any resit, the year's grade and its
+/// rounding, in `language`; `None` when they aren't in the class.
+pub fn pupil_year(year: &ClassYear, pupil_id: i64, language: Language) -> Option<Vec<Grade>> {
+    let row = year.rows.iter().find(|row| row.pupil.id == pupil_id)?;
+    let evaluations = year.evaluations.iter().enumerate().map(|(index, evaluation)| {
+        let share = row.year.evaluations[index];
+        let grade = share.zip(evaluation.max_score).map(|(share, max_score)| share * max_score);
+        Grade {
+            title: i18n::evaluation_name(language, &evaluation.evaluation),
+            text: grade.map(shown).unwrap_or_default(),
+            computed: true,
+            max_score: evaluation.max_score,
+            weight: Some(Weight { percent: round_to(evaluation.weight, 1), bonus: false }),
+            tone: tone(row.year.standings[index]),
+            provisional: !evaluation.finished,
+        }
+    });
+    let rules = &year.settings.rules;
+    let of_the_year = |column_type, text: Option<String>| Grade {
+        title: i18n::default_column_title(language, column_type, 1),
+        text: text.unwrap_or_default(),
+        computed: true,
+        max_score: Some(rules.max_score),
+        weight: None,
+        tone: tone(row.year.standing),
+        provisional: row.year.provisional,
+    };
+    let decimals = usize::from(rules.decimals);
+    let finals = [
+        of_the_year(ColumnType::Weighted, row.year.grade.map(shown)),
+        of_the_year(ColumnType::Round, row.year.rounded.map(|rounded| format!("{rounded:.decimals$}"))),
+    ];
+    Some(evaluations.chain(finals).collect())
+}
+
+/// A calculated grade as the sheet shows it.
+fn shown(grade: f64) -> String {
+    format_number(round_to(grade, DISPLAY_DECIMALS))
+}
+
+fn tone(standing: Option<Standing>) -> Tone {
+    match standing {
+        Some(Standing::Passing) => Tone::Pass,
+        Some(Standing::Failing) => Tone::Fail,
+        None => Tone::Neutral,
+    }
 }
 
 /// The columns a pupil sees. Listed one by one, so a new kind has to be decided on here.

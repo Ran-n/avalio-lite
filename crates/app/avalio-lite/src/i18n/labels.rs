@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.077103
-+ Revised: 	2026/12/23 17:19:23.600143
++ Revised: 	2026/12/23 19:52:03.779349
 */
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles and evaluations' names.
@@ -18,6 +18,9 @@ pub struct ExportLabels {
     /// the sheet tab's name when the class name leaves nothing usable
     pub sheet: &'static str,
     pub columns_tab: &'static str,
+    /// the headers over the resits of an evaluation, after its name, and over the year exams
+    pub resit: &'static str,
+    pub year_exam: &'static str,
     /// the columns tab's header: column, kind, weight %, maximum, bonus, rounds, decimals, rounds up
     /// from, part of
     pub column_headers: [&'static str; 9],

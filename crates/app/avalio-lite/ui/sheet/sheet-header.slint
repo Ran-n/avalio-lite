@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { Gradebook, RowFilter } from "../gradebook.slint";
+import { YearSheet } from "../year.slint";
 import { ActionButton, ButtonKind, IconActionButton } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
 import { IconKind } from "../components/icons.slint";
@@ -223,9 +224,10 @@ export component SheetTitle inherits VerticalLayout {
     callback picture-menu();
     out property <length> picture-left: picture.absolute-position.x;
     out property <length> picture-bottom: picture.absolute-position.y + picture.height;
-    out property <length> add-column-right: add-column-button.absolute-position.x + add-column-button.width;
+    out property <length> add-column-right: more-button.absolute-position.x - 8px;
     out property <length> more-right: more-button.absolute-position.x + more-button.width;
-    out property <length> actions-bottom: add-column-button.absolute-position.y + add-column-button.height;
+    out property <length> actions-bottom: more-button.absolute-position.y + more-button.height;
+    property <bool> shows-year: Gradebook.current-evaluation-id == YearSheet.tab-id;
 
     spacing: 4px;
     HorizontalLayout {
@@ -253,11 +255,12 @@ export component SheetTitle inherits VerticalLayout {
             horizontal-stretch: 0;
             HorizontalLayout {
                 spacing: 8px;
-                ActionButton {
+                // pupils and columns are added on an evaluation's sheet, not on the year's
+                if !root.shows-year: ActionButton {
                     text: @tr("+ Add pupil");
                     clicked => { root.add-pupil(); }
                 }
-                add-column-button := ActionButton {
+                if !root.shows-year: ActionButton {
                     text: @tr("+ Add column");
                     kind: ButtonKind.primary;
                     clicked => { root.add-column(); }

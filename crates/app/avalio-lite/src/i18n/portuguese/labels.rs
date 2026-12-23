@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:26.242402
-+ Revised: 	2026/12/23 17:19:30.484915
++ Revised: 	2026/12/23 19:52:05.188567
 */
 
 //! The fixed words in Portuguese: an exported workbook's headers, column kinds, new columns' titles and
@@ -17,6 +17,8 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Apelido",
     sheet: "Folha",
     columns_tab: "Colunas",
+    resit: "Recuperação",
+    year_exam: "Exame final",
     column_headers: [
         "Coluna",
         "Tipo",

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.047841
-+ Revised: 	2026/12/23 17:18:52.135656
++ Revised: 	2026/12/23 19:51:49.513171
 */
 
 //! Grade calculation: the number, the text and the tone of every cell in a row, and a class's summary. Pure
@@ -18,10 +18,14 @@ use marks::row_numbers;
 
 pub use marks::own_round_up_from;
 pub use numbers::{DISPLAY_DECIMALS, format_number, parse_number, round_from, round_to};
+use weights::counts_in_the_hundred;
 pub use weights::{
     FULL_WEIGHT, bonus_weight_total, depends_on_weights, grades_are_provisional, weight_total, weights_add_up,
 };
-pub use year::{AfterFail, AfterPass, EvaluationResult, Year, YearRules, year_of};
+pub use year::{
+    AfterFail, AfterPass, EvaluationResult, EvaluationWeights, WeightProblem, Year, YearRules, evaluation_weights,
+    year_of,
+};
 
 /// A mark passes at half of its scale (5 out of 10).
 pub const PASS_FRACTION: f64 = 0.5;
@@ -74,6 +78,26 @@ fn final_grade(columns: &[Column]) -> Option<(usize, f64)> {
         ColumnKind::Weighted { max_score } => Some((index, max_score)),
         _ => None,
     })
+}
+
+/// What the class's first final grade is out of; `None` without a final grade column.
+pub fn final_max_score(columns: &[Column]) -> Option<f64> {
+    final_grade(columns).map(|(_, max_score)| max_score)
+}
+
+/// One row's exact final grade, before any rounding, as a share of its maximum.
+pub fn final_share(columns: &[Column], values: &[String]) -> Option<f64> {
+    let (index, max_score) = final_grade(columns)?;
+    row_numbers(columns, values)[index].map(|grade| grade / max_score)
+}
+
+/// Whether every normal test and group that weighs something has a mark in some row, so nobody's
+/// final grade is still low only because a test hasn't been marked for anyone. False with no such
+/// test.
+pub fn is_marked(columns: &[Column], rows: &[&[String]]) -> bool {
+    let numbers: Vec<Vec<Option<f64>>> = rows.iter().map(|values| row_numbers(columns, values)).collect();
+    let mut counted = columns.iter().enumerate().filter(|(_, column)| counts_in_the_hundred(column)).peekable();
+    counted.peek().is_some() && counted.all(|(index, _)| numbers.iter().any(|row| row[index].is_some()))
 }
 
 /// The first column rounding the one at `index`.
@@ -166,7 +190,8 @@ fn shown_number(kind: ColumnKind, number: Option<f64>) -> Option<f64> {
     }
 }
 
-fn passes(value: f64, max_score: f64) -> bool {
+/// Whether a number out of `max_score` is a pass.
+pub fn passes(value: f64, max_score: f64) -> bool {
     value >= max_score * PASS_FRACTION
 }
 

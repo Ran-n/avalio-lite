@@ -747,3 +747,54 @@ msgstr "Bewertung löschen"
 
 msgid "Evaluations"
 msgstr "Bewertungen"
+
+msgid "Final"
+msgstr "Endnote"
+
+msgid "Resit"
+msgstr "Nachprüfung"
+
+msgid "Year exam"
+msgstr "Jahresprüfung"
+
+msgid "Must pass"
+msgstr "Pflicht"
+
+msgid "How the year is graded"
+msgstr "So wird das Jahr benotet"
+
+msgid "Must be passed"
+msgstr "Muss bestanden werden"
+
+msgid "Resits and year exam"
+msgstr "Nachprüfungen und Jahresprüfung"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Zeigt die Spalten zum Eintragen. Ausgeblendet zählen eingetragene weiterhin."
+
+msgid "After a fail"
+msgstr "Nach Nichtbestehen"
+
+msgid "After a pass, to raise the grade"
+msgstr "Nach Bestehen, zur Verbesserung"
+
+msgid "The new mark counts"
+msgstr "Die neue Note zählt"
+
+msgid "The higher mark counts"
+msgstr "Die bessere Note zählt"
+
+msgid "The average counts"
+msgstr "Der Mittelwert zählt"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "Die bessere zählt, höchstens knapp bestanden"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Eine Bewertung ohne Gewicht erhält einen gleichen Anteil von dem, was die anderen übrig lassen. Wer eine nicht besteht, die bestanden werden muss, besteht das Jahr nicht, egal wie der Mittelwert ist."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "Die eingetragenen Gewichte ergeben schon {} %, eine Bewertung ohne Gewicht zählt also nicht"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "Die Gewichte der Bewertungen ergeben zusammen {} %, nicht 100 %"

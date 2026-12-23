@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.407610
-+ Revised: 	2026/12/10 11:31:53.846208
++ Revised: 	2026/12/23 19:52:13.872693
 */
 
 //! The fixtures the tests start from: the settings, database and logs of one test, the sample class
@@ -160,4 +160,36 @@ pub fn sample_import(fixture: &Fixture) -> PathBuf {
     tab.write_string(2, 2, "600 000 000").unwrap();
     workbook.save(&path).unwrap();
     path
+}
+
+/// The sample class with three evaluations marked, the last one to be passed, with a resit
+/// and a year exam typed, whose columns are still hidden.
+pub fn with_a_year() -> Fixture {
+    use avalio_lite::gradebook::{cells, classes, columns, evaluations, pupils, year};
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    {
+        let connection = state.connection().unwrap();
+        crate::common::sample_class(connection);
+        let class = classes::list_classes(connection).unwrap()[0].id;
+        let pupils = pupils::list_class_pupils(connection, class).unwrap();
+        for marks in [
+            [["7", "4"], ["6", "3"], ["10", "5"], ["5", "2"], ["2", "1"]],
+            [["9", "4"], ["4", "2"], ["9", "4"], ["6", "3"], ["6", "3"]],
+        ] {
+            let evaluation = evaluations::add_evaluation(connection, class).unwrap();
+            let tests = columns::list_columns(connection, evaluation).unwrap();
+            let typed = pupils.iter().zip(marks).flat_map(|(pupil, marks)| {
+                tests[FIRST_MARK..].iter().zip(marks).map(|(test, mark)| (test.id, pupil.id, mark))
+            });
+            typed.for_each(|(test, pupil, mark)| cells::set_cell(connection, test, pupil, mark).unwrap());
+        }
+        let listed = evaluations::list_evaluations(connection, class).unwrap();
+        year::set_must_pass(connection, listed[2].id, true).unwrap();
+        year::set_resit(connection, listed[0].id, pupils[3].id, "5,5").unwrap();
+        year::set_year_exam(connection, class, pupils[4].id, "6").unwrap();
+    }
+    state.shutdown();
+    relative_paths(&fixture);
+    fixture
 }

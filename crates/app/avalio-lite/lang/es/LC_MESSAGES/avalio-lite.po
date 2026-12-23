@@ -748,3 +748,54 @@ msgstr "Eliminar evaluación"
 
 msgid "Evaluations"
 msgstr "Evaluaciones"
+
+msgid "Final"
+msgstr "Final"
+
+msgid "Resit"
+msgstr "Recuperación"
+
+msgid "Year exam"
+msgstr "Examen final"
+
+msgid "Must pass"
+msgstr "Obligatoria"
+
+msgid "How the year is graded"
+msgstr "Cómo se califica el curso"
+
+msgid "Must be passed"
+msgstr "Hay que aprobarla"
+
+msgid "Resits and year exam"
+msgstr "Recuperaciones y examen final"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Muestra las columnas para escribirlas. Ocultas, las ya escritas siguen contando."
+
+msgid "After a fail"
+msgstr "Después de un suspenso"
+
+msgid "After a pass, to raise the grade"
+msgstr "Después de un aprobado, para subir nota"
+
+msgid "The new mark counts"
+msgstr "Cuenta la nota nueva"
+
+msgid "The higher mark counts"
+msgstr "Cuenta la nota más alta"
+
+msgid "The average counts"
+msgstr "Cuenta la media"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "Cuenta la más alta, hasta un aprobado justo"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Una evaluación sin peso se lleva una parte igual de lo que dejan las demás. Suspender una que hay que aprobar suspende el curso, sea cual sea la media."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "Los pesos escritos ya suman {} %, así que una evaluación sin peso no cuenta nada"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "Los pesos de las evaluaciones suman {} %, no el 100 %"

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/23 17:19:52.730081
++ Revised: 	2026/12/23 19:52:22.437010
 -->
 
 # avalio lite user guide
@@ -45,7 +45,22 @@ The **First name** and **Surname** columns move and resize like any other, but c
 
 Drag the right edge of a column's header to change its width (double-click the edge to reset it, or Shift+← / Shift+→ on a focused header); the name columns too. Each evaluation keeps its own column order and widths, also in a duplicate or a backup.
 
-**Evaluations.** A class can have as many evaluations as your year does: they are the tabs over the sheet, *1st evaluation* to begin with. **+ Evaluation** adds the next one with the same pupils and the same columns as the last (tests, weights, maximums, roundings), and no marks, so you can start marking straight away. From then on each is its own: a test added or a weight changed in one leaves the others as they are. Pupils are the class's, so adding or removing one does it in every evaluation. Click the open tab again to give the evaluation a name of its own (leave it empty to go back to its number) or to delete it, which asks first. Each class opens on the evaluation you left it on. Exporting, importing and showing a pupil their grades work on the open one.
+**Evaluations.** A class can have as many evaluations as your year does: they are the tabs over the sheet, *1st evaluation* to begin with. **+ Evaluation** adds the next one with the same pupils and the same columns as the last (tests, weights, maximums, roundings), and no marks, so you can start marking straight away. From then on each is its own: a test added or a weight changed in one leaves the others as they are. Pupils are the class's, so adding or removing one does it in every evaluation. Click the open tab again to give the evaluation a name of its own (leave it empty to go back to its number) or to delete it, which asks first. Each class opens on the evaluation you left it on. Exporting, importing and showing a pupil their grades work on the open one; on the **Final** tab, exporting saves the year, and a pupil is shown what each evaluation counts and their year's grade.
+
+**The year's grade.** From the second evaluation on, a **Final** tab closes the row. It shows one column per evaluation with its final grade as it is, before rounding, then the year's **Final grade** (their mean) and that grade **Rounded**. The names can be edited there too; pupils, columns and marks are added on the evaluations.
+
+- **It counts what is finished.** An evaluation counts once every test in it that weighs something has a mark for at least one pupil. Until all of them count, and the pupil has a grade in each, the year's grade is the mean so far, in grey with a "!".
+- **How it is graded** opens on the right when you click the open **Final** tab again, or any header of marks. All of it is per class:
+  - **Weights.** All evaluations count the same until you type a %. One left empty takes an equal share of what the others leave: with 40 for the first of three, the other two count 30 each. If the weights don't add up to 100 %, or leave nothing for an evaluation without one, a warning shows and the year's grades turn grey.
+  - **Must be passed.** Failing that evaluation fails the year, whatever the mean. An evaluation is passed as on its own sheet, where a rounding of its final grade decides.
+  - **Out of**, **Decimals** and **Round up from** set the year's maximum and its rounding, as in a rounded column.
+- **Resits and year exam.** Turn them on in the same panel and each evaluation gets a **Resit** column, out of that evaluation's maximum, and the year a **Year exam** column, out of the year's. You choose what counts, for both alike:
+  - **After a fail:** the new mark (as it starts), the higher, the average, or the higher up to a bare pass.
+  - **After a pass, to raise the grade:** the higher (as it starts), the new mark, or the average.
+  - A pupil who failed the year because of an evaluation that must be passed passes only by passing the year exam (or that evaluation's resit).
+  - Turning the columns off only hides them: what is typed still counts.
+
+The counts under the class name, the filters and the class's card on **Home** go by the year once some evaluation counts towards it.
 
 **⋯ → Duplicate class** copies a class's evaluations, with their columns and settings; **Duplicate with pupils** brings the same pupils with empty marks (for a new year), and **Duplicate with pupils and marks** makes an exact copy. The copy is called e.g. *1A (2)*; rename it in place.
 

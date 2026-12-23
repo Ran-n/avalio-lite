@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/23 17:19:52.270705
++ Revised: 	2026/12/23 19:52:21.050249
 -->
 
 # Design decisions
@@ -274,20 +274,22 @@ splitting it there would be permanent code; that can be a decision of its own.
 
 ## D11. The schema is checked for BCNF, table by table
 
-**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `018_evaluations.sql`.
+**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `019_year_grade.sql`.
 
 **Decision:** the check, table by table:
 
 | Table | Candidate keys | Dependencies | Result |
 |---|---|---|---|
-| `classes(id, name, created_at)` | `id`; `name` (UNIQUE, 001) | `id → name, created_at`; `name → id, created_at` | BCNF: both determinants are keys |
-| `evaluations(id, class_id, position, title)` | `id` | `id → class_id, position, title` | BCNF. A UNIQUE `(class_id, position)` added later would be a second key, and the table would still be BCNF |
+| `classes(id, name, created_at, year_max_score, year_decimals, year_round_up_from, after_fail, after_pass, resits_shown)` | `id`; `name` (UNIQUE, 001) | `id →` every column; `name →` every column | BCNF: both determinants are keys. The year's settings (019) depend on the class alone, and no one of them decides another |
+| `evaluations(id, class_id, position, title, weight, must_pass)` | `id` | `id → class_id, position, title, weight, must_pass` | BCNF. `weight` is only what was typed; the share an evaluation without one takes is worked out, never stored (D19). A UNIQUE `(class_id, position)` added later would be a second key, and the table would still be BCNF |
 | `pupils(id, first_name, surname, created_at)` | `id` | `id → first_name, surname, created_at` | BCNF. `first_name` isn't a key, since two pupils may share a name and none is merged by guess |
 | `class_pupils(class_id, pupil_id, position)` | `(class_id, pupil_id)` | `(class_id, pupil_id) → position` | BCNF. `position` depends on the whole key. A UNIQUE `(class_id, position)` added later would be a second key, and the table would still be BCNF |
 | `cells(column_id, pupil_id, value)` | `(column_id, pupil_id)` | `(column_id, pupil_id) → value` | BCNF. In a rounded column `value` is the pupil's own limit (017, D17), which depends on the whole key as a mark does. Nothing reachable through `column_id → sheet_columns.evaluation_id → evaluations.class_id` is copied; "the pupil is in the column's class" is a trigger (003), not a dependency inside `cells` |
 | `sheet_columns` | `id`. The partial UNIQUE `(evaluation_id, kind)` (007, 018) covers name rows only, so it is not a key of the table | `id →` every column | BCNF. The column's class is not stored beside `evaluation_id`: the evaluation decides it (D18). The rounding source is not stored here (see `round_sources`) |
 | `round_sources(column_id, source_column_id)` | `column_id` (the primary key) | `column_id → source_column_id` | BCNF. `source_column_id` determines nothing in the table, and the evaluation of the two columns is not copied: triggers (011, 018) keep them in one evaluation |
 | `group_parts(column_id, group_column_id)` | `column_id` (the primary key: a part is in one group) | `column_id → group_column_id` | BCNF, for the same reasons as `round_sources`: the part's and the group's evaluation is not copied, and triggers (014, 018) keep the two in one evaluation |
+| `resits(evaluation_id, pupil_id, mark)` | `(evaluation_id, pupil_id)` | `(evaluation_id, pupil_id) → mark` | BCNF. The class isn't copied: that the pupil is in the evaluation's class is a trigger (019) |
+| `year_exams(class_id, pupil_id, mark)` | `(class_id, pupil_id)` | `(class_id, pupil_id) → mark` | BCNF. The key is the pupil's place in the class (a foreign key to `class_pupils`), so the exam goes with it |
 | `pupil_pictures(pupil_id, image)` | `pupil_id` (the primary key) | `pupil_id → image` | BCNF. A table of its own, since most pupils have no picture. `image` isn't a key: two pupils may be given the same photo |
 | `class_pictures(class_id, image)` | `class_id` (the primary key) | `class_id → image` | BCNF, as `pupil_pictures` |
 
@@ -480,8 +482,24 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 - A new evaluation copies the last one's columns with `copy_columns`, which class copies and backups already used. From then on the two share nothing: changing a weight in one never changes the other, since grades already given must not move.
 - An empty title means "named by its place", worded in the interface language when it is shown, so it follows the language and the order.
 - The evaluation open in each class is a view preference (`open_evaluations` in the settings file, by class). A class never opened shows its newest, the one being marked.
-- Export, import and the pupil view work on the evaluation that is open.
+- Export, import and the pupil view work on the evaluation that is open. On the Final tab (D19), export and the pupil view give the year; there is no import.
 
 **Consequences:** duplicating a class and adding a backup's classes go through `evaluations::copy_evaluations`, so a new kind of data kept by evaluation has one place to be copied. Files saved by this version can't be opened by older ones.
+
+**Status:** Done
+
+## D19. The year's grade is worked out from the evaluations, never stored
+
+**Context:** the user asked for a Final view: each evaluation's actual final grade, their mean and its rounding, with weights, evaluations that must be passed, resits, and an exam for whoever fails the year.
+
+**Decision:** `compute::year_of` works a pupil's year out from the evaluations' sheets (`gradebook::year` reads them). The file keeps only what is typed: the class's rules, the weights, the resits and the exams (019).
+
+- **An evaluation counts once it is finished**, meaning every normal test with a weight is marked for someone. An unmarked test counts as 0 in a final grade, so a half-marked evaluation would pull every pupil's year down.
+- **A weight left empty is an equal share of the rest**, worked out each time. Storing the shares when the first weight is typed doesn't work: fields save as they are typed, so the "4" on the way to "40" would share out 96 % among the others for good.
+- **Weights that don't add up make the year provisional**, as tests' weights do in an evaluation, rather than being scaled to 100 % unnoticed. The mean so far does divide by the weights of what is finished, since the missing ones are only not there yet.
+- **One pair of rules for resits and the year exam** (after a fail, after a pass), per class: both answer the same question, which mark counts when there are two.
+- **A pupil held back by an evaluation that must be passed** has to pass the exam itself, not the mean of both, since their mean may be a pass already.
+- **The Final tab is tab 0** (`FINAL_TAB`), beside the evaluations' ids, which start at 1. So what is open stays one number, in the window and in `open_evaluations`.
+- The pupils stay in the sheet's own rows, and the marks go in rows of the tab's own (`YearSheet`), in the same order. Renaming a pupil, their panel and removing them are the same code on every tab.
 
 **Status:** Done

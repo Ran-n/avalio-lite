@@ -1,0 +1,192 @@
+import { ComboBox } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { YearSheet, YearWeights } from "../year.slint";
+import { IconButton, Toggle } from "../components/buttons.slint";
+import { FieldLabel, NumberField } from "../column-panel/fields.slint";
+
+component Hint inherits Text {
+    font-size: Theme.text-s;
+    color: Theme.muted;
+    wrap: word-wrap;
+}
+
+// What is wrong with the evaluations' weights, while something is.
+export component YearWeightsWarning inherits Text {
+    text: YearSheet.weights == YearWeights.nothing-left
+        ? @tr("The weights typed already add up to {}%, so an evaluation without one counts nothing", YearSheet.weight-total)
+        : @tr("Evaluation weights add up to {}%, not 100%", YearSheet.weight-total);
+    color: Theme.warn;
+    wrap: word-wrap;
+}
+
+// How the year is graded, beside its sheet: what each evaluation counts, the rounding, and what a
+// resit or the year exam does. Everything is saved as it is changed.
+export component YearPanel inherits Rectangle {
+    width: Theme.panel-width;
+    background: Theme.surface;
+    drop-shadow-blur: 40px;
+    drop-shadow-offset-x: -12px;
+    drop-shadow-color: Theme.shadow;
+    init => { scope.focus(); }
+    Rectangle {
+        x: 0px;
+        width: 1px;
+        background: Theme.line;
+    }
+    scope := FocusScope {
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                YearSheet.close-panel();
+                return accept;
+            }
+            return reject;
+        }
+        // swallows clicks so they don't reach the sheet underneath, and keeps the keys in the panel
+        TouchArea {
+            clicked => { scope.focus(); }
+        }
+        VerticalLayout {
+            padding: 24px;
+            spacing: 18px;
+            HorizontalLayout {
+                Text {
+                    text: @tr("How the year is graded");
+                    font-size: Theme.text-l;
+                    font-weight: 600;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                    vertical-alignment: center;
+                    color: Theme.text;
+                }
+                IconButton {
+                    glyph: "×";
+                    tooltip: @tr("Close");
+                    clicked => { YearSheet.close-panel(); }
+                }
+            }
+            settings-view := Flickable {
+                vertical-stretch: 1;
+                content-width: self.width;
+                content-height: settings.preferred-height;
+                settings := VerticalLayout {
+                    width: settings-view.width;
+                    height: self.preferred-height;
+                    spacing: 18px;
+                    for column in YearSheet.columns: HorizontalLayout {
+                        spacing: 12px;
+                        NumberField {
+                            horizontal-stretch: 1;
+                            label: column.title;
+                            spoken-label: column.title + ", " + @tr("Weight");
+                            unit: "%";
+                            placeholder: column.weight;
+                            value: column.typed-weight;
+                            saved: column.typed-weight;
+                            edited(text) => { YearSheet.set-weight(column.evaluation-id, text); }
+                        }
+                        VerticalLayout {
+                            spacing: 6px;
+                            FieldLabel { text: @tr("Must be passed"); }
+                            Rectangle {
+                                height: Theme.control-height;
+                                Toggle {
+                                    x: 0px;
+                                    y: (parent.height - self.height) / 2;
+                                    checked: column.must-pass;
+                                    label: column.title + ", " + @tr("Must be passed");
+                                    toggled(on) => {
+                                        YearSheet.set-must-pass(column.evaluation-id, on);
+                                        scope.focus();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if YearSheet.weights != YearWeights.good: YearWeightsWarning { font-size: Theme.text-s; }
+                    Hint {
+                        text: @tr("An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean.");
+                    }
+                    HorizontalLayout {
+                        spacing: 12px;
+                        NumberField {
+                            label: @tr("Out of");
+                            value: YearSheet.settings.max-score;
+                            saved: YearSheet.settings.max-score;
+                            edited(text) => { YearSheet.set-max-score(text); }
+                        }
+                        NumberField {
+                            label: @tr("Decimals");
+                            value: YearSheet.settings.decimals;
+                            saved: YearSheet.settings.decimals;
+                            edited(text) => { YearSheet.set-decimals(text); }
+                        }
+                        NumberField {
+                            label: @tr("Round up from");
+                            value: YearSheet.settings.round-up-from;
+                            saved: YearSheet.settings.round-up-from;
+                            edited(text) => { YearSheet.set-round-up-from(text); }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 12px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            spacing: 2px;
+                            Text { text: @tr("Resits and year exam"); font-weight: 600; color: Theme.text; }
+                            Hint { text: @tr("Shows the columns to type them in. Hidden, those typed still count."); }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Toggle {
+                                checked: YearSheet.settings.resits-shown;
+                                label: @tr("Resits and year exam");
+                                toggled(on) => {
+                                    YearSheet.set-resits-shown(on);
+                                    scope.focus();
+                                }
+                            }
+                        }
+                    }
+                    if YearSheet.settings.resits-shown: VerticalLayout {
+                        spacing: 18px;
+                        VerticalLayout {
+                            spacing: 6px;
+                            FieldLabel { text: @tr("After a fail"); }
+                            ComboBox {
+                                accessible-label: @tr("After a fail");
+                                model: [
+                                    @tr("The new mark counts"),
+                                    @tr("The higher mark counts"),
+                                    @tr("The average counts"),
+                                    @tr("The higher counts, up to a bare pass"),
+                                ];
+                                current-index: YearSheet.settings.after-fail;
+                                selected => { YearSheet.set-after-fail(self.current-index); }
+                            }
+                        }
+                        VerticalLayout {
+                            spacing: 6px;
+                            FieldLabel { text: @tr("After a pass, to raise the grade"); }
+                            ComboBox {
+                                accessible-label: @tr("After a pass, to raise the grade");
+                                model: [
+                                    @tr("The higher mark counts"),
+                                    @tr("The new mark counts"),
+                                    @tr("The average counts"),
+                                ];
+                                current-index: YearSheet.settings.after-pass;
+                                selected => { YearSheet.set-after-pass(self.current-index); }
+                            }
+                        }
+                    }
+                }
+                // while more settings are below, the bottom fades out, so the panel shows it scrolls
+                if settings-view.content-height + settings-view.content-y > settings-view.height + 1px: Rectangle {
+                    y: settings-view.height - self.height - settings-view.content-y;
+                    height: 32px;
+                    background: @linear-gradient(180deg, Theme.surface.transparentize(1) 0%, Theme.surface 100%);
+                }
+            }
+        }
+    }
+}

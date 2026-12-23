@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.853714
-+ Revised: 	2026/12/23 17:18:47.830994
++ Revised: 	2026/12/23 19:51:45.353850
 */
 
 //! Adding a backup's classes to the open database, keeping all that is there.
@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 use rusqlite::Connection;
 
 use crate::gradebook::model::{ClassSummary, Pupil, name_match_key};
-use crate::gradebook::{cells, classes, evaluations, pictures, pupils};
+use crate::gradebook::{cells, classes, evaluations, pictures, pupils, year};
 use avalio_lite_error::Result;
 
 /// What adding a backup's classes did, for the status line.
@@ -93,6 +93,7 @@ impl Adding {
                 cells::copy_row_marks(connection, marks, &copy.columns, enrolled[&row.pupil.id])?;
             }
         }
+        year::copy_year_marks(connection, class_id, (source, class.id), &enrolled)?;
         Ok(class_id)
     }
 

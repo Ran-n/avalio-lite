@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/23 18:01:13.772428
++ Revised: 	2026/12/23 19:52:10.227163
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -9,6 +9,7 @@
 
 mod names;
 mod settings;
+mod year;
 
 use std::fmt::Display;
 use std::fs;
@@ -29,6 +30,7 @@ use avalio_lite_storage::partial_path;
 use names::TAKEN_SUFFIX;
 pub use names::{file_name, tab_name};
 use settings::write_settings;
+pub use year::export_year;
 
 /// Saves the sheet of evaluation `evaluation_id` to `path`, replacing the file there.
 pub fn export_sheet(connection: &Connection, evaluation_id: i64, language: Language, path: &Path) -> Result<()> {

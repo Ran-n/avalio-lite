@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.027042
-+ Revised: 	2026/12/23 17:19:52.928775
++ Revised: 	2026/12/23 19:51:50.319953
 */
 
 //! The year's grade: the mean of a class's evaluations, with resits, the year exam and the
@@ -12,6 +12,7 @@
 //! out of different maximums.
 
 use super::numbers::{DISPLAY_DECIMALS, round_from, round_to};
+use super::weights::{FULL_WEIGHT, WEIGHT_TOLERANCE};
 use super::{PASS_FRACTION, Standing, passes};
 
 /// What counts when a pupil who had failed takes a resit or the year exam.
@@ -48,6 +49,37 @@ pub struct YearRules {
     pub after_pass: AfterPass,
 }
 
+/// What each evaluation of a class counts, in %, and what is wrong with it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EvaluationWeights {
+    pub each: Vec<f64>,
+    pub problem: Option<WeightProblem>,
+}
+
+/// Why the evaluations' weights can't be graded by, with what the typed ones add up to.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum WeightProblem {
+    /// every evaluation has a weight, and they don't make 100 %
+    NotTheHundred(f64),
+    /// the typed weights leave nothing for the evaluations without one
+    NothingLeft(f64),
+}
+
+/// The weights of a class's evaluations from those typed: one without a weight takes an equal share of
+/// what the typed ones leave of the 100 %, so with none typed they all count the same.
+pub fn evaluation_weights(typed: &[Option<f64>]) -> EvaluationWeights {
+    let total: f64 = typed.iter().flatten().sum();
+    let sharing = typed.iter().filter(|weight| weight.is_none()).count();
+    let rest = (FULL_WEIGHT - total).max(0.0);
+    let is_full = (FULL_WEIGHT - total).abs() < WEIGHT_TOLERANCE;
+    let problem = if sharing == 0 {
+        (!is_full).then_some(WeightProblem::NotTheHundred(total))
+    } else {
+        (is_full || total > FULL_WEIGHT).then_some(WeightProblem::NothingLeft(total))
+    };
+    EvaluationWeights { each: typed.iter().map(|weight| weight.unwrap_or(rest / sharing as f64)).collect(), problem }
+}
+
 /// One pupil's evaluation, as the year sees it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EvaluationResult {
@@ -56,8 +88,8 @@ pub struct EvaluationResult {
     /// whether the pupil passes the evaluation on its own sheet, where its rounding may decide
     pub standing: Option<Standing>,
     pub resit: Option<f64>,
-    /// in %; `None` when every evaluation counts the same
-    pub weight: Option<f64>,
+    /// what it counts next to the others, in %
+    pub weight: f64,
     pub must_pass: bool,
     /// every test of the evaluation has been marked for someone (see `year_of`)
     pub finished: bool,
@@ -158,7 +190,7 @@ fn combined((before, standing): (f64, Option<Standing>), new: f64, rules: &YearR
 fn mean(results: &[EvaluationResult], settled: &[Settled]) -> Option<f64> {
     let counted = results.iter().zip(settled).filter(|(result, _)| result.finished);
     let (sum, weights) = counted
-        .filter_map(|(result, settled)| Some((settled.grade?, result.weight.unwrap_or(1.0))))
+        .filter_map(|(result, settled)| Some((settled.grade?, result.weight)))
         .fold((0.0, 0.0), |(sum, weights), (grade, weight)| (sum + grade * weight, weights + weight));
     (weights > 0.0).then(|| sum / weights)
 }

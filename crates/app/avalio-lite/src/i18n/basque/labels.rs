@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:44.292856
-+ Revised: 	2026/12/23 17:19:06.000290
++ Revised: 	2026/12/23 19:51:52.715351
 */
 
 //! The fixed words in Basque: an exported workbook's headers, column kinds, new columns' titles and
@@ -17,6 +17,8 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Abizenak",
     sheet: "Orria",
     columns_tab: "Zutabeak",
+    resit: "Errekuperazioa",
+    year_exam: "Ikasturteko azterketa",
     column_headers: [
         "Zutabea",
         "Mota",

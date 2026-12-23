@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.825924
-+ Revised: 	2026/11/23 13:00:34.825924
++ Revised: 	2026/12/23 19:52:14.612428
 */
 
 //! Spreadsheet export and import (.xlsx, .ods, .xls): cell writing and reading, the import plan and the
@@ -10,6 +10,7 @@
 #[path = "../common/mod.rs"]
 mod common;
 mod export;
+mod export_year;
 mod import_cells;
 mod import_files;
 mod import_names;

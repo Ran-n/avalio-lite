@@ -1,0 +1,294 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { ColumnWidths, Gradebook } from "../gradebook.slint";
+import { YearSheet } from "../year.slint";
+import { FocusRing, KeyboardPress } from "../components/focus.slint";
+import { Tag } from "../components/surfaces.slint";
+import { GridCell } from "../grid-cell.slint";
+import { NameCell, SurnameCell } from "name-cell.slint";
+import { PupilButton } from "pupil-panel.slint";
+
+// The header of a name column, which has no settings.
+component NameHeader inherits Rectangle {
+    in property <string> title;
+    background: Theme.raised;
+    Text {
+        x: 12px;
+        y: 12px;
+        width: parent.width - 24px;
+        text: root.title;
+        font-weight: 600;
+        font-size: 14px;
+        overflow: elide;
+        color: Theme.text;
+    }
+}
+
+// The header of a column of marks: its title over a line of tags. Pressing it opens the settings.
+component YearHeader inherits Rectangle {
+    in property <string> title;
+    in property <bool> calculated;
+    // a line of its own under the tags, or empty
+    in property <string> note;
+    background: touch.has-hover ? Theme.line : root.calculated ? Theme.computed : Theme.raised;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { YearSheet.open-panel(); }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { YearSheet.open-panel(); }
+    }
+    keys := KeyboardPress { pressed => { YearSheet.open-panel(); } }
+    if keys.has-focus: FocusRing { }
+    VerticalLayout {
+        padding: 12px;
+        padding-bottom: 11px;
+        spacing: 6px;
+        alignment: start;
+        Text {
+            text: root.title;
+            font-weight: 600;
+            font-size: 14px;
+            overflow: elide;
+            color: Theme.text;
+        }
+        HorizontalLayout {
+            visible: Gradebook.show-column-settings;
+            spacing: 5px;
+            alignment: start;
+            @children
+        }
+        if root.note != "": Text {
+            text: root.note;
+            font-size: 12px;
+            font-weight: 600;
+            overflow: elide;
+            color: Theme.accent;
+        }
+    }
+}
+
+component Faint inherits Text {
+    color: Theme.faint;
+    font-size: 12px;
+    vertical-alignment: center;
+}
+
+// The Final tab's sheet: a card with a row for each pupil and a column for each evaluation, then the
+// year's grade and its rounding. The resits and the year exam have columns once they are shown.
+export component YearGrid inherits Rectangle {
+    // where the open side panel's left edge is, in window coordinates
+    in property <length> panel-left;
+
+    // narrow enough for three evaluations and the final grade to fit in 1280 × 800
+    property <length> first-name-width: 122px;
+    property <length> surname-width: 158px;
+    property <length> mark-width: 122px;
+    property <length> typed-width: 96px;
+    // the cell Enter moved to (-1 for none); columns are the evaluations' places, then the exam
+    property <int> focus-row: -1;
+    property <int> focus-column: -1;
+
+    // scrolls sideways just enough to show the column at `x` whole, left of a side panel
+    function reveal(x: length, width: length) {
+        let covered = max(0px, view.absolute-position.x + view.width - root.panel-left);
+        let room = max(0px, view.width - covered);
+        let left = -view.content-x;
+        let target = x < left ? x : x + width > left + room ? x + width - room : left;
+        view.content-x = -max(0px, min(target, view.content-width - view.width));
+    }
+
+    // Enter goes to the next pupil's cell in the same column; false after the last one
+    function go-below(row: int, column: int) -> bool {
+        if (row + 1 < Gradebook.rows.length) {
+            root.focus-column = column;
+            root.focus-row = row + 1;
+            return true;
+        }
+        return false;
+    }
+
+    preferred-width: lines.width + 2px;
+    preferred-height: lines.height + 2px;
+    min-width: min(lines.width + 2px, 320px);
+    min-height: min(lines.height + 2px, 180px);
+    max-width: lines.width + 2px;
+    max-height: lines.height + 2px;
+    background: Theme.surface;
+    border-radius: Theme.radius-m;
+    border-width: 1px;
+    border-color: Theme.line;
+    drop-shadow-blur: 16px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: Theme.shadow;
+    clip: true;
+    view := ScrollView {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        content-width: lines.width;
+        content-height: lines.height;
+        lines := Rectangle {
+            x: 0px;
+            y: 0px;
+            width: grid.preferred-width;
+            height: grid.preferred-height;
+            background: Theme.line;
+            grid := VerticalLayout {
+                spacing: 1px;
+                HorizontalLayout {
+                    spacing: 1px;
+                    Rectangle {
+                        width: ColumnWidths.row-strip;
+                        min-height: Theme.row-height;
+                        background: Theme.raised;
+                    }
+                    NameHeader { width: root.first-name-width; title: @tr("First name"); }
+                    NameHeader { width: root.surname-width; title: @tr("Surname"); }
+                    for column in YearSheet.columns: HorizontalLayout {
+                        spacing: 1px;
+                        YearHeader {
+                            width: root.mark-width;
+                            title: column.title;
+                            calculated: true;
+                            note: column.must-pass ? @tr("Must pass") : "";
+                            Tag { text: @tr("{}%", column.weight); }
+                            if column.max-score != "": Tag { text: "/" + column.max-score; }
+                        }
+                        if YearSheet.settings.resits-shown: YearHeader {
+                            width: root.typed-width;
+                            title: @tr("Resit");
+                            if column.max-score != "": Tag { text: "/" + column.max-score; }
+                        }
+                    }
+                    if YearSheet.settings.resits-shown: YearHeader {
+                        width: root.typed-width;
+                        title: @tr("Year exam");
+                        Tag { text: "/" + YearSheet.settings.max-score; }
+                    }
+                    YearHeader {
+                        width: root.mark-width;
+                        title: @tr("Final grade");
+                        calculated: true;
+                        Faint { text: "/" + YearSheet.settings.max-score; }
+                    }
+                    YearHeader {
+                        width: root.mark-width;
+                        title: @tr("Rounded");
+                        calculated: true;
+                        Faint {
+                            text: YearSheet.settings.rounds-half-up ? @tr("Decimals: {}", YearSheet.settings.decimals)
+                                : @tr("Up from {}", YearSheet.settings.round-up-from);
+                        }
+                    }
+                }
+                for pupil[r] in Gradebook.rows: HorizontalLayout {
+                    spacing: 1px;
+                    Rectangle {
+                        width: ColumnWidths.row-strip;
+                        height: Theme.row-height;
+                        background: Theme.surface;
+                        PupilButton {
+                            x: (parent.width - self.width) / 2;
+                            y: (parent.height - self.height) / 2;
+                            picture: pupil.avatar;
+                            initials: pupil.initials;
+                            full-name: pupil.full-name;
+                            clicked => { Gradebook.open-pupil-panel(pupil.pupil-id); }
+                        }
+                    }
+                    NameCell { width: root.first-name-width; pupil: pupil; }
+                    SurnameCell { width: root.surname-width; pupil: pupil; }
+                    for cell[c] in YearSheet.rows[r].cells: marks := HorizontalLayout {
+                        spacing: 1px;
+                        GridCell {
+                            width: root.mark-width;
+                            computed: true;
+                            numeric: true;
+                            text: cell.grade;
+                            tone: cell.tone;
+                            provisional: cell.provisional;
+                            spoken-label: pupil.full-name + ", " + YearSheet.columns[c].title;
+                        }
+                        if YearSheet.settings.resits-shown: resit := GridCell {
+                            width: root.typed-width;
+                            numeric: true;
+                            text: cell.resit;
+                            invalid: cell.resit-invalid;
+                            spoken-label: pupil.full-name + ", " + YearSheet.columns[c].title + ", " + @tr("Resit");
+                            edited(text) => { YearSheet.resit-edited(r, c, text); }
+                            confirmed => { Gradebook.confirm-saved(); }
+                            changed has-focus => {
+                                Gradebook.cell-focus-changed(r, c, self.has-focus);
+                                if (self.has-focus) {
+                                    root.reveal(marks.x + self.x, self.width);
+                                }
+                            }
+                            property <bool> requested: root.focus-row == r && root.focus-column == c;
+                            changed requested => {
+                                if (self.requested) {
+                                    self.focus-and-select();
+                                    root.focus-row = -1;
+                                    root.focus-column = -1;
+                                }
+                            }
+                            next => {
+                                if (!root.go-below(r, c)) {
+                                    self.leave();
+                                }
+                            }
+                        }
+                    }
+                    if YearSheet.settings.resits-shown: exam := GridCell {
+                        width: root.typed-width;
+                        numeric: true;
+                        text: YearSheet.rows[r].exam;
+                        invalid: YearSheet.rows[r].exam-invalid;
+                        spoken-label: pupil.full-name + ", " + @tr("Year exam");
+                        property <int> place: YearSheet.columns.length;
+                        edited(text) => { YearSheet.exam-edited(r, text); }
+                        confirmed => { Gradebook.confirm-saved(); }
+                        changed has-focus => {
+                            Gradebook.cell-focus-changed(r, self.place, self.has-focus);
+                            if (self.has-focus) {
+                                root.reveal(self.x, self.width);
+                            }
+                        }
+                        property <bool> requested: root.focus-row == r && root.focus-column == self.place;
+                        changed requested => {
+                            if (self.requested) {
+                                self.focus-and-select();
+                                root.focus-row = -1;
+                                root.focus-column = -1;
+                            }
+                        }
+                        next => {
+                            if (!root.go-below(r, self.place)) {
+                                self.leave();
+                            }
+                        }
+                    }
+                    GridCell {
+                        width: root.mark-width;
+                        computed: true;
+                        numeric: true;
+                        text: YearSheet.rows[r].grade;
+                        tone: YearSheet.rows[r].grade-tone;
+                        provisional: YearSheet.rows[r].provisional;
+                        spoken-label: pupil.full-name + ", " + @tr("Final grade");
+                    }
+                    GridCell {
+                        width: root.mark-width;
+                        computed: true;
+                        numeric: true;
+                        text: YearSheet.rows[r].rounded;
+                        tone: YearSheet.rows[r].standing;
+                        provisional: YearSheet.rows[r].provisional;
+                        spoken-label: pupil.full-name + ", " + @tr("Rounded");
+                    }
+                }
+            }
+        }
+    }
+}

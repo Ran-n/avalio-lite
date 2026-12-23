@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:30.498408
-+ Revised: 	2026/12/23 17:19:12.031254
++ Revised: 	2026/12/23 19:51:56.367084
 */
 
 //! The fixed words in English: an exported workbook's headers, column kinds, new columns' titles and
@@ -17,6 +17,8 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Surname",
     sheet: "Sheet",
     columns_tab: "Columns",
+    resit: "Resit",
+    year_exam: "Year exam",
     column_headers: [
         "Column",
         "Kind",

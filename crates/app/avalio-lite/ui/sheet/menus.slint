@@ -1,6 +1,7 @@
 import { ListView } from "std-widgets.slint";
 import { ColumnType, DuplicateContents, Gradebook } from "../gradebook.slint";
 import { PupilView } from "../pupil-view.slint";
+import { YearSheet } from "../year.slint";
 import { IconButton } from "../components/buttons.slint";
 import { Menu, MenuSurface } from "../components/menu.slint";
 import { NavItem } from "../components/navigation.slint";
@@ -37,10 +38,19 @@ export component MoreMenuContent inherits MenuSurface {
 
     Menu {
         // "Add from another class" is only offered while some pupil could be added. Slint can't join
-        // or filter arrays, so the two lists are written out; keep them the same but for id 0. The
+        // or filter arrays, so the lists are written out; keep them the same but for id 0, and for what
+        // works on one evaluation's sheet (0 and 3), which the Final tab leaves out. The
         // ids are plain numbers (a menu entry's id is an int, which an enum can't be turned into),
         // matched in `chosen` below.
-        entries: Gradebook.addable-pupils.length > 0 ? [
+        entries: Gradebook.current-evaluation-id == YearSheet.tab-id ? [
+            { id: 8, title: @tr("Show a pupil their grades…") },
+            { id: 5, title: @tr("Duplicate class"), hint: @tr("Same columns and settings, no pupils") },
+            { id: 6, title: @tr("Duplicate with pupils"), hint: @tr("Same columns and pupils, empty marks") },
+            { id: 7, title: @tr("Duplicate with pupils and marks"), hint: @tr("An exact copy") },
+            { id: 1, title: Gradebook.show-column-settings ? @tr("Hide weights & scales") : @tr("Show weights & scales") },
+            { id: 2, title: @tr("Export to Excel…") },
+            { id: 4, title: @tr("Delete class"), destructive: true },
+        ] : Gradebook.addable-pupils.length > 0 ? [
             { id: 0, title: @tr("Add from another class…") },
             { id: 8, title: @tr("Show a pupil their grades…") },
             { id: 5, title: @tr("Duplicate class"), hint: @tr("Same columns and settings, no pupils") },

@@ -748,3 +748,54 @@ msgstr "Eliminar avaluació"
 
 msgid "Evaluations"
 msgstr "Avaluacions"
+
+msgid "Final"
+msgstr "Final"
+
+msgid "Resit"
+msgstr "Recuperació"
+
+msgid "Year exam"
+msgstr "Examen final"
+
+msgid "Must pass"
+msgstr "Obligatòria"
+
+msgid "How the year is graded"
+msgstr "Com es qualifica el curs"
+
+msgid "Must be passed"
+msgstr "Cal aprovar-la"
+
+msgid "Resits and year exam"
+msgstr "Recuperacions i examen final"
+
+msgid "Shows the columns to type them in. Hidden, those typed still count."
+msgstr "Mostra les columnes per escriure-les. Amagades, les ja escrites continuen comptant."
+
+msgid "After a fail"
+msgstr "Després d'un suspens"
+
+msgid "After a pass, to raise the grade"
+msgstr "Després d'un aprovat, per pujar nota"
+
+msgid "The new mark counts"
+msgstr "Compta la nota nova"
+
+msgid "The higher mark counts"
+msgstr "Compta la nota més alta"
+
+msgid "The average counts"
+msgstr "Compta la mitjana"
+
+msgid "The higher counts, up to a bare pass"
+msgstr "Compta la més alta, fins a un aprovat just"
+
+msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
+msgstr "Una avaluació sense pes s'emporta una part igual del que deixen les altres. Suspendre'n una que cal aprovar suspèn el curs, sigui quina sigui la mitjana."
+
+msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
+msgstr "Els pesos escrits ja sumen {} %, de manera que una avaluació sense pes no compta res"
+
+msgid "Evaluation weights add up to {}%, not 100%"
+msgstr "Els pesos de les avaluacions sumen {} %, no el 100 %"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 11:31:37.778249
-+ Revised: 	2026/12/23 17:19:49.902347
++ Revised: 	2026/12/23 19:52:20.188951
 */
 
 //! The database file: opening and creating it, encryption, export and verification, the migrations,
@@ -18,3 +18,4 @@ mod open;
 mod pupil_pictures;
 mod round_links;
 mod schema;
+mod year;

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.268631
-+ Revised: 	2026/12/23 17:19:51.041443
++ Revised: 	2026/12/23 19:52:20.590050
 */
 
 //! Opening and creating a database: the schema, WAL and foreign keys, a locked or unreadable file,
@@ -21,8 +21,10 @@ const TABLES: &[&str] = &[
     "group_parts",
     "pupil_pictures",
     "pupils",
+    "resits",
     "round_sources",
     "sheet_columns",
+    "year_exams",
 ];
 
 fn table_names(connection: &Connection) -> Vec<String> {

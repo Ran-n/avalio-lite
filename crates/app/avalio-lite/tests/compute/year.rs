@@ -1,12 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.857182
-+ Revised: 	2026/12/23 17:19:53.972462
++ Revised: 	2026/12/23 19:52:12.464310
 */
 
 //! The year's grade: the mean of the evaluations, those that must be passed, resits and the year exam.
 
-use avalio_lite::gradebook::compute::{AfterFail, AfterPass, EvaluationResult, Standing, Year, YearRules, year_of};
+use avalio_lite::gradebook::compute::{
+    AfterFail, AfterPass, EvaluationResult, Standing, WeightProblem, Year, YearRules, evaluation_weights, year_of,
+};
 
 const RULES: YearRules = YearRules {
     max_score: 10.0,
@@ -23,7 +25,7 @@ fn marked(grade: f64) -> EvaluationResult {
         grade: Some(grade / 10.0),
         standing: Some(standing),
         resit: None,
-        weight: None,
+        weight: 100.0,
         must_pass: false,
         finished: true,
     }
@@ -56,7 +58,7 @@ fn the_year_is_the_mean_of_however_many_evaluations_there_are() {
 
 #[test]
 fn weights_change_what_each_evaluation_counts() {
-    let weigh = |grade, weight| EvaluationResult { weight: Some(weight), ..marked(grade) };
+    let weigh = |grade, weight| EvaluationResult { weight, ..marked(grade) };
     assert_eq!(outcome(&year(&[weigh(4.0, 30.0), weigh(6.0, 30.0), weigh(8.0, 40.0)])), (6.2, true));
     assert_eq!(year(&[weigh(4.0, 0.0)]).grade, None, "an evaluation that weighs nothing makes no grade");
 }
@@ -150,4 +152,21 @@ fn the_rounded_grade_decides_who_passes() {
 fn evaluations_out_of_different_maximums_count_by_their_share() {
     let rules = YearRules { max_score: 100.0, ..RULES };
     assert_eq!(outcome(&year_of(&[marked(6.0), marked(8.0)], None, &rules)), (70.0, true));
+}
+
+#[test]
+fn evaluations_without_a_weight_share_what_is_left() {
+    let weights = |typed: &[Option<f64>]| {
+        let weights = evaluation_weights(typed);
+        (weights.each, weights.problem)
+    };
+    assert_eq!(weights(&[None; 4]), (vec![25.0; 4], None), "none typed: all the same");
+    assert_eq!(weights(&[Some(40.0), None, None]), (vec![40.0, 30.0, 30.0], None));
+    assert_eq!(weights(&[Some(30.0), Some(30.0), Some(40.0)]).1, None);
+    assert_eq!(weights(&[Some(33.3), Some(33.3), Some(33.3)]).1, Some(WeightProblem::NotTheHundred(33.3 * 3.0)));
+    assert_eq!(
+        weights(&[Some(60.0), Some(40.0), None]),
+        (vec![60.0, 40.0, 0.0], Some(WeightProblem::NothingLeft(100.0)))
+    );
+    assert_eq!(weights(&[Some(120.0), None]).1, Some(WeightProblem::NothingLeft(120.0)));
 }

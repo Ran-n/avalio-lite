@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:08.565066
-+ Revised: 	2026/12/23 17:19:22.170312
++ Revised: 	2026/12/23 19:52:01.408287
 */
 
 //! The fixed words in Italian: an exported workbook's headers, column kinds, new columns' titles and
@@ -17,6 +17,8 @@ pub(in crate::i18n) const EXPORT: ExportLabels = ExportLabels {
     surname: "Cognome",
     sheet: "Foglio",
     columns_tab: "Colonne",
+    resit: "Recupero",
+    year_exam: "Esame finale",
     column_headers: [
         "Colonna",
         "Tipo",

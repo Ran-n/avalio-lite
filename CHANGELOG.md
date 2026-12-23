@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/23 17:18:43.024735
++ Revised: 	2026/12/23 19:51:36.240087
 -->
 
 # Changelog
@@ -15,9 +15,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Added
 
 - A class can have several **evaluations**, shown as tabs over its sheet. **+ Evaluation** adds the next one with the same pupils, columns, weights and settings and empty marks, and each can then be changed on its own, named or deleted. The classes you have become one evaluation each, with nothing changed. Duplicating a class and adding classes from a backup bring all their evaluations. Files saved by this version can't be opened by older ones
+- A **Final** tab, in classes with two or more evaluations, with each evaluation's final grade, the year's grade (their mean, or the mean so far) and its rounding. Each evaluation can have its own weight, and can be one that **must be passed** for the year to be
+- **Resits** of an evaluation and a **year exam**, in columns shown from the Final tab's settings. The teacher chooses what counts after a fail (the new mark by default) and after a pass (the higher by default)
+- Exporting to Excel and showing a pupil their grades work on the Final tab too, with the year's grades
 
 ### Changed
 
+- The file name offered for an Excel export includes the open tab's name once a class has several evaluations
+- A class's card on Home shows the year's average and counts once it has several evaluations
 - The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs on the PC before each push; GitHub runs it only for pull requests and by hand. Nothing in the app changes
 
 ## [0.16.1] - 2026-12-21

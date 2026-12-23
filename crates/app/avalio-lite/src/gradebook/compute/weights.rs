@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.380621
-+ Revised: 	2026/11/30 08:21:07.588564
++ Revised: 	2026/12/23 19:51:49.991546
 */
 
 //! The weight rules: what the tests add up to, and when grades are only provisional.
@@ -42,7 +42,15 @@ fn test_weights(columns: &[Column], counted: Counted) -> f64 {
         .sum()
 }
 
-const WEIGHT_TOLERANCE: f64 = 1e-6;
+/// Whether a column is a normal test or group with a weight, part of the 100 %.
+pub(super) fn counts_in_the_hundred(column: &Column) -> bool {
+    matches!(
+        column.kind,
+        ColumnKind::Test { weight, bonus: false, .. } | ColumnKind::Group { weight, bonus: false, .. } if weight > 0.0
+    )
+}
+
+pub(super) const WEIGHT_TOLERANCE: f64 = 1e-6;
 
 /// Bonus tests are left out: they are meant to take the total past 100 %.
 pub fn weights_add_up(columns: &[Column]) -> bool {

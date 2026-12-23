@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/23 17:19:02.722878
++ Revised: 	2026/12/23 19:51:52.025767
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -10,6 +10,7 @@
 
 mod headers;
 mod totals;
+mod year;
 
 use std::collections::BTreeMap;
 
@@ -24,6 +25,7 @@ use crate::gradebook::compute::{
     rounds_final_grade, standing,
 };
 use crate::gradebook::model::{ClassSummary, Column, SheetRow};
+use crate::gradebook::year::load_year;
 use crate::gradebook::{classes, evaluations, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
 use crate::window::view::model;
@@ -34,6 +36,10 @@ use totals::{show_summary, show_weight_total};
 
 const NO_CLASS: i32 = -1;
 const NO_EVALUATION: i32 = -1;
+
+/// What stands for the Final tab among the evaluations' ids, which start at 1; `YearSheet.tab-id` in
+/// the window.
+pub const FINAL_TAB: i64 = 0;
 
 /// The evaluation last open in each class (class id -> evaluation id), so a class opens where it was
 /// left.
@@ -53,8 +59,10 @@ pub enum Refresh {
     /// a column was resized: only the widths change, no cell is touched
     Widths,
     Sheet,
-    /// opens an evaluation, of the open class or another
+    /// opens an evaluation of the open class, or its `FINAL_TAB`
     Evaluation(i64),
+    /// a mark or a setting of the year changed: the Final tab, in place
+    Year,
     /// an evaluation of the open class was renamed: the tabs
     EvaluationNames,
     /// the class list and the home page's figures, without touching the open sheet
@@ -72,10 +80,14 @@ pub fn apply(window: &AppWindow, connection: &Connection, refresh: Refresh, open
         Refresh::Row(row) => refresh_rows(window, connection, Some(row)),
         Refresh::Columns => refresh_columns(window, connection),
         Refresh::Widths => refresh_widths(window, connection),
-        Refresh::Sheet => show_sheet(window, connection, current_evaluation_id(window)),
+        Refresh::Sheet => show_tab(window, connection, current_class_id(window), current_evaluation_id(window)),
         Refresh::Evaluation(evaluation_id) => {
             show_class_list(window, connection)?;
-            show_sheet(window, connection, evaluation_id)
+            show_tab(window, connection, current_class_id(window), evaluation_id)
+        }
+        Refresh::Year => {
+            show_class_list(window, connection)?;
+            year::refresh(window, connection)
         }
         Refresh::EvaluationNames => show_evaluations(window, connection, current_class_id(window)),
         Refresh::Classes => show_class_list(window, connection).map(|_| ()),
@@ -127,8 +139,10 @@ fn show_all(window: &AppWindow, connection: &Connection, select: Option<i64>, op
         class_list.iter().find(|class| class.id == wanted).or_else(|| class_list.first()).map(|class| class.id);
     match current {
         Some(class_id) => {
-            let evaluation_id = evaluation_to_open(connection, class_id, current_evaluation_id(window), opened)?;
-            show_sheet(window, connection, evaluation_id)
+            // the tab on screen stays only while its class does: every class has a Final tab
+            let on_screen = (current_class_id(window) == class_id).then(|| current_evaluation_id(window));
+            let evaluation_id = evaluation_to_open(connection, class_id, on_screen, opened)?;
+            show_tab(window, connection, class_id, evaluation_id)
         }
         None => {
             panel::close(window);
@@ -139,13 +153,24 @@ fn show_all(window: &AppWindow, connection: &Connection, select: Option<i64>, op
     }
 }
 
-/// The evaluation a class opens on: the one on screen when it is the class's, else the one last open
-/// in it, else its newest, which is the one being marked.
-fn evaluation_to_open(connection: &Connection, class_id: i64, on_screen: i64, opened: &OpenEvaluations) -> Result<i64> {
+/// The tab a class opens on: the one on screen when it is the class's, else the one last open in it,
+/// else its newest evaluation, which is the one being marked. The Final tab needs two evaluations.
+fn evaluation_to_open(
+    connection: &Connection,
+    class_id: i64,
+    on_screen: Option<i64>,
+    opened: &OpenEvaluations,
+) -> Result<i64> {
     let ids: Vec<i64> =
         evaluations::list_evaluations(connection, class_id)?.iter().map(|evaluation| evaluation.id).collect();
-    let remembered = [Some(on_screen), opened.get(&class_id).copied()].into_iter().flatten();
-    remembered.into_iter().find(|id| ids.contains(id)).or(ids.last().copied()).ok_or(AppError::NotEditable)
+    let has_tab = |id: &i64| ids.contains(id) || (*id == FINAL_TAB && ids.len() > 1);
+    let remembered = [on_screen, opened.get(&class_id).copied()].into_iter().flatten();
+    remembered.into_iter().find(has_tab).or(ids.last().copied()).ok_or(AppError::NotEditable)
+}
+
+/// Opens an evaluation's sheet, or the class's year for `FINAL_TAB`.
+fn show_tab(window: &AppWindow, connection: &Connection, class_id: i64, tab: i64) -> Result<()> {
+    if tab == FINAL_TAB { year::show(window, connection, class_id) } else { show_sheet(window, connection, tab) }
 }
 
 /// The tabs of the class's evaluations.
@@ -184,9 +209,16 @@ fn class_item(connection: &Connection, class: &ClassSummary) -> Result<ClassItem
     })
 }
 
-/// The figures of the class's newest evaluation that has final grades.
+/// The figures of the class's year so far once it has several evaluations, else (or while none of them
+/// counts yet) those of its newest one that has final grades.
 fn latest_summary(connection: &Connection, class_id: i64) -> Result<Option<GradeSummary>> {
-    for evaluation in evaluations::list_evaluations(connection, class_id)?.iter().rev() {
+    let listed = evaluations::list_evaluations(connection, class_id)?;
+    if listed.len() > 1
+        && let Some(summary) = load_year(connection, class_id)?.summary()
+    {
+        return Ok(Some(summary));
+    }
+    for evaluation in listed.iter().rev() {
         let loaded = sheet::load_sheet(connection, evaluation.id)?;
         let values: Vec<Vec<String>> = loaded.rows.into_iter().map(|row| row.values).collect();
         if let Some(summary) = grade_summary(&loaded.columns, &values) {
@@ -199,23 +231,8 @@ fn latest_summary(connection: &Connection, class_id: i64) -> Result<Option<Grade
 fn show_sheet(window: &AppWindow, connection: &Connection, evaluation_id: i64) -> Result<()> {
     let class_id = evaluations::class_of(connection, evaluation_id)?;
     let loaded = sheet::load_sheet(connection, evaluation_id)?;
-    let no_class: Vec<i64> = pupils::pupils_in_no_class(connection)?.into_iter().map(|pupil| pupil.id).collect();
-    let addable: Vec<AddablePupil> = pupils::pupils_not_in_class(connection, class_id)?
-        .into_iter()
-        .map(|pupil| AddablePupil { no_class: no_class.contains(&pupil.id), name: pupil.listed_name().into() })
-        .collect();
+    show_class(window, connection, class_id, evaluation_id)?;
     let gradebook = window.global::<Gradebook>();
-    gradebook.set_current_class_id(ui_id(class_id));
-    if current_evaluation_id(window) != evaluation_id {
-        // the panel shows a column of the sheet that is leaving
-        panel::close(window);
-        gradebook.set_current_evaluation_id(ui_id(evaluation_id));
-    }
-    show_evaluations(window, connection, class_id)?;
-    let name = classes::class_name(connection, class_id)?;
-    gradebook.set_class_initials(class_initials(&name).into());
-    gradebook.set_class_name(name.into());
-    gradebook.set_class_picture(class_avatar(connection, class_id, Size::Card)?);
     gradebook.set_columns(model(column_items(&loaded.columns)));
     headers::show_header_blocks(window, &loaded.columns);
     let mut avatars = class_avatars(connection, class_id, Size::Row)?;
@@ -228,12 +245,35 @@ fn show_sheet(window: &AppWindow, connection: &Connection, evaluation_id: i64) -
     });
     gradebook.set_rows(model(rows.collect()));
     keep_the_keyboard(window);
-    gradebook.set_addable_pupils(model(addable));
     show_round_sources(window, &loaded.columns);
     show_weight_total(window, &loaded.columns);
     show_summary(window, &loaded);
     panel::keep_in_sync(window, &loaded.columns);
     pupil_panel::keep_in_sync(window, connection)
+}
+
+/// What every tab of a class shows around its sheet: its name, picture and tabs, with `tab` open, and
+/// the pupils who could join it.
+fn show_class(window: &AppWindow, connection: &Connection, class_id: i64, tab: i64) -> Result<()> {
+    let no_class: Vec<i64> = pupils::pupils_in_no_class(connection)?.into_iter().map(|pupil| pupil.id).collect();
+    let addable: Vec<AddablePupil> = pupils::pupils_not_in_class(connection, class_id)?
+        .into_iter()
+        .map(|pupil| AddablePupil { no_class: no_class.contains(&pupil.id), name: pupil.listed_name().into() })
+        .collect();
+    let gradebook = window.global::<Gradebook>();
+    if (current_class_id(window), current_evaluation_id(window)) != (class_id, tab) {
+        // the panel shows a column of the sheet that is leaving
+        panel::close(window);
+        gradebook.set_current_class_id(ui_id(class_id));
+        gradebook.set_current_evaluation_id(ui_id(tab));
+    }
+    show_evaluations(window, connection, class_id)?;
+    let name = classes::class_name(connection, class_id)?;
+    gradebook.set_class_initials(class_initials(&name).into());
+    gradebook.set_class_name(name.into());
+    gradebook.set_class_picture(class_avatar(connection, class_id, Size::Card)?);
+    gradebook.set_addable_pupils(model(addable));
+    Ok(())
 }
 
 /// New rows take away the cell that was being typed in, and the focus with it. Without a focus the

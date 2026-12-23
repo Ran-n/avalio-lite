@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.189679
-+ Revised: 	2026/12/23 17:18:48.335070
++ Revised: 	2026/12/23 19:51:46.337164
 */
 
 //! Classes, their evaluations, pupils and each evaluation's sheet: storage and grade calculation. The logic has no UI
@@ -17,6 +17,7 @@ pub mod pictures;
 pub mod pupils;
 pub mod sheet;
 pub mod ui;
+pub mod year;
 
 use rusqlite::{Connection, Params};
 
