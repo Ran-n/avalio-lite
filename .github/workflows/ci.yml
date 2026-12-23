@@ -1,11 +1,12 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/22 21:06:24.382430
-#+ Revised: 	2026/12/22 12:37:22.778964
+#+ Revised: 	2026/12/24 00:57:19.207245
 # ------------------------------------------------------------------------------
 
-# Checks every push and pull request to main. The checks themselves are in scripts/ci.sh, which the
-# maintainer runs on the PC before a push (docs/development.md): Clippy with the clean-code limits
+# Checks pull requests to main and, by hand, any branch (gh workflow run ci.yml --ref <branch>).
+# The checks themselves are in scripts/ci.sh, which the maintainer's PC runs before every push to main
+# (docs/development.md): Clippy with the clean-code limits
 # (clippy.toml) and warnings as errors, the formatting, the default test suite, and the dependencies
 # against the RustSec advisories (cargo audit). This file only sets up the runners. The desktop tests
 # open real windows and run on the maintainer's machine before a release (scripts/release-check.ps1).
@@ -13,10 +14,9 @@
 name: ci
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read

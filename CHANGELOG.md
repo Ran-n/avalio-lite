@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/22 12:39:03.922891
++ Revised: 	2026/12/24 00:57:19.429286
 -->
 
 # Changelog
@@ -14,7 +14,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
-- The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs the same on the PC before a push. Nothing in the app changes
+- The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs on the PC before each push; GitHub runs it only for pull requests and by hand. Nothing in the app changes
 
 ## [0.16.1] - 2026-12-21
 

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/22 12:38:12.553684
++ Revised: 	2026/12/24 00:57:19.634289
 -->
 
 # Developing avalio-lite
@@ -57,7 +57,7 @@ To update later: `git pull`, then `cargo build --release` again.
 
 ## Working on it
 
-Run `bash scripts/ci.sh` from Git Bash before every push. It runs the checks CI runs, with the same flags: `check` (Windows) is Clippy with warnings as errors over every crate and the real-input tests named, `cargo fmt --check`, and the default test suite; `audit` is `cargo audit` on the dependencies, and installs cargo-audit 0.22.2 when it is missing. Run one of them alone with `bash scripts/ci.sh check` or `bash scripts/ci.sh audit`. CI calls the same script on its runners (`.github/workflows/ci.yml`), so a push that passes here passes there; the first run after a clean checkout is slow because nothing is built yet. `scripts/release-check.ps1` adds the coverage gates and the desktop tests.
+Run `bash scripts/ci.sh` from Git Bash before every push. It runs the checks CI runs, with the same flags: `check` (Windows) is Clippy with warnings as errors over every crate and the real-input tests named, `cargo fmt --check`, and the default test suite; `audit` is `cargo audit` on the dependencies, and installs cargo-audit 0.22.2 when it is missing. Run one of them alone with `bash scripts/ci.sh check` or `bash scripts/ci.sh audit`. GitHub runs the same script (`.github/workflows/ci.yml`) for pull requests, not on every push; by hand, `gh workflow run ci.yml --ref <branch>`. The first run after a clean checkout is slow because nothing is built yet. `scripts/release-check.ps1` adds the coverage gates and the desktop tests.
 
 ```powershell
 cargo run                  # debug build, keeps a console for log output
