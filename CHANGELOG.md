@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/23 19:51:36.240087
++ Revised: 	2026/12/23 21:15:29.285781
 -->
 
 # Changelog
@@ -24,6 +24,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The file name offered for an Excel export includes the open tab's name once a class has several evaluations
 - A class's card on Home shows the year's average and counts once it has several evaluations
 - The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs on the PC before each push; GitHub runs it only for pull requests and by hand. Nothing in the app changes
+- The README's screenshots show the row of evaluation tabs over the sheet
 
 ## [0.16.1] - 2026-12-21
 
