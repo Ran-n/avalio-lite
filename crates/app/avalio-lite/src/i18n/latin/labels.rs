@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:18.476431
-+ Revised: 	2026/12/07 15:50:56.718684
++ Revised: 	2026/12/23 17:19:25.143855
 */
 
 //! The fixed words in Latin: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -73,4 +73,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Classis sequens",
         Action::PreviousClass => "Classis antecedens",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("Aestimatio {number}")
 }

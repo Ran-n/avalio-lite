@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/21 00:42:19.008485
++ Revised: 	2026/12/23 17:18:55.182362
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -12,6 +12,7 @@ mod cells;
 mod classes;
 mod column_settings;
 mod columns;
+mod evaluations;
 pub(crate) mod filter;
 pub(crate) mod items;
 mod panel;
@@ -35,6 +36,7 @@ use view::Refresh;
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     classes::wire(window, state, dialogs);
+    evaluations::wire(window, state, dialogs);
     pupils::wire(window, state, dialogs);
     columns::wire(window, state, dialogs);
     column_settings::wire(window, state);
@@ -133,9 +135,9 @@ pub fn show_database(window: &AppWindow, state: &SharedState) -> bool {
     window.global::<Gradebook>().set_show_column_settings(preferences.show_column_settings);
     window.global::<Gradebook>().set_sidebar_collapsed(preferences.sidebar_collapsed);
     filter::show_saved(window, preferences.sheet_filter);
-    let remembered = state.borrow().last_class();
+    let (remembered, opened) = (state.borrow().last_class(), state.borrow().open_evaluations());
     let loaded = run(window, state, "load classes", |connection| {
-        view::show_new_database(window, connection, remembered)?;
+        view::show_new_database(window, connection, remembered, &opened)?;
         Ok(Refresh::Nothing)
     });
     shortcuts::ui::show(window, state);
@@ -185,16 +187,17 @@ fn perform(
         return (Err(AppError::NoDatabaseOpen), false);
     };
     let before = connection.total_changes();
-    let result = task(connection).and_then(|refresh| view::apply(window, connection, refresh));
+    let opened = state.open_evaluations();
+    let result = task(connection).and_then(|refresh| view::apply(window, connection, refresh, &opened));
     (result, connection.total_changes() > before)
 }
 
-/// The class on screen is remembered for the next start, whichever action opened it. A failure to
+/// The class and evaluation on screen are remembered for the next start, whichever action opened them. A failure to
 /// save that is said, but the action itself worked.
 fn remember_open_class(window: &AppWindow, state: &SharedState) {
     let class_id = view::current_class_id(window);
     if class_id >= 0
-        && let Err(error) = state.borrow_mut().set_last_class(class_id)
+        && let Err(error) = state.borrow_mut().set_last_open(class_id, view::current_evaluation_id(window))
     {
         report_failure!(window, "remembering the open class", &error);
     }

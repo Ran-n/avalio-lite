@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.368158
-+ Revised: 	2026/12/21 00:42:30.220642
++ Revised: 	2026/12/23 17:19:51.936421
 */
 
 //! The schema rules: what the file itself refuses, checked through raw SQL.
@@ -16,7 +16,7 @@ fn only_test_and_group_columns_can_be_bonus() {
     connection.execute("INSERT INTO classes (id, name) VALUES (1, '1A')", []).unwrap();
     let insert = |kind: &str, bonus: i64| {
         connection.execute(
-            "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, bonus)
+            "INSERT INTO sheet_columns (evaluation_id, position, title, kind, weight, max_score, bonus)
              VALUES (1, 1, 'x', ?1, CASE ?1 WHEN 'test' THEN 10 END, CASE ?1 WHEN 'test' THEN 10 END, ?2)",
             rusqlite::params![kind, bonus],
         )
@@ -24,7 +24,7 @@ fn only_test_and_group_columns_can_be_bonus() {
     assert!(insert("test", 1).is_ok());
     assert!(insert("info", 1).is_err());
     let group = connection.execute(
-        "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, bonus)
+        "INSERT INTO sheet_columns (evaluation_id, position, title, kind, weight, max_score, bonus)
          VALUES (1, 1, 'x', 'group', 10, 10, 1)",
         [],
     );
@@ -39,7 +39,7 @@ fn column_settings_must_match_their_kind() {
     connection.execute("INSERT INTO classes (id, name) VALUES (1, '1A')", []).unwrap();
     let insert = |kind: &str, weight: Option<f64>, max: Option<f64>, decimals: Option<i64>| {
         connection.execute(
-            "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score, decimals, round_up_from)
+            "INSERT INTO sheet_columns (evaluation_id, position, title, kind, weight, max_score, decimals, round_up_from)
              VALUES (1, 1, 'x', ?1, ?2, ?3, ?4, CASE ?1 WHEN 'round' THEN 50 END)",
             rusqlite::params![kind, weight, max, decimals],
         )
@@ -72,7 +72,7 @@ fn leaving_a_class_removes_only_that_class_marks() {
             "INSERT INTO classes (id, name) VALUES (1, '1A'), (2, '2B');
              INSERT INTO pupils (id, first_name) VALUES (1, 'Ana');
              INSERT INTO class_pupils VALUES (1, 1, 1), (2, 1, 1);
-             INSERT INTO sheet_columns (id, class_id, position, title, kind) VALUES (101, 1, 3, 'a', 'info'), (102, 2, 3, 'b', 'info');
+             INSERT INTO sheet_columns (id, evaluation_id, position, title, kind) VALUES (101, 1, 3, 'a', 'info'), (102, 2, 3, 'b', 'info');
              INSERT INTO cells VALUES (101, 1, 'in 1A'), (102, 1, 'in 2B');
              DELETE FROM class_pupils WHERE class_id = 1;",
         )
@@ -98,7 +98,7 @@ fn the_schema_enforces_class_membership() {
             "INSERT INTO classes (id, name) VALUES (1, '1A'), (2, '2B');
              INSERT INTO pupils (id, first_name) VALUES (1, 'Ana'), (2, 'Bea');
              INSERT INTO class_pupils VALUES (1, 1, 1), (2, 2, 1);
-             INSERT INTO sheet_columns (id, class_id, position, title, kind, weight, max_score)
+             INSERT INTO sheet_columns (id, evaluation_id, position, title, kind, weight, max_score)
                  VALUES (101, 1, 3, 'Exam', 'test', 100, 10), (102, 2, 3, 'Exam', 'test', 100, 10);
              INSERT INTO cells VALUES (101, 1, '7');",
         )
@@ -117,11 +117,11 @@ fn calculated_columns() -> (tempfile::TempDir, rusqlite::Connection) {
             "INSERT INTO classes (id, name) VALUES (1, '1A');
              INSERT INTO pupils (id, first_name) VALUES (1, 'Ana');
              INSERT INTO class_pupils VALUES (1, 1, 1);
-             INSERT INTO sheet_columns (id, class_id, position, title, kind, weight, max_score)
+             INSERT INTO sheet_columns (id, evaluation_id, position, title, kind, weight, max_score)
                  VALUES (101, 1, 3, 'Exam', 'test', 100, 10);
-             INSERT INTO sheet_columns (id, class_id, position, title, kind, max_score)
+             INSERT INTO sheet_columns (id, evaluation_id, position, title, kind, max_score)
                  VALUES (102, 1, 4, 'Final grade', 'weighted', 10), (103, 1, 5, 'Average', 'average', 10);
-             INSERT INTO sheet_columns (id, class_id, position, title, kind, decimals, round_up_from)
+             INSERT INTO sheet_columns (id, evaluation_id, position, title, kind, decimals, round_up_from)
                  VALUES (104, 1, 6, 'Rounded', 'round', 0, 50);
              INSERT INTO round_sources VALUES (104, 102);
              INSERT INTO cells VALUES (101, 1, '7');",
@@ -141,7 +141,7 @@ fn the_schema_keeps_calculated_columns_free_of_cells() {
     assert!(refused("UPDATE cells SET column_id = 102"), "nor can a cell be moved into one");
     connection
         .execute_batch(
-            "INSERT INTO sheet_columns (id, class_id, position, title, kind) VALUES (105, 1, 7, 'Notes', 'info');
+            "INSERT INTO sheet_columns (id, evaluation_id, position, title, kind) VALUES (105, 1, 7, 'Notes', 'info');
              INSERT INTO cells VALUES (105, 1, 'ok')",
         )
         .unwrap();
@@ -176,13 +176,15 @@ fn every_class_has_one_column_of_each_name_kind() {
     assert_eq!(
         count(
             &connection,
-            "SELECT COUNT(*) FROM sheet_columns WHERE class_id = 1 AND kind IN ('first_name', 'surname')"
+            "SELECT COUNT(*) FROM sheet_columns WHERE evaluation_id = 1 AND kind IN ('first_name', 'surname')"
         ),
         2,
         "a new class comes with both"
     );
-    let second = connection
-        .execute("INSERT INTO sheet_columns (class_id, position, title, kind) VALUES (1, 3, '', 'first_name')", []);
+    let second = connection.execute(
+        "INSERT INTO sheet_columns (evaluation_id, position, title, kind) VALUES (1, 3, '', 'first_name')",
+        [],
+    );
     assert!(second.is_err(), "a second first-name column is refused");
 }
 

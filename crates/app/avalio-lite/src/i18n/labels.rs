@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.077103
-+ Revised: 	2026/12/10 11:31:45.405380
++ Revised: 	2026/12/23 17:19:23.600143
 */
 
-//! Fixed labels: the words of an exported workbook, column type names and new columns' titles.
+//! Fixed labels: the words of an exported workbook, column type names and new columns' titles and evaluations' names.
 
 use super::{LANGUAGES, Language, words_of};
-use crate::gradebook::model::{ColumnTitles, ColumnType};
+use crate::gradebook::model::{ColumnTitles, ColumnType, Evaluation};
 
 /// The fixed words of an exported workbook.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,4 +67,18 @@ impl ColumnTitles for Language {
 /// Title given to a new column; `number` counts tests ("Test 3"). A name column's is its header.
 pub fn default_column_title(language: Language, column_type: ColumnType, number: usize) -> String {
     (words_of(language).new_column_title)(column_type, number)
+}
+
+/// An evaluation's name: the teacher's, or its place in `language` ("1st evaluation") without one.
+pub fn evaluation_name(language: Language, evaluation: &Evaluation) -> String {
+    if evaluation.title.is_empty() {
+        default_evaluation_name(language, evaluation.number)
+    } else {
+        evaluation.title.clone()
+    }
+}
+
+/// What evaluation number `number` (from 1) is called until the teacher names it.
+pub fn default_evaluation_name(language: Language, number: usize) -> String {
+    (words_of(language).evaluation_name)(number)
 }

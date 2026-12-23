@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:59.459445
-+ Revised: 	2026/12/21 00:42:21.825374
++ Revised: 	2026/12/23 17:19:38.852665
 */
 
 //! Each language's table: its own name, its decimal separator, and the functions and fixed
@@ -38,6 +38,7 @@ pub(super) struct Words {
     pub shift: &'static str,
     pub kind_name: fn(ColumnType) -> &'static str,
     pub new_column_title: fn(ColumnType, usize) -> String,
+    pub evaluation_name: fn(usize) -> String,
     pub action_label: fn(Action) -> &'static str,
 }
 
@@ -52,6 +53,7 @@ macro_rules! words {
             shift: $module::SHIFT,
             kind_name: $module::kind_name,
             new_column_title: $module::new_column_title,
+            evaluation_name: $module::evaluation_name,
             action_label: $module::action_label,
         }
     };

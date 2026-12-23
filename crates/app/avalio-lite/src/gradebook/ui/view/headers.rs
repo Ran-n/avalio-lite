@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.313662
-+ Revised: 	2026/12/10 11:31:42.758675
++ Revised: 	2026/12/23 17:19:03.745015
 */
 
 //! The sheet's column headers, updated in place: a column's title, tags and width change without the
@@ -11,7 +11,7 @@
 use rusqlite::Connection;
 use slint::{ComponentHandle, Model};
 
-use super::{current_class_id, show_sheet};
+use super::{current_evaluation_id, show_sheet};
 use crate::gradebook::columns;
 use crate::gradebook::model::{Column, ColumnKind};
 use crate::gradebook::ui::items::{column_items, column_title};
@@ -29,7 +29,7 @@ pub fn refresh_widths(window: &AppWindow, connection: &Connection) -> Result<()>
 /// The columns (all of them), or `None` when the shown ones changed in number or in which they are
 /// (a group's parts were shown or hidden) and the whole sheet was reloaded instead.
 pub fn refresh_headers(window: &AppWindow, connection: &Connection) -> Result<Option<Vec<Column>>> {
-    let columns = columns::list_columns(connection, current_class_id(window))?;
+    let columns = columns::list_columns(connection, current_evaluation_id(window))?;
     let items = window.global::<Gradebook>().get_columns();
     let wanted = column_items(&columns);
     let same_columns = items.row_count() == wanted.len()
@@ -38,7 +38,7 @@ pub fn refresh_headers(window: &AppWindow, connection: &Connection) -> Result<Op
             .enumerate()
             .all(|(index, item)| items.row_data(index).is_some_and(|shown| shown.id == item.id));
     if !same_columns {
-        show_sheet(window, connection, current_class_id(window))?;
+        show_sheet(window, connection, current_evaluation_id(window))?;
         return Ok(None);
     }
     for (index, item) in wanted.into_iter().enumerate() {

@@ -735,3 +735,15 @@ msgstr "Hen 0.5, 4.5 sagon 5. Hen 0.6, 4.5 sagon 4 se 4.6 sagon 5."
 
 msgid "Up from {}"
 msgstr "Rōndit bē {}"
+
+msgid "+ Evaluation"
+msgstr "+ Evalvātion"
+
+msgid "Evaluation name"
+msgstr "Evalvātion ñoma"
+
+msgid "Delete evaluation"
+msgstr "Dōvi evalvātion"
+
+msgid "Evaluations"
+msgstr "Evalvātioni"

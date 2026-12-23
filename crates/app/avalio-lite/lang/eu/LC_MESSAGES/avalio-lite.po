@@ -736,3 +736,15 @@ msgstr "0,5etik aurrera, 4,5 5 bihurtzen da. 0,6tik aurrera, 4,5 4 bihurtzen da 
 
 msgid "Up from {}"
 msgstr "Gorantz {}-tik"
+
+msgid "+ Evaluation"
+msgstr "+ Ebaluazioa"
+
+msgid "Evaluation name"
+msgstr "Ebaluazioaren izena"
+
+msgid "Delete evaluation"
+msgstr "Ezabatu ebaluazioa"
+
+msgid "Evaluations"
+msgstr "Ebaluazioak"

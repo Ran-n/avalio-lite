@@ -1,8 +1,9 @@
 import { Theme } from "../theme.slint";
-import { Gradebook } from "../gradebook.slint";
+import { EvaluationItem, Gradebook } from "../gradebook.slint";
 import { MessageBanner } from "../components/surfaces.slint";
 import { ColumnPanel } from "../column-panel/column-panel.slint";
 import { ClassPictureMenuContent, ColumnMenuContent, MoreMenuContent, PupilMenuContent } from "menus.slint";
+import { EvaluationMenuContent, EvaluationTabs } from "evaluations.slint";
 import { OwnRounding } from "own-rounding.slint";
 import { PupilPanel } from "pupil-panel.slint";
 import { SheetGrid } from "sheet-grid.slint";
@@ -23,8 +24,12 @@ export component SheetPage inherits Rectangle {
         column-menu.close();
         pupil-menu.close();
         picture-menu.close();
+        evaluation-menu.close();
         own-rounding.close();
     }
+
+    // the evaluation whose menu is open
+    property <EvaluationItem> menu-evaluation;
 
     // the rounded mark whose box is open, and where the box goes: under the mark, or over it when
     // there is no room below
@@ -46,11 +51,17 @@ export component SheetPage inherits Rectangle {
             add-column => { column-menu.show(); }
             more => { more-menu.show(); }
         }
-        MessageBanner {
+        tabs := EvaluationTabs {
+            options(evaluation) => {
+                root.menu-evaluation = evaluation;
+                evaluation-menu.show();
+            }
+        }
+        // created only when there is a message: a hidden banner would still take the layout's spacing
+        if root.error-message != "": MessageBanner {
             message: root.error-message;
             is-error: true;
         }
-        // created only when there is a message: a hidden banner would still take the layout's spacing
         if root.status-message != "": MessageBanner {
             message: root.status-message;
             is-error: false;
@@ -121,6 +132,17 @@ export component SheetPage inherits Rectangle {
         width: 260px;
         ClassPictureMenuContent {
             close => { picture-menu.close(); }
+        }
+    }
+
+    evaluation-menu := PopupWindow {
+        x: clamp(tabs.open-left - root.absolute-position.x, 8px, root.width - self.width - 8px);
+        y: tabs.absolute-position.y + tabs.height - root.absolute-position.y + 6px;
+        width: 280px;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        EvaluationMenuContent {
+            evaluation: root.menu-evaluation;
+            close => { evaluation-menu.close(); }
         }
     }
 

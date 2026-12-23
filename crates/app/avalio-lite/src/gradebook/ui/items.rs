@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.148480
-+ Revised: 	2026/12/21 00:42:19.235801
++ Revised: 	2026/12/23 17:18:59.832189
 */
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.
@@ -15,9 +15,9 @@ use crate::gradebook::columns::{DEFAULT_ROUND_UP_FROM, Direction, can_step, part
 use crate::gradebook::compute::{
     Tone, depends_on_weights, evaluate_row, format_number, own_round_up_from, weights_add_up,
 };
-use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, SheetRow};
+use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, Evaluation, SheetRow};
 use crate::i18n;
-use crate::ui::{self, CellItem, ColumnItem, RowItem};
+use crate::ui::{self, CellItem, ColumnItem, EvaluationItem, RowItem};
 use crate::window::view::model;
 
 const NO_SOURCE: i32 = -1;
@@ -81,6 +81,16 @@ pub fn column_item(column: &Column, columns: &[Column]) -> ColumnItem {
         width: ui_width(column.width),
         can_move_left: can_step(columns, column.id, Direction::Left),
         can_move_right: can_step(columns, column.id, Direction::Right),
+    }
+}
+
+/// An evaluation's tab: its name, or its place in the interface language while it has none.
+pub fn evaluation_item(evaluation: &Evaluation) -> EvaluationItem {
+    EvaluationItem {
+        id: ui_id(evaluation.id),
+        name: i18n::evaluation_name(i18n::current(), evaluation).into(),
+        title: evaluation.title.as_str().into(),
+        default_name: i18n::default_evaluation_name(i18n::current(), evaluation.number).into(),
     }
 }
 

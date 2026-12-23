@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.474000
-+ Revised: 	2026/12/10 11:31:41.532459
++ Revised: 	2026/12/23 17:18:50.776176
 */
 
 //! Grouped tests: a group's parts, added one at a time next to it, linked to it in `group_parts`,
@@ -29,13 +29,13 @@ pub fn add_part(connection: &Connection, group_id: i64) -> Result<i64> {
 
 /// `add_part` inside a transaction the caller holds.
 pub(super) fn add_part_in(connection: &Connection, group_id: i64) -> Result<i64> {
-    let class_id = column_class(connection, group_id, "group")?.ok_or(AppError::NotEditable)?;
-    let existing = list_columns(connection, class_id)?;
+    let evaluation_id = column_evaluation(connection, group_id, "group")?.ok_or(AppError::NotEditable)?;
+    let existing = list_columns(connection, evaluation_id)?;
     let group = existing.iter().find(|column| column.id == group_id).ok_or(AppError::NotEditable)?;
     let parts: Vec<&Column> = parts_of(&existing, group_id).collect();
     let max_score = parts.last().and_then(|part| kind_fields(part.kind).1).unwrap_or(DEFAULT_MAX_SCORE);
     let title = part_title(&group.title, parts.len(), &existing);
-    let id = insert_column(connection, class_id, &title, ColumnKind::Part { max_score, group: Some(group_id) })?;
+    let id = insert_column(connection, evaluation_id, &title, ColumnKind::Part { max_score, group: Some(group_id) })?;
     // the new part goes in the group's place, which moves one to the right
     let mut order: Vec<i64> = existing.iter().map(|column| column.id).collect();
     let at = order.iter().position(|column| *column == group_id).ok_or(AppError::NotEditable)?;
@@ -67,20 +67,20 @@ pub fn set_parts_hidden(connection: &Connection, group_id: i64, hidden: bool) ->
     Ok(())
 }
 
-/// Links part `part_id` to group `group_id`. A part and a group of the same class only: anything
+/// Links part `part_id` to group `group_id`. A part and a group of the same evaluation only: anything
 /// else is `NotEditable`, checked before the file's triggers would refuse it.
 pub(super) fn set_part_group(connection: &Connection, part_id: i64, group_id: i64) -> Result<()> {
     const LINK: &str = "INSERT OR REPLACE INTO group_parts (column_id, group_column_id) VALUES (?1, ?2)";
-    let class_id = column_class(connection, part_id, "part")?.ok_or(AppError::NotEditable)?;
-    require_group(connection, class_id, group_id)?;
+    let evaluation_id = column_evaluation(connection, part_id, "part")?.ok_or(AppError::NotEditable)?;
+    require_group(connection, evaluation_id, group_id)?;
     connection.execute(LINK, params![part_id, group_id])?;
     Ok(())
 }
 
-/// Refuses a group that isn't a group of `class_id` (`NotEditable`).
-pub(super) fn require_group(connection: &Connection, class_id: i64, group_id: i64) -> Result<()> {
-    match column_class(connection, group_id, "group")? {
-        Some(class) if class == class_id => Ok(()),
+/// Refuses a group that isn't a group of `evaluation_id` (`NotEditable`).
+pub(super) fn require_group(connection: &Connection, evaluation_id: i64, group_id: i64) -> Result<()> {
+    match column_evaluation(connection, group_id, "group")? {
+        Some(evaluation) if evaluation == evaluation_id => Ok(()),
         _ => Err(AppError::NotEditable),
     }
 }
@@ -104,12 +104,14 @@ pub(super) fn release_parts(connection: &Connection, group_id: i64) -> Result<()
     Ok(())
 }
 
-/// The class of column `column_id` when it is of `kind`; `None` when there is no such column.
-fn column_class(connection: &Connection, column_id: i64, kind: &str) -> Result<Option<i64>> {
-    let class_id = connection
-        .query_row("SELECT class_id FROM sheet_columns WHERE id = ?1 AND kind = ?2", params![column_id, kind], |row| {
-            row.get(0)
-        })
+/// The evaluation of column `column_id` when it is of `kind`; `None` when there is no such column.
+fn column_evaluation(connection: &Connection, column_id: i64, kind: &str) -> Result<Option<i64>> {
+    let evaluation_id = connection
+        .query_row(
+            "SELECT evaluation_id FROM sheet_columns WHERE id = ?1 AND kind = ?2",
+            params![column_id, kind],
+            |row| row.get(0),
+        )
         .optional()?;
-    Ok(class_id)
+    Ok(evaluation_id)
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:36.783637
-+ Revised: 	2026/12/21 00:42:20.281329
++ Revised: 	2026/12/23 17:19:14.456861
 */
 
 //! The sheet's texts in Esperanto: the confirmations and the note on Ctrl+S.
@@ -13,6 +13,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
     match message {
         SheetMessage::ConfirmDeleteClass { class } => format!(
             "Ĉu forigi la klason «{class}» kun ĉiuj ĝiaj kolumnoj kaj notoj?\n\nLiaj lernantoj restas en iliaj aliaj klasoj."
+        ),
+        SheetMessage::ConfirmDeleteEvaluation { evaluation } => format!(
+            "Ĉu forigi «{evaluation}» kun ĉiuj ĝiaj kolumnoj kaj notoj?\n\nLa lernantoj restas en la klaso, kun siaj notoj en la aliaj taksadoj."
         ),
         SheetMessage::ConfirmRemovePupil { pupil, class } => format!(
             "Ĉu forigi la lernanton {pupil} el {class}?\n\nLa notoj de la lernanto en ĉi tiu klaso estos forigitaj. La lernanto restas en siaj aliaj klasoj."

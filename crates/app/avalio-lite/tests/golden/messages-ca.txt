@@ -89,6 +89,7 @@
 "Versió 0.11.0 · compilada des del codi font"
 "Versió 0.11.0 · versió publicada per a windows-x86_64"
 "Vols eliminar la classe «1A» amb totes les seves columnes i notes?\n\nEls seus alumnes continuen a les altres classes."
+"Vols eliminar «2nd evaluation» amb totes les seves columnes i notes?\n\nEls alumnes continuen a la classe, amb les seves notes a les altres avaluacions."
 "avalio lite està al dia (comprovat a les 14:02)."
 "avalio lite necessita una clau de llicència per funcionar. T'ha arribat per correu; té aquesta forma:\nBRN-XXXX-XXXX-XXXX-XXXX"
 "avalio lite no s'ha pogut substituir a C:\\Programs\\avalio-lite\\avalio-lite.exe: no es pot escriure a la seva carpeta. Descarrega'l des de la pàgina de la versió: https://example.org/release"

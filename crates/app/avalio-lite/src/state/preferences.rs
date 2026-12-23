@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/15 20:13:14.637350
++ Revised: 	2026/12/23 17:19:40.162005
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -108,20 +108,34 @@ impl AppState {
         self.config().and_then(|config| config.last_class)
     }
 
-    /// Notes the open class, for the next start; only written when it changed.
-    pub fn set_last_class(&mut self, class_id: i64) -> Result<()> {
-        if self.last_class() == Some(class_id) {
-            return Ok(());
-        }
-        self.update_config(|config| config.last_class = Some(class_id))
+    /// The evaluation last open in each class of this database (class id -> evaluation id). An entry
+    /// whose class isn't a number (a hand-edited file) is left out.
+    pub fn open_evaluations(&self) -> BTreeMap<i64, i64> {
+        let entries = self.config().map(|config| config.open_evaluations.iter()).into_iter().flatten();
+        entries.filter_map(|(class, evaluation)| Some((class.parse().ok()?, *evaluation))).collect()
     }
 
-    /// Forgets the open class, when the database's contents were replaced under the same file.
+    /// Notes the open class and its open evaluation, for the next start; only written when they
+    /// changed.
+    pub fn set_last_open(&mut self, class_id: i64, evaluation_id: i64) -> Result<()> {
+        if self.last_class() == Some(class_id) && self.open_evaluations().get(&class_id) == Some(&evaluation_id) {
+            return Ok(());
+        }
+        self.update_config(|config| {
+            config.last_class = Some(class_id);
+            config.open_evaluations.insert(class_id.to_string(), evaluation_id);
+        })
+    }
+
+    /// Forgets the open class and evaluations, when the database's contents were replaced under the same file.
     pub(super) fn forget_last_class(&mut self) -> Result<()> {
         if self.last_class().is_none() {
             return Ok(());
         }
-        self.update_config(|config| config.last_class = None)
+        self.update_config(|config| {
+            config.last_class = None;
+            config.open_evaluations.clear();
+        })
     }
 
     #[expect(

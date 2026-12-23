@@ -736,3 +736,15 @@ msgstr "Desde 0,5, 4,5 pasa a 5. Desde 0,6, 4,5 pasa a 4 e 4,6 a 5."
 
 msgid "Up from {}"
 msgstr "Sobe desde {}"
+
+msgid "+ Evaluation"
+msgstr "+ Avaliación"
+
+msgid "Evaluation name"
+msgstr "Nome da avaliación"
+
+msgid "Delete evaluation"
+msgstr "Eliminar avaliación"
+
+msgid "Evaluations"
+msgstr "Avaliacións"

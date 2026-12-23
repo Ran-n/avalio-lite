@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.339413
-+ Revised: 	2026/12/10 11:31:55.968861
++ Revised: 	2026/12/23 17:19:47.424466
 */
 
 //! Setup and the remembered preferences: folders, columns, the sidebar, language and theme.
@@ -12,6 +12,7 @@ use avalio_lite::state::{SetupReason, Startup};
 use avalio_lite_config::{AppConfig, DATABASE_FILE_NAME, Preferences, ThemeChoice, WindowPlace};
 use avalio_lite_error::{AppError, Folder};
 use avalio_lite_logging::LOG_FILE_NAME;
+use std::collections::BTreeMap;
 use std::path::Path;
 
 #[test]
@@ -30,6 +31,7 @@ fn create_database_saves_choice_and_next_start_is_ready() {
         preferences: Preferences::default(),
         shortcuts: Default::default(),
         last_class: None,
+        open_evaluations: BTreeMap::new(),
     };
     assert_eq!(state.config(), Some(&expected));
     assert_eq!(fixture.store().load().unwrap(), Some(expected));

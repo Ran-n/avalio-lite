@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:26.242402
-+ Revised: 	2026/12/07 15:50:56.848924
++ Revised: 	2026/12/23 17:19:30.484915
 */
 
 //! The fixed words in Portuguese: an exported workbook's headers, column kinds, new columns' titles and
@@ -74,4 +74,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Turma seguinte",
         Action::PreviousClass => "Turma anterior",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("{number}.ª avaliação")
 }

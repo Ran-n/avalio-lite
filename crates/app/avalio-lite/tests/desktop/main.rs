@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.872870
-+ Revised: 	2026/12/07 15:50:58.392792
++ Revised: 	2026/12/23 17:19:42.872953
 */
 
 //! The real app in its real window: started through the driver (`examples/app_driver/`) on scratch
@@ -29,6 +29,7 @@ mod add_column;
 mod backup;
 mod classes;
 mod column_panel;
+mod evaluations;
 mod first_run;
 mod fixtures;
 mod groups;

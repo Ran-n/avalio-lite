@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.961496
-+ Revised: 	2026/12/21 00:42:29.932002
++ Revised: 	2026/12/23 17:19:48.888163
 */
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in; the
@@ -27,6 +27,7 @@ fn sample() -> AppConfig {
         preferences: Preferences { show_column_settings: false, ..Preferences::default() },
         shortcuts: BTreeMap::new(),
         last_class: None,
+        open_evaluations: BTreeMap::new(),
     }
 }
 
@@ -317,6 +318,7 @@ proptest::proptest! {
         sheet_filter in proptest::sample::select(vec![SheetFilter::All, SheetFilter::Passing, SheetFilter::Failing, SheetFilter::ByRounding]),
         shortcuts in proptest::collection::btree_map("[a-z-]{1,22}", "[ -~]{0,16}", 0..4),
         last_class in proptest::option::of(1i64..1_000_000),
+        open_evaluations in proptest::collection::btree_map("[0-9]{1,6}", 1i64..1_000_000, 0..4),
         window in proptest::option::of((proptest::prelude::any::<i32>(), proptest::prelude::any::<i32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<bool>())),
     ) {
         let dir = tempfile::tempdir().unwrap();
@@ -340,6 +342,7 @@ proptest::proptest! {
             },
             shortcuts,
             last_class,
+            open_evaluations,
         };
         store.save(&config).unwrap();
         proptest::prop_assert_eq!(store.load().unwrap(), Some(config));

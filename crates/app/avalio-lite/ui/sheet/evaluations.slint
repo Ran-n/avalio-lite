@@ -1,0 +1,117 @@
+// The tabs of the open class's evaluations, over its sheet, and the menu of the open one.
+
+import { Theme } from "../theme.slint";
+import { EvaluationItem, Gradebook } from "../gradebook.slint";
+import { TextField } from "../components/fields.slint";
+import { FocusRing, KeyboardPress } from "../components/focus.slint";
+import { Icon, IconKind } from "../components/icons.slint";
+import { MenuOption, MenuSurface } from "../components/menu.slint";
+
+// One tab. The open one carries a small arrow: another click on it opens its menu.
+component EvaluationTab inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback clicked();
+
+    height: Theme.control-height;
+    border-radius: Theme.radius-s;
+    background: root.selected ? Theme.accent-soft : touch.has-hover ? Theme.raised : transparent;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 7px;
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            color: root.selected ? Theme.accent : Theme.muted;
+            font-weight: 600;
+        }
+        if root.selected: VerticalLayout {
+            alignment: center;
+            Icon {
+                kind: IconKind.chevron-down;
+                width: 16px;
+                height: 16px;
+                color: Theme.accent;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { root.clicked(); }
+    }
+    keys := KeyboardPress { pressed => { root.clicked(); } }
+    if keys.has-focus: FocusRing { border-radius: root.border-radius; }
+}
+
+export component EvaluationTabs inherits Rectangle {
+    // the open tab was clicked again: its menu goes under it
+    callback options(EvaluationItem);
+    // the left edge of the tab whose menu was asked for, in the window
+    out property <length> open-left;
+
+    height: Theme.control-height;
+    accessible-role: tab-list;
+    accessible-label: @tr("Evaluations");
+    // more tabs than fit scroll sideways
+    Flickable {
+        content-width: max(self.width, tabs.preferred-width);
+        content-height: self.height;
+        tabs := HorizontalLayout {
+            alignment: start;
+            spacing: 4px;
+            for evaluation in Gradebook.evaluations: tab := EvaluationTab {
+                text: evaluation.name;
+                selected: evaluation.id == Gradebook.current-evaluation-id;
+                clicked => {
+                    if (self.selected) {
+                        root.open-left = tab.absolute-position.x;
+                        root.options(evaluation);
+                    } else {
+                        Gradebook.select-evaluation(evaluation.id);
+                    }
+                }
+            }
+            EvaluationTab {
+                text: @tr("+ Evaluation");
+                clicked => { Gradebook.add-evaluation(); }
+            }
+        }
+    }
+}
+
+// The open evaluation's menu: its name, saved as it is typed, and deleting it.
+export component EvaluationMenuContent inherits MenuSurface {
+    in property <EvaluationItem> evaluation;
+    callback close();
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 6px;
+        TextField {
+            text: root.evaluation.title;
+            // left empty, the evaluation goes by its place
+            placeholder: root.evaluation.default-name;
+            spoken-label: @tr("Evaluation name");
+            leaves-on-enter: true;
+            edited(text) => { Gradebook.rename-evaluation(root.evaluation.id, text); }
+            accepted => { root.close(); }
+        }
+        // a class keeps at least one
+        if Gradebook.evaluations.length > 1: MenuOption {
+            title: @tr("Delete evaluation");
+            destructive: true;
+            clicked => {
+                // closing takes the menu's content away, the evaluation with it: its id is read first
+                let id = root.evaluation.id;
+                root.close();
+                Gradebook.delete-evaluation(id);
+            }
+        }
+    }
+}

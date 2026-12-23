@@ -23,6 +23,17 @@ export struct ClassItem {
     failing: int,
 }
 
+// One evaluation of the open class: a tab over the sheet
+export struct EvaluationItem {
+    id: int,
+    // what its tab says: the teacher's name for it, or `default-name`
+    name: string,
+    // the teacher's name; empty while it goes by its place
+    title: string,
+    // its place in the interface language ("1st evaluation")
+    default-name: string,
+}
+
 export struct ColumnItem {
     id: int,
     kind: ColumnType,
@@ -128,6 +139,9 @@ export global Gradebook {
     in property <[ClassItem]> classes;
     in-out property <int> current-class-id: -1;
     in property <string> class-name;
+    // the open class's evaluations in order, and the one whose sheet is on screen
+    in property <[EvaluationItem]> evaluations;
+    in-out property <int> current-evaluation-id: -1;
     // the open class's picture, or empty with its initials
     in property <image> class-picture;
     in property <string> class-initials;
@@ -183,6 +197,14 @@ export global Gradebook {
     callback open-column-panel(int);
     callback close-column-panel();
     callback select-class(int);
+    // opens an evaluation of the open class
+    callback select-evaluation(int);
+    // adds one after the last, with the same columns and no marks, and opens it
+    callback add-evaluation();
+    // evaluation id, typed name; an empty one puts it back to its place
+    callback rename-evaluation(int, string);
+    // asks first; never the class's only one
+    callback delete-evaluation(int);
     // works out the home page's figures of every class again
     callback refresh-classes();
     // the class below (1) or above (-1) the current one in the sidebar, wrapping round at the ends

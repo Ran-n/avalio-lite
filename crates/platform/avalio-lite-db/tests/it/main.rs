@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 11:31:37.778249
-+ Revised: 	2026/12/10 11:31:37.778249
++ Revised: 	2026/12/23 17:19:49.902347
 */
 
 //! The database file: opening and creating it, encryption, export and verification, the migrations,
@@ -10,6 +10,7 @@
 
 mod class_pictures;
 mod columns;
+mod evaluations;
 mod export_verify;
 mod migrations;
 mod name_migrations;

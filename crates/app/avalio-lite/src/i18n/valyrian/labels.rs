@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:55.563383
-+ Revised: 	2026/12/07 15:50:57.243899
++ Revised: 	2026/12/23 17:19:37.557331
 */
 
 //! The fixed words in High Valyrian: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -63,4 +63,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Hanōr nēxt",
         Action::PreviousClass => "Hanōr ōdan",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("Evalvātion {number}")
 }

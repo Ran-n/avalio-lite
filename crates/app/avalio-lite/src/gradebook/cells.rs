@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.654243
-+ Revised: 	2026/12/21 00:42:18.422197
++ Revised: 	2026/12/23 17:18:48.896147
 */
 
 //! The marks typed in a sheet, and a pupil's own rounding: storing one, and copying a pupil's. Reading a whole sheet is in `sheet`;
@@ -17,7 +17,7 @@ use super::update_one;
 
 use avalio_lite_error::{AppError, Result};
 
-/// Copies one pupil's typed marks from a sheet row (`values`, under `columns`) into another class,
+/// Copies one pupil's typed marks from a sheet row (`values`, under `columns`) into another evaluation,
 /// as pupil `pupil_id` there: `copied` maps each original column's id to its copy's (what
 /// `columns::copy_columns` returns), their own roundings included. The other computed columns and the
 /// name columns hold no cells, so they are skipped.
@@ -74,7 +74,9 @@ fn store(connection: &Connection, column_id: i64, pupil_id: i64, value: &str) ->
             connection,
             "INSERT INTO cells (column_id, pupil_id, value)
              SELECT ?1, ?2, ?3 WHERE EXISTS (
-                 SELECT 1 FROM class_pupils cp JOIN sheet_columns sc ON sc.class_id = cp.class_id
+                 SELECT 1 FROM sheet_columns sc
+                 JOIN evaluations e ON e.id = sc.evaluation_id
+                 JOIN class_pupils cp ON cp.class_id = e.class_id
                  WHERE sc.id = ?1 AND cp.pupil_id = ?2)
              ON CONFLICT (column_id, pupil_id) DO UPDATE SET value = excluded.value",
             params![column_id, pupil_id, value],

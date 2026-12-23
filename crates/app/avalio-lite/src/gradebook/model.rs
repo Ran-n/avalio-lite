@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.337118
-+ Revised: 	2026/12/21 00:42:18.870430
++ Revised: 	2026/12/23 17:18:52.848029
 */
 
 //! The gradebook's data types: classes, pupils, the columns and their kinds, and a sheet's rows.
@@ -16,6 +16,16 @@ pub struct ClassSummary {
     pub id: i64,
     pub name: String,
     pub pupil_count: i64,
+}
+
+/// One evaluation of a class (first, second, third...), with a sheet of its own.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Evaluation {
+    pub id: i64,
+    /// its place in the class, from 1
+    pub number: usize,
+    /// the name the teacher gave it; empty while it goes by its number, in the interface language
+    pub title: String,
 }
 
 /// A pupil, shared by every class they are in. The first name is never empty; the surname may be
@@ -164,11 +174,11 @@ impl ColumnType {
 /// flags, so marks without pupils can't be asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DuplicateContents {
-    /// The columns and their settings, no pupils.
+    /// The evaluations with their columns and settings, no pupils.
     Columns,
-    /// The columns and the same pupils, with empty marks.
+    /// The evaluations with their columns, and the same pupils, with empty marks.
     ColumnsAndPupils,
-    /// An exact copy: columns, pupils and every typed mark.
+    /// An exact copy: evaluations, columns, pupils and every typed mark.
     Everything,
 }
 

@@ -29,6 +29,7 @@
 "Eliminar a columna «Exam» e todo o que se escribiu nela?"
 "Eliminar a foto de Ana?"
 "Eliminar o grupo «Projects»?\n\nAs súas partes quedan, coas súas notas, como probas que pesan un 0 %."
+"Eliminar «2nd evaluation» con todas as súas columnas e notas?\n\nOs alumnos seguen na clase, coas súas notas nas outras avaliacións."
 "Engadiuse 1 clase e 2 alumnos (1 xa estaba) desde Exam."
 "Engadíronse 2 clases e 2 alumnos desde Exam."
 "Engadíronse 3 clases e 1 alumno (2 xa estaban) desde Exam."

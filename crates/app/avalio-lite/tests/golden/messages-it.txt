@@ -22,6 +22,7 @@
 "Eliminare la classe «1A» con tutte le sue colonne e i suoi voti?\n\nI suoi alunni restano nelle altre classi."
 "Eliminare la colonna «Exam» e tutto ciò che vi è scritto?"
 "Eliminare la foto di Ana?"
+"Eliminare «2nd evaluation» con tutte le sue colonne e i suoi voti?\n\nGli alunni restano nella classe, con i loro voti nelle altre valutazioni."
 "Esclusa: Phone."
 "Exam ora è boom."
 "Fino al 30/06/2027"

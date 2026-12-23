@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:49.703434
-+ Revised: 	2026/12/21 00:42:20.405007
++ Revised: 	2026/12/23 17:19:15.963622
 */
 
 //! The sheet's texts in French: the confirmations and the note on Ctrl+S.
@@ -13,6 +13,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
     match message {
         SheetMessage::ConfirmDeleteClass { class } => format!(
             "Supprimer la classe « {class} » avec toutes ses colonnes et notes ?\n\nSes élèves restent dans leurs autres classes."
+        ),
+        SheetMessage::ConfirmDeleteEvaluation { evaluation } => format!(
+            "Supprimer « {evaluation} » avec toutes ses colonnes et notes ?\n\nLes élèves restent dans la classe, avec leurs notes des autres évaluations."
         ),
         SheetMessage::ConfirmRemovePupil { pupil, class } => {
             format!("Retirer {pupil} de {class} ?\n\nSes notes dans cette classe seront supprimées. L'élève reste dans ses autres classes.")

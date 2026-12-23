@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/21 00:42:30.488851
++ Revised: 	2026/12/23 17:19:52.270705
 -->
 
 # Design decisions
@@ -274,19 +274,20 @@ splitting it there would be permanent code; that can be a decision of its own.
 
 ## D11. The schema is checked for BCNF, table by table
 
-**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `017_pupil_rounding.sql`.
+**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `018_evaluations.sql`.
 
 **Decision:** the check, table by table:
 
 | Table | Candidate keys | Dependencies | Result |
 |---|---|---|---|
 | `classes(id, name, created_at)` | `id`; `name` (UNIQUE, 001) | `id → name, created_at`; `name → id, created_at` | BCNF: both determinants are keys |
+| `evaluations(id, class_id, position, title)` | `id` | `id → class_id, position, title` | BCNF. A UNIQUE `(class_id, position)` added later would be a second key, and the table would still be BCNF |
 | `pupils(id, first_name, surname, created_at)` | `id` | `id → first_name, surname, created_at` | BCNF. `first_name` isn't a key, since two pupils may share a name and none is merged by guess |
 | `class_pupils(class_id, pupil_id, position)` | `(class_id, pupil_id)` | `(class_id, pupil_id) → position` | BCNF. `position` depends on the whole key. A UNIQUE `(class_id, position)` added later would be a second key, and the table would still be BCNF |
-| `cells(column_id, pupil_id, value)` | `(column_id, pupil_id)` | `(column_id, pupil_id) → value` | BCNF. In a rounded column `value` is the pupil's own limit (017, D17), which depends on the whole key as a mark does. Nothing reachable through `column_id → sheet_columns.class_id` is copied; "the pupil is in the column's class" is a trigger (003), not a dependency inside `cells` |
-| `sheet_columns` | `id`. The partial UNIQUE `(class_id, kind)` (007) covers name rows only, so it is not a key of the table | `id →` every column | BCNF. The rounding source is not stored here (see `round_sources`) |
-| `round_sources(column_id, source_column_id)` | `column_id` (the primary key) | `column_id → source_column_id` | BCNF. `source_column_id` determines nothing in the table, and the class of the two columns is not copied: the triggers of 011 keep them in one class |
-| `group_parts(column_id, group_column_id)` | `column_id` (the primary key: a part is in one group) | `column_id → group_column_id` | BCNF, for the same reasons as `round_sources`: the part's and the group's class is not copied, and the triggers of 014 keep the two in one class |
+| `cells(column_id, pupil_id, value)` | `(column_id, pupil_id)` | `(column_id, pupil_id) → value` | BCNF. In a rounded column `value` is the pupil's own limit (017, D17), which depends on the whole key as a mark does. Nothing reachable through `column_id → sheet_columns.evaluation_id → evaluations.class_id` is copied; "the pupil is in the column's class" is a trigger (003), not a dependency inside `cells` |
+| `sheet_columns` | `id`. The partial UNIQUE `(evaluation_id, kind)` (007, 018) covers name rows only, so it is not a key of the table | `id →` every column | BCNF. The column's class is not stored beside `evaluation_id`: the evaluation decides it (D18). The rounding source is not stored here (see `round_sources`) |
+| `round_sources(column_id, source_column_id)` | `column_id` (the primary key) | `column_id → source_column_id` | BCNF. `source_column_id` determines nothing in the table, and the evaluation of the two columns is not copied: triggers (011, 018) keep them in one evaluation |
+| `group_parts(column_id, group_column_id)` | `column_id` (the primary key: a part is in one group) | `column_id → group_column_id` | BCNF, for the same reasons as `round_sources`: the part's and the group's evaluation is not copied, and triggers (014, 018) keep the two in one evaluation |
 | `pupil_pictures(pupil_id, image)` | `pupil_id` (the primary key) | `pupil_id → image` | BCNF. A table of its own, since most pupils have no picture. `image` isn't a key: two pupils may be given the same photo |
 | `class_pictures(class_id, image)` | `class_id` (the primary key) | `class_id → image` | BCNF, as `pupil_pictures` |
 
@@ -464,5 +465,23 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 - The cell shows it (outline and number), so a special rounding is never unseen. The pupil view says nothing about it, since a pupil may be beside others; the Excel export, which is the teacher's, says it in a note.
 
 **Consequences:** a file with schema 17 can't be opened by older versions, as after every migration.
+
+**Status:** Done
+
+## D18. Evaluations: a class has several sheets over one list of pupils
+
+**Context:** a school year has several evaluations (three, usually), each with its own tests and final grade, and a grade for the year made of them. A class was one sheet, so teachers duplicated the class for each evaluation, with nothing joining the copies. The user asked for the evaluations inside the class, any number of them, where a new one starts with the same tests, since most of the time they are graded alike.
+
+**Decision:** an `evaluations` table (018) between a class and its columns. The pupils stay with the class (`class_pupils`), the columns belong to an evaluation, and the marks follow their columns.
+
+- **Not a class per evaluation**, hidden behind its parent: the list of pupils would be kept once per evaluation, and adding or removing a pupil would have to change them all.
+- **`sheet_columns.class_id` is gone**, not kept beside `evaluation_id`, which decides it: that would be the transitive dependency D11 rules out. What needs a column's class joins `evaluations`.
+- Every class gets its first evaluation from the database, as every evaluation gets its two name columns, and a trigger keeps the last one from being deleted. An older file's classes each become one evaluation, so nothing looks different until a second one is added.
+- A new evaluation copies the last one's columns with `copy_columns`, which class copies and backups already used. From then on the two share nothing: changing a weight in one never changes the other, since grades already given must not move.
+- An empty title means "named by its place", worded in the interface language when it is shown, so it follows the language and the order.
+- The evaluation open in each class is a view preference (`open_evaluations` in the settings file, by class). A class never opened shows its newest, the one being marked.
+- Export, import and the pupil view work on the evaluation that is open.
+
+**Consequences:** duplicating a class and adding a backup's classes go through `evaluations::copy_evaluations`, so a new kind of data kept by evaluation has one place to be copied. Files saved by this version can't be opened by older ones.
 
 **Status:** Done

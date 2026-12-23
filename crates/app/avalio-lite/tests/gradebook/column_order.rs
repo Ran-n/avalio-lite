@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.188580
-+ Revised: 	2026/12/10 11:31:54.640787
++ Revised: 	2026/12/23 17:19:44.894493
 */
 
 //! Column order: moving columns and name columns, and the order kept per class.
@@ -151,7 +151,7 @@ fn a_column_moves_to_any_place_in_one_step() {
     columns::move_column_to(&connection, ids[2], 2).unwrap();
     assert_eq!(order(&connection, class_id), ["<first name>", "<surname>", "Quiz", "Notes", "Exam"], "to the middle");
     let positions: Vec<i64> = connection
-        .prepare("SELECT position FROM sheet_columns WHERE class_id = ?1 ORDER BY position")
+        .prepare("SELECT position FROM sheet_columns WHERE evaluation_id = ?1 ORDER BY position")
         .unwrap()
         .query_map([class_id], |row| row.get(0))
         .unwrap()

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 11:17:45.839204
-+ Revised: 	2026/12/10 11:31:53.451648
++ Revised: 	2026/12/23 17:19:41.978654
 */
 
 //! Migration 14 (grouped tests): it rebuilds `sheet_columns` with the new kinds and the
@@ -147,7 +147,7 @@ fn migration_15_gathers_each_group_s_parts_right_before_it() {
     assert_eq!(loaded.rows[0].values[2..], ["4", "8", "", ""], "every mark stays with its column");
     let positions: Vec<i64> = {
         let mut statement =
-            connection.prepare("SELECT position FROM sheet_columns WHERE class_id = 1 ORDER BY position").unwrap();
+            connection.prepare("SELECT position FROM sheet_columns WHERE evaluation_id = 1 ORDER BY position").unwrap();
         statement.query_map([], |row| row.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap()
     };
     assert_eq!(positions, [1, 2, 3, 4, 5, 6], "numbered 1..n again");

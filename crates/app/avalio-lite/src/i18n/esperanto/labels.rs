@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:35.002427
-+ Revised: 	2026/12/07 15:50:55.959808
++ Revised: 	2026/12/23 17:19:13.869125
 */
 
 //! The fixed words in Esperanto: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -73,4 +73,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Sekva klaso",
         Action::PreviousClass => "Antaŭa klaso",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("{number}-a taksado")
 }

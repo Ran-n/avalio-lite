@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/21 00:42:19.464933
++ Revised: 	2026/12/23 17:19:02.722878
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -11,26 +11,33 @@
 mod headers;
 mod totals;
 
+use std::collections::BTreeMap;
+
 use rusqlite::Connection;
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
-use super::items::{cell_items, column_items, number, round_sources, row_item, short_class_name};
+use super::items::{cell_items, column_items, evaluation_item, number, round_sources, row_item, short_class_name};
 use super::{filter, panel, pupil_panel, saved};
 use crate::gradebook::compute::{
-    DISPLAY_DECIMALS, Standing, grade_summary, judges_standing, passes_by_rounding, round_to, rounds_final_grade,
-    standing,
+    DISPLAY_DECIMALS, GradeSummary, Standing, grade_summary, judges_standing, passes_by_rounding, round_to,
+    rounds_final_grade, standing,
 };
 use crate::gradebook::model::{ClassSummary, Column, SheetRow};
-use crate::gradebook::{classes, pupils, sheet};
+use crate::gradebook::{classes, evaluations, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
 use crate::window::view::model;
 use avalio_lite_config::SheetFilter;
-use avalio_lite_error::Result;
+use avalio_lite_error::{AppError, Result};
 use headers::{refresh_headers, refresh_widths};
 use totals::{show_summary, show_weight_total};
 
 const NO_CLASS: i32 = -1;
+const NO_EVALUATION: i32 = -1;
+
+/// The evaluation last open in each class (class id -> evaluation id), so a class opens where it was
+/// left.
+pub type OpenEvaluations = BTreeMap<i64, i64>;
 
 /// What has to be redrawn after a successful action. In-place refreshes keep the
 /// cell being typed in alive, so typing is never interrupted.
@@ -46,6 +53,10 @@ pub enum Refresh {
     /// a column was resized: only the widths change, no cell is touched
     Widths,
     Sheet,
+    /// opens an evaluation, of the open class or another
+    Evaluation(i64),
+    /// an evaluation of the open class was renamed: the tabs
+    EvaluationNames,
     /// the class list and the home page's figures, without touching the open sheet
     Classes,
     All {
@@ -53,7 +64,7 @@ pub enum Refresh {
     },
 }
 
-pub fn apply(window: &AppWindow, connection: &Connection, refresh: Refresh) -> Result<()> {
+pub fn apply(window: &AppWindow, connection: &Connection, refresh: Refresh, opened: &OpenEvaluations) -> Result<()> {
     match refresh {
         Refresh::Nothing => Ok(()),
         Refresh::ClassName => show_class_name(window, connection),
@@ -61,46 +72,87 @@ pub fn apply(window: &AppWindow, connection: &Connection, refresh: Refresh) -> R
         Refresh::Row(row) => refresh_rows(window, connection, Some(row)),
         Refresh::Columns => refresh_columns(window, connection),
         Refresh::Widths => refresh_widths(window, connection),
-        Refresh::Sheet => show_sheet(window, connection, current_class_id(window)),
+        Refresh::Sheet => show_sheet(window, connection, current_evaluation_id(window)),
+        Refresh::Evaluation(evaluation_id) => {
+            show_class_list(window, connection)?;
+            show_sheet(window, connection, evaluation_id)
+        }
+        Refresh::EvaluationNames => show_evaluations(window, connection, current_class_id(window)),
         Refresh::Classes => show_class_list(window, connection).map(|_| ()),
-        Refresh::All { select } => show_all(window, connection, select),
+        Refresh::All { select } => show_all(window, connection, select, opened),
     }
 }
 
 /// Called when a database is opened: forgets the class selected in the previous one and opens
 /// `remembered` (the class open when the app last showed this database), or the first when it is
 /// gone or there is none.
-pub fn show_new_database(window: &AppWindow, connection: &Connection, remembered: Option<i64>) -> Result<()> {
+pub fn show_new_database(
+    window: &AppWindow,
+    connection: &Connection,
+    remembered: Option<i64>,
+    opened: &OpenEvaluations,
+) -> Result<()> {
     saved::forget_saved(window);
     // the panels belong to a column or pupil of the previous database; the same row id there is another
     panel::close(window);
     pupil_panel::close(window);
-    window.global::<Gradebook>().set_current_class_id(NO_CLASS);
-    show_all(window, connection, remembered)
+    forget_open(window);
+    show_all(window, connection, remembered, opened)
 }
 
 pub fn current_class_id(window: &AppWindow) -> i64 {
     i64::from(window.global::<Gradebook>().get_current_class_id())
 }
 
+/// The evaluation whose sheet is on screen.
+pub fn current_evaluation_id(window: &AppWindow) -> i64 {
+    i64::from(window.global::<Gradebook>().get_current_evaluation_id())
+}
+
+/// No class is open, nor an evaluation.
+fn forget_open(window: &AppWindow) {
+    let gradebook = window.global::<Gradebook>();
+    gradebook.set_current_class_id(NO_CLASS);
+    gradebook.set_current_evaluation_id(NO_EVALUATION);
+}
+
 pub fn ui_id(id: i64) -> i32 {
     i32::try_from(id).expect("row ids stay far below i32::MAX")
 }
 
-fn show_all(window: &AppWindow, connection: &Connection, select: Option<i64>) -> Result<()> {
+fn show_all(window: &AppWindow, connection: &Connection, select: Option<i64>, opened: &OpenEvaluations) -> Result<()> {
     let class_list = show_class_list(window, connection)?;
     let wanted = select.unwrap_or_else(|| current_class_id(window));
     let current =
         class_list.iter().find(|class| class.id == wanted).or_else(|| class_list.first()).map(|class| class.id);
     match current {
-        Some(class_id) => show_sheet(window, connection, class_id),
+        Some(class_id) => {
+            let evaluation_id = evaluation_to_open(connection, class_id, current_evaluation_id(window), opened)?;
+            show_sheet(window, connection, evaluation_id)
+        }
         None => {
             panel::close(window);
             pupil_panel::close(window);
-            window.global::<Gradebook>().set_current_class_id(NO_CLASS);
+            forget_open(window);
             Ok(())
         }
     }
+}
+
+/// The evaluation a class opens on: the one on screen when it is the class's, else the one last open
+/// in it, else its newest, which is the one being marked.
+fn evaluation_to_open(connection: &Connection, class_id: i64, on_screen: i64, opened: &OpenEvaluations) -> Result<i64> {
+    let ids: Vec<i64> =
+        evaluations::list_evaluations(connection, class_id)?.iter().map(|evaluation| evaluation.id).collect();
+    let remembered = [Some(on_screen), opened.get(&class_id).copied()].into_iter().flatten();
+    remembered.into_iter().find(|id| ids.contains(id)).or(ids.last().copied()).ok_or(AppError::NotEditable)
+}
+
+/// The tabs of the class's evaluations.
+fn show_evaluations(window: &AppWindow, connection: &Connection, class_id: i64) -> Result<()> {
+    let items = evaluations::list_evaluations(connection, class_id)?.iter().map(evaluation_item).collect();
+    window.global::<Gradebook>().set_evaluations(model(items));
+    Ok(())
 }
 
 fn show_class_list(window: &AppWindow, connection: &Connection) -> Result<Vec<ClassSummary>> {
@@ -112,9 +164,7 @@ fn show_class_list(window: &AppWindow, connection: &Connection) -> Result<Vec<Cl
 
 /// One class as the sidebar and the home page show it, with its average and pass / fail counts.
 fn class_item(connection: &Connection, class: &ClassSummary) -> Result<ClassItem> {
-    let loaded = sheet::load_sheet(connection, class.id)?;
-    let values: Vec<Vec<String>> = loaded.rows.iter().map(|row| row.values.clone()).collect();
-    let summary = grade_summary(&loaded.columns, &values);
+    let summary = latest_summary(connection, class.id)?;
     let count = |count: usize| i32::try_from(count).unwrap_or(i32::MAX);
     Ok(ClassItem {
         picture: class_avatar(connection, class.id, Size::Card)?,
@@ -134,8 +184,21 @@ fn class_item(connection: &Connection, class: &ClassSummary) -> Result<ClassItem
     })
 }
 
-fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Result<()> {
-    let loaded = sheet::load_sheet(connection, class_id)?;
+/// The figures of the class's newest evaluation that has final grades.
+fn latest_summary(connection: &Connection, class_id: i64) -> Result<Option<GradeSummary>> {
+    for evaluation in evaluations::list_evaluations(connection, class_id)?.iter().rev() {
+        let loaded = sheet::load_sheet(connection, evaluation.id)?;
+        let values: Vec<Vec<String>> = loaded.rows.into_iter().map(|row| row.values).collect();
+        if let Some(summary) = grade_summary(&loaded.columns, &values) {
+            return Ok(Some(summary));
+        }
+    }
+    Ok(None)
+}
+
+fn show_sheet(window: &AppWindow, connection: &Connection, evaluation_id: i64) -> Result<()> {
+    let class_id = evaluations::class_of(connection, evaluation_id)?;
+    let loaded = sheet::load_sheet(connection, evaluation_id)?;
     let no_class: Vec<i64> = pupils::pupils_in_no_class(connection)?.into_iter().map(|pupil| pupil.id).collect();
     let addable: Vec<AddablePupil> = pupils::pupils_not_in_class(connection, class_id)?
         .into_iter()
@@ -143,6 +206,12 @@ fn show_sheet(window: &AppWindow, connection: &Connection, class_id: i64) -> Res
         .collect();
     let gradebook = window.global::<Gradebook>();
     gradebook.set_current_class_id(ui_id(class_id));
+    if current_evaluation_id(window) != evaluation_id {
+        // the panel shows a column of the sheet that is leaving
+        panel::close(window);
+        gradebook.set_current_evaluation_id(ui_id(evaluation_id));
+    }
+    show_evaluations(window, connection, class_id)?;
     let name = classes::class_name(connection, class_id)?;
     gradebook.set_class_initials(class_initials(&name).into());
     gradebook.set_class_name(name.into());
@@ -237,14 +306,14 @@ fn keeps(filter: SheetFilter, columns: &[Column], row: &SheetRow) -> bool {
 /// sheet. Rows are matched by pupil, since a filter shows only some; a filtered row whose grade
 /// changes stays until the sheet is drawn again, so it never vanishes while it is typed in.
 fn refresh_rows(window: &AppWindow, connection: &Connection, only: Option<usize>) -> Result<()> {
-    let loaded = sheet::load_sheet(connection, current_class_id(window))?;
+    let loaded = sheet::load_sheet(connection, current_evaluation_id(window))?;
     let gradebook = window.global::<Gradebook>();
     let rows = gradebook.get_rows();
     let all_shown = !gradebook.get_rows_filtered();
     let find = |pupil_id: i32| loaded.rows.iter().find(|row| row.pupil.id == i64::from(pupil_id));
     let stale = rows.iter().any(|item| find(item.pupil_id).is_none());
     if stale || (all_shown && rows.row_count() != loaded.rows.len()) {
-        return show_sheet(window, connection, current_class_id(window));
+        return show_sheet(window, connection, current_evaluation_id(window));
     }
     for index in (0..rows.row_count()).filter(|index| only.is_none_or(|row| row == *index)) {
         let Some(item) = rows.row_data(index) else { continue };

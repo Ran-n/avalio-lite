@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:43.679671
-+ Revised: 	2026/11/30 08:21:07.959185
++ Revised: 	2026/12/23 17:19:01.301579
 */
 
 //! The column panel: opening it on a column, and keeping it showing that column as the sheet changes. What
@@ -25,9 +25,9 @@ pub fn wire(window: &AppWindow, state: &SharedState) {
 
     let shared = state.clone();
     gradebook.on_open_column_panel(with_window1(window, move |window, index| {
-        let class_id = super::view::current_class_id(window);
+        let evaluation_id = super::view::current_evaluation_id(window);
         run(window, &shared, "open column settings", |connection| {
-            let columns = list_columns(connection, class_id)?;
+            let columns = list_columns(connection, evaluation_id)?;
             let shown = shown_columns(&columns);
             if let Some(column) = usize::try_from(index).ok().and_then(|index| shown.get(index)) {
                 super::pupil_panel::close(window);

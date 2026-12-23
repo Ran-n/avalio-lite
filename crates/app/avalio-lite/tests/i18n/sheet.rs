@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.757616
-+ Revised: 	2026/11/30 08:21:11.005717
++ Revised: 	2026/12/23 17:19:46.833193
 */
 
 //! The sheet's texts: one of each, checked in both languages.
@@ -15,6 +15,7 @@ use super::assert_messages_translated;
 pub fn every_sheet_message() -> Vec<Message<'static>> {
     let all = [
         SheetMessage::ConfirmDeleteClass { class: "1A" },
+        SheetMessage::ConfirmDeleteEvaluation { evaluation: "2nd evaluation" },
         SheetMessage::ConfirmRemovePupil { pupil: "Ana", class: "1A" },
         SheetMessage::ConfirmDeleteColumn { column: "Exam" },
         SheetMessage::ConfirmDeleteGroup { column: "Projects" },
@@ -30,6 +31,7 @@ pub fn every_sheet_message() -> Vec<Message<'static>> {
     for message in &all {
         match message {
             SheetMessage::ConfirmDeleteClass { .. }
+            | SheetMessage::ConfirmDeleteEvaluation { .. }
             | SheetMessage::ConfirmRemovePupil { .. }
             | SheetMessage::ConfirmDeleteColumn { .. }
             | SheetMessage::ConfirmDeleteGroup { .. }

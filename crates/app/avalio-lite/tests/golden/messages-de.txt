@@ -95,6 +95,7 @@
 "avalio lite-Datenbank"
 "avalio lite-Sicherungskopie"
 "https://breren.com konnte nicht geöffnet werden. Kopieren Sie die Adresse in den Browser."
+"„2nd evaluation“ mit allen Spalten und Noten löschen?\n\nDie Schüler bleiben in der Klasse, mit ihren Noten in den anderen Bewertungen."
 "Auf D:\\x konnte nicht zugegriffen werden. Prüfen Sie, ob er verfügbar ist, und versuchen Sie es erneut; das Protokoll enthält die Details."
 "Ctrl+Alt ist auf vielen Tastaturen die AltGr-Taste, daher kann diese Kombination nicht verwendet werden."
 "Ctrl+C wird zum Bearbeiten von Text verwendet."

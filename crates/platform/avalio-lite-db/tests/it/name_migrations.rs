@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.173993
-+ Revised: 	2026/12/10 11:31:59.865099
++ Revised: 	2026/12/23 17:19:50.822633
 */
 
 //! The migrations that split and place names: 7 to 10 keep every pupil and cell.
@@ -146,7 +146,7 @@ fn migration_9_keeps_column_limits_and_the_name_columns() {
     connection.execute("INSERT INTO classes (id, name) VALUES (1, '1A')", []).unwrap();
     let insert = |title: &str, weight: f64, max_score: f64| {
         connection.execute(
-            "INSERT INTO sheet_columns (class_id, position, title, kind, weight, max_score) VALUES (1, 3, ?1, 'test', ?2, ?3)",
+            "INSERT INTO sheet_columns (evaluation_id, position, title, kind, weight, max_score) VALUES (1, 3, ?1, 'test', ?2, ?3)",
             rusqlite::params![title, weight, max_score],
         )
     };
@@ -157,7 +157,7 @@ fn migration_9_keeps_column_limits_and_the_name_columns() {
     assert!(connection.execute("UPDATE sheet_columns SET weight = 2000 WHERE title = 'Exam'", []).is_err());
     assert!(connection.execute("UPDATE sheet_columns SET title = '' WHERE title = 'Exam'", []).is_err());
 
-    let delete_name = connection.execute("DELETE FROM sheet_columns WHERE class_id = 1 AND kind = 'surname'", []);
+    let delete_name = connection.execute("DELETE FROM sheet_columns WHERE evaluation_id = 1 AND kind = 'surname'", []);
     assert!(delete_name.is_err(), "a class keeps its surname column");
     let into_info =
         connection.execute("UPDATE sheet_columns SET kind = 'info', title = 'x' WHERE kind = 'first_name'", []);

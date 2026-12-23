@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.660497
-+ Revised: 	2026/12/21 00:42:30.023393
++ Revised: 	2026/12/23 17:19:49.170648
 */
 
 //! Brings a database up to the current schema, one numbered file of `migrations/` after another, all in one
@@ -37,6 +37,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/015_group_blocks.sql"),
     include_str!("../migrations/016_round_up_from.sql"),
     include_str!("../migrations/017_pupil_rounding.sql"),
+    include_str!("../migrations/018_evaluations.sql"),
 ];
 
 pub fn latest_version() -> usize {

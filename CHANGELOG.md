@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 00:57:19.429286
++ Revised: 	2026/12/23 17:18:43.024735
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- A class can have several **evaluations**, shown as tabs over its sheet. **+ Evaluation** adds the next one with the same pupils, columns, weights and settings and empty marks, and each can then be changed on its own, named or deleted. The classes you have become one evaluation each, with nothing changed. Duplicating a class and adding classes from a backup bring all their evaluations. Files saved by this version can't be opened by older ones
 
 ### Changed
 

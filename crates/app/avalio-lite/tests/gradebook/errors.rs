@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.434431
-+ Revised: 	2026/12/10 11:31:54.767751
++ Revised: 	2026/12/23 17:19:45.563832
 */
 
 //! Storage errors: missing tables, damaged cells, unknown kinds and the deletion of what is gone.
@@ -68,7 +68,7 @@ fn an_unknown_column_kind_in_the_file_is_reported() {
     connection.pragma_update(None, "ignore_check_constraints", true).unwrap();
     connection
         .execute(
-            "INSERT INTO sheet_columns (class_id, position, title, kind) VALUES (?1, 1, 'Mystery', 'mystery')",
+            "INSERT INTO sheet_columns (evaluation_id, position, title, kind) VALUES (?1, 1, 'Mystery', 'mystery')",
             [class],
         )
         .unwrap();

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:17.247074
-+ Revised: 	2026/12/10 11:31:50.804801
++ Revised: 	2026/12/23 17:19:39.369326
 */
 
 //! What the pupil view's pages hold: the list of pupils with their numbers and pictures, and one
@@ -13,7 +13,7 @@ use slint::{ComponentHandle, Image, ModelRc, SharedString};
 use crate::gradebook::model::Pupil;
 use crate::gradebook::ui::avatars::{Size, class_avatars, initials, pupil_avatar};
 use crate::gradebook::ui::items::{number, to_ui_tone};
-use crate::gradebook::ui::view::{current_class_id, ui_id};
+use crate::gradebook::ui::view::{current_class_id, current_evaluation_id, ui_id};
 use crate::gradebook::{pupils, sheet};
 use crate::i18n;
 use crate::pupil_view::{Grade, pupil_grades};
@@ -82,7 +82,7 @@ pub fn load_grades(window: &AppWindow, state: &SharedState, pupil_id: i32) -> Re
         let Some((number, pupil)) = listed.iter().find(|(_, pupil)| ui_id(pupil.id) == pupil_id) else {
             return Ok(None);
         };
-        let loaded = sheet::load_sheet(connection, current_class_id(window))?;
+        let loaded = sheet::load_sheet(connection, current_evaluation_id(window))?;
         let card = card(*number, pupil, pupil_avatar(connection, pupil.id, Size::Card)?);
         let has_next = listed.last().is_some_and(|(last, _)| last > number);
         Ok(pupil_grades(&loaded, pupil.id).map(|grades| Shown { card, has_next, grades }))

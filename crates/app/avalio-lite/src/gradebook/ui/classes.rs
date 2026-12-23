@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:52.882316
-+ Revised: 	2026/11/29 01:41:22.064148
++ Revised: 	2026/12/23 17:18:55.649077
 */
 
 //! The class list: opening, adding, renaming, duplicating and deleting a class, the last after asking,
@@ -79,7 +79,7 @@ fn wire_refresh_classes(window: &AppWindow, state: &SharedState) {
         let Some(connection) = state.connection() else {
             return;
         };
-        if let Err(error) = view::apply(window, connection, Refresh::Classes) {
+        if let Err(error) = view::apply(window, connection, Refresh::Classes, &state.open_evaluations()) {
             report_failure!(window, "showing the classes", &error);
         }
     }));

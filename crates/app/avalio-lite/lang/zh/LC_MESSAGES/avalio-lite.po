@@ -730,3 +730,15 @@ msgstr "起点为 0.5 时，4.5 变为 5；起点为 0.6 时，4.5 变为 4，4.
 
 msgid "Up from {}"
 msgstr "从 {} 起向上"
+
+msgid "+ Evaluation"
+msgstr "+ 评估"
+
+msgid "Evaluation name"
+msgstr "评估名称"
+
+msgid "Delete evaluation"
+msgstr "删除评估"
+
+msgid "Evaluations"
+msgstr "评估"

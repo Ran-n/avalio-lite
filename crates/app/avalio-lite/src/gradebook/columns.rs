@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.917995
-+ Revised: 	2026/12/21 00:42:18.587220
++ Revised: 	2026/12/23 17:18:49.896403
 */
 
-//! A class's columns: listing, adding, copying, renaming, width and deleting them. The settings each
+//! An evaluation's columns: listing, adding, copying, renaming, width and deleting them. The settings each
 //! kind takes are in `settings`; the kinds' defaults and their storage are in `kinds`; their order in
 //! `order`; a group's parts in `groups`.
 
@@ -47,39 +47,39 @@ pub const MAX_WEIGHT: f64 = 1000.0;
 /// The largest maximum score a test, final grade or average takes.
 pub const MAX_SCORE_LIMIT: f64 = 10_000.0;
 
-pub fn list_columns(connection: &Connection, class_id: i64) -> Result<Vec<Column>> {
+pub fn list_columns(connection: &Connection, evaluation_id: i64) -> Result<Vec<Column>> {
     let mut statement = connection.prepare(
         "SELECT sheet_columns.id, title, kind, weight, max_score, round_sources.source_column_id,
                 decimals, bonus, width, parts_hidden, group_parts.group_column_id, round_up_from
          FROM sheet_columns
          LEFT JOIN round_sources ON round_sources.column_id = sheet_columns.id
          LEFT JOIN group_parts ON group_parts.column_id = sheet_columns.id
-         WHERE sheet_columns.class_id = ?1 ORDER BY position",
+         WHERE sheet_columns.evaluation_id = ?1 ORDER BY position",
     )?;
-    let columns = statement.query_map([class_id], column_from_row)?.collect::<rusqlite::Result<_>>()?;
+    let columns = statement.query_map([evaluation_id], column_from_row)?.collect::<rusqlite::Result<_>>()?;
     Ok(columns)
 }
 
 /// Adds a column at the end with defaults: a test or a group takes the weight still missing to
 /// reach 100 %, a rounded column rounds the last numeric column. A group comes with its first part,
 /// in one transaction. `titles` words the title, which can be renamed. Name columns can't be added
-/// (`NotEditable`): every class has its two from the start; nor can a part on its own, which is
+/// (`NotEditable`): every evaluation has its two from the start; nor can a part on its own, which is
 /// added to its group (`add_part`).
 pub fn add_column(
     connection: &Connection,
-    class_id: i64,
+    evaluation_id: i64,
     column_type: ColumnType,
     titles: impl ColumnTitles,
 ) -> Result<i64> {
     if column_type == ColumnType::Part {
         return Err(AppError::NotEditable);
     }
-    // a name column is refused by `insert_column`: the class came with its two
-    let existing = list_columns(connection, class_id)?;
+    // a name column is refused by `insert_column`: the evaluation came with its two
+    let existing = list_columns(connection, evaluation_id)?;
     let transaction = connection.unchecked_transaction()?;
     let id = insert_column(
         &transaction,
-        class_id,
+        evaluation_id,
         &default_title(column_type, &existing, &titles),
         default_kind(column_type, &existing),
     )?;
@@ -91,19 +91,19 @@ pub fn add_column(
 }
 
 /// Adds a column at the end with exactly these title and settings. Not a name column: those come
-/// with the class (`NotEditable`). A rounded column's source and a part's group are checked before
+/// with the evaluation (`NotEditable`). A rounded column's source and a part's group are checked before
 /// anything is written, so one that doesn't fit adds nothing (`InvalidRoundSource`, `NotEditable`).
-pub fn insert_column(connection: &Connection, class_id: i64, title: &str, kind: ColumnKind) -> Result<i64> {
+pub fn insert_column(connection: &Connection, evaluation_id: i64, title: &str, kind: ColumnKind) -> Result<i64> {
     if kind.is_name() {
         return Err(AppError::NotEditable);
     }
     let title = clean_name(title)?;
     let (source, group) = (round_source(kind), part_group(kind));
     if let Some(source) = source {
-        require_round_source(connection, class_id, source)?;
+        require_round_source(connection, evaluation_id, source)?;
     }
     if let Some(group) = group {
-        require_group(connection, class_id, group)?;
+        require_group(connection, evaluation_id, group)?;
     }
     let (weight, max_score, decimals) = kind_fields(kind);
     let up_from = round_up_from(kind);
@@ -111,10 +111,10 @@ pub fn insert_column(connection: &Connection, class_id: i64, title: &str, kind: 
     let code = kind.column_type().code();
     connection.execute(
         "INSERT INTO sheet_columns
-             (class_id, position, title, kind, weight, max_score, decimals, bonus, parts_hidden, round_up_from)
-         VALUES (?1, (SELECT COALESCE(MAX(position), 0) + 1 FROM sheet_columns WHERE class_id = ?1),
+             (evaluation_id, position, title, kind, weight, max_score, decimals, bonus, parts_hidden, round_up_from)
+         VALUES (?1, (SELECT COALESCE(MAX(position), 0) + 1 FROM sheet_columns WHERE evaluation_id = ?1),
                  ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-        params![class_id, title, code, weight, max_score, decimals, bonus, parts_hidden, up_from],
+        params![evaluation_id, title, code, weight, max_score, decimals, bonus, parts_hidden, up_from],
     )?;
     let id = connection.last_insert_rowid();
     if let Some(source) = source {
@@ -123,7 +123,7 @@ pub fn insert_column(connection: &Connection, class_id: i64, title: &str, kind: 
     if let Some(group) = group {
         set_part_group(connection, id, group)?;
     }
-    log::info!("added {code} column {id} to class {class_id}");
+    log::info!("added {code} column {id} to evaluation {evaluation_id}");
     Ok(id)
 }
 
@@ -140,15 +140,15 @@ pub fn rename_column(connection: &Connection, column_id: i64, title: &str) -> Re
     Ok(())
 }
 
-/// Gives class `class_id`, newly made (so it has only its two name columns), copies of `columns`
-/// (from another class or another database) in their order, with every setting and width: its own
+/// Gives evaluation `evaluation_id`, newly made (so it has only its two name columns), copies of `columns`
+/// (from another evaluation or another database) in their order, with every setting and width: its own
 /// name columns take the place and width of the originals', the rest are added. A rounded column
 /// may round a column to its right, and a part comes before its group, so sources and groups are set
 /// once every copy exists; one that isn't among `columns` is left unset. A group's parts land right
 /// before it, as on every sheet. Callers hold a transaction.
 /// Returns original column id -> copy id.
-pub fn copy_columns(connection: &Connection, class_id: i64, columns: &[Column]) -> Result<HashMap<i64, i64>> {
-    let own_names = list_columns(connection, class_id)?;
+pub fn copy_columns(connection: &Connection, evaluation_id: i64, columns: &[Column]) -> Result<HashMap<i64, i64>> {
+    let own_names = list_columns(connection, evaluation_id)?;
     let own_name = |kind: ColumnKind| {
         own_names.iter().find(|column| column.kind == kind).map(|column| column.id).ok_or(AppError::NotEditable)
     };
@@ -158,14 +158,14 @@ pub fn copy_columns(connection: &Connection, class_id: i64, columns: &[Column]) 
             ColumnKind::FirstName | ColumnKind::Surname => own_name(column.kind)?,
             ColumnKind::Round { decimals, up_from, .. } => insert_column(
                 connection,
-                class_id,
+                evaluation_id,
                 &column.title,
                 ColumnKind::Round { source: None, decimals, up_from },
             )?,
             ColumnKind::Part { max_score, .. } => {
-                insert_column(connection, class_id, &column.title, ColumnKind::Part { max_score, group: None })?
+                insert_column(connection, evaluation_id, &column.title, ColumnKind::Part { max_score, group: None })?
             }
-            kind => insert_column(connection, class_id, &column.title, kind)?,
+            kind => insert_column(connection, evaluation_id, &column.title, kind)?,
         };
         if column.width.is_some() {
             set_column_width(connection, copy, column.width)?;
@@ -174,7 +174,7 @@ pub fn copy_columns(connection: &Connection, class_id: i64, columns: &[Column]) 
     }
     // a group's parts gathered before it, should the source have them apart
     let order: Vec<i64> = blocks::grouped(columns).iter().map(|id| ids[id]).collect();
-    // a source missing its name columns (none should be) keeps the class's own at the end
+    // a source missing its name columns (none should be) keeps the evaluation's own at the end
     let rest = own_names.iter().map(|column| column.id).filter(|id| !order.contains(id));
     renumber(connection, &order.iter().copied().chain(rest).collect::<Vec<_>>())?;
     for column in columns {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.084891
-+ Revised: 	2026/12/21 03:03:31.341031
++ Revised: 	2026/12/23 17:19:50.350289
 */
 
 //! The migration steps: each version upgrades the data it must, and a copy is kept before an update.
@@ -227,12 +227,12 @@ fn a_migration_that_breaks_a_foreign_key_is_rolled_back() {
     let broken = migrations::apply_unrecorded(
         &mut connection,
         99,
-        "INSERT INTO sheet_columns (class_id, position, title, kind) VALUES (42, 9, 'x', 'info');",
+        "INSERT INTO sheet_columns (evaluation_id, position, title, kind) VALUES (42, 9, 'x', 'info');",
     );
     let message = format!("{broken:?}");
     assert!(matches!(broken, Err(AppError::Database(_))), "{message}");
     assert!(message.contains("migration 99") && message.contains("sheet_columns"), "names the migration: {message}");
-    assert_eq!(count(&connection, "SELECT COUNT(*) FROM sheet_columns WHERE class_id = 42"), 0, "rolled back");
+    assert_eq!(count(&connection, "SELECT COUNT(*) FROM sheet_columns WHERE evaluation_id = 42"), 0, "rolled back");
 }
 
 /// Each migration used to commit on its own: one that failed half-way left the file between two

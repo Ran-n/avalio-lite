@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.853714
-+ Revised: 	2026/12/10 11:31:41.057173
++ Revised: 	2026/12/23 17:18:47.830994
 */
 
 //! Adding a backup's classes to the open database, keeping all that is there.
@@ -10,9 +10,8 @@ use std::collections::{HashMap, HashSet};
 
 use rusqlite::Connection;
 
-use crate::gradebook::columns::copy_columns;
-use crate::gradebook::model::{Pupil, Sheet, name_match_key};
-use crate::gradebook::{cells, classes, pictures, pupils, sheet};
+use crate::gradebook::model::{ClassSummary, Pupil, name_match_key};
+use crate::gradebook::{cells, classes, evaluations, pictures, pupils};
 use avalio_lite_error::Result;
 
 /// What adding a backup's classes did, for the status line.
@@ -28,7 +27,7 @@ pub struct AddSummary {
     pub renamed: Vec<(String, String)>,
 }
 
-/// Copies every class of `source` (its picture, columns, pupils with their pictures, and typed marks) into `target`, keeping all
+/// Copies every class of `source` (its picture, evaluations with their columns, pupils with their pictures, and typed marks) into `target`, keeping all
 /// that is there. A taken class name gets the lowest free " (n)". A backup pupil joins the one
 /// pupil already here with the same full name; with none or several, a new pupil is made. A pupil the
 /// backup shares between classes stays one pupil. All or nothing: one transaction.
@@ -36,7 +35,7 @@ pub fn add_classes(target: &Connection, source: &Connection) -> Result<AddSummar
     let transaction = target.unchecked_transaction()?;
     let mut adding = Adding { here: pupils::pupils_by_name(&transaction)?, ..Adding::default() };
     for class in classes::list_classes(source)? {
-        let added = adding.add_class(&transaction, &class.name, &sheet::load_sheet(source, class.id)?)?;
+        let added = adding.add_class(&transaction, source, &class)?;
         if let Some(picture) = pictures::class_picture(source, class.id)? {
             pictures::set_class_picture(&transaction, added, &picture)?;
         }
@@ -75,17 +74,24 @@ struct Adding {
 
 impl Adding {
     /// Adds the class and returns its id here.
-    fn add_class(&mut self, connection: &Connection, name: &str, sheet: &Sheet) -> Result<i64> {
-        let free = classes::free_class_name(connection, name)?;
-        if free != name {
-            self.summary.renamed.push((name.to_owned(), free.clone()));
+    fn add_class(&mut self, connection: &Connection, source: &Connection, class: &ClassSummary) -> Result<i64> {
+        let free = classes::free_class_name(connection, &class.name)?;
+        if free != class.name {
+            self.summary.renamed.push((class.name.clone(), free.clone()));
         }
         let class_id = classes::create_class(connection, &free)?;
         self.summary.class_ids.push(class_id);
-        let columns = copy_columns(connection, class_id, &sheet.columns)?;
-        for row in &sheet.rows {
-            let pupil_id = self.pupil(connection, class_id, &row.pupil)?;
-            cells::copy_row_marks(connection, (&sheet.columns, &row.values), &columns, pupil_id)?;
+        let copies = evaluations::copy_evaluations(connection, class_id, source, class.id)?;
+        // the pupils once, whatever the number of evaluations: backup pupil id -> pupil id here
+        let mut enrolled = HashMap::new();
+        for pupil in pupils::list_class_pupils(source, class.id)? {
+            enrolled.insert(pupil.id, self.pupil(connection, class_id, &pupil)?);
+        }
+        for copy in &copies {
+            for row in &copy.original.rows {
+                let marks = (copy.original.columns.as_slice(), row.values.as_slice());
+                cells::copy_row_marks(connection, marks, &copy.columns, enrolled[&row.pupil.id])?;
+            }
         }
         Ok(class_id)
     }

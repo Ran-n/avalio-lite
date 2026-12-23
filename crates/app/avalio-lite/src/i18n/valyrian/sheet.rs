@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:56.934347
-+ Revised: 	2026/11/30 08:21:10.184844
++ Revised: 	2026/12/23 17:19:38.196247
 */
 
 //! The sheet's texts in High Valyrian: the confirmations and the note on Ctrl+S.
@@ -14,6 +14,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
         SheetMessage::ConfirmDeleteClass { class } => {
             format!("Dōvi hanōr «{class}» ja ōmi ēs kolūmnai ja notai?\n\nZȳrāi ēs ir ōdi hanōri nē dāvi.")
         }
+        SheetMessage::ConfirmDeleteEvaluation { evaluation } => format!(
+            "Dōvi «{evaluation}» ja ōmi ēs kolūmnai ja notai?\n\nZȳrāi ir hanōr nē dāvi, ja notai ēs ir ōdi evalvātioni."
+        ),
         SheetMessage::ConfirmRemovePupil { pupil, class } => {
             format!("Dōvi zȳrā {pupil} ō {class}?\n\nNotai ēs ir ēsse hanōr dōvi. Zȳrā ir ōdi hanōri nē dāvi.")
         }

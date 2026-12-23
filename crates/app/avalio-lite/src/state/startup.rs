@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/21 00:42:25.361257
++ Revised: 	2026/12/23 17:19:40.672951
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
 //! and the check that an existing file is an avalio-lite database before anything opens it.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::AppState;
@@ -107,6 +108,7 @@ impl AppState {
             preferences: self.preferences(),
             shortcuts: self.shortcut_overrides(),
             last_class: None,
+            open_evaluations: BTreeMap::new(),
         };
         self.choose(config)
     }
@@ -122,6 +124,7 @@ impl AppState {
             preferences: self.preferences(),
             shortcuts: self.shortcut_overrides(),
             last_class: None,
+            open_evaluations: BTreeMap::new(),
         };
         self.choose(config)
     }

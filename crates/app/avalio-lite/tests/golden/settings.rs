@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.272016
-+ Revised: 	2026/12/15 20:13:15.129582
++ Revised: 	2026/12/23 17:19:44.661029
 */
 
 //! The settings file: the current one is written byte for byte as its sample, and every older one
 //! still loads with what it held.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -35,6 +36,7 @@ fn current_config() -> AppConfig {
         },
         shortcuts: [("lock".to_owned(), "Ctrl+K".to_owned())].into(),
         last_class: Some(3),
+        open_evaluations: BTreeMap::from([("3".to_owned(), 5)]),
     }
 }
 
@@ -75,9 +77,10 @@ fn a_settings_file_from_before_the_update_standard_keeps_its_update_settings() {
     fs::copy(golden("config-v3.toml"), dir.path().join("config.toml")).unwrap();
     let config = ConfigStore::in_dir(dir.path()).load().unwrap().unwrap();
     let mut expected = current_config();
-    // the window's place was first kept by 0.11.0, the sheet's filter by 0.16.0
+    // the window's place was first kept by 0.11.0, the sheet's filter by 0.16.0, the open evaluations by 0.17.0
     expected.preferences.window = None;
     expected.preferences.sheet_filter = SheetFilter::All;
+    expected.open_evaluations.clear();
     assert_eq!(config, expected, "every setting reads as the current names hold it");
 }
 

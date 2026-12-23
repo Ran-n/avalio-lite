@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.268631
-+ Revised: 	2026/12/10 11:32:00.155658
++ Revised: 	2026/12/23 17:19:51.041443
 */
 
 //! Opening and creating a database: the schema, WAL and foreign keys, a locked or unreadable file,
@@ -17,6 +17,7 @@ const TABLES: &[&str] = &[
     "class_pictures",
     "class_pupils",
     "classes",
+    "evaluations",
     "group_parts",
     "pupil_pictures",
     "pupils",

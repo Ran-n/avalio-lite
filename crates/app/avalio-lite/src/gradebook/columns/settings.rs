@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.521636
-+ Revised: 	2026/12/21 00:42:18.663210
++ Revised: 	2026/12/23 17:18:51.553752
 */
 
 //! The settings a column's kind takes, each set on its own and checked: a test's or group's weight
@@ -104,14 +104,14 @@ fn hundredths(text: &str) -> Option<u8> {
         .then_some(whole as u8)
 }
 
-/// Points a rounded column at a test, group, final grade or average of its class, or at nothing. The link
+/// Points a rounded column at a test, group, final grade or average of its evaluation, or at nothing. The link
 /// is one row of `round_sources`. A column that isn't rounded, or a source that doesn't fit, is
 /// `InvalidRoundSource`, checked here before the file's own triggers would refuse it.
 pub fn set_round_source(connection: &Connection, column_id: i64, source: Option<i64>) -> Result<()> {
-    let class_id = rounded_column_class(connection, column_id)?.ok_or(AppError::InvalidRoundSource)?;
+    let evaluation_id = rounded_column_evaluation(connection, column_id)?.ok_or(AppError::InvalidRoundSource)?;
     match source {
         Some(source) => {
-            require_round_source(connection, class_id, source)?;
+            require_round_source(connection, evaluation_id, source)?;
             connection.execute(
                 "INSERT OR REPLACE INTO round_sources (column_id, source_column_id) VALUES (?1, ?2)",
                 params![column_id, source],
@@ -125,18 +125,20 @@ pub fn set_round_source(connection: &Connection, column_id: i64, source: Option<
     Ok(())
 }
 
-/// The class of a rounded column; `None` when there is no such column or it isn't rounded.
-fn rounded_column_class(connection: &Connection, column_id: i64) -> Result<Option<i64>> {
-    let class_id = connection
-        .query_row("SELECT class_id FROM sheet_columns WHERE id = ?1 AND kind = 'round'", [column_id], |row| row.get(0))
+/// The evaluation of a rounded column; `None` when there is no such column or it isn't rounded.
+fn rounded_column_evaluation(connection: &Connection, column_id: i64) -> Result<Option<i64>> {
+    let evaluation_id = connection
+        .query_row("SELECT evaluation_id FROM sheet_columns WHERE id = ?1 AND kind = 'round'", [column_id], |row| {
+            row.get(0)
+        })
         .optional()?;
-    Ok(class_id)
+    Ok(evaluation_id)
 }
 
-/// Refuses a source that a rounded column of `class_id` can't round (`InvalidRoundSource`).
-pub(super) fn require_round_source(connection: &Connection, class_id: i64, source: i64) -> Result<()> {
+/// Refuses a source that a rounded column of `evaluation_id` can't round (`InvalidRoundSource`).
+pub(super) fn require_round_source(connection: &Connection, evaluation_id: i64, source: i64) -> Result<()> {
     const ROUNDABLE: &str = "SELECT EXISTS (SELECT 1 FROM sheet_columns
-         WHERE id = ?1 AND class_id = ?2 AND kind IN ('test', 'group', 'weighted', 'average'))";
-    let found: bool = connection.query_row(ROUNDABLE, params![source, class_id], |row| row.get(0))?;
+         WHERE id = ?1 AND evaluation_id = ?2 AND kind IN ('test', 'group', 'weighted', 'average'))";
+    let found: bool = connection.query_row(ROUNDABLE, params![source, evaluation_id], |row| row.get(0))?;
     if found { Ok(()) } else { Err(AppError::InvalidRoundSource) }
 }

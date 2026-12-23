@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:22.398565
-+ Revised: 	2026/12/07 15:50:55.703980
++ Revised: 	2026/12/23 17:19:09.819145
 */
 
 //! The fixed words in Chinese: an exported workbook's headers, column kinds, new columns' titles
@@ -64,4 +64,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "下一个班级",
         Action::PreviousClass => "上一个班级",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("第 {number} 次评估")
 }

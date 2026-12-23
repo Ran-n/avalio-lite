@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.075111
-+ Revised: 	2026/11/30 08:21:09.634706
++ Revised: 	2026/12/23 17:19:27.729239
 */
 
 //! The sheet topic of `Message`. Its texts are in `english/sheet.rs` and `galician/sheet.rs`.
@@ -12,6 +12,9 @@
 pub enum SheetMessage<'a> {
     ConfirmDeleteClass {
         class: &'a str,
+    },
+    ConfirmDeleteEvaluation {
+        evaluation: &'a str,
     },
     ConfirmRemovePupil {
         pupil: &'a str,

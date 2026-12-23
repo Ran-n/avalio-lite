@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:30.498408
-+ Revised: 	2026/12/07 15:50:55.833364
++ Revised: 	2026/12/23 17:19:12.031254
 */
 
 //! The fixed words in English: an exported workbook's headers, column kinds, new columns' titles and
@@ -74,4 +74,16 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Next class",
         Action::PreviousClass => "Previous class",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    let suffix = match (number % 10, number % 100) {
+        (_, 11..=13) => "th",
+        (1, _) => "st",
+        (2, _) => "nd",
+        (3, _) => "rd",
+        _ => "th",
+    };
+    format!("{number}{suffix} evaluation")
 }

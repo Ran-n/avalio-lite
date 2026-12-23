@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:46.383238
-+ Revised: 	2026/11/30 08:21:08.244701
++ Revised: 	2026/12/23 17:19:06.679713
 */
 
 //! The sheet's texts in Basque: the confirmations and the note on Ctrl+S.
@@ -13,6 +13,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
     match message {
         SheetMessage::ConfirmDeleteClass { class } => format!(
             "«{class}» klasea eta bere zutabe eta nota guztiak ezabatu?\n\nIkasleak beste klaseetan jarraituko dute."
+        ),
+        SheetMessage::ConfirmDeleteEvaluation { evaluation } => format!(
+            "«{evaluation}» eta bere zutabe eta nota guztiak ezabatu?\n\nIkasleak klasean geratzen dira, beste ebaluazioetako notekin."
         ),
         SheetMessage::ConfirmRemovePupil { pupil, class } => {
             format!("{pupil} «{class}» klasetik kendu?\n\nKlase honetako notak ezabatuko dira. Beste klaseetan jarraitzen du.")

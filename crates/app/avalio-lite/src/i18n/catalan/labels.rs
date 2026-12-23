@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:58.701948
-+ Revised: 	2026/12/07 15:50:55.584817
++ Revised: 	2026/12/23 17:19:07.826830
 */
 
 //! The fixed words in Catalan: an exported workbook's headers, column kinds, new columns' titles and
@@ -64,4 +64,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Classe següent",
         Action::PreviousClass => "Classe anterior",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("{number}a avaluació")
 }

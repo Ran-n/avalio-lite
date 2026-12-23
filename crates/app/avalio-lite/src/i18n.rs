@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.826999
-+ Revised: 	2026/12/21 00:42:19.666287
++ Revised: 	2026/12/23 17:19:04.575175
 */
 
 //! Interface language. Slint strings are translated from `lang/<code>/LC_MESSAGES/avalio-lite.po`;
@@ -32,8 +32,8 @@ use std::sync::atomic::{AtomicU8, Ordering};
 
 pub use errors::{error_message, shortcut_error_message};
 pub use labels::{
-    ExportLabels, column_type_name, default_column_title, export_labels, first_name_headers, name_column_title,
-    surname_headers,
+    ExportLabels, column_type_name, default_column_title, default_evaluation_name, evaluation_name, export_labels,
+    first_name_headers, name_column_title, surname_headers,
 };
 pub use messages::{
     AppMessage, DataMessage, LicenceMessage, Message, SheetMessage, ShortcutsMessage, SpreadsheetMessage,

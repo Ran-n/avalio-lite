@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.606846
-+ Revised: 	2026/12/10 11:31:42.000171
++ Revised: 	2026/12/23 17:18:54.222519
 */
 
-//! Reads a class's whole sheet from the database: its columns, its pupils and their cells. Writing a cell
+//! Reads an evaluation's whole sheet from the database: its columns, its class's pupils and their cells. Writing a cell
 //! is in `cells`; calculating the grades in `compute`.
 
 use std::collections::HashMap;
@@ -12,14 +12,15 @@ use std::collections::HashMap;
 use rusqlite::Connection;
 
 use super::columns::list_columns;
+use super::evaluations::class_of;
 use super::model::{Column, ColumnKind, Pupil, Sheet, SheetRow};
 use super::pupils::list_class_pupils;
 use avalio_lite_error::Result;
 
-pub fn load_sheet(connection: &Connection, class_id: i64) -> Result<Sheet> {
-    let columns = list_columns(connection, class_id)?;
-    let pupils = list_class_pupils(connection, class_id)?;
-    let mut values = class_cells(connection, class_id)?;
+pub fn load_sheet(connection: &Connection, evaluation_id: i64) -> Result<Sheet> {
+    let columns = list_columns(connection, evaluation_id)?;
+    let pupils = list_class_pupils(connection, class_of(connection, evaluation_id)?)?;
+    let mut values = evaluation_cells(connection, evaluation_id)?;
     let rows = pupils
         .into_iter()
         .map(|pupil| SheetRow {
@@ -39,14 +40,14 @@ fn value(column: &Column, pupil: &Pupil, cells: &mut HashMap<(i64, i64), String>
     }
 }
 
-fn class_cells(connection: &Connection, class_id: i64) -> Result<HashMap<(i64, i64), String>> {
+fn evaluation_cells(connection: &Connection, evaluation_id: i64) -> Result<HashMap<(i64, i64), String>> {
     let mut statement = connection.prepare(
         "SELECT c.column_id, c.pupil_id, c.value
          FROM cells c JOIN sheet_columns sc ON sc.id = c.column_id
-         WHERE sc.class_id = ?1",
+         WHERE sc.evaluation_id = ?1",
     )?;
     let cells = statement
-        .query_map([class_id], |row| Ok(((row.get(0)?, row.get(1)?), row.get(2)?)))?
+        .query_map([evaluation_id], |row| Ok(((row.get(0)?, row.get(1)?), row.get(2)?)))?
         .collect::<rusqlite::Result<_>>()?;
     Ok(cells)
 }

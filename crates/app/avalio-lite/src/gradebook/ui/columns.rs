@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.012344
-+ Revised: 	2026/12/10 11:31:42.463752
++ Revised: 	2026/12/23 17:18:58.382852
 */
 
 //! Adding, moving and deleting columns from the sheet's header, and a group's parts. A column's own
@@ -13,7 +13,7 @@ use slint::{ComponentHandle, Model};
 
 use super::items::from_ui_type;
 use super::shown::full_place;
-use super::view::{Refresh, current_class_id};
+use super::view::{Refresh, current_evaluation_id};
 use super::{SharedState, run};
 use crate::gradebook::columns;
 use crate::i18n::{self, Message, SheetMessage};
@@ -37,9 +37,9 @@ pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
 fn wire_add_column(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<Gradebook>().on_add_column(with_window1(window, move |window, column_type| {
-        let class_id = current_class_id(window);
+        let evaluation_id = current_evaluation_id(window);
         run(window, &shared, "add column", |connection| {
-            columns::add_column(connection, class_id, from_ui_type(column_type), i18n::current())?;
+            columns::add_column(connection, evaluation_id, from_ui_type(column_type), i18n::current())?;
             Ok(Refresh::Sheet)
         });
     }));
@@ -62,19 +62,19 @@ fn wire_move_column(window: &AppWindow, state: &SharedState) {
 fn wire_move_column_to(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<Gradebook>().on_move_column_to(with_window2(window, move |window, column_id, index| {
-        let class_id = current_class_id(window);
+        let evaluation_id = current_evaluation_id(window);
         run(window, &shared, "move column", |connection| {
             // a place before the first can't come from the sheet; it is reported, not moved to the front
             let index = usize::try_from(index).map_err(|_| AppError::NotEditable)?;
-            move_to_shown_place(connection, class_id, i64::from(column_id), index)?;
+            move_to_shown_place(connection, evaluation_id, i64::from(column_id), index)?;
             Ok(Refresh::Sheet)
         });
     }));
 }
 
 /// Moves `column_id` to `place` among the shown columns (counted with it taken out).
-fn move_to_shown_place(connection: &Connection, class_id: i64, column_id: i64, place: usize) -> Result<()> {
-    let all = columns::list_columns(connection, class_id)?;
+fn move_to_shown_place(connection: &Connection, evaluation_id: i64, column_id: i64, place: usize) -> Result<()> {
+    let all = columns::list_columns(connection, evaluation_id)?;
     let index = full_place(&all, column_id, place).ok_or(AppError::NotEditable)?;
     columns::move_column_to(connection, column_id, index)
 }

@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.240369
-+ Revised: 	2026/12/21 00:42:27.342741
++ Revised: 	2026/12/23 17:19:44.412607
 */
 
-//! Database samples of versions 8 to 15: each upgrades to the current schema with all its
+//! Database samples of versions 8 to 17: each upgrades to the current schema with all its
 //! data.
 
 use avalio_lite::gradebook::model::ColumnKind;
-use avalio_lite::gradebook::{classes, pictures, pupils, sheet};
+use avalio_lite::gradebook::{classes, evaluations, pictures, pupils, sheet};
 use avalio_lite_db::{self as db, migrations};
 use rusqlite::Connection;
 
@@ -127,6 +127,25 @@ fn a_version_16_database_upgrades_with_all_its_data() {
     let connection = db::open(&path, None).unwrap();
     assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
     assert_current_sheet(&connection);
+    assert_eq!(sheet_widths(&connection), [Some(260), None, Some(180), None, None, Some(300)], "the widths");
+    assert_group_class(&connection);
+}
+
+/// The v17 sample is the current one of the day migration 18 (evaluations) was written: each class
+/// becomes one evaluation, and its sheet looks the same.
+#[test]
+fn a_version_17_database_upgrades_with_all_its_data() {
+    let (_dir, path) = scratch_copy("db-v17.db");
+    let old = Connection::open(&path).unwrap();
+    assert_eq!(migrations::schema_version(&old).unwrap(), 17, "the sample really is version 17");
+    drop(old);
+    let connection = db::open(&path, None).unwrap();
+    assert_eq!(migrations::schema_version(&connection).unwrap(), migrations::latest_version());
+    for class in classes::list_classes(&connection).unwrap() {
+        assert_eq!(evaluations::list_evaluations(&connection, class.id).unwrap().len(), 1, "{}", class.name);
+    }
+    assert_current_sheet(&connection);
+    assert_eq!(column_order(&connection), "FmSmmm");
     assert_eq!(sheet_widths(&connection), [Some(260), None, Some(180), None, None, Some(300)], "the widths");
     assert_group_class(&connection);
 }

@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.782114
-+ Revised: 	2026/12/21 00:42:18.508072
++ Revised: 	2026/12/23 17:18:49.466978
 */
 
-//! Classes: listing, adding, renaming, duplicating and deleting them. A class's columns are in `columns`,
-//! its pupils in `pupils`.
+//! Classes: listing, adding, renaming, duplicating and deleting them. A class's evaluations are in
+//! `evaluations`, its pupils in `pupils`.
 
 use std::collections::HashSet;
 
@@ -13,7 +13,7 @@ use rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE;
 use rusqlite::{Connection, params};
 
 use super::model::{ClassSummary, DuplicateContents, clean_name, name_match_key, name_sort_key};
-use super::{cells, columns, pictures, pupils, sheet, update_one};
+use super::{cells, evaluations, pictures, pupils, update_one};
 use avalio_lite_error::{AppError, Result};
 
 pub fn list_classes(connection: &Connection) -> Result<Vec<ClassSummary>> {
@@ -35,7 +35,8 @@ pub fn class_name(connection: &Connection, class_id: i64) -> Result<String> {
     Ok(connection.query_row("SELECT name FROM classes WHERE id = ?1", [class_id], |row| row.get(0))?)
 }
 
-/// Makes a class with its first-name and surname columns, which the database adds to every class.
+/// Makes a class with its first evaluation, whose sheet has the first-name and surname columns; the
+/// database adds them to every class.
 pub fn create_class(connection: &Connection, name: &str) -> Result<i64> {
     let name = clean_name(name)?;
     refuse_taken(connection, &name, None)?;
@@ -68,16 +69,14 @@ fn refuse_taken(connection: &Connection, name: &str, renamed: Option<i64>) -> Re
     if taken { Err(AppError::DuplicateClassName(name.to_owned())) } else { Ok(()) }
 }
 
-/// Copies a class into a new one named by `free_class_name` ("1A (2)"), with its columns and,
-/// depending on `contents`, its pupils (shared, not new ones) and typed marks. All or nothing.
+/// Copies a class into a new one named by `free_class_name` ("1A (2)"), with all its evaluations
+/// and their columns and, depending on `contents`, its pupils (shared, not new ones) and typed marks. All or nothing.
 /// Returns the copy's id.
 pub fn duplicate_class(connection: &Connection, class_id: i64, contents: DuplicateContents) -> Result<i64> {
     let transaction = connection.unchecked_transaction()?;
     let name = free_class_name(&transaction, &class_name(&transaction, class_id)?)?;
     let new_id = create_class(&transaction, &name)?;
-    let original = sheet::load_sheet(&transaction, class_id)?;
-
-    let column_ids = columns::copy_columns(&transaction, new_id, &original.columns)?;
+    let copies = evaluations::copy_evaluations(&transaction, new_id, &transaction, class_id)?;
     // the copy looks like the class it came from
     if let Some(picture) = pictures::class_picture(&transaction, class_id)? {
         pictures::set_class_picture(&transaction, new_id, &picture)?;
@@ -85,13 +84,20 @@ pub fn duplicate_class(connection: &Connection, class_id: i64, contents: Duplica
 
     if contents != DuplicateContents::Columns {
         // enrolling appends, so this keeps the row order
-        for row in &original.rows {
-            pupils::add_existing_pupil(&transaction, new_id, row.pupil.id)?;
+        for pupil in pupils::list_class_pupils(&transaction, class_id)? {
+            pupils::add_existing_pupil(&transaction, new_id, pupil.id)?;
         }
     }
     if contents == DuplicateContents::Everything {
-        for row in &original.rows {
-            cells::copy_row_marks(&transaction, (&original.columns, &row.values), &column_ids, row.pupil.id)?;
+        for copy in &copies {
+            for row in &copy.original.rows {
+                cells::copy_row_marks(
+                    &transaction,
+                    (&copy.original.columns, &row.values),
+                    &copy.columns,
+                    row.pupil.id,
+                )?;
+            }
         }
     }
     transaction.commit()?;

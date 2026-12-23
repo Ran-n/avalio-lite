@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.272220
-+ Revised: 	2026/12/10 11:31:54.685207
++ Revised: 	2026/12/23 17:19:45.180440
 */
 
 //! Column settings: the defaults for each kind, bonus tests and validation.
@@ -206,7 +206,7 @@ proptest::proptest! {
             expected = current;
         }
         let positions: Vec<i64> = connection
-            .prepare("SELECT position FROM sheet_columns WHERE class_id = ?1")
+            .prepare("SELECT position FROM sheet_columns WHERE evaluation_id = ?1")
             .unwrap()
             .query_map([class], |row| row.get(0))
             .unwrap()

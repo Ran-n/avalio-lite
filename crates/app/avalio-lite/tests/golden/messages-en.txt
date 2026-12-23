@@ -16,6 +16,7 @@
 "Database moved to D:\\x"
 "Database moved to D:\\x, but the old copy at C:\\old couldn't be deleted. Delete it yourself once no other program uses it."
 "Delete Ana? They're in no class; this can't be undone."
+"Delete \"2nd evaluation\" with all its columns and marks?\n\nThe pupils stay in the class, with their marks in the other evaluations."
 "Delete the class \"1A\" with all its columns and marks?\n\nIts pupils stay in their other classes."
 "Delete the column \"Exam\" and everything typed in it?"
 "Delete the group \"Projects\"?\n\nIts parts stay, with their marks, as tests weighing 0 %."

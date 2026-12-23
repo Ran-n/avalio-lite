@@ -7,7 +7,9 @@ CREATE TABLE cells (
 
 CREATE TRIGGER cells_keep_a_pupil_of_the_class BEFORE UPDATE OF column_id, pupil_id ON cells
 WHEN NOT EXISTS (
-    SELECT 1 FROM class_pupils cp JOIN sheet_columns sc ON sc.class_id = cp.class_id
+    SELECT 1 FROM sheet_columns sc
+    JOIN evaluations e ON e.id = sc.evaluation_id
+    JOIN class_pupils cp ON cp.class_id = e.class_id
     WHERE sc.id = NEW.column_id AND cp.pupil_id = NEW.pupil_id
 )
 BEGIN
@@ -16,7 +18,9 @@ END;
 
 CREATE TRIGGER cells_need_a_pupil_of_the_class BEFORE INSERT ON cells
 WHEN NOT EXISTS (
-    SELECT 1 FROM class_pupils cp JOIN sheet_columns sc ON sc.class_id = cp.class_id
+    SELECT 1 FROM sheet_columns sc
+    JOIN evaluations e ON e.id = sc.evaluation_id
+    JOIN class_pupils cp ON cp.class_id = e.class_id
     WHERE sc.id = NEW.column_id AND cp.pupil_id = NEW.pupil_id
 )
 BEGIN
@@ -53,10 +57,9 @@ CREATE TABLE classes (
     created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
-CREATE TRIGGER classes_get_their_name_columns AFTER INSERT ON classes
+CREATE TRIGGER classes_get_their_first_evaluation AFTER INSERT ON classes
 BEGIN
-    INSERT INTO sheet_columns (class_id, position, title, kind) VALUES (NEW.id, 1, '', 'first_name');
-    INSERT INTO sheet_columns (class_id, position, title, kind) VALUES (NEW.id, 2, '', 'surname');
+    INSERT INTO evaluations (class_id, position) VALUES (NEW.id, 1);
 END;
 
 CREATE TRIGGER classes_have_names_on_insert BEFORE INSERT ON classes
@@ -69,6 +72,13 @@ CREATE TRIGGER classes_have_names_on_update BEFORE UPDATE OF name ON classes
 WHEN trim(NEW.name) = ''
 BEGIN
     SELECT RAISE(ABORT, 'a class needs a name');
+END;
+
+CREATE TRIGGER classes_keep_an_evaluation BEFORE DELETE ON evaluations
+WHEN EXISTS (SELECT 1 FROM classes WHERE id = OLD.class_id)
+    AND NOT EXISTS (SELECT 1 FROM evaluations WHERE class_id = OLD.class_id AND id <> OLD.id)
+BEGIN
+    SELECT RAISE(ABORT, 'a class keeps at least one evaluation');
 END;
 
 CREATE TRIGGER column_limits_on_insert BEFORE INSERT ON sheet_columns
@@ -105,46 +115,67 @@ BEGIN
     SELECT RAISE(ABORT, 'a column with cells can''t become one whose cells mean something else');
 END;
 
+CREATE TABLE evaluations (
+    id        INTEGER PRIMARY KEY,
+    class_id  INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
+    position  INTEGER NOT NULL,
+    title     TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TRIGGER evaluations_get_their_name_columns AFTER INSERT ON evaluations
+BEGIN
+    INSERT INTO sheet_columns (evaluation_id, position, title, kind) VALUES (NEW.id, 1, '', 'first_name');
+    INSERT INTO sheet_columns (evaluation_id, position, title, kind) VALUES (NEW.id, 2, '', 'surname');
+END;
+
+CREATE TRIGGER evaluations_stay_in_their_class BEFORE UPDATE OF class_id ON evaluations
+WHEN NEW.class_id <> OLD.class_id
+BEGIN
+    SELECT RAISE(ABORT, 'an evaluation stays in its class');
+END;
+
 CREATE TABLE group_parts (
     column_id        INTEGER PRIMARY KEY REFERENCES sheet_columns (id) ON DELETE CASCADE,
     group_column_id  INTEGER NOT NULL REFERENCES sheet_columns (id) ON DELETE CASCADE
 );
 
-CREATE TRIGGER group_parts_keep_their_columns BEFORE UPDATE OF class_id, kind ON sheet_columns
-WHEN (NEW.class_id <> OLD.class_id OR NEW.kind <> OLD.kind) AND EXISTS (
+CREATE TRIGGER group_parts_keep_their_columns BEFORE UPDATE OF evaluation_id, kind ON sheet_columns
+WHEN (NEW.evaluation_id <> OLD.evaluation_id OR NEW.kind <> OLD.kind) AND EXISTS (
     SELECT 1 FROM group_parts WHERE column_id = OLD.id OR group_column_id = OLD.id
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a part and its group stay in their class and keep their kinds');
+    SELECT RAISE(ABORT, 'a part and its group stay in their evaluation and keep their kinds');
 END;
 
 CREATE TRIGGER group_parts_on_insert BEFORE INSERT ON group_parts
 WHEN NOT EXISTS (
-    SELECT 1 FROM sheet_columns p JOIN sheet_columns g ON g.class_id = p.class_id
+    SELECT 1 FROM sheet_columns p JOIN sheet_columns g ON g.evaluation_id = p.evaluation_id
     WHERE p.id = NEW.column_id AND p.kind = 'part' AND g.id = NEW.group_column_id AND g.kind = 'group'
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a part must belong to a group of its own class');
+    SELECT RAISE(ABORT, 'a part must belong to a group of its own evaluation');
 END;
 
 CREATE TRIGGER group_parts_on_update BEFORE UPDATE OF column_id, group_column_id ON group_parts
 WHEN NOT EXISTS (
-    SELECT 1 FROM sheet_columns p JOIN sheet_columns g ON g.class_id = p.class_id
+    SELECT 1 FROM sheet_columns p JOIN sheet_columns g ON g.evaluation_id = p.evaluation_id
     WHERE p.id = NEW.column_id AND p.kind = 'part' AND g.id = NEW.group_column_id AND g.kind = 'group'
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a part must belong to a group of its own class');
+    SELECT RAISE(ABORT, 'a part must belong to a group of its own evaluation');
 END;
 
 CREATE INDEX idx_cells_pupil ON cells (pupil_id);
 
 CREATE INDEX idx_class_pupils_pupil ON class_pupils (pupil_id);
 
+CREATE INDEX idx_evaluations_class ON evaluations (class_id, position);
+
 CREATE INDEX idx_group_parts_group ON group_parts (group_column_id);
 
 CREATE INDEX idx_round_sources_source ON round_sources (source_column_id);
 
-CREATE INDEX idx_sheet_columns_class ON sheet_columns (class_id, position);
+CREATE INDEX idx_sheet_columns_evaluation ON sheet_columns (evaluation_id, position);
 
 CREATE TRIGGER name_columns_keep_their_kind BEFORE UPDATE OF kind ON sheet_columns
 WHEN NEW.kind <> OLD.kind AND (OLD.kind IN ('first_name', 'surname') OR NEW.kind IN ('first_name', 'surname'))
@@ -153,12 +184,12 @@ BEGIN
 END;
 
 CREATE TRIGGER name_columns_stay BEFORE DELETE ON sheet_columns
-WHEN OLD.kind IN ('first_name', 'surname') AND EXISTS (SELECT 1 FROM classes WHERE id = OLD.class_id)
+WHEN OLD.kind IN ('first_name', 'surname') AND EXISTS (SELECT 1 FROM evaluations WHERE id = OLD.evaluation_id)
 BEGIN
-    SELECT RAISE(ABORT, 'a class keeps its first-name and surname columns');
+    SELECT RAISE(ABORT, 'an evaluation keeps its first-name and surname columns');
 END;
 
-CREATE UNIQUE INDEX one_name_column_of_each_kind ON sheet_columns (class_id, kind)
+CREATE UNIQUE INDEX one_name_column_of_each_kind ON sheet_columns (evaluation_id, kind)
     WHERE kind IN ('first_name', 'surname');
 
 CREATE TABLE pupil_pictures (
@@ -188,7 +219,10 @@ CREATE TRIGGER remove_cells_when_pupil_leaves_class AFTER DELETE ON class_pupils
 BEGIN
     DELETE FROM cells
     WHERE pupil_id = OLD.pupil_id
-      AND column_id IN (SELECT id FROM sheet_columns WHERE class_id = OLD.class_id);
+      AND column_id IN (
+          SELECT sc.id FROM sheet_columns sc JOIN evaluations e ON e.id = sc.evaluation_id
+          WHERE e.class_id = OLD.class_id
+      );
 END;
 
 CREATE TABLE round_sources (
@@ -196,34 +230,34 @@ CREATE TABLE round_sources (
     source_column_id  INTEGER NOT NULL REFERENCES sheet_columns (id) ON DELETE CASCADE
 );
 
-CREATE TRIGGER round_sources_keep_their_columns BEFORE UPDATE OF class_id, kind ON sheet_columns
-WHEN (NEW.class_id <> OLD.class_id OR NEW.kind <> OLD.kind) AND (
+CREATE TRIGGER round_sources_keep_their_columns BEFORE UPDATE OF evaluation_id, kind ON sheet_columns
+WHEN (NEW.evaluation_id <> OLD.evaluation_id OR NEW.kind <> OLD.kind) AND (
     EXISTS (SELECT 1 FROM round_sources WHERE column_id = OLD.id)
     OR (EXISTS (SELECT 1 FROM round_sources WHERE source_column_id = OLD.id)
-        AND (NEW.class_id <> OLD.class_id OR NEW.kind NOT IN ('test', 'group', 'weighted', 'average')))
+        AND (NEW.evaluation_id <> OLD.evaluation_id OR NEW.kind NOT IN ('test', 'group', 'weighted', 'average')))
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a rounded column and its source stay in their class, and keep the kinds their link needs');
+    SELECT RAISE(ABORT, 'a rounded column and its source stay in their evaluation, and keep the kinds their link needs');
 END;
 
 CREATE TRIGGER round_sources_on_insert BEFORE INSERT ON round_sources
 WHEN NOT EXISTS (
-    SELECT 1 FROM sheet_columns r JOIN sheet_columns s ON s.class_id = r.class_id
+    SELECT 1 FROM sheet_columns r JOIN sheet_columns s ON s.evaluation_id = r.evaluation_id
     WHERE r.id = NEW.column_id AND r.kind = 'round'
       AND s.id = NEW.source_column_id AND s.kind IN ('test', 'group', 'weighted', 'average')
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own class');
+    SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own evaluation');
 END;
 
 CREATE TRIGGER round_sources_on_update BEFORE UPDATE OF column_id, source_column_id ON round_sources
 WHEN NOT EXISTS (
-    SELECT 1 FROM sheet_columns r JOIN sheet_columns s ON s.class_id = r.class_id
+    SELECT 1 FROM sheet_columns r JOIN sheet_columns s ON s.evaluation_id = r.evaluation_id
     WHERE r.id = NEW.column_id AND r.kind = 'round'
       AND s.id = NEW.source_column_id AND s.kind IN ('test', 'group', 'weighted', 'average')
 )
 BEGIN
-    SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own class');
+    SELECT RAISE(ABORT, 'a rounded column must round a test, group, final grade or average of its own evaluation');
 END;
 
 CREATE TRIGGER round_up_from_on_insert BEFORE INSERT ON sheet_columns
@@ -254,7 +288,7 @@ END;
 
 CREATE TABLE "sheet_columns" (
     id                INTEGER PRIMARY KEY,
-    class_id          INTEGER NOT NULL REFERENCES classes (id) ON DELETE CASCADE,
+    evaluation_id     INTEGER NOT NULL REFERENCES evaluations (id) ON DELETE CASCADE,
     position          INTEGER NOT NULL,
     title             TEXT NOT NULL,
     kind              TEXT NOT NULL
@@ -265,8 +299,8 @@ CREATE TABLE "sheet_columns" (
     bonus             INTEGER NOT NULL DEFAULT 0
         CHECK (bonus IN (0, 1) AND (bonus = 0 OR kind IN ('test', 'group'))),
     width             INTEGER CHECK (width IS NULL OR width BETWEEN 72 AND 640),
-    parts_hidden      INTEGER NOT NULL DEFAULT 0 CHECK (parts_hidden IN (0, 1) AND (parts_hidden = 0 OR kind = 'group')), round_up_from INTEGER
-    CHECK (round_up_from IS NULL OR round_up_from BETWEEN 1 AND 99),
+    parts_hidden      INTEGER NOT NULL DEFAULT 0 CHECK (parts_hidden IN (0, 1) AND (parts_hidden = 0 OR kind = 'group')),
+    round_up_from     INTEGER CHECK (round_up_from IS NULL OR round_up_from BETWEEN 1 AND 99),
     CHECK (CASE kind
         WHEN 'first_name' THEN title = '' AND weight IS NULL AND max_score IS NULL
             AND decimals IS NULL

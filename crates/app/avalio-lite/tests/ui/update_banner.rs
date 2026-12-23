@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.279437
-+ Revised: 	2026/11/28 21:41:45.352931
++ Revised: 	2026/12/23 17:19:48.091656
 */
 
 //! The update banner and Settings › Updates: what each check result shows.
@@ -18,8 +18,12 @@ use avalio_lite::i18n::{self, Language, Message, UpdateMessage};
 use avalio_lite::ui::{Update, UpdateBanner};
 use avalio_lite::update::release::{CheckError, NetworkError, Release};
 
-fn now_hh_mm() -> String {
-    chrono::Local::now().format("%H:%M").to_string()
+/// Checks that `line` is what `expected` says for the time of the check just made: this minute, or
+/// the one before when the clock moved on meanwhile.
+fn assert_checked_just_now(line: &str, expected: impl Fn(&str) -> String) {
+    let now = chrono::Local::now();
+    let times = [now, now - chrono::Duration::minutes(1)].map(|time| time.format("%H:%M").to_string());
+    assert!(times.iter().any(|time| line == expected(time)), "{line:?} isn't {:?}", expected(&times[0]));
 }
 
 #[test]
@@ -32,11 +36,9 @@ fn a_newer_release_shows_the_banner_and_the_settings_line() {
     assert_eq!(update(&ui).get_banner_text(), english(&Message::Update(UpdateMessage::Offer { version: &version })));
     assert!(shows_text(&ui, &update(&ui).get_banner_text()));
     assert!(shows(&ui, "Update and restart") && shows(&ui, "Skip this version") && shows(&ui, "Hide"));
-    let time = now_hh_mm();
-    assert_eq!(
-        update(&ui).get_status_line(),
-        english(&Message::Update(UpdateMessage::Available { version: &version, time: &time }))
-    );
+    assert_checked_just_now(&update(&ui).get_status_line(), |time| {
+        english(&Message::Update(UpdateMessage::Available { version: &version, time }))
+    });
     assert!(update(&ui).get_available());
     assert!(saved_preferences(&ui.fixture).last_check.is_some(), "a successful check is noted");
     assert_eq!((ui.releases.calls(), ui.gitlab.calls()), (1, 1), "both forges were asked");
@@ -57,10 +59,9 @@ fn up_to_date_and_no_build_show_no_banner_only_their_line() {
     ui.releases.set(Ok(release(env!("CARGO_PKG_VERSION"))));
     update(&ui).invoke_check_now();
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
-    assert_eq!(
-        update(&ui).get_status_line(),
-        english(&Message::Update(UpdateMessage::UpToDate { time: &now_hh_mm() }))
-    );
+    assert_checked_just_now(&update(&ui).get_status_line(), |time| {
+        english(&Message::Update(UpdateMessage::UpToDate { time }))
+    });
     let version = next_version();
     ui.releases.set(Ok(Release { assets: Vec::new(), ..release(&version) }));
     update(&ui).invoke_check_now();
@@ -121,11 +122,9 @@ fn skipping_a_version_hides_it_until_a_newer_one() {
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
     assert_eq!(saved_preferences(&ui.fixture).skipped_version.as_deref(), Some(version.as_str()));
     assert_eq!(update(&ui).get_skipped(), version.as_str());
-    let time = now_hh_mm();
-    assert_eq!(
-        update(&ui).get_status_line(),
-        english(&Message::Update(UpdateMessage::Skipped { version: &version, time: &time }))
-    );
+    assert_checked_just_now(&update(&ui).get_status_line(), |time| {
+        english(&Message::Update(UpdateMessage::Skipped { version: &version, time }))
+    });
     automatic_check(&ui);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "the skipped version stays quiet");
     let mut later = semver::Version::parse(&version).unwrap();
@@ -208,10 +207,9 @@ fn choosing_a_language_rewords_the_banner_and_the_settings_line() {
         update(&ui).get_banner_text(),
         i18n::text(Language::Galician, &Message::Update(UpdateMessage::Offer { version: &version }))
     );
-    let time = now_hh_mm();
-    let line =
-        i18n::text(Language::Galician, &Message::Update(UpdateMessage::Available { version: &version, time: &time }));
-    assert_eq!(update(&ui).get_status_line(), line);
+    assert_checked_just_now(&update(&ui).get_status_line(), |time| {
+        i18n::text(Language::Galician, &Message::Update(UpdateMessage::Available { version: &version, time }))
+    });
 }
 
 #[test]

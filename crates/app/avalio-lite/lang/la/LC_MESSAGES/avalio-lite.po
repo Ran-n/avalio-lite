@@ -735,3 +735,15 @@ msgstr "Ab 0,5, 4,5 fit 5. Ab 0,6, 4,5 fit 4 et 4,6 fit 5."
 
 msgid "Up from {}"
 msgstr "Sursum ab {}"
+
+msgid "+ Evaluation"
+msgstr "+ Aestimatio"
+
+msgid "Evaluation name"
+msgstr "Nomen aestimationis"
+
+msgid "Delete evaluation"
+msgstr "Aestimationem dele"
+
+msgid "Evaluations"
+msgstr "Aestimationes"

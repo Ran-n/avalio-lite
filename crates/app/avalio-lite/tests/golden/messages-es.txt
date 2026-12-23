@@ -93,6 +93,7 @@
 "¿Eliminar la clase «1A» con todas sus columnas y notas?\n\nSus alumnos siguen en las otras clases."
 "¿Eliminar la columna «Exam» y todo lo que se escribió en ella?"
 "¿Eliminar la foto de Ana?"
+"¿Eliminar «2nd evaluation» con todas sus columnas y notas?\n\nLos alumnos siguen en la clase, con sus notas en las otras evaluaciones."
 "¿Quitar a Ana de 1A?\n\nSus notas en esta clase se borran. Sigue en las otras clases."
 "¿Sustituir todo lo que hay en la aplicación por la copia Exam (4 clases, 1 alumno)?\n\nSe sustituyen todas las clases, alumnos y notas que hay ahora. No se puede deshacer. Exporta antes una copia si puede que la necesites."
 "Algo ha fallado con la base de datos. Inténtalo de nuevo; el registro tiene los detalles."

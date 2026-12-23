@@ -1,16 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.189679
-+ Revised: 	2026/12/10 11:31:41.294528
++ Revised: 	2026/12/23 17:18:48.335070
 */
 
-//! Classes, pupils and each class's sheet: storage and grade calculation. The logic has no UI
+//! Classes, their evaluations, pupils and each evaluation's sheet: storage and grade calculation. The logic has no UI
 //! code; `ui` wires it to the window.
 
 pub mod cells;
 pub mod classes;
 pub mod columns;
 pub mod compute;
+pub mod evaluations;
 pub mod model;
 pub mod pictures;
 pub mod pupils;

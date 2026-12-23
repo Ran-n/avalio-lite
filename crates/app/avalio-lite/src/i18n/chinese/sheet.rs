@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:25.076937
-+ Revised: 	2026/11/30 08:21:08.515234
++ Revised: 	2026/12/23 17:19:10.820724
 */
 
 //! The sheet's texts in Chinese: the confirmations and the note on Ctrl+S.
@@ -13,6 +13,9 @@ pub(super) fn message(message: &SheetMessage) -> String {
     match message {
         SheetMessage::ConfirmDeleteClass { class } => {
             format!("删除班级“{class}”及其所有列和成绩？\n\n其中的学生仍保留在其他班级中。")
+        }
+        SheetMessage::ConfirmDeleteEvaluation { evaluation } => {
+            format!("删除“{evaluation}”及其所有列和成绩？\n\n学生仍保留在班级中，其他评估的成绩不受影响。")
         }
         SheetMessage::ConfirmRemovePupil { pupil, class } => {
             format!("从 {class} 中移除 {pupil}？\n\n其在本班级的成绩将被删除，该学生仍保留在其他班级中。")

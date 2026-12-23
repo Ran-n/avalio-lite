@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.244187
-+ Revised: 	2026/12/10 11:31:42.385467
++ Revised: 	2026/12/23 17:18:57.112101
 */
 
 //! Wires the callbacks that change a column's settings: its width, bonus, title, weight, maximum
@@ -10,7 +10,7 @@
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::items::round_sources;
-use super::view::{Refresh, current_class_id};
+use super::view::{Refresh, current_evaluation_id};
 use super::{SharedState, run};
 use crate::gradebook::columns;
 use crate::ui::{AppWindow, Gradebook};
@@ -127,9 +127,9 @@ fn wire_set_round_up_from(window: &AppWindow, state: &SharedState) {
 fn wire_set_round_source(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();
     window.global::<Gradebook>().on_set_round_source(with_window2(window, move |window, column_id, index| {
-        let class_id = current_class_id(window);
+        let evaluation_id = current_evaluation_id(window);
         run(window, &shared, "set rounded column source", |connection| {
-            let all = columns::list_columns(connection, class_id)?;
+            let all = columns::list_columns(connection, evaluation_id)?;
             let source =
                 usize::try_from(index).ok().and_then(|index| round_sources(&all).nth(index)).map(|column| column.id);
             columns::set_round_source(connection, i64::from(column_id), source)?;

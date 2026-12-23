@@ -23,3 +23,6 @@ maximized = true
 
 [shortcuts]
 lock = "Ctrl+K"
+
+[open_evaluations]
+3 = 5

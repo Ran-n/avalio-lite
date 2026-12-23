@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/21 00:42:30.993323
++ Revised: 	2026/12/23 17:19:52.730081
 -->
 
 # avalio lite user guide
@@ -43,9 +43,11 @@ Drag a column's header to move it: a line shows where it will land, and it moves
 
 The **First name** and **Surname** columns move and resize like any other, but can't be deleted or renamed: their panel shows only the Move buttons, and their titles follow the interface language.
 
-Drag the right edge of a column's header to change its width (double-click the edge to reset it, or Shift+← / Shift+→ on a focused header); the name columns too. Each class keeps its own column order and widths, also in a duplicate or a backup.
+Drag the right edge of a column's header to change its width (double-click the edge to reset it, or Shift+← / Shift+→ on a focused header); the name columns too. Each evaluation keeps its own column order and widths, also in a duplicate or a backup.
 
-**⋯ → Duplicate class** copies a class's columns and settings; **Duplicate with pupils** brings the same pupils with empty marks (for a new term), and **Duplicate with pupils and marks** makes an exact copy. The copy is called e.g. *1A (2)*; rename it in place.
+**Evaluations.** A class can have as many evaluations as your year does: they are the tabs over the sheet, *1st evaluation* to begin with. **+ Evaluation** adds the next one with the same pupils and the same columns as the last (tests, weights, maximums, roundings), and no marks, so you can start marking straight away. From then on each is its own: a test added or a weight changed in one leaves the others as they are. Pupils are the class's, so adding or removing one does it in every evaluation. Click the open tab again to give the evaluation a name of its own (leave it empty to go back to its number) or to delete it, which asks first. Each class opens on the evaluation you left it on. Exporting, importing and showing a pupil their grades work on the open one.
+
+**⋯ → Duplicate class** copies a class's evaluations, with their columns and settings; **Duplicate with pupils** brings the same pupils with empty marks (for a new year), and **Duplicate with pupils and marks** makes an exact copy. The copy is called e.g. *1A (2)*; rename it in place.
 
 | Column | Holds |
 |---|---|

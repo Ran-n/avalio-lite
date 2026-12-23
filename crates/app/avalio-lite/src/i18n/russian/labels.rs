@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:36.475473
-+ Revised: 	2026/12/07 15:50:56.977860
++ Revised: 	2026/12/23 17:19:34.109787
 */
 
 //! The fixed words in Russian: an exported workbook's headers, column kinds, new columns' titles
@@ -74,4 +74,9 @@ pub(in crate::i18n) fn action_label(action: Action) -> &'static str {
         Action::NextClass => "Следующий класс",
         Action::PreviousClass => "Предыдущий класс",
     }
+}
+
+/// The name of the class's evaluation number `number` (from 1) until the teacher gives it one.
+pub(in crate::i18n) fn evaluation_name(number: usize) -> String {
+    format!("{number}-я аттестация")
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.062570
-+ Revised: 	2026/12/15 20:13:15.239138
++ Revised: 	2026/12/23 17:19:48.685377
 */
 
 //! `config.toml`: where the data lives and the view preferences. `preferences` holds the settings
@@ -52,4 +52,8 @@ pub struct AppConfig {
     /// It belongs to `database_path`: choosing another database starts without one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_class: Option<i64>,
+    /// The evaluation last open in each class, by class id (a TOML key is text), so a class opens
+    /// where it was left. Belongs to `database_path`, as `last_class` does.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub open_evaluations: BTreeMap<String, i64>,
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 14:59:28.747890
-+ Revised: 	2026/12/10 11:31:54.968131
++ Revised: 	2026/12/23 17:19:46.338878
 */
 
 //! Where a rounded column rounds up from: a new one rounds half up, a teacher's threshold is kept and
@@ -79,7 +79,7 @@ fn the_file_refuses_a_rounded_column_without_a_threshold_and_any_other_with_one(
     let (class_id, test, rounded) = class_with_a_rounded_column(&connection);
     let insert = |kind: &str, decimals: Option<u8>, up_from: Option<u8>| {
         connection.execute(
-            "INSERT INTO sheet_columns (class_id, position, title, kind, max_score, decimals, round_up_from)
+            "INSERT INTO sheet_columns (evaluation_id, position, title, kind, max_score, decimals, round_up_from)
              VALUES (?1, 99, 'x', ?2, CASE WHEN ?2 = 'round' THEN NULL ELSE 10 END, ?3, ?4)",
             rusqlite::params![class_id, kind, decimals, up_from],
         )

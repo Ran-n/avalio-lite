@@ -740,3 +740,15 @@ msgstr "От 0,5: 4,5 становится 5. От 0,6: 4,5 становится
 
 msgid "Up from {}"
 msgstr "Вверх от {}"
+
+msgid "+ Evaluation"
+msgstr "+ Аттестация"
+
+msgid "Evaluation name"
+msgstr "Название аттестации"
+
+msgid "Delete evaluation"
+msgstr "Удалить аттестацию"
+
+msgid "Evaluations"
+msgstr "Аттестации"
