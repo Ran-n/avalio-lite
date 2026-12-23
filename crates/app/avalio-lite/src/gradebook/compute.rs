@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.047841
-+ Revised: 	2026/12/21 00:42:18.743659
++ Revised: 	2026/12/23 17:18:52.135656
 */
 
 //! Grade calculation: the number, the text and the tone of every cell in a row, and a class's summary. Pure
@@ -11,6 +11,7 @@
 mod marks;
 mod numbers;
 mod weights;
+mod year;
 
 use super::model::{Column, ColumnKind};
 use marks::row_numbers;
@@ -20,6 +21,7 @@ pub use numbers::{DISPLAY_DECIMALS, format_number, parse_number, round_from, rou
 pub use weights::{
     FULL_WEIGHT, bonus_weight_total, depends_on_weights, grades_are_provisional, weight_total, weights_add_up,
 };
+pub use year::{AfterFail, AfterPass, EvaluationResult, Year, YearRules, year_of};
 
 /// A mark passes at half of its scale (5 out of 10).
 pub const PASS_FRACTION: f64 = 0.5;
