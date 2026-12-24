@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 21:29:16.206680
-+ Revised: 	2026/11/22 21:06:18.343858
++ Revised: 	2026/12/24 01:59:04.318955
 */
 
 //! Settings › About: who makes the app, its licence, and where to read more. The card's words are in
@@ -15,7 +15,7 @@ use crate::licence::SUPPORT_EMAIL;
 /// installed apps, the texts. Program, file and folder names stay `avalio-lite`.
 pub const DISPLAY_NAME: &str = "avalio lite";
 
-/// The main repository; the others (GitLab, Codeberg) mirror it.
+/// The main repository; GitLab mirrors it.
 pub const REPOSITORY: &str = "https://github.com/Ran-n/avalio-lite";
 /// The publisher's site.
 pub const WEBSITE: &str = "https://breren.com";

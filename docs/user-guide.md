@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/23 19:52:22.437010
++ Revised: 	2026/12/24 01:59:04.259405
 -->
 
 # avalio lite user guide
@@ -260,5 +260,5 @@ What the licence screen can say:
 
 ## Help
 
-- **Bugs and ideas:** open an issue on [GitHub](https://github.com/Ran-n/avalio-lite/issues), [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/issues) or [Codeberg](https://codeberg.org/ran-n/avalio-lite/issues). [CONTRIBUTING.md](../CONTRIBUTING.md#reporting-bugs) says what to include.
+- **Bugs and ideas:** open an issue on [GitHub](https://github.com/Ran-n/avalio-lite/issues) or [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/issues). [CONTRIBUTING.md](../CONTRIBUTING.md#reporting-bugs) says what to include.
 - **Your licence, or anything the issues don't cover:** write to support.avalio.lite@breren.com.

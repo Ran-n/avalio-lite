@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/23 21:15:29.285781
++ Revised: 	2026/12/24 01:59:04.203255
 -->
 
 # Changelog
@@ -25,6 +25,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - A class's card on Home shows the year's average and counts once it has several evaluations
 - The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs on the PC before each push; GitHub runs it only for pull requests and by hand. Nothing in the app changes
 - The README's screenshots show the row of evaluation tabs over the sheet
+- Releases are published on GitHub and GitLab only, no longer on Codeberg: the README, the guides and `scripts/release.ps1` name only those two. The app's update check, which never asked Codeberg, is unchanged
 
 ## [0.16.1] - 2026-12-21
 

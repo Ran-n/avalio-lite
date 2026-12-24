@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/23 19:51:37.948527
++ Revised: 	2026/12/24 01:59:04.166665
 -->
 
 <div align="center">
@@ -23,7 +23,6 @@ A gradebook for teachers that works like a spreadsheet, does the maths for you, 
 <p align="center">
   <a href="https://github.com/Ran-n/avalio-lite/releases"><img src="https://img.shields.io/badge/GitHub-releases-181717?logo=github&logoColor=white" alt="GitHub releases"></a>
   <a href="https://gitlab.com/Ran-n/avalio-lite/-/releases"><img src="https://img.shields.io/badge/GitLab-releases-FC6D26?logo=gitlab&logoColor=white" alt="GitLab releases"></a>
-  <a href="https://codeberg.org/ran-n/avalio-lite/releases"><img src="https://img.shields.io/badge/Codeberg-releases-2185D0?logo=codeberg&logoColor=white" alt="Codeberg releases"></a>
 </p>
 
 <p align="center">
@@ -133,7 +132,7 @@ Each test counts for the share of the final grade you give it. Here is Ana's row
 
 ## Download and install
 
-avalio lite is a **Windows** app (64-bit). Download the latest release from [GitHub](https://github.com/Ran-n/avalio-lite/releases), [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/releases) or [Codeberg](https://codeberg.org/ran-n/avalio-lite/releases); all three have the same files. Pick one:
+avalio lite is a **Windows** app (64-bit). Download the latest release from [GitHub](https://github.com/Ran-n/avalio-lite/releases) or [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/releases); both have the same files. Pick one:
 
 | File | Choose it if… |
 |---|---|
@@ -245,7 +244,7 @@ Yes, the first time you run a downloaded copy. The files aren't code-signed for 
 <details>
 <summary><b>I found a bug or have an idea.</b></summary>
 
-Open an issue on [GitHub](https://github.com/Ran-n/avalio-lite/issues), [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/issues) or [Codeberg](https://codeberg.org/ran-n/avalio-lite/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says what to include.
+Open an issue on [GitHub](https://github.com/Ran-n/avalio-lite/issues) or [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/issues). [CONTRIBUTING.md](CONTRIBUTING.md) says what to include.
 </details>
 
 ---
@@ -255,7 +254,7 @@ Open an issue on [GitHub](https://github.com/Ran-n/avalio-lite/issues), [GitLab]
 You need Windows with the MSVC C++ build tools, [Rust](https://rustup.rs/) and [Strawberry Perl](https://strawberryperl.com/), plus [Inno Setup 6](https://jrsoftware.org/isinfo.php) if you also want the installer. Clone into a short path (OpenSSL's build fails on long ones), then, in PowerShell:
 
 ```powershell
-git clone https://codeberg.org/ran-n/avalio-lite.git C:\src\avalio-lite
+git clone https://github.com/Ran-n/avalio-lite.git C:\src\avalio-lite
 cd C:\src\avalio-lite
 . .\scripts\use-perl.ps1   # Strawberry Perl first on PATH for this session
 ```

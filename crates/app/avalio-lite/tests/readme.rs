@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/26 05:25:10.768901
-+ Revised: 	2026/12/10 09:11:33.492864
++ Revised: 	2026/12/24 01:59:04.373156
 */
 
-//! The README's screenshots follow the reader's light or dark mode, on every forge. GitLab and Codeberg
-//! strip `<picture>`, so each screenshot is one SVG (`assets/screenshots/`) holding the desktop tests'
+//! The README's screenshots follow the reader's light or dark mode, on both forges. GitLab strips
+//! `<picture>`, so each screenshot is one SVG (`assets/screenshots/`) holding the desktop tests'
 //! light and dark captures of a screen, which shows the right one by itself. A changed baseline fails
 //! this test until the SVGs are written again: `AVALIO_UPDATE_GOLDEN=1 cargo test --test readme`.
 
@@ -140,7 +140,7 @@ fn the_readme_shows_every_screenshot_and_no_other() {
     let shown: BTreeSet<&str> =
         readme.split("src=\"assets/screenshots/").skip(1).filter_map(|rest| rest.split(".svg\"").next()).collect();
     assert_eq!(shown, SHOTS.iter().map(|shot| shot.name).collect::<BTreeSet<_>>());
-    // a capture shown directly, or <picture>, stays light on GitLab and Codeberg
+    // a capture shown directly, or <picture>, stays light on GitLab
     for one_mode in [BASELINES, "<picture"] {
         assert!(!readme.contains(one_mode), "the README shows a screenshot with {one_mode}, not its SVG");
     }

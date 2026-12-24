@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/22 12:38:12.553684
++ Revised: 	2026/12/24 01:59:04.231092
 -->
 
 # Developing avalio-lite
@@ -26,18 +26,17 @@ How to build, test and release avalio-lite. To report a bug or send a change, se
 
 ### Steps
 
-Clone from any of the three forges. HTTPS needs no key; SSH needs a key added to that forge's account.
+Clone from either forge. HTTPS needs no key; SSH needs a key added to that forge's account.
 
 | Forge | HTTPS | SSH |
 |---|---|---|
 | GitHub | `https://github.com/Ran-n/avalio-lite.git` | `git@github.com:Ran-n/avalio-lite.git` |
 | GitLab | `https://gitlab.com/Ran-n/avalio-lite.git` | `git@gitlab.com:Ran-n/avalio-lite.git` |
-| Codeberg | `https://codeberg.org/ran-n/avalio-lite.git` | `git@codeberg.org:ran-n/avalio-lite.git` |
 
 In PowerShell:
 
 ```powershell
-git clone https://codeberg.org/ran-n/avalio-lite.git C:\src\avalio-lite   # or the GitHub / GitLab mirror
+git clone https://github.com/Ran-n/avalio-lite.git C:\src\avalio-lite   # or the GitLab mirror
 cd C:\src\avalio-lite
 . .\scripts\use-perl.ps1   # puts Strawberry Perl first on PATH for this session
 cargo build --release      # the first build compiles OpenSSL and takes a while
@@ -147,7 +146,7 @@ crates/
     avalio-lite-db/       SQLite connection, copy/verify, schema migrations (src/migrations.rs runs the numbered SQL files in migrations/, embedded in the exe)
     avalio-lite-logging/  file logger whose folder can change at runtime
     avalio-lite-windows/  every Win32 call, each a small function named after what it does: registry values, running as administrator, opening with the default program, the terminal, the screens' work areas
-assets/         logo (SVG source, generated .ico/.png; regenerate with cargo run --example render_logo -- <preview folder>); breren-logo.svg, Breren's original mark for the README footer, copied unchanged (it switches colours for light and dark by itself); screenshots/, the README's screenshots: each SVG holds a screen's light and dark baseline and shows the one for the reader's mode (GitLab and Codeberg strip `<picture>`), written by `tests/readme.rs`
+assets/         logo (SVG source, generated .ico/.png; regenerate with cargo run --example render_logo -- <preview folder>); breren-logo.svg, Breren's original mark for the README footer, copied unchanged (it switches colours for light and dark by itself); screenshots/, the README's screenshots: each SVG holds a screen's light and dark baseline and shows the one for the reader's mode (GitLab strips `<picture>`), written by `tests/readme.rs`
 packaging/      windows/: the Inno Setup script (avalio-lite.iss), build-installer.ps1 and test-installer.ps1
 scripts/        ci.sh (the checks CI and the PC run before a push), release-check (tests before tagging), release (after CI), release-common (shared helpers), coverage gate, Perl setup
 .github/        workflows/release.yml: the release build on a tag
@@ -165,7 +164,7 @@ CI builds every release on a Windows runner and makes a draft. The maintainer si
 
 ### Assets
 
-Each release has these files on GitHub, GitLab and Codeberg. The names come only from `avalio-lite-asset-name` (`cargo run --release --bin avalio-lite-asset-name -- windows-x86_64 portable|setup [--bridge]`), and CI, `release.ps1` and the docs follow it.
+Each release has these files on GitHub and GitLab. The names come only from `avalio-lite-asset-name` (`cargo run --release --bin avalio-lite-asset-name -- windows-x86_64 portable|setup [--bridge]`), and CI, `release.ps1` and the docs follow it.
 
 | File | What it is |
 |---|---|
@@ -209,8 +208,8 @@ Copies that don't trust the backup key can't check that release, so their users 
 ### Steps
 
 1. Run `.\scripts\release-check.ps1` on the commit to release. It runs the default suite under the line and branch coverage gates, then the desktop tests, which open the real window, and last the real-input tests, which take over the mouse and keyboard for a few minutes (the script says when they start: leave the computer alone then). The UI tests under coverage alone take 15–20 minutes on the maintainer's machine, and the desktop tests about 45. Run the steps one after another, not at once: in parallel they need more than 16 GB of free memory, and runs were killed for low memory. `$env:CARGO_BUILD_JOBS = "2"` keeps each build's memory down too.
-2. Bump the version in the root `Cargo.toml` (`[workspace.package]`; the level comes from the changes), move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - date`, and commit. Tag the commit `vX.Y.Z`, and push the commit and the tag to `github`, `gitlab` and `codeberg`.
+2. Bump the version in the root `Cargo.toml` (`[workspace.package]`; the level comes from the changes), move the `[Unreleased]` notes in `CHANGELOG.md` under `## [X.Y.Z] - date`, and commit. Tag the commit `vX.Y.Z`, and push the commit and the tag to `github` and `gitlab`.
 3. CI (`.github/workflows/release.yml`) checks that the tag is the version in `Cargo.toml`, builds the exe and the setup, tests the setup, makes the bridge copies, writes and checks the `.b3` files, attests the build of every file, and creates a **draft** GitHub release with the eight files and the version's CHANGELOG section as its notes. Look over the draft on GitHub. If a job fails with "The hosted runner lost communication with the server" (as the 0.15.0 build did during the setup test), nothing in the code is wrong: run the failed jobs again with `gh run rerun <run id> -R Ran-n/avalio-lite --failed`.
-4. Run `.\scripts\release.ps1` in the tagged checkout. It downloads the draft's files and checks the `.b3` files and the build attestations of the four exes. Then it signs the four exes with the signing key, which gpg decrypts from `~/.release-keys` straight into `avalio-lite-sign` (nothing is asked for), verifies the signatures, uploads the two `.minisig` and two `.sig` files to the draft, creates the GitLab and Codeberg releases with all twelve files (if Codeberg refuses a file because the account's quota is full, it deletes this repository's oldest release files there, one at a time and only as many as the rest needs, never the new release's, and adds a line to each stripped release saying GitHub has every file; if even all of them wouldn't make room it deletes nothing and stops: `scripts/codeberg-quota.ps1`, tested by `tests/release_scripts.rs`), publishes the GitHub draft last, and checks that each forge lists every file at its size. `-DryRun` runs the read-only steps and prints the rest without doing it.
+4. Run `.\scripts\release.ps1` in the tagged checkout. It downloads the draft's files and checks the `.b3` files and the build attestations of the four exes. Then it signs the four exes with the signing key, which gpg decrypts from `~/.release-keys` straight into `avalio-lite-sign` (nothing is asked for), verifies the signatures, uploads the two `.minisig` and two `.sig` files to the draft, creates the GitLab release with all twelve files, publishes the GitHub draft last, and checks that each forge lists every file at its size. `-DryRun` runs the read-only steps and prints the rest without doing it.
 
-The script needs `gh` and `glab`, both signed in; `b3sum` 1.8.5 (`cargo install b3sum --version 1.8.5 --locked`); `gpg` holding the maintainer's GPG key with no passphrase prompt, and Git Bash (the decrypt runs in a Git Bash pipe); and the environment variable `CODEBERG_TOKEN`, a Codeberg token that can create releases. It stops at the first failed check, and signs nothing that failed one. It doesn't roll back: if a step fails after a forge was changed, delete that forge's release by hand before running the script again.
+The script needs `gh` and `glab`, both signed in; `b3sum` 1.8.5 (`cargo install b3sum --version 1.8.5 --locked`); `gpg` holding the maintainer's GPG key with no passphrase prompt; and Git Bash (the decrypt runs in a Git Bash pipe). It stops at the first failed check, and signs nothing that failed one. It doesn't roll back: if a step fails after a forge was changed, delete that forge's release by hand before running the script again.
