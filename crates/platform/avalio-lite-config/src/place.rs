@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.079217
-+ Revised: 	2026/12/10 11:31:58.391010
++ Revised: 	2026/12/24 16:16:24.919573
 */
 
 //! Where the settings and the data are: the settings folder (`%APPDATA%\Breren\avalio-lite`, or the
@@ -37,7 +37,8 @@ pub fn default_data_dir() -> PathBuf {
         .unwrap_or_else(|| dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join(APP_DIR_NAME))
 }
 
-/// The `CONFIG_DIR_ENV` folder, when set to something non-empty.
-fn config_dir_override() -> Option<PathBuf> {
+/// The `CONFIG_DIR_ENV` folder, when set to something non-empty: a scratch run keeps its settings and
+/// its licence there.
+pub fn config_dir_override() -> Option<PathBuf> {
     std::env::var_os(CONFIG_DIR_ENV).filter(|dir| !dir.is_empty()).map(PathBuf::from)
 }

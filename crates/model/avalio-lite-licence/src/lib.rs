@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.393346
-+ Revised: 	2026/12/24 15:02:38.429273
++ Revised: 	2026/12/24 16:16:24.748634
 */
 
 //! The licence check through Clavren, Breren's licence server: which server, product and token keys
@@ -11,10 +11,14 @@
 #[cfg(feature = "test-support")]
 pub mod test_support;
 
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use clavren_client::{Client, Config, Outcome, Temporary, trusted_keys};
+use clavren_client::clock::SystemClock;
+use clavren_client::store::FileStore;
+use clavren_client::transport::HttpTransport;
+use clavren_client::{Client, Config, Dpapi, Outcome, Temporary, trusted_keys};
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
@@ -31,13 +35,15 @@ pub const SUPPORT_EMAIL: &str = "support.avalio.lite@breren.com";
 pub const TOKEN_KEYS: &[(&str, &str)] =
     &[("v1", "j3nwtuQyGUnpr2MY888Pjx4OM92Zk5hVjNbG1vAamug"), ("v2", "ZHQ5452QCdy6syIlT7OfwNQLyPRKw_JB6DWQRkZUe2s")];
 
-/// The client the app uses: its state under `%APPDATA%`, protected for this Windows account, and
-/// HTTPS to `SERVER`.
-pub fn windows_client() -> Arc<Client> {
+/// The client the app uses: its state under `%APPDATA%`, or in `folder` when given (a scratch run, which
+/// must leave the real licence alone), protected for this Windows account, and HTTPS to `SERVER`.
+pub fn windows_client(folder: Option<&Path>) -> Arc<Client> {
     // the keys are constants of this build, and a test proves they parse
     let keys = trusted_keys(TOKEN_KEYS).expect("the embedded Clavren public keys are valid");
     let config = Config::new(PRODUCT, keys, env!("CARGO_PKG_VERSION"));
-    Arc::new(Client::for_windows(config, SERVER, VENDOR))
+    let Some(folder) = folder else { return Arc::new(Client::for_windows(config, SERVER, VENDOR)) };
+    let store = FileStore::new(folder.join("licence.dat"), Box::new(Dpapi::new(PRODUCT)));
+    Arc::new(Client::new(config, Box::new(store), Box::new(HttpTransport::new(SERVER)), Box::new(SystemClock)))
 }
 
 /// What the licence screen says.

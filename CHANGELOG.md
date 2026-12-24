@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 16:10:25.517466
++ Revised: 	2026/12/24 16:16:24.530154
 -->
 
 # Changelog
@@ -24,6 +24,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- With `AVALIO_LITE_CONFIG_DIR` set, the licence is kept in that folder too, as the development guide says, so trying the app or running its tests no longer touches the real one
 - The licence works with a wrong computer clock: a clock set ahead no longer locks the app, and one set back gains no extra days offline
 - The page of a public Wi-Fi or a proxy, answering in the licence server's place, no longer removes the saved licence
 - Two copies of the app open at once no longer overwrite each other's licence

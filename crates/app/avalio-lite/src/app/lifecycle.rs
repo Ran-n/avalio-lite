@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.446699
-+ Revised: 	2026/12/24 13:14:50.461517
++ Revised: 	2026/12/24 16:16:24.599495
 */
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater
@@ -14,7 +14,7 @@ use std::rc::Rc;
 use slint::ComponentHandle;
 
 use super::{Ports, open};
-use avalio_lite_config::ConfigStore;
+use avalio_lite_config::{ConfigStore, config_dir_override};
 use avalio_lite_logging::{self as logging, FileLogger};
 use avalio_lite_ui_texts::{self as i18n, AppMessage, Language, Message};
 use avalio_lite_ui_update::Updates;
@@ -106,7 +106,7 @@ fn hide_until_painted() {}
 /// worker stop, the database closes, and only then a pending update is started.
 fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: Language) -> Result<(), String> {
     let store = ConfigStore::default_location().map_err(|error| i18n::error_message(i18n::current(), &error))?;
-    let client = avalio_lite_licence::windows_client();
+    let client = avalio_lite_licence::windows_client(config_dir_override().as_deref());
     let ports = Ports {
         dialogs,
         licence: client.clone(),

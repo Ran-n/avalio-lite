@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.842742
-+ Revised: 	2026/12/24 13:14:51.941394
++ Revised: 	2026/12/24 16:16:24.678660
 */
 
 //! `app::run_with`, the whole app as `main` starts it: on Slint's headless backend with a real
@@ -57,6 +57,7 @@ fn the_app_starts_on_the_saved_database_and_quits_cleanly() {
         let line = line.unwrap_or_else(|| panic!("the panic with {said:?} is in the log:\n{log}"));
         assert!(line.contains("entry_point.rs"), "with where it happened: {line}");
     }
+    assert!(fixture.path("config/licence.lock").exists(), "a scratch run reads its own licence, not the real one");
     // the quit path released the database: Windows refuses to delete a file that is still open
     fs::remove_file(fixture.database()).expect("the database is closed after quitting");
 }

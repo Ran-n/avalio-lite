@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/24 16:09:30.214535
++ Revised: 	2026/12/24 16:16:25.051271
 -->
 
 # Developing avalio-lite
@@ -73,7 +73,7 @@ cargo run --example demo_data -- D:\somewhere\avalio-lite.db gl   # sample class
 
 Clippy enforces the size limits (`clippy.toml`, `[workspace.lints.clippy]` in the root `Cargo.toml`, which every crate takes with `[lints] workspace = true`): a function over 40 lines, more than 4 parameters, more than 3 bools in a struct, any bool parameter, or blocks nested deeper than 3, and a folder's module file is `<folder>.rs`, never `mod.rs`. An exception is `#[expect(clippy::…, reason = "…")]` beside the code, never a bare `#[allow]`, so the reason is written down and the compiler says when the exception is no longer needed.
 
-Set `LOG_LEVEL` (`error`, `warn`, `info`, `debug`, `trace`) to change how much is logged; the default is `info`. Set `AVALIO_LITE_CONFIG_DIR` to keep the settings file somewhere other than `%APPDATA%\Breren\avalio-lite`, for example to try the app on scratch data. The first-run screen then suggests that folder for the data too. To try a debug build on a copy of real data, copy `config.toml` and `licence.dat` into that folder and the database beside them, then point `database_path` and `log_dir` in the copied `config.toml` at the copies: the settings file names the database, so an unchanged copy opens the real file, and a build with a newer migration upgrades it for good.
+Set `LOG_LEVEL` (`error`, `warn`, `info`, `debug`, `trace`) to change how much is logged; the default is `info`. Set `AVALIO_LITE_CONFIG_DIR` to keep the settings file somewhere other than `%APPDATA%\Breren\avalio-lite`, for example to try the app on scratch data. The first-run screen then suggests that folder for the data too, and the licence is kept there instead of the real one. To try a debug build on a copy of real data, copy `config.toml` and `licence.dat` into that folder and the database beside them, then point `database_path` and `log_dir` in the copied `config.toml` at the copies: the settings file names the database, so an unchanged copy opens the real file, and a build with a newer migration upgrades it for good.
 
 ## Tests
 
