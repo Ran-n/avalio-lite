@@ -8,9 +8,9 @@
 
 use slint::ComponentHandle;
 
-use crate::i18n::{self, LANGUAGES, Language, LanguageDetails};
 use crate::ui::{AppWindow, LanguageOption, Languages};
 use crate::window::view::model;
+use avalio_lite_ui_texts::{self as i18n, LANGUAGES, Language, LanguageDetails};
 
 /// Lists every language in the Settings picker, by its own name.
 pub fn list(window: &AppWindow) {

@@ -6,14 +6,15 @@
 
 //! The licence screen: the first activation, key errors, and the licence page at start.
 
-use crate::common::licence::{FakeLicence, KEY, Mode};
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, english, find, press_enter, shows, shows_text, type_into, with_control};
 use crate::fixtures::{encrypted_fixture, unlock};
 use crate::screens::{licence, licence_calls, licence_text, unlicensed};
-use avalio_lite::i18n::{self, DataMessage, Language, LicenceMessage, Message};
-use avalio_lite::licence::{Notice, SUPPORT_EMAIL};
 use avalio_lite_db as db;
+use avalio_lite_licence::{Notice, SUPPORT_EMAIL};
+use avalio_lite_licence::{test_support::FakeLicence, test_support::KEY, test_support::Mode};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{self as i18n, DataMessage, Language, LicenceMessage, Message};
 use clavren_client::Outcome;
 use std::fs;
 

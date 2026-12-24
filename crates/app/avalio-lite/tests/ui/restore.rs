@@ -6,14 +6,15 @@
 
 //! Settings › backup: restoring a backup, and adding the classes of a backup.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, count, english, error_text, gradebook, press_enter, shows_text, type_into, with_control};
 use crate::fixtures::{encrypted, seeded, unlock};
 use crate::screens::{backup_file, open_backup_settings};
-use avalio_lite::gradebook::{classes, pupils};
-use avalio_lite::i18n::{DataMessage, Message};
 use avalio_lite::window::dialogs::FileKind;
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::{classes, pupils};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{DataMessage, Message};
 use slint::{ComponentHandle, Model};
 use std::fs;
 

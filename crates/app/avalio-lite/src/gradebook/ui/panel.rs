@@ -12,11 +12,11 @@ use slint::{ComponentHandle, Model};
 use super::items::column_item;
 use super::shown::shown_columns;
 use super::{SharedState, run, view::Refresh};
-use crate::gradebook::columns::list_columns;
-use crate::gradebook::model::Column;
 use crate::ui::{AppWindow, ColumnItem, Gradebook, YearSheet};
 use crate::window::view::model;
 use crate::window::{with_window, with_window1};
+use avalio_lite_gradebook::columns::list_columns;
+use avalio_lite_gradebook::model::Column;
 
 const CLOSED: i32 = -1;
 

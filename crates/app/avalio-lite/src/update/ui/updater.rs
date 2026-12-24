@@ -17,14 +17,14 @@ use std::time::{Duration, Instant};
 use ed25519_dalek::VerifyingKey;
 use jiff::ZonedDateTime;
 
-use crate::update::check::{Offer, Status};
-use crate::update::download::{Limits, Verified};
-use crate::update::registration::OldCopy;
-use crate::update::release::UpdateError;
-use crate::update::source::{Http, SharedSource};
-use crate::update::target::Build;
 use crate::window::SharedState;
 use crate::window::worker::SharedWorker;
+use avalio_lite_update::check::{Offer, Status};
+use avalio_lite_update::download::{Limits, Verified};
+use avalio_lite_update::registration::OldCopy;
+use avalio_lite_update::release::UpdateError;
+use avalio_lite_update::source::{Http, SharedSource};
+use avalio_lite_update::target::Build;
 
 /// How long quitting waits for a cancelled download's thread.
 pub const QUIT_WAIT: Duration = Duration::from_secs(5);

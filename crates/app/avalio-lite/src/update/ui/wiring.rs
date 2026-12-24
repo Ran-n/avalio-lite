@@ -13,8 +13,8 @@ use jiff::ZonedDateTime;
 use slint::ComponentHandle;
 
 use crate::ui::{AppWindow, Update};
-use crate::update::check::Status;
 use crate::window::{report_failure, with_window, with_window1};
+use avalio_lite_update::check::Status;
 
 use super::installing::install;
 use super::old_copy;

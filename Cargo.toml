@@ -35,11 +35,22 @@ allow_attributes_without_reason = "deny"
 # The paths in these notes are in crates/app/avalio-lite/.
 [workspace.dependencies]
 # the workspace's own crates
+avalio-lite-backup = { path = "crates/model/avalio-lite-backup" }
 avalio-lite-config = { path = "crates/platform/avalio-lite-config" }
 avalio-lite-db = { path = "crates/platform/avalio-lite-db" }
 avalio-lite-error = { path = "crates/platform/avalio-lite-error" }
+avalio-lite-gradebook = { path = "crates/model/avalio-lite-gradebook" }
+avalio-lite-licence = { path = "crates/model/avalio-lite-licence" }
+avalio-lite-lock = { path = "crates/model/avalio-lite-lock" }
 avalio-lite-logging = { path = "crates/platform/avalio-lite-logging" }
+avalio-lite-pupil-view = { path = "crates/model/avalio-lite-pupil-view" }
+avalio-lite-shortcuts = { path = "crates/model/avalio-lite-shortcuts" }
+avalio-lite-signature = { path = "crates/model/avalio-lite-signature" }
+avalio-lite-spreadsheet = { path = "crates/model/avalio-lite-spreadsheet" }
+avalio-lite-state = { path = "crates/model/avalio-lite-state" }
 avalio-lite-storage = { path = "crates/platform/avalio-lite-storage" }
+avalio-lite-ui-texts = { path = "crates/ui/texts" }
+avalio-lite-update = { path = "crates/model/avalio-lite-update" }
 avalio-lite-windows = { path = "crates/platform/avalio-lite-windows" }
 # release signatures (src/update/signature/): BLAKE3 file hashes and key IDs, BLAKE2b-512 (what
 # minisign's prehashed mode signs, signature/hashes.rs), Ed25519 keys; base64 for minisign's lines

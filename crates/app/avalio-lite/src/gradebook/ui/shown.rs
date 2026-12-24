@@ -8,7 +8,7 @@
 //! only knows the shown columns, so its places (a column's index, where a header is dropped) are
 //! turned into places among all of them here.
 
-use crate::gradebook::model::{Column, ColumnKind};
+use avalio_lite_gradebook::model::{Column, ColumnKind};
 
 /// The indexes of the columns the sheet shows, in order.
 pub fn shown_indexes(columns: &[Column]) -> Vec<usize> {
@@ -62,7 +62,7 @@ fn block_start(rest: &[&Column], index: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::{full_place, shown_indexes};
-    use crate::gradebook::model::{Column, ColumnKind};
+    use avalio_lite_gradebook::model::{Column, ColumnKind};
 
     fn column(id: i64, kind: ColumnKind) -> Column {
         Column { id, title: String::new(), kind, width: None }

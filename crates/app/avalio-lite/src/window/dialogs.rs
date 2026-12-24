@@ -9,8 +9,8 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::backup;
-use crate::i18n::{self, DataMessage, Language, Message, SheetMessage, SpreadsheetMessage};
+use avalio_lite_backup as backup;
+use avalio_lite_ui_texts::{self as i18n, DataMessage, Language, Message, SheetMessage, SpreadsheetMessage};
 use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
 
 /// The kinds of file the app opens and saves, each with its own filter in the file dialogs.
@@ -113,7 +113,7 @@ impl Dialogs for NativeDialogs {
 fn message_box(level: MessageLevel, text: &str, buttons: MessageButtons) -> MessageDialog {
     MessageDialog::new()
         .set_level(level)
-        .set_title(crate::about::DISPLAY_NAME)
+        .set_title(avalio_lite_config::DISPLAY_NAME)
         .set_description(text)
         .set_buttons(buttons)
 }

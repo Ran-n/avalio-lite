@@ -15,8 +15,8 @@ use crate::screens::{
     FIRST_MARK, column_titles, drag_edge, field_text, four_columns, panel_is_closed, stored_column_width, width_edges,
     with_modifier,
 };
-use avalio_lite::gradebook::{classes, columns};
-use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_ui_texts::{Message, SheetMessage};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model};

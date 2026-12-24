@@ -6,17 +6,18 @@
 
 //! Background work that can't start or can't reach the window, and sheet rows that are gone.
 
-use crate::common::licence::{FakeLicence, Mode};
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, count, english, error_text, gradebook};
 use crate::fixtures::{seeded, with_second_class};
 use crate::screens::{
     break_saving_the_settings, error_on_screen, import_file, import_through_the_menu, licence, licence_calls,
     open_licence_settings, with_a_worker_that_cannot_start,
 };
-use avalio_lite::i18n::{AppMessage, Language, Message, SpreadsheetMessage};
 use avalio_lite::ui::ColumnType as UiColumnType;
 use avalio_lite_error::AppError;
+use avalio_lite_licence::{test_support::FakeLicence, test_support::Mode};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{AppMessage, Language, Message, SpreadsheetMessage};
 use slint::{Model, SharedString};
 
 /// Clears the status and error lines, so the next action's own message can be told apart.

@@ -13,14 +13,14 @@ use std::time::{Duration, SystemTime};
 use jiff::{Timestamp, ZonedDateTime};
 use slint::ComponentHandle;
 
-use crate::i18n::{self, Message, UpdateMessage};
 use crate::ui::AppWindow;
-use crate::update::check::{self, Status, first_check_in, next_check_in};
-use crate::update::install::clean_leftovers;
-use crate::update::release::CheckError;
-use crate::update::target::{Build, current_version};
 use crate::window::view;
 use crate::window::worker::{self, AtQuit, Background, Named, Panicked};
+use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
+use avalio_lite_update::check::{self, Status, first_check_in, next_check_in};
+use avalio_lite_update::install::clean_leftovers;
+use avalio_lite_update::release::CheckError;
+use avalio_lite_update::target::{Build, current_version};
 
 use super::updater::Updater;
 use super::view::show;
@@ -77,9 +77,9 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
 /// covers an all-users folder the user may write to, when the app runs with those rights).
 #[cfg(windows)]
 fn update_uninstall_entries(folder: &std::path::Path) {
-    use crate::update::windows::UninstallEntry;
+    use avalio_lite_update::windows::UninstallEntry;
     for (whose, mut entry) in [("own", UninstallEntry::default()), ("all-users", UninstallEntry::all_users())] {
-        match crate::update::registration::bring_up_to_date(&mut entry, folder, &current_version()) {
+        match avalio_lite_update::registration::bring_up_to_date(&mut entry, folder, &current_version()) {
             Ok(outcome) => log::info!(target: "avalio_lite::update", "{whose} uninstall entry: {outcome:?}"),
             Err(error) => {
                 log::warn!(target: "avalio_lite::update", "couldn't update the {whose} uninstall entry: {error}");

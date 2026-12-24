@@ -12,13 +12,13 @@ use rusqlite::Connection;
 use slint::{ComponentHandle, Model};
 
 use super::{current_evaluation_id, show_sheet};
-use crate::gradebook::columns;
-use crate::gradebook::model::{Column, ColumnKind};
 use crate::gradebook::ui::items::{column_items, column_title};
 use crate::gradebook::ui::shown::shown_columns;
 use crate::ui::{AppWindow, Gradebook, HeaderBlock};
 use crate::window::view::model;
 use avalio_lite_error::Result;
+use avalio_lite_gradebook::columns;
+use avalio_lite_gradebook::model::{Column, ColumnKind};
 
 /// Updates the headers' widths in place; the rows aren't rebuilt.
 pub fn refresh_widths(window: &AppWindow, connection: &Connection) -> Result<()> {

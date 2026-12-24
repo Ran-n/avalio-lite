@@ -13,16 +13,16 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model};
 
-use crate::gradebook::model::ColumnType;
 use crate::gradebook::ui::view::{FINAL_TAB, Refresh, current_class_id, current_evaluation_id};
 use crate::gradebook::ui::{filter, run};
-use crate::i18n::{self, Language, Message, SheetMessage, SpreadsheetMessage};
-use crate::spreadsheet::export::{self, CutCells};
-use crate::spreadsheet::import::{self, ImportSummary, LeftOut};
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::dialogs::FileKind;
 use crate::window::view::show_status;
 use crate::window::{SharedDialogs, SharedState, with_window};
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_spreadsheet::export::{self, CutCells};
+use avalio_lite_spreadsheet::import::{self, ImportSummary, LeftOut};
+use avalio_lite_ui_texts::{self as i18n, Language, Message, SheetMessage, SpreadsheetMessage, Wording};
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     wire_export(window, state, dialogs);
@@ -43,9 +43,9 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
         let mut cuts = CutCells::default();
         let exported = run(window, &shared, "export sheet", |connection| {
             cuts = if evaluation_id == FINAL_TAB {
-                export::export_year(connection, current_class_id(window), i18n::current(), &path)?
+                export::export_year(connection, current_class_id(window), Wording(i18n::current()), &path)?
             } else {
-                export::export_sheet(connection, evaluation_id, i18n::current(), &path)?
+                export::export_sheet(connection, evaluation_id, Wording(i18n::current()), &path)?
             };
             Ok(Refresh::Nothing)
         });

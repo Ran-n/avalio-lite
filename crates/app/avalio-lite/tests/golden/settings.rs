@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use avalio_lite::i18n::Language;
 use avalio_lite_config::{AppConfig, ConfigStore, Preferences, PupilViewPin, SheetFilter, ThemeChoice, WindowPlace};
+use avalio_lite_ui_texts::Language;
 
 use crate::{golden, updating};
 

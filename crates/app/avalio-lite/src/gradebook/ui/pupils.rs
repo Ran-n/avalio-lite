@@ -11,12 +11,12 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, filter, run};
-use crate::gradebook::model::Pupil;
-use crate::gradebook::pupils;
-use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::{SharedDialogs, alive, with_window1, with_window2};
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_gradebook::model::Pupil;
+use avalio_lite_gradebook::pupils;
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 
 /// Wires the pupil callbacks of the sheet.
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {

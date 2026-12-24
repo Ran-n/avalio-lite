@@ -6,7 +6,7 @@
 
 //! Keyboard shortcuts: the defaults, changing them in Settings, and what each does on each screen.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{
     choose_language, click, click_element, gradebook, key, press_enter, shows, shows_text, type_into, type_text,
     with_control,
@@ -17,6 +17,7 @@ use crate::fixtures::{
 };
 use avalio_lite::ui::{Section, Theme};
 use avalio_lite_config::ThemeChoice;
+use avalio_lite_state::test_support::Fixture;
 use slint::platform::Key;
 use slint::{ComponentHandle, Model};
 
@@ -240,12 +241,12 @@ fn press_row(ui: &Ui, row: usize, button: &str) {
 
 /// How many shortcuts have `button` on screen.
 fn rows_with(ui: &Ui, button: &str) -> usize {
-    (0..avalio_lite::shortcuts::Action::ALL.len()).filter(|row| shows(ui, &row_button(ui, *row, button))).count()
+    (0..avalio_lite_shortcuts::Action::ALL.len()).filter(|row| shows(ui, &row_button(ui, *row, button))).count()
 }
 
 /// The settings page, scrolled until every shortcut's Change button is on screen.
 fn show_every_shortcut(ui: &crate::common::Ui) {
-    let rows = avalio_lite::shortcuts::Action::ALL.len();
+    let rows = avalio_lite_shortcuts::Action::ALL.len();
     crate::fixtures::scroll_settings_until(ui, "every shortcut", |ui| rows_with(ui, "Change") == rows);
 }
 

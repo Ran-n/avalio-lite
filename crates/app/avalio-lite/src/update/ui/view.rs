@@ -10,11 +10,11 @@
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::i18n::{self, Language, Message, UpdateMessage};
 use crate::ui::{AppWindow, Update, UpdateBanner};
-use crate::update::check::{Offer, Status};
-use crate::update::registration::OldCopy;
-use crate::update::target::{Build, current_version};
+use avalio_lite_ui_texts::{self as i18n, Language, Message, UpdateMessage};
+use avalio_lite_update::check::{Offer, Status};
+use avalio_lite_update::registration::OldCopy;
+use avalio_lite_update::target::{Build, current_version};
 
 use super::updater::{Inner, Updater};
 

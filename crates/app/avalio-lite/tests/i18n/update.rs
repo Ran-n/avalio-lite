@@ -7,10 +7,10 @@
 //! The update texts: one of each, every way a check or a download can fail included, checked in both
 //! languages.
 
-use avalio_lite::i18n::{Message, UpdateMessage};
-use avalio_lite::update::download::Progress;
-use avalio_lite::update::release::{CheckError, NetworkError, UpdateError};
-use avalio_lite::update::signature::SigError;
+use avalio_lite_signature::SigError;
+use avalio_lite_ui_texts::{Message, UpdateMessage};
+use avalio_lite_update::download::Progress;
+use avalio_lite_update::release::{CheckError, NetworkError, UpdateError};
 
 use super::assert_messages_translated;
 

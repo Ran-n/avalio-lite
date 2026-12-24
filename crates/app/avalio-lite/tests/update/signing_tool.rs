@@ -6,13 +6,13 @@
 
 //! The signing tool: the formats it writes, its keys and the refusals it makes.
 
-use crate::common::release_key;
-use crate::common::releases::TARGET;
-use crate::support::{as_0_10_0, hash_of, hashes_of, keys};
-use avalio_lite::update::signature::{self, BUILT_IN_KEYS, minisign, public_key};
-use avalio_lite::update::target::{
+use avalio_lite_signature::test_support::release_key;
+use avalio_lite_signature::test_support::{as_0_10_0, hash_of, hashes_of, keys};
+use avalio_lite_signature::{self as signature, BUILT_IN_KEYS, minisign, public_key};
+use avalio_lite_update::target::{
     Form, asset_name, bridge_asset_name, bridge_signature_name, current_version, signature_name,
 };
+use avalio_lite_update::test_support::releases::TARGET;
 use std::fs;
 use std::process::{Command, Stdio};
 

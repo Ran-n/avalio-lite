@@ -10,8 +10,8 @@ use crate::driver::{click, english, shows, shows_text};
 use crate::fixtures::{open_settings, scroll_settings_to, scroll_settings_until, seeded};
 use crate::screens::error_on_screen;
 use avalio_lite::about::{self, Link, REPOSITORY, WEBSITE};
-use avalio_lite::i18n::{AppMessage, Message, UpdateMessage};
 use avalio_lite::ui::{About, AboutLink};
+use avalio_lite_ui_texts::{AppMessage, Message, UpdateMessage};
 use slint::ComponentHandle;
 
 // ---------------------------------------------------------------------------------------------
@@ -21,7 +21,7 @@ use slint::ComponentHandle;
 fn the_about_section_says_who_makes_the_app_and_which_version_it_is() {
     let ui = seeded();
     open_settings(&ui);
-    let version = avalio_lite::update::target::current_version().to_string();
+    let version = avalio_lite_update::target::current_version().to_string();
     let line = english(&Message::Update(UpdateMessage::Version { version: &version, target: Some("windows-x86_64") }));
     let author = "By Ran# · ran.hash@proton.me";
     for text in ["About", "avalio lite", line.as_str(), author, "Made by Breren"] {
@@ -58,7 +58,7 @@ fn every_about_link_opens_its_page() {
 fn about_links_lead_only_to_web_pages_and_mail() {
     for link in Link::ALL {
         let address = link.address();
-        let page = avalio_lite::update::release::is_web_address(&address);
+        let page = avalio_lite_update::release::is_web_address(&address);
         assert!(page || address == "mailto:support.avalio.lite@breren.com", "{link:?}: {address}");
     }
     assert_eq!(Link::Website.address(), WEBSITE);

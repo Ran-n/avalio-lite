@@ -1,0 +1,29 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:04.847848
+#+ Revised: 	2026/12/24 12:26:04.847848
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-lock"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the PIN rules and the limit on wrong guesses"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-error.workspace = true
+log.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

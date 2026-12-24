@@ -13,9 +13,10 @@ use std::process::ExitCode;
 use std::rc::Rc;
 
 use avalio_lite::app;
-use avalio_lite::i18n::{self, AppMessage, Message};
 use avalio_lite_config::CONFIG_DIR_ENV;
-use common::{FakeDialogs, Fixture};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{self as i18n, AppMessage, Message};
+use common::FakeDialogs;
 
 #[test]
 fn a_window_that_cannot_run_shows_the_fatal_error_and_fails() {

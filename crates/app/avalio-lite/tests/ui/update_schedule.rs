@@ -7,11 +7,12 @@
 //! The automatic update checks: when the timers fire, what plans them again and what drops them.
 //! Slint's mock clock is moved on; nothing waits.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::screens::{next_version, release, update};
 use avalio_lite::ui::UpdateBanner;
-use avalio_lite::update::check::{AFTER_FAILURE, AFTER_SUCCESS, FIRST_CHECK_DELAY};
 use avalio_lite::update::ui::{after_start, start};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_update::check::{AFTER_FAILURE, AFTER_SUCCESS, FIRST_CHECK_DELAY};
 use i_slint_core::animations::CURRENT_ANIMATION_DRIVER;
 use i_slint_core::timers::TimerList;
 use std::time::Duration;

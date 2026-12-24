@@ -11,14 +11,13 @@ use std::rc::Rc;
 
 use slint::SharedString;
 
-use crate::i18n::{self, DataMessage, Language, Message};
-use crate::state::Opened;
 use crate::ui::AppWindow;
 use crate::window::dialogs::FileKind;
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, language, theme, view, with_window, with_window1};
-use crate::{gradebook, lock, shortcuts};
 use avalio_lite_error::Result;
+use avalio_lite_state::Opened;
+use avalio_lite_ui_texts::{self as i18n, DataMessage, Language, Message};
 
 /// Rewords, in the language just chosen, texts the Rust side built in the old one and still shows
 /// (the update bar, the licence card); passed in by `app`, which owns those parts.
@@ -94,9 +93,9 @@ fn wire_language(window: &AppWindow, state: &SharedState, reword: Reword) {
         }
         language::apply(window, language);
         view::clear_messages(window);
-        shortcuts::ui::show(window, &shared);
+        crate::shortcuts::ui::show(window, &shared);
         // numbers in the sheet carry the language's decimal separator, so redraw it
-        gradebook::ui::redraw(window, &shared);
+        crate::gradebook::ui::redraw(window, &shared);
         reword(window);
     }));
 
@@ -136,10 +135,10 @@ pub(super) fn after_database_opened(window: &AppWindow, state: &SharedState, act
     after_data_change(window, state, action, result.map(|_| ()));
     match opened {
         Some(Opened::Ready) => {
-            lock::ui::show_unprotected(window);
-            gradebook::ui::show_database(window, state);
+            crate::lock::ui::show_unprotected(window);
+            crate::gradebook::ui::show_database(window, state);
         }
-        Some(Opened::Locked) => lock::ui::show_locked(window),
+        Some(Opened::Locked) => crate::lock::ui::show_locked(window),
         None => {}
     }
 }

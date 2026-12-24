@@ -6,7 +6,7 @@
 
 //! The tabs of a class's evaluations: adding, opening, naming and deleting one, and which is open again.
 
-use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_ui_texts::{Message, SheetMessage};
 use slint::Model;
 
 use crate::common::Ui;

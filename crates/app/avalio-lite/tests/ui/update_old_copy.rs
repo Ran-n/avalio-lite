@@ -12,9 +12,9 @@ use crate::common::Ui;
 use crate::driver::{click, english, shows, shows_text};
 use crate::fixtures::seeded;
 use crate::screens::{automatic_check, error_on_screen, next_version, release, update};
-use avalio_lite::i18n::{Message, UpdateMessage};
 use avalio_lite::ui::UpdateBanner;
-use avalio_lite::update::registration::OldCopy;
+use avalio_lite_ui_texts::{Message, UpdateMessage};
+use avalio_lite_update::registration::OldCopy;
 use std::path::PathBuf;
 
 const LOCATION: &str = r"C:\Program Files\avalio-lite";

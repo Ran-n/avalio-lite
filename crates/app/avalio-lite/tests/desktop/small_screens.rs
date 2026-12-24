@@ -8,8 +8,8 @@
 //! opens maximised with its minimum lowered): every screen's controls stay reachable, and the sheet,
 //! its column panel, Settings and the lock screen each fit.
 
-use crate::common::Fixture;
 use crate::desktop_support::{self, App};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{PANEL_CONTROLS, PIN, config, relative_paths, with_sample_class};
 use super::screens::assert_on_screen;

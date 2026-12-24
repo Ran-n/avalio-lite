@@ -22,8 +22,8 @@ mod update;
 use std::fs;
 use std::path::PathBuf;
 
-use avalio_lite::i18n::{LANGUAGES, Language, Message, error_message, shortcut_error_message, text};
 use avalio_lite_error::AppError;
+use avalio_lite_ui_texts::{LANGUAGES, Language, Message, error_message, shortcut_error_message, text};
 
 /// The details a message keeps in every language: names, paths and the value it was given.
 const MESSAGE_DETAILS: [&str; 6] = ["1A", "Ana", "Exam", "D:\\x", "D:\\y", "boom"];

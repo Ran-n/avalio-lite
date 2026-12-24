@@ -7,9 +7,9 @@
 //! The error texts, grouped as the translations group them (database, files and folders, fields and
 //! PIN, keyboard shortcuts), each one checked in both languages.
 
-use avalio_lite::i18n::{LANGUAGES, Language, error_message, shortcut_error_message};
-use avalio_lite::shortcuts::{Action, ProblemKind, ShortcutChangeError, ShortcutError, ShortcutProblem};
 use avalio_lite_error::{AppError, Folder, NumberField};
+use avalio_lite_shortcuts::{Action, ProblemKind, ShortcutChangeError, ShortcutError, ShortcutProblem};
+use avalio_lite_ui_texts::{LANGUAGES, Language, error_message, shortcut_error_message};
 
 use super::{assert_errors_translated, assert_translated};
 

@@ -11,7 +11,7 @@ use crate::common::Ui;
 use crate::driver::{click, english, gradebook, shows};
 use crate::fixtures::seeded;
 use crate::pupil_screens::sample_photo;
-use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_ui_texts::{Message, SheetMessage};
 use slint::Model;
 
 fn has_picture(ui: &Ui) -> bool {

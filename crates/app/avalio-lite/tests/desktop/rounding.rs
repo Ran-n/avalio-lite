@@ -15,17 +15,17 @@ use super::screens::{assert_on_screen, every_look, every_look_after, galician_lo
 
 /// The sample class with a rounded column as its first mark column, rounding up from 0.6, so it is
 /// on screen at every size and its header shows the threshold.
-fn with_rounded_column() -> crate::common::Fixture {
-    use avalio_lite::gradebook::model::ColumnType;
-    use avalio_lite::gradebook::{classes, columns};
-    use avalio_lite::i18n::Language;
-    let fixture = crate::common::Fixture::new();
+fn with_rounded_column() -> avalio_lite_state::test_support::Fixture {
+    use avalio_lite_gradebook::model::ColumnType;
+    use avalio_lite_gradebook::{classes, columns};
+    use avalio_lite_ui_texts::{Language, Wording};
+    let fixture = avalio_lite_state::test_support::Fixture::new();
     let mut state = fixture.set_up();
     {
         let connection = state.connection().unwrap();
-        crate::common::sample_class(connection);
+        avalio_lite_gradebook::test_support::sample_class(connection);
         let class = classes::list_classes(connection).unwrap()[0].id;
-        let rounded = columns::add_column(connection, class, ColumnType::Round, Language::English).unwrap();
+        let rounded = columns::add_column(connection, class, ColumnType::Round, Wording(Language::English)).unwrap();
         columns::set_round_up_from(connection, rounded, "0.6").unwrap();
         columns::move_column_to(connection, rounded, super::fixtures::FIRST_MARK).unwrap();
     }

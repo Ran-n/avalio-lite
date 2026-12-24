@@ -27,7 +27,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 use super::pixels::Image;
-use crate::common::win32::{self, KEY_DOWN, KEY_UP, find_window};
+use crate::common::{win32, win32::KEY_DOWN, win32::KEY_UP, win32::find_window};
 
 /// `PrintWindow` flags: only the client area, and ask DWM for what is really on screen
 /// (GPU-rendered content included).

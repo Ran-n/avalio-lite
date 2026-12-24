@@ -7,8 +7,8 @@
 //! Database samples of versions 1 to 7, the oldest files a user may still have: each upgrades
 //! to the current schema with all its data.
 
-use avalio_lite::gradebook::{classes, pupils, sheet};
 use avalio_lite_db::{self as db, migrations};
+use avalio_lite_gradebook::{classes, pupils, sheet};
 use rusqlite::Connection;
 
 use crate::database::{assert_current_sheet, column_order, sheet_widths};
@@ -33,7 +33,7 @@ fn a_version_1_database_upgrades_with_all_its_data() {
         loaded
             .columns
             .iter()
-            .all(|column| !matches!(column.kind, avalio_lite::gradebook::model::ColumnKind::Test { bonus: true, .. })),
+            .all(|column| !matches!(column.kind, avalio_lite_gradebook::model::ColumnKind::Test { bonus: true, .. })),
         "tests from before bonus tests existed are normal tests"
     );
 }

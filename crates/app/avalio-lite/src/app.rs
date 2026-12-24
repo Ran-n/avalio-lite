@@ -22,16 +22,16 @@ use std::sync::Arc;
 use clavren_client::Client;
 use slint::ComponentHandle;
 
-use crate::i18n::Language;
-use crate::lock::AttemptLimiter;
-use crate::state::{AppState, Startup};
 use crate::ui::AppWindow;
 use crate::update::ui::{Updater, Updates};
 use crate::window::worker::SharedWorker;
 use crate::window::{SharedDialogs, SharedState, language, theme, view};
 use crate::{about, backup, gradebook, licence, lock, pupil_view, shortcuts, spreadsheet, update};
 use avalio_lite_config::{ConfigStore, Preferences};
+use avalio_lite_lock::AttemptLimiter;
 use avalio_lite_logging::FileLogger;
+use avalio_lite_state::{AppState, Startup};
+use avalio_lite_ui_texts::Language;
 
 /// A window wired to its state and showing the screen startup chose, not yet running.
 pub struct Session {

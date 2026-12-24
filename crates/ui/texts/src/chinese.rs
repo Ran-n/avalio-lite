@@ -1,0 +1,36 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/28 21:27:11.664956
++ Revised: 	2026/12/23 17:19:08.985519
+*/
+
+//! The Rust-side texts and error messages in Chinese, one file per topic so a translator sees one
+//! topic at a time.
+
+mod app;
+mod data;
+mod errors;
+mod labels;
+mod licence;
+mod sheet;
+mod shortcuts;
+mod spreadsheet;
+mod update;
+
+pub(crate) use errors::{error, shortcut_error};
+pub(crate) use labels::{EXPORT, SHIFT, action_label, evaluation_name, kind_name, new_column_title};
+
+use crate::messages::Message;
+
+/// A message in Chinese, from the file of its topic.
+pub(super) fn message(message: &Message) -> String {
+    match message {
+        Message::Sheet(message) => sheet::message(message),
+        Message::Data(message) => data::message(message),
+        Message::Spreadsheet(message) => spreadsheet::message(message),
+        Message::Shortcuts(message) => shortcuts::message(message),
+        Message::Licence(message) => licence::message(message),
+        Message::Update(message) => update::message(message),
+        Message::App(message) => app::message(message),
+    }
+}

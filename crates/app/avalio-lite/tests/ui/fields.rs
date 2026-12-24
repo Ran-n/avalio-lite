@@ -12,8 +12,8 @@ use crate::driver::{
 };
 use crate::fixtures::{name_fields, open_pin_settings, open_settings, seeded, with_second_class};
 use crate::screens::{error_on_screen, field_text};
-use avalio_lite::i18n::{DataMessage, Message};
 use avalio_lite_error::AppError;
+use avalio_lite_ui_texts::{DataMessage, Message};
 use slint::Model;
 
 #[test]

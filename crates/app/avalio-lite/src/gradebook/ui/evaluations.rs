@@ -11,11 +11,11 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, run};
-use crate::gradebook::evaluations;
-use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::{SharedDialogs, with_window, with_window1, with_window2};
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::evaluations;
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 
 /// Wires the evaluation callbacks of the sheet.
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {

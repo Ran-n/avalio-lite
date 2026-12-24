@@ -6,8 +6,8 @@
 
 //! The first-run setup screen: how it looks in English and Galician, and creating the database from it.
 
-use crate::common::Fixture;
 use crate::desktop_support::{self, App, ThemeColours};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{SHOWN_FOLDER, config};
 use super::screens::{assert_on_screen, every_look, galician_look};

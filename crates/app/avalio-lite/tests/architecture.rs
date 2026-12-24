@@ -4,71 +4,100 @@
 + Revised: 	2026/12/10 12:16:01.502032
 */
 
-//! The dependency rules of decisions D4 and D15 (docs/design-decisions.md): logic never depends on
-//! the UI, only the entry point uses the composition root, core logic doesn't know the interface
-//! language, the app crate's modules form no cycle, and each platform crate uses only the platform
-//! crates below it.
+//! The layers of decision D15 (docs/design-decisions.md), read from the crates' real dependencies: a crate
+//! uses only what its layer may use, whatever Cargo would let it do. Also what every source file must have.
 
 mod architecture_support;
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 
-use architecture_support::{SourceFile, node_of, paths_in, sources, workspace_rust_files};
+use architecture_support::workspace_rust_files;
+use serde_json::{Value, json};
 
-/// Every `path:line: text` breaking a rule; `breaks` gets each file and one of its crate paths.
-fn violations(files: &[SourceFile], breaks: impl Fn(&SourceFile, &[String]) -> bool) -> Vec<String> {
-    let mut found = Vec::new();
-    for file in files {
-        for (number, text, path) in file.uses() {
-            if breaks(file, &path) {
-                found.push(format!("{}:{number}: {}", file.path, text.trim()));
-            }
-        }
-    }
-    found.dedup();
-    found
-}
-
-/// A cycle in the graph, written from its first node back to it, or `None`.
-fn find_cycle(edges: &BTreeMap<String, BTreeSet<String>>) -> Option<Vec<String>> {
-    fn visit(
-        node: &str,
-        edges: &BTreeMap<String, BTreeSet<String>>,
-        done: &mut BTreeSet<String>,
-        trail: &mut Vec<String>,
-    ) -> Option<Vec<String>> {
-        if let Some(at) = trail.iter().position(|n| n == node) {
-            let mut cycle = trail[at..].to_vec();
-            cycle.push(node.to_owned());
-            return Some(cycle);
-        }
-        if !done.insert(node.to_owned()) {
-            return None;
-        }
-        trail.push(node.to_owned());
-        for next in edges.get(node).into_iter().flatten() {
-            if let Some(cycle) = visit(next, edges, done, trail) {
-                return Some(cycle);
-            }
-        }
-        trail.pop();
-        None
-    }
-    let mut done = BTreeSet::new();
-    edges.keys().find_map(|node| visit(node, edges, &mut done, &mut Vec::new()))
-}
-
-/// The platform crates in layers, bottom first: each may use only the ones in the layers below it
-/// (decision D15), so the layers build side by side and none reaches up.
+/// The platform crates in layers, bottom first: each may use only the ones in the layers below it, so the
+/// layers build side by side and none reaches up.
 const PLATFORM_LAYERS: [&[&str]; 3] = [
     &["avalio-lite-error", "avalio-lite-windows"],
     &["avalio-lite-storage"],
     &["avalio-lite-config", "avalio-lite-db", "avalio-lite-logging"],
 ];
 
-/// The workspace's own crates and the crates of ours each uses outside its tests, from `cargo metadata`.
-fn our_dependencies() -> BTreeMap<String, BTreeSet<String>> {
+/// The UI crates the features share; every other crate in `crates/ui/` is a feature.
+const SHARED_UI: [&str; 3] = ["shared", "texts", "workspace"];
+
+/// One crate of the workspace: where it is (`crates/<layer>/<folder>`) and the crates of ours it uses
+/// outside its tests.
+struct Member {
+    layer: String,
+    folder: String,
+    uses: BTreeSet<String>,
+}
+
+/// The workspace's crates by name, from what `cargo metadata` answers.
+fn members(metadata: &Value) -> BTreeMap<String, Member> {
+    let packages = metadata["packages"].as_array().expect("a package list");
+    packages
+        .iter()
+        .map(|package| {
+            let manifest = package["manifest_path"].as_str().unwrap_or_default().replace('\\', "/");
+            let mut folders = manifest.rsplit('/').skip(1);
+            let folder = folders.next().unwrap_or_default().to_owned();
+            let layer = folders.next().unwrap_or_default().to_owned();
+            (package["name"].as_str().unwrap_or_default().to_owned(), Member { layer, folder, uses: own_uses(package) })
+        })
+        .collect()
+}
+
+fn own_uses(package: &Value) -> BTreeSet<String> {
+    let dependencies = package["dependencies"].as_array().into_iter().flatten();
+    dependencies
+        .filter(|dependency| dependency["kind"].as_str() != Some("dev"))
+        .filter_map(|dependency| dependency["name"].as_str())
+        .filter(|name| name.starts_with("avalio-lite"))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn platform_level(name: &str) -> Option<usize> {
+    PLATFORM_LAYERS.iter().position(|layer| layer.contains(&name))
+}
+
+/// Whether D15 lets `from` use `to`, which is called `name`.
+fn may_use((from_name, from): (&str, &Member), (name, to): (&str, &Member)) -> bool {
+    let shared = |folder: &str| to.layer == "ui" && to.folder == folder;
+    let (model, platform) = (to.layer == "model", to.layer == "platform");
+    match (from.layer.as_str(), from.folder.as_str()) {
+        ("app", _) => true,
+        ("ui", "shared") => platform,
+        ("ui", "texts") => model || platform,
+        ("ui", "workspace") => shared("shared") || shared("texts") || model || platform,
+        ("ui", _) => SHARED_UI.iter().any(|folder| shared(folder)) || model || platform,
+        ("model", _) => model || platform,
+        ("platform", _) => platform && platform_level(name) < platform_level(from_name),
+        ("tools", _) => model,
+        _ => false,
+    }
+}
+
+/// Every dependency D15 doesn't allow, as `crate → crate`, and every platform crate in no layer.
+fn violations(metadata: &Value) -> Vec<String> {
+    let crates = members(metadata);
+    let mut found = Vec::new();
+    for (name, member) in &crates {
+        if member.layer == "platform" && platform_level(name).is_none() {
+            found.push(format!("{name} is in crates/platform/ but in no layer of PLATFORM_LAYERS"));
+        }
+        let wrong = member
+            .uses
+            .iter()
+            .filter(|used| !crates.get(*used).is_some_and(|to| may_use((name.as_str(), member), (used.as_str(), to))));
+        found.extend(wrong.map(|used| format!("{name} → {used}")));
+    }
+    found
+}
+
+#[test]
+fn every_crate_depends_only_on_allowed_layers() {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let output = std::process::Command::new(cargo)
         .args(["metadata", "--format-version", "1", "--no-deps", "--locked"])
@@ -76,96 +105,67 @@ fn our_dependencies() -> BTreeMap<String, BTreeSet<String>> {
         .output()
         .expect("cargo metadata runs");
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-    let metadata: serde_json::Value = serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON");
-    let packages = metadata["packages"].as_array().expect("a package list");
-    packages
+    let metadata: Value = serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON");
+    assert!(members(&metadata).len() > 10, "the workspace's crates are listed");
+    let found = violations(&metadata);
+    assert!(found.is_empty(), "D15 in docs/design-decisions.md doesn't allow:\n{}", found.join("\n"));
+}
+
+/// Made-up `cargo metadata` output: each crate's name, its folder under `crates/` and what it uses.
+fn made_up(crates: &[(&str, &str, &[(&str, Option<&str>)])]) -> Value {
+    let packages: Vec<Value> = crates
         .iter()
-        .map(|package| {
-            let uses = package["dependencies"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter(|dependency| dependency["kind"].as_str() != Some("dev"))
-                .filter_map(|dependency| dependency["name"].as_str())
-                .filter(|name| name.starts_with("avalio-lite"))
-                .map(str::to_owned)
-                .collect();
-            (package["name"].as_str().unwrap_or_default().to_owned(), uses)
+        .map(|(name, folder, uses)| {
+            let dependencies: Vec<Value> =
+                uses.iter().map(|(name, kind)| json!({ "name": name, "kind": kind })).collect();
+            let manifest = format!("C:\\repo\\crates\\{}\\Cargo.toml", folder.replace('/', "\\"));
+            json!({ "name": name, "manifest_path": manifest, "dependencies": dependencies })
         })
-        .collect()
+        .collect();
+    json!({ "packages": packages })
 }
 
 #[test]
-fn platform_crates_use_only_the_layers_below() {
-    let crates = our_dependencies();
-    let mut found = Vec::new();
-    for (level, layer) in PLATFORM_LAYERS.iter().enumerate() {
-        let below: BTreeSet<&str> = PLATFORM_LAYERS[..level].iter().flat_map(|layer| layer.iter().copied()).collect();
-        for name in *layer {
-            let uses = crates.get(*name).unwrap_or_else(|| panic!("{name} is a crate of the workspace"));
-            found.extend(
-                uses.iter().filter(|used| !below.contains(used.as_str())).map(|used| format!("{name} → {used}")),
-            );
-        }
-    }
-    let listed: BTreeSet<&str> = PLATFORM_LAYERS.iter().flat_map(|layer| layer.iter().copied()).collect();
-    let platform = crates.keys().filter(|name| {
-        Path::new(env!("AVALIO_LITE_REPO")).join("crates/platform").join(name).is_dir()
-            && !listed.contains(name.as_str())
-    });
-    found.extend(platform.map(|name| format!("{name} is in crates/platform/ but in no layer of PLATFORM_LAYERS")));
-    assert!(
-        found.is_empty(),
-        "a platform crate uses only the platform crates below it:
-{}",
-        found.join(
-            "
-"
-        )
+fn a_model_crate_that_uses_a_ui_crate_is_reported() {
+    let metadata = made_up(&[
+        ("avalio-lite-gradebook", "model/avalio-lite-gradebook", &[("avalio-lite-ui-gradebook", None)]),
+        ("avalio-lite-ui-gradebook", "ui/gradebook", &[("avalio-lite-gradebook", None)]),
+    ]);
+    assert_eq!(violations(&metadata), ["avalio-lite-gradebook → avalio-lite-ui-gradebook"]);
+}
+
+#[test]
+fn features_do_not_use_each_other_and_platform_crates_only_use_the_layers_below() {
+    let metadata = made_up(&[
+        ("avalio-lite-ui-lock", "ui/lock", &[("avalio-lite-ui-backup", None), ("avalio-lite-ui-texts", None)]),
+        ("avalio-lite-ui-backup", "ui/backup", &[]),
+        ("avalio-lite-ui-texts", "ui/texts", &[]),
+        (
+            "avalio-lite-config",
+            "platform/avalio-lite-config",
+            &[("avalio-lite-db", None), ("avalio-lite-storage", None)],
+        ),
+        ("avalio-lite-db", "platform/avalio-lite-db", &[]),
+        ("avalio-lite-storage", "platform/avalio-lite-storage", &[]),
+        ("avalio-lite-new", "platform/avalio-lite-new", &[]),
+    ]);
+    assert_eq!(
+        violations(&metadata),
+        [
+            "avalio-lite-config → avalio-lite-db",
+            "avalio-lite-new is in crates/platform/ but in no layer of PLATFORM_LAYERS",
+            "avalio-lite-ui-lock → avalio-lite-ui-backup",
+        ]
     );
 }
 
 #[test]
-fn logic_does_not_depend_on_the_ui() {
-    let files = sources();
-    let mut found = violations(&files, |file, path| {
-        !file.is_ui()
-            && (matches!(path.first().map(String::as_str), Some("ui" | "app" | "window"))
-                || node_of(path).ends_with("::ui"))
-    });
-    for file in files.iter().filter(|f| !f.is_ui()) {
-        for (number, text) in &file.lines {
-            if paths_in(text, &BTreeSet::from(["slint".to_owned()])).iter().any(|p| p[0] == "slint")
-                || text.trim().starts_with("use slint")
-            {
-                found.push(format!("{}:{number}: {}", file.path, text.trim()));
-            }
-        }
-    }
-    assert!(
-        found.is_empty(),
-        "the UI framework stays at the edge and logic never depends on wiring:\n{}",
-        found.join("\n")
-    );
-}
-
-#[test]
-fn only_main_uses_the_composition_root() {
-    let found = violations(&sources(), |file, path| {
-        path.first().is_some_and(|m| m == "app") && file.path != "src/main.rs" && !file.is_in("app")
-    });
-    assert!(found.is_empty(), "the composition root sits on top; nothing else uses it:\n{}", found.join("\n"));
-}
-
-#[test]
-fn core_logic_does_not_use_i18n() {
-    let core = |file: &SourceFile| (file.is_in("gradebook") && !file.is_ui()) || file.path == "src/lock.rs";
-    let found = violations(&sources(), |file, path| core(file) && path.first().is_some_and(|m| m == "i18n"));
-    assert!(
-        found.is_empty(),
-        "core logic doesn't know the interface language; it takes ports such as ColumnTitles:\n{}",
-        found.join("\n")
-    );
+fn a_test_may_use_any_crate() {
+    let metadata = made_up(&[
+        ("avalio-lite-gradebook", "model/avalio-lite-gradebook", &[("avalio-lite-ui-texts", Some("dev"))]),
+        ("avalio-lite-ui-texts", "ui/texts", &[("avalio-lite-gradebook", None)]),
+    ]);
+    assert_eq!(violations(&metadata), Vec::<String>::new());
 }
 
 /// chrono is unmaintained (RUSTSEC-2026-0543): the app works in jiff, and only the licence module
@@ -175,7 +175,7 @@ fn core_logic_does_not_use_i18n() {
 fn only_the_licence_module_names_chrono() {
     let found: Vec<String> = workspace_rust_files()
         .iter()
-        .filter(|(path, _)| path.contains("/src/") && path != "crates/app/avalio-lite/src/licence.rs")
+        .filter(|(path, _)| path.contains("/src/") && !path.starts_with("crates/model/avalio-lite-licence/"))
         .flat_map(|(path, text)| {
             text.lines()
                 .enumerate()
@@ -211,56 +211,4 @@ fn every_source_file_has_one_header() {
         .map(|(path, _)| path)
         .collect();
     assert!(wrong.is_empty(), "one `metadata` header, no more and no fewer, in:\n{}", wrong.join("\n"));
-}
-
-#[test]
-fn modules_have_no_cycle() {
-    let mut edges: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for file in sources() {
-        let from = file.node();
-        for (_, _, path) in file.uses() {
-            let to = node_of(&path);
-            if to != from {
-                edges.entry(from.clone()).or_default().insert(to);
-            }
-        }
-    }
-    if let Some(cycle) = find_cycle(&edges) {
-        panic!("dependencies point one way; this cycle breaks that: {}", cycle.join(" → "));
-    }
-}
-
-fn graph(pairs: &[(&str, &str)]) -> BTreeMap<String, BTreeSet<String>> {
-    let mut edges: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for (from, to) in pairs {
-        edges.entry((*from).to_owned()).or_default().insert((*to).to_owned());
-    }
-    edges
-}
-
-#[test]
-fn find_cycle_reports_a_planted_cycle() {
-    let cycle = find_cycle(&graph(&[("a", "b"), ("b", "c"), ("c", "a")]));
-    assert_eq!(cycle, Some(vec!["a".to_owned(), "b".to_owned(), "c".to_owned(), "a".to_owned()]));
-}
-
-#[test]
-fn find_cycle_accepts_a_dag() {
-    assert_eq!(find_cycle(&graph(&[("a", "b"), ("a", "c"), ("b", "c")])), None);
-}
-
-#[test]
-fn paths_are_read_through_groups_super_and_whole_module_imports() {
-    let aliases = BTreeSet::from(["gradebook".to_owned()]);
-    let read = |text: &str| paths_in(text, &aliases);
-    assert_eq!(
-        read("use crate::{gradebook, lock::ui};"),
-        vec![vec!["gradebook".to_owned()], vec!["lock".to_owned(), "ui".to_owned()]]
-    );
-    assert_eq!(
-        read("gradebook::ui::wire(&app);"),
-        vec![vec!["gradebook".to_owned(), "ui".to_owned(), "wire".to_owned()]]
-    );
-    assert_eq!(read("slint::platform::x(); windows::y();"), Vec::<Vec<String>>::new());
-    assert_eq!(node_of(&["gradebook".to_owned(), "ui".to_owned(), "cells".to_owned()]), "gradebook::ui");
 }

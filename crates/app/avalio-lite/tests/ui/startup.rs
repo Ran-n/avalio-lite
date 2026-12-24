@@ -7,15 +7,16 @@
 //! Startup and first-run setup: which screen opens, and what the setup does with folders
 //! and existing databases.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, error_text, gradebook, shows, type_into};
 use crate::fixtures::{encrypted, encrypted_fixture, seeded, unlock};
-use avalio_lite::gradebook::classes;
-use avalio_lite::i18n::{self, Language};
 use avalio_lite::ui::{SetupNotice, Theme};
 use avalio_lite_config::ThemeChoice;
 use avalio_lite_error::{AppError, Folder};
+use avalio_lite_gradebook::classes;
 use avalio_lite_logging::LOG_FILE_NAME;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{self as i18n, Language};
 use slint::{ComponentHandle, Model};
 use std::fs;
 

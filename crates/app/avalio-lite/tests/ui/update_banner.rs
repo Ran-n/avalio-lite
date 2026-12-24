@@ -6,17 +6,18 @@
 
 //! The update banner and Settings › Updates: what each check result shows.
 
-use crate::common::licence::FakeLicence;
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, english, shows, shows_text, type_into};
 use crate::fixtures::{open_settings, saved_preferences, scroll_settings_until, seeded};
 use crate::screens::{
     automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, release,
     seeded_with, update, with_a_worker_that_cannot_start,
 };
-use avalio_lite::i18n::{self, Language, Message, UpdateMessage};
 use avalio_lite::ui::{Update, UpdateBanner};
-use avalio_lite::update::release::{CheckError, NetworkError, Release};
+use avalio_lite_licence::test_support::FakeLicence;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{self as i18n, Language, Message, UpdateMessage};
+use avalio_lite_update::release::{CheckError, NetworkError, Release};
 
 /// Checks that `line` is what `expected` says for the time of the check just made: this minute, or
 /// the one before when the clock moved on meanwhile.
@@ -74,7 +75,7 @@ fn up_to_date_and_no_build_show_no_banner_only_their_line() {
 fn before_any_check_settings_says_so() {
     let ui = seeded();
     assert_eq!(update(&ui).get_status_line(), english(&Message::Update(UpdateMessage::NotChecked)));
-    let version = avalio_lite::update::target::current_version().to_string();
+    let version = avalio_lite_update::target::current_version().to_string();
     let line = english(&Message::Update(UpdateMessage::Version { version: &version, target: Some("windows-x86_64") }));
     assert_eq!(update(&ui).get_version_line(), line);
     open_update_settings(&ui);
@@ -211,7 +212,7 @@ fn a_build_from_source_shows_no_update_controls_and_asks_nobody() {
     for control in ["Check for updates now", "Check for updates automatically", "Update and restart"] {
         assert!(!shows(&ui, control), "{control}");
     }
-    let version = avalio_lite::update::target::current_version().to_string();
+    let version = avalio_lite_update::target::current_version().to_string();
     assert!(shows_text(&ui, &english(&Message::Update(UpdateMessage::Version { version: &version, target: None }))));
 }
 

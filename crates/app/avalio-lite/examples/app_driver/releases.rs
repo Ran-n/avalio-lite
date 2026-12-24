@@ -12,15 +12,13 @@ use std::cell::RefCell;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use avalio_lite::update::release::{Asset, CheckError, Release};
-use avalio_lite::update::source::{FixedRelease, ReleaseSource};
-use avalio_lite::update::target::{Form, asset_name, checksum_name, signature_name};
-
-use crate::common;
+use avalio_lite_update::release::{Asset, CheckError, Release};
+use avalio_lite_update::source::{FixedRelease, ReleaseSource};
+use avalio_lite_update::target::{Form, asset_name, checksum_name, signature_name};
 
 thread_local! {
     /// the fixture servers of the releases published so far, kept running
-    static PUBLISHED: RefCell<Vec<common::releases::Published>> = const { RefCell::new(Vec::new()) };
+    static PUBLISHED: RefCell<Vec<avalio_lite_update::test_support::releases::Published>> = const { RefCell::new(Vec::new()) };
 }
 
 /// What the driver's forge answers; set with the `release` command. Read on the check's thread.
@@ -71,7 +69,7 @@ pub fn offer(text: &str, serve: Option<&str>) -> Result<(), String> {
 /// A release naming this build's file and its proof, at addresses nothing serves: enough to be
 /// offered.
 fn listed(version: &semver::Version) -> Release {
-    let name = asset_name(version, common::releases::TARGET, Form::Portable);
+    let name = asset_name(version, avalio_lite_update::test_support::releases::TARGET, Form::Portable);
     let assets = [name.clone(), checksum_name(&name), signature_name(&name)]
         .into_iter()
         .map(|file| Asset { url: format!("https://example.org/{file}"), name: file })
@@ -85,14 +83,18 @@ fn listed(version: &semver::Version) -> Release {
 
 /// A release published on a fixture server, spoiled as `how` says.
 fn publish(version: &str, how: &str) -> Result<Release, String> {
-    use common::http::{self, Served};
+    use avalio_lite_update::test_support::http::{self, Served};
     let content = vec![b'n'; 512 * 1024];
-    let published = common::releases::Published::new(version, &content, &common::release_key());
+    let published = avalio_lite_update::test_support::releases::Published::new(
+        version,
+        &content,
+        &avalio_lite_signature::test_support::release_key(),
+    );
     match how {
         "good" => {}
         "bad-signature" => {
             let stranger = ed25519_dalek::SigningKey::from_bytes(&[9; 32]);
-            let text = avalio_lite::update::signature::minisign::sign(
+            let text = avalio_lite_signature::minisign::sign(
                 &stranger,
                 &published.release.version,
                 &published.name,

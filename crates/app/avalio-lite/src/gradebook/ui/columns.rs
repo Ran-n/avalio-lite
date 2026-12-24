@@ -15,12 +15,12 @@ use super::items::from_ui_type;
 use super::shown::full_place;
 use super::view::{Refresh, current_evaluation_id};
 use super::{SharedState, run};
-use crate::gradebook::columns;
-use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::ColumnType;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::{SharedDialogs, with_window1, with_window2};
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_gradebook::columns;
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage, Wording};
 
 /// Wires the column structure callbacks: adding, moving and deleting columns. The settings of a
 /// column are wired by `column_settings`.
@@ -39,7 +39,7 @@ fn wire_add_column(window: &AppWindow, state: &SharedState) {
     window.global::<Gradebook>().on_add_column(with_window1(window, move |window, column_type| {
         let evaluation_id = current_evaluation_id(window);
         run(window, &shared, "add column", |connection| {
-            columns::add_column(connection, evaluation_id, from_ui_type(column_type), i18n::current())?;
+            columns::add_column(connection, evaluation_id, from_ui_type(column_type), Wording(i18n::current()))?;
             Ok(Refresh::Sheet)
         });
     }));

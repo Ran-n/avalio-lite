@@ -10,8 +10,8 @@
 
 use std::path::PathBuf;
 
-use crate::common::Fixture;
 use crate::desktop_support::{self, App};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{config, with_sample_class};
 use super::screens::{NORMAL, assert_on_screen, every_look, every_look_after, galician_look, galician_window};

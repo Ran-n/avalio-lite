@@ -6,17 +6,18 @@
 
 //! Update and restart: the download, replacing the program, relaunching it and tidying up.
 
-use crate::common::releases::Published;
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, english, shows_text};
 use crate::fixtures::{saved_preferences, seeded};
 use crate::screens::{
     automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, release, update,
 };
-use avalio_lite::i18n::{Message, UpdateMessage};
 use avalio_lite::ui::UpdateBanner;
-use avalio_lite::update::release::UpdateError;
-use avalio_lite::update::signature::{self, SigError};
+use avalio_lite_signature::{self as signature, SigError};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Message, UpdateMessage};
+use avalio_lite_update::release::UpdateError;
+use avalio_lite_update::test_support::releases::Published;
 use slint::ComponentHandle;
 use std::fs;
 use std::path::PathBuf;
@@ -40,7 +41,7 @@ fn release_copy() -> (Fixture, PathBuf) {
 pub(crate) fn offered(content: &[u8], spoil: impl FnOnce(&Published)) -> (Ui, PathBuf, Published) {
     let (fixture, exe) = release_copy();
     let ui = Ui::open_release(fixture, exe.clone());
-    let published = Published::new(&next_version(), content, &crate::common::release_key());
+    let published = Published::new(&next_version(), content, &avalio_lite_signature::test_support::release_key());
     spoil(&published);
     ui.releases.set(Ok(published.release.clone()));
     automatic_check(&ui);
@@ -70,7 +71,7 @@ fn a_download_with_a_strangers_signature_is_refused_before_it_is_fetched() {
         let stranger = ed25519_dalek::SigningKey::from_bytes(&[9; 32]);
         let text = signature::minisign::sign(&stranger, &published.release.version, &published.name, &published.hashes)
             .unwrap();
-        published.serve(&published.signature_path(), crate::common::http::file(text.as_bytes()));
+        published.serve(&published.signature_path(), avalio_lite_update::test_support::http::file(text.as_bytes()));
     });
     click(&ui, "Update and restart");
     let version = next_version();
@@ -91,7 +92,7 @@ fn a_download_with_a_strangers_signature_is_refused_before_it_is_fetched() {
 #[test]
 fn a_download_that_does_not_match_its_checksum_is_refused_and_deleted() {
     let (ui, exe, published) = offered(b"the new version", |published| {
-        published.serve(&published.asset_path(), crate::common::http::file(b"tampered"));
+        published.serve(&published.asset_path(), avalio_lite_update::test_support::http::file(b"tampered"));
     });
     click(&ui, "Update and restart");
     let version = next_version();
@@ -108,7 +109,10 @@ fn a_download_that_does_not_match_its_checksum_is_refused_and_deleted() {
 #[test]
 fn a_download_that_fails_says_why_and_where_to_get_it() {
     let (ui, exe, published) = offered(b"the new version", |published| {
-        published.serve(&published.asset_path(), crate::common::http::answer("503 Service Unavailable", b""));
+        published.serve(
+            &published.asset_path(),
+            avalio_lite_update::test_support::http::answer("503 Service Unavailable", b""),
+        );
     });
     click(&ui, "Update and restart");
     let shown = error_on_screen(&ui);
@@ -156,7 +160,7 @@ fn after_an_update_the_banner_says_so_until_its_close_button() {
     let ui = seeded();
     ui.session.state.borrow_mut().note_version("0.0.1").unwrap();
     avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
-    let version = avalio_lite::update::target::current_version().to_string();
+    let version = avalio_lite_update::target::current_version().to_string();
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Updated, "at the top of the window, not on a page");
     assert_eq!(update(&ui).get_banner_text(), english(&Message::Update(UpdateMessage::Updated { version: &version })));
     assert!(ui.session.window.get_status_message().is_empty(), "no longer a page's message");
@@ -210,7 +214,7 @@ fn after_start_removes_old_downloads() {
     let ui = seeded();
     let folder = ui.fixture.path("downloads");
     fs::create_dir_all(&folder).unwrap();
-    let old = folder.join(format!("{}old", avalio_lite::update::download::PREFIX));
+    let old = folder.join(format!("{}old", avalio_lite_update::download::PREFIX));
     fs::write(&old, b"x").unwrap();
     fs::File::options()
         .write(true)
@@ -234,7 +238,8 @@ fn quitting_with_nothing_downloading_returns_at_once() {
 #[test]
 fn a_copy_that_cannot_tell_where_it_runs_says_it_cannot_replace_itself() {
     let ui = seeded();
-    let published = Published::new(&next_version(), b"the new version", &crate::common::release_key());
+    let published =
+        Published::new(&next_version(), b"the new version", &avalio_lite_signature::test_support::release_key());
     ui.releases.set(Ok(published.release.clone()));
     automatic_check(&ui);
     click(&ui, "Update and restart");

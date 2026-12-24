@@ -19,25 +19,29 @@ use std::thread;
 use std::time::Duration;
 
 use avalio_lite::app::{self, Ports, Session};
-use avalio_lite::i18n::Language;
-use avalio_lite::licence;
 use avalio_lite::ui::AppWindow;
 use avalio_lite::ui::Licence;
-use avalio_lite::update::source::FixedRelease;
-use avalio_lite::update::target::Build;
 use avalio_lite::window::worker::{self, Ending, Panicked, SharedWorker, ThreadWorker, Worker};
+use avalio_lite_licence::{test_support::FakeLicence, test_support::Mode};
+use avalio_lite_state::test_support::{Fixture, leaked_logger};
+use avalio_lite_ui_texts::Language;
+use avalio_lite_update::source::FixedRelease;
+use avalio_lite_update::target::Build;
 use chrono::TimeDelta;
 use clavren_client::Client;
-use common::event_loop::{run_for, run_until};
-use common::licence::{FakeLicence, Mode};
-use common::{FakeDialogs, Fixture, leaked_logger};
+use common::FakeDialogs;
+use common::{event_loop::run_for, event_loop::run_until};
 use slint::ComponentHandle;
 
 /// The app on `fixture`'s database, its background work on `worker` and its licence from `client`.
 fn open(fixture: &Fixture, worker: SharedWorker, client: Arc<Client>) -> Session {
     let updates = common::releases::updates(
         vec![Arc::new(FixedRelease::default())],
-        common::releases::Running { build: Build::Release(common::releases::TARGET), exe: None, automatic: false },
+        common::releases::Running {
+            build: Build::Release(avalio_lite_update::test_support::releases::TARGET),
+            exe: None,
+            automatic: false,
+        },
         fixture.path("downloads"),
     );
     let ports =
@@ -156,7 +160,7 @@ fn a_revocation_found_by_the_daily_check_reaches_the_window() {
     fixture.set_up().shutdown();
     let session = open(&fixture, Rc::new(ThreadWorker::default()), client.clone());
     assert!(session.window.global::<Licence>().get_licensed());
-    let checks = licence::ui::start_checks(&session.window, &client).unwrap();
+    let checks = avalio_lite::licence::ui::start_checks(&session.window, &client).unwrap();
     computer.server.set_mode(Mode::Refuse("licence_revoked", 403));
     computer.advance(TimeDelta::hours(25));
     let window = session.window.as_weak();

@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:16.535930
+#+ Revised: 	2026/12/24 12:26:16.535930
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-ui-texts"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the texts written in Rust, in every language: messages, errors, export labels"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-config.workspace = true
+avalio-lite-error.workspace = true
+avalio-lite-gradebook.workspace = true
+avalio-lite-licence.workspace = true
+avalio-lite-shortcuts.workspace = true
+avalio-lite-spreadsheet.workspace = true
+avalio-lite-update.workspace = true
+jiff.workspace = true
+rusqlite.workspace = true

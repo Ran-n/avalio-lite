@@ -18,7 +18,8 @@ use std::time::Duration;
 use avalio_lite::app;
 use avalio_lite_config::{self as config, CONFIG_DIR_ENV};
 use avalio_lite_logging::LOG_FILE_NAME;
-use common::{FakeDialogs, Fixture};
+use avalio_lite_state::test_support::Fixture;
+use common::FakeDialogs;
 
 #[test]
 fn the_app_starts_on_the_saved_database_and_quits_cleanly() {

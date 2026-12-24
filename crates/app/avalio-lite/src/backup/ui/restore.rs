@@ -12,14 +12,13 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::backup::OpenedBackup;
-use crate::i18n::{self, DataMessage, Message};
 use crate::ui::{self, AppWindow};
 use crate::window::dialogs::FileKind;
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, view, with_window};
-use crate::{gradebook, lock};
+use avalio_lite_backup::OpenedBackup;
 use avalio_lite_error::AppError;
+use avalio_lite_ui_texts::{self as i18n, DataMessage, Message};
 
 /// What to do with a backup once it is open.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -133,9 +132,9 @@ fn restore(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs, bac
     match result {
         Ok(()) => {
             // a reload that failed has its error on screen, which a success message would hide
-            if gradebook::ui::show_database(window, state) {
+            if crate::gradebook::ui::show_database(window, state) {
                 // after the reload, which starts the acknowledgement afresh
-                gradebook::ui::saved::mark_saved(window);
+                crate::gradebook::ui::saved::mark_saved(window);
                 view::show_status(
                     window,
                     i18n::text(i18n::current(), &Message::Data(DataMessage::BackupRestored { file: &file })),
@@ -146,7 +145,7 @@ fn restore(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs, bac
             report_failure!(window, "restore backup", &error);
             // a failed swap that couldn't reopen the database leaves it closed: ask for the PIN again
             if state.borrow().is_locked() {
-                lock::ui::show_locked(window);
+                crate::lock::ui::show_locked(window);
             }
         }
     }
@@ -169,10 +168,10 @@ fn add_classes(window: &AppWindow, state: &SharedState, backup: OpenedBackup) {
         view::show_status(window, i18n::text(language, &Message::Data(DataMessage::BackupHasNoClasses)));
         return;
     };
-    if !gradebook::ui::redraw_selecting(window, state, Some(first)) {
+    if !crate::gradebook::ui::redraw_selecting(window, state, Some(first)) {
         return;
     }
-    gradebook::ui::saved::mark_saved(window);
+    crate::gradebook::ui::saved::mark_saved(window);
     let mut status = i18n::text(
         language,
         &Message::Data(DataMessage::BackupClassesAdded {

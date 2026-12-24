@@ -1,11 +1,9 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
-+ Created: 	2026/10/29 10:48:30.615258
-+ Revised: 	2026/11/02 22:53:32.865989
++ Created: 	2026/12/24 12:26:17.933161
++ Revised: 	2026/12/24 12:26:17.933161
 */
 
-//! A class sheet as an Excel workbook. The logic has no UI code; `ui` wires it to the window.
+//! The window's side of `avalio-lite-spreadsheet`, which holds the rules.
 
-pub mod export;
-pub mod import;
 pub mod ui;

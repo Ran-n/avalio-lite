@@ -7,7 +7,7 @@
 //! The saved acknowledgement: when the sheet says changes are saved, and when it says they are not,
 //! on the summary line, for Ctrl+S and for the ✓ of a cell being typed in.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{
     choose_language, click, click_element, click_menu_option, count, english, gradebook, key, press_enter,
     replace_text, shows, shows_text, type_into, type_text, with_control,
@@ -20,8 +20,9 @@ use crate::screens::{
     backup_file, drag_edge, export_through_the_menu, import_file, import_through_the_menu, open_backup_settings,
     unlicensed, width_edges,
 };
-use avalio_lite::i18n::{self, Language, Message, SheetMessage};
 use avalio_lite::ui::ColumnType as UiColumnType;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{self as i18n, Language, Message, SheetMessage};
 use slint::platform::Key;
 use slint::{Model, SharedString};
 use std::fs;

@@ -17,9 +17,9 @@ fn main() -> std::process::ExitCode {
     }
     // the updater's helper with administrator rights, for a copy installed for all users
     #[cfg(windows)]
-    if std::env::args().nth(1).as_deref() == Some(avalio_lite::update::elevated::REPLACE_ARGUMENT) {
+    if std::env::args().nth(1).as_deref() == Some(avalio_lite_update::elevated::REPLACE_ARGUMENT) {
         let arguments: Vec<String> = std::env::args().skip(2).collect();
-        return avalio_lite::update::elevated::run_replace_helper(&arguments);
+        return avalio_lite_update::elevated::run_replace_helper(&arguments);
     }
     avalio_lite::app::run()
 }

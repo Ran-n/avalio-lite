@@ -13,9 +13,9 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use crate::common::Fixture;
 use crate::desktop_support::pixels::Image;
 use crate::desktop_support::{self, App};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{config, with_sample_class};
 use super::screens::{assert_on_screen, every_look_after, galician_look, galician_window};
@@ -123,9 +123,9 @@ fn the_update_bar_looks_right() {
 #[ignore = "desktop: opens the real window; run with --ignored"]
 fn the_updated_bar_looks_right_and_hides() {
     let _turn = desktop_support::turn();
-    let fixture = crate::common::Fixture::new();
+    let fixture = avalio_lite_state::test_support::Fixture::new();
     let mut state = fixture.set_up();
-    crate::common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     // an earlier version ran last, so this start is an update
     state.note_version("0.0.1").unwrap();
     state.shutdown();

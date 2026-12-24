@@ -5,25 +5,26 @@
 */
 
 //! The parts of the window every feature shows: the setup screen, the folders in Settings, and the error and
-//! status lines. The sheet itself is in `gradebook::ui::view`.
+//! status lines. The sheet itself is in `crate::gradebook::ui::view`.
 
 use std::path::Path;
 use std::rc::Rc;
 
 use slint::{ModelRc, SharedString, VecModel};
 
-use crate::i18n;
-use crate::state::SetupReason;
 use crate::ui::{AppWindow, SetupNotice};
 use avalio_lite_config::{self as config, AppConfig};
 use avalio_lite_error::AppError;
+use avalio_lite_state::SetupReason;
+use avalio_lite_ui_texts as i18n;
 
 pub fn show_setup(window: &AppWindow, reason: &SetupReason) {
+    let in_words = |error| i18n::error_message(i18n::current(), error);
     let (notice, detail) = match reason {
         SetupReason::FirstRun => (SetupNotice::FirstRun, String::new()),
         SetupReason::DatabaseMissing(path) => (SetupNotice::DatabaseMissing, path.display().to_string()),
-        SetupReason::ConfigUnreadable(message) => (SetupNotice::ConfigUnreadable, message.clone()),
-        SetupReason::DatabaseUnusable(message) => (SetupNotice::DatabaseUnusable, message.clone()),
+        SetupReason::ConfigUnreadable(error) => (SetupNotice::ConfigUnreadable, in_words(error)),
+        SetupReason::DatabaseUnusable(error) => (SetupNotice::DatabaseUnusable, in_words(error)),
         SetupReason::LeftLocked(path) => (SetupNotice::LeftLocked, path.display().to_string()),
     };
     let default_folder = display(&config::default_data_dir());

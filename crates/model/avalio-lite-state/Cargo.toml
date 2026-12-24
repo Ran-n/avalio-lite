@@ -1,0 +1,45 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:16.137732
+#+ Revised: 	2026/12/24 12:26:16.137732
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-state"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the settings, the open database and its PIN, data moves and backups"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# the scratch folder and state the tests of other crates run on
+test-support = ["dep:tempfile"]
+
+[dependencies]
+avalio-lite-backup.workspace = true
+avalio-lite-config.workspace = true
+avalio-lite-db.workspace = true
+avalio-lite-error.workspace = true
+avalio-lite-lock.workspace = true
+avalio-lite-logging.workspace = true
+avalio-lite-shortcuts.workspace = true
+avalio-lite-storage.workspace = true
+jiff.workspace = true
+log.workspace = true
+rusqlite.workspace = true
+semver.workspace = true
+tempfile = { workspace = true, optional = true }
+
+[dev-dependencies]
+avalio-lite-state = { workspace = true, features = ["test-support"] }
+avalio-lite-storage = { workspace = true, features = ["test-support"] }
+avalio-lite-ui-texts.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

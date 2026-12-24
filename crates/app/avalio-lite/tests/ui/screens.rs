@@ -7,17 +7,18 @@
 //! Helpers for particular screens that several feature modules share: the backup and licence
 //! pages, the menus, the column widths and the update screens.
 
-use crate::common::licence::FakeLicence;
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, elements, find, gradebook, key, shows_text};
 use crate::fixtures::{open_settings, scroll_settings_to, scroll_to_the_folder_cards};
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{classes, columns, pupils};
-use avalio_lite::i18n::{self, Language};
-use avalio_lite::licence::Notice;
 use avalio_lite::ui::{ColumnType as UiColumnType, Licence, Update};
-use avalio_lite::update::release::{Asset, Release};
-use avalio_lite::update::target::{checksum_name, signature_name};
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{classes, columns, pupils};
+use avalio_lite_licence::Notice;
+use avalio_lite_licence::test_support::FakeLicence;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{self as i18n, Language, Wording};
+use avalio_lite_update::release::{Asset, Release};
+use avalio_lite_update::target::{checksum_name, signature_name};
 use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model, SharedString};
@@ -102,10 +103,10 @@ pub(crate) fn four_columns() -> Ui {
         for (column_type, title) in
             [(ColumnType::Test, "Exam"), (ColumnType::Test, "Quiz"), (ColumnType::Weighted, "Final grade")]
         {
-            let id = columns::add_column(connection, class, column_type, Language::English).unwrap();
+            let id = columns::add_column(connection, class, column_type, Wording(Language::English)).unwrap();
             columns::rename_column(connection, id, title).unwrap();
         }
-        columns::add_column(connection, class, ColumnType::Round, Language::English).unwrap();
+        columns::add_column(connection, class, ColumnType::Round, Wording(Language::English)).unwrap();
     }
     state.shutdown();
     Ui::open(fixture)
@@ -190,7 +191,7 @@ pub(crate) fn seeded_with(licence: FakeLicence, language: Language) -> Ui {
         let connection = state.connection().unwrap();
         let class = classes::create_class(connection, "1A").unwrap();
         pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
-        let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        let exam = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
         columns::rename_column(connection, exam, "Exam").unwrap();
     }
     state.shutdown();
@@ -213,7 +214,7 @@ pub(crate) fn update(ui: &Ui) -> Update<'_> {
 
 /// A version above this build's.
 pub(crate) fn next_version() -> String {
-    let mut next = avalio_lite::update::target::current_version();
+    let mut next = avalio_lite_update::target::current_version();
     next.minor += 1;
     next.patch = 0;
     next.pre = semver::Prerelease::EMPTY;
@@ -223,7 +224,7 @@ pub(crate) fn next_version() -> String {
 /// A release of `version` with this build's file and its proof, at addresses nothing serves.
 pub(crate) fn release(version: &str) -> Release {
     let version = semver::Version::parse(version).unwrap();
-    let name = crate::common::releases::asset_for(&version);
+    let name = avalio_lite_update::test_support::releases::asset_for(&version);
     let assets = [name.clone(), checksum_name(&name), signature_name(&name)]
         .into_iter()
         .map(|file| Asset { url: format!("https://example.org/{file}"), name: file })

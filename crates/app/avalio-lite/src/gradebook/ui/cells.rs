@@ -11,12 +11,12 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::Refresh;
 use super::{SharedState, run};
-use crate::gradebook::cells;
-use crate::gradebook::columns::parse_round_up_from;
-use crate::i18n;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::with_window3;
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::cells;
+use avalio_lite_gradebook::columns::parse_round_up_from;
+use avalio_lite_ui_texts as i18n;
 
 pub fn wire(window: &AppWindow, state: &SharedState) {
     let shared = state.clone();

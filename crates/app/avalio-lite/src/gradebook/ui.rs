@@ -26,13 +26,12 @@ mod year;
 use rusqlite::Connection;
 use slint::ComponentHandle;
 
-use crate::i18n::{self, Message, SheetMessage};
-use crate::shortcuts;
-use crate::state::AppState;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, view as window_view, with_window};
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_state::AppState;
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 use view::Refresh;
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
@@ -142,9 +141,9 @@ pub fn show_database(window: &AppWindow, state: &SharedState) -> bool {
         view::show_new_database(window, connection, remembered, &opened)?;
         Ok(Refresh::Nothing)
     });
-    shortcuts::ui::show(window, state);
+    crate::shortcuts::ui::show(window, state);
     // after the load, whose success clears the banner
-    shortcuts::ui::report_problems(window, state);
+    crate::shortcuts::ui::report_problems(window, state);
     loaded
 }
 

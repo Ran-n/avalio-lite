@@ -7,10 +7,12 @@
 //! What the pupil view's tests share: the sample class with and without a PIN, opening the view,
 //! and reading everything the screen says.
 
-use crate::common::{Fixture, Ui, sample_class};
+use crate::common::Ui;
 use crate::driver::{PIN, click};
 use crate::fixtures::type_pin_on_keypad;
 use avalio_lite::ui::{GradeItem, PupilView, PupilViewStage};
+use avalio_lite_gradebook::test_support::sample_class;
+use avalio_lite_state::test_support::Fixture;
 use i_slint_backend_testing::ElementQuery;
 use slint::{ComponentHandle, Model};
 

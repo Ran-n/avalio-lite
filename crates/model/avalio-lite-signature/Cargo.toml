@@ -1,0 +1,42 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:15.637752
+#+ Revised: 	2026/12/24 12:26:15.637752
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-signature"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: release signatures: the trusted keys, the hashes and the two signature formats"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# the tests' release key, and 0.10.0's own check
+test-support = []
+
+[dependencies]
+avalio-lite-config.workspace = true
+base64.workspace = true
+blake2.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true
+log.workspace = true
+semver.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+avalio-lite-signature = { workspace = true, features = ["test-support"] }
+avalio-lite-update.workspace = true
+minisign-verify.workspace = true
+proptest.workspace = true
+tempfile.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

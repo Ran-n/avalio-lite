@@ -6,16 +6,17 @@
 
 //! Cells and the summary: values typed into the sheet, Enter moving from cell to cell.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{
     click, click_element, count, find, gradebook, press_enter, replace_text, shows, shows_text, type_into, type_text,
 };
 use crate::fixtures::{cell_text, name_fields, seeded};
 use crate::screens::FIRST_MARK;
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{classes, columns, pupils};
-use avalio_lite::i18n::Language;
 use avalio_lite::ui::Tone;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{classes, columns, pupils};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 
 // ---------------------------------------------------------------------------------------------
@@ -38,7 +39,7 @@ fn a_sheet_that_changed_underneath_is_redrawn_whole() {
         let state = ui.session.state.borrow();
         let connection = state.connection().unwrap();
         let class = classes::list_classes(connection).unwrap()[0].id;
-        columns::add_column(connection, class, ColumnType::Info, Language::English).unwrap();
+        columns::add_column(connection, class, ColumnType::Info, Wording(Language::English)).unwrap();
     }
     let exam = gradebook(&ui).get_columns().row_data(FIRST_MARK).unwrap().id;
     gradebook(&ui).invoke_set_weight(exam, "100".into());
@@ -229,7 +230,7 @@ fn with_three_pupils() -> Ui {
         for name in ["Ana", "Bea", "Carla"] {
             pupils::add_new_pupil(connection, class, name, "").unwrap();
         }
-        let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        let exam = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
         columns::rename_column(connection, exam, "Exam").unwrap();
     }
     state.shutdown();

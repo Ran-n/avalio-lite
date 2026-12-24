@@ -16,15 +16,18 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use avalio_lite::app::{self, Ports, Session};
-use avalio_lite::i18n::{self, Language, Message, UpdateMessage};
 use avalio_lite::ui::{AppWindow, Update, UpdateBanner};
 use avalio_lite::update::ui::automatic_check;
 use avalio_lite::window::worker::{SharedWorker, ThreadWorker};
-use common::event_loop::{run_for, run_until};
-use common::http::{Served, file};
-use common::licence::FakeLicence;
-use common::releases::{Published, Running, TARGET, updates_on};
-use common::{FakeDialogs, Fixture, leaked_logger, release_key};
+use avalio_lite_licence::test_support::FakeLicence;
+use avalio_lite_signature::test_support::release_key;
+use avalio_lite_state::test_support::{Fixture, leaked_logger};
+use avalio_lite_ui_texts::{self as i18n, Language, Message, UpdateMessage};
+use avalio_lite_update::test_support::releases::{Published, TARGET};
+use avalio_lite_update::test_support::{http::Served, http::file};
+use common::FakeDialogs;
+use common::{event_loop::run_for, event_loop::run_until};
+use common::{releases::Running, releases::updates_on};
 use slint::ComponentHandle;
 
 const NEW: [u8; 400] = [7; 400];
@@ -48,7 +51,7 @@ impl App {
         published.serve(&published.asset_path(), slow);
         let worker: SharedWorker = Rc::new(ThreadWorker::default());
         let running = Running {
-            build: avalio_lite::update::target::Build::Release(TARGET),
+            build: avalio_lite_update::target::Build::Release(TARGET),
             exe: Some(exe.clone()),
             automatic: false,
         };

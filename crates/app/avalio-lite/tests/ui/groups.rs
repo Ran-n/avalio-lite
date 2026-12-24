@@ -12,7 +12,7 @@ use crate::common::Ui;
 use crate::driver::{click, click_element, click_menu_option, count, english, gradebook, shows_text, type_into};
 use crate::fixtures::{cell_text, header, seeded};
 use crate::screens::column_titles;
-use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_ui_texts::{Message, SheetMessage};
 use slint::Model;
 
 /// The seeded class with a group added from the menu: Exam, Final grade, Group 1 (its part), Group.

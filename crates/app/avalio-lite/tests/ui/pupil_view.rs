@@ -13,9 +13,9 @@ use crate::pupil_screens::{
     assert_nothing_on_screen_has, everything_on_screen, grades, open_for, pupil_view, sample, sample_fixture,
     shown_name, stage,
 };
-use avalio_lite::gradebook::{classes, columns};
-use avalio_lite::i18n::Language;
 use avalio_lite::ui::{PupilViewStage, Tone};
+use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_ui_texts::Language;
 use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 
 #[test]

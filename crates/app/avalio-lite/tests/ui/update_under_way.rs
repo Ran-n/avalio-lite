@@ -11,7 +11,7 @@ use crate::driver::click;
 use crate::screens::{automatic_check, release, update};
 use crate::update_restart::{downloads_left, offered};
 use avalio_lite::ui::UpdateBanner;
-use avalio_lite::update::release::{CheckError, NetworkError};
+use avalio_lite_update::release::{CheckError, NetworkError};
 use std::fs;
 
 #[test]

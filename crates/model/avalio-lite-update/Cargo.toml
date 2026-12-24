@@ -1,0 +1,49 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:16.321848
+#+ Revised: 	2026/12/24 12:26:16.321848
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-update"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: updating the app from its releases: the check, the download and replacing the program"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# a tiny HTTP server and the releases tests publish on it
+test-support = ["avalio-lite-signature/test-support"]
+
+[dependencies]
+avalio-lite-config.workspace = true
+avalio-lite-signature.workspace = true
+avalio-lite-storage.workspace = true
+avalio-lite-windows.workspace = true
+blake3.workspace = true
+dirs.workspace = true
+ed25519-dalek.workspace = true
+jiff.workspace = true
+log.workspace = true
+self-replace.workspace = true
+semver.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+ureq.workspace = true
+
+[dev-dependencies]
+avalio-lite-signature = { workspace = true, features = ["test-support"] }
+avalio-lite-storage = { workspace = true, features = ["test-support"] }
+avalio-lite-update = { workspace = true, features = ["test-support"] }
+proptest.workspace = true
+uuid.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

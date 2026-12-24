@@ -13,11 +13,11 @@ use std::sync::Arc;
 use clavren_client::{Background, Client, Outcome};
 use slint::{ComponentHandle, SharedString};
 
-use crate::i18n::{self, AppMessage, LicenceMessage, Message};
-use crate::licence::{Notice, asks_for_key, notice_for, notice_for_failure, reminder, standing};
 use crate::ui::{AppWindow, Licence};
 use crate::window::worker::{self, Ending, SharedWorker};
 use crate::window::{view, with_window, with_window1};
+use avalio_lite_licence::{Notice, asks_for_key, notice_for, notice_for_failure, reminder, standing};
+use avalio_lite_ui_texts::{self as i18n, AppMessage, LicenceMessage, Message};
 
 /// What an activation or check came back with: the client's answer, or why there was none.
 pub type Answer = Result<Outcome, Notice>;

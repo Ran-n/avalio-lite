@@ -1,0 +1,28 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/23 13:00:35.723640
++ Revised: 	2026/12/10 11:31:55.079887
+*/
+
+//! Helpers shared by the gradebook tests: fixtures, titles and numbered columns.
+
+use avalio_lite_gradebook::columns;
+use avalio_lite_gradebook::model::ColumnKind;
+use rusqlite::Connection;
+
+/// The mark columns' titles in order, without the first-name and surname columns.
+pub(crate) fn titles(connection: &Connection, class_id: i64) -> Vec<String> {
+    columns::list_columns(connection, class_id)
+        .unwrap()
+        .into_iter()
+        .filter(|column| !column.kind.is_name())
+        .map(|column| column.title)
+        .collect()
+}
+
+/// The ids of the class's first-name and surname columns.
+pub(crate) fn name_ids(connection: &Connection, class_id: i64) -> (i64, i64) {
+    let listed = columns::list_columns(connection, class_id).unwrap();
+    let id = |kind: ColumnKind| listed.iter().find(|column| column.kind == kind).unwrap().id;
+    (id(ColumnKind::FirstName), id(ColumnKind::Surname))
+}

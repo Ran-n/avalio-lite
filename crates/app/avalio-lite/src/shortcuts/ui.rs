@@ -11,11 +11,13 @@ pub mod key_events;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::i18n::{self, Message, ShortcutsMessage, shortcuts::action_label, shortcuts::display, shortcuts::key_names};
-use crate::shortcuts::{Action, Modifiers, ShortcutChangeError};
 use crate::ui::{self, AppWindow, ShortcutAction, ShortcutItem};
 use crate::window::view::model;
 use crate::window::{SharedState, view, with_window, with_window1, with_window5};
+use avalio_lite_shortcuts::{Action, Modifiers, ShortcutChangeError};
+use avalio_lite_ui_texts::{
+    self as i18n, Message, ShortcutsMessage, shortcuts::action_label, shortcuts::display, shortcuts::key_names,
+};
 
 const NOT_RECORDING: i32 = -1;
 
@@ -77,7 +79,7 @@ fn wire_reset_all(window: &AppWindow, state: &SharedState) {
 }
 
 /// The status line after `action` changed: its name and the keys it has now.
-fn changed_text(language: i18n::Language, action: Action, shortcuts: &crate::shortcuts::Shortcuts) -> String {
+fn changed_text(language: i18n::Language, action: Action, shortcuts: &avalio_lite_shortcuts::Shortcuts) -> String {
     let keys = display(language, &shortcuts.combo(action));
     let message = ShortcutsMessage::ShortcutChanged { action: action_label(language, action), keys: &keys };
     i18n::text(language, &Message::Shortcuts(message))
@@ -89,7 +91,7 @@ fn after_change(
     window: &AppWindow,
     state: &SharedState,
     (action, result): (&str, Result<(), ShortcutChangeError>),
-    done: impl FnOnce(i18n::Language, &crate::shortcuts::Shortcuts) -> String,
+    done: impl FnOnce(i18n::Language, &avalio_lite_shortcuts::Shortcuts) -> String,
 ) {
     match result {
         Ok(()) => {

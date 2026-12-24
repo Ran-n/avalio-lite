@@ -13,11 +13,11 @@ use slint::{ComponentHandle, SharedString};
 use super::items::from_ui_contents;
 use super::view::{self, Refresh, current_class_id};
 use super::{SharedState, run};
-use crate::gradebook::{classes, pictures};
-use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::dialogs::FileKind;
 use crate::window::{SharedDialogs, alive, report_failure, with_window, with_window1};
+use avalio_lite_gradebook::{classes, pictures};
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 
 /// Wires the class callbacks of the sheet's sidebar.
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {

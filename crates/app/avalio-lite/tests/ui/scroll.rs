@@ -7,13 +7,14 @@
 //! Focus scrolling: the focused cell is scrolled whole into view, and a cell already in view
 //! leaves the sheet where it is. Long text sliding inside a field is in `field_text`.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, elements, key, press_enter, type_text};
 use crate::fixtures::text_and_box;
 use crate::screens::with_modifier;
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{classes, columns, pupils};
-use avalio_lite::i18n::Language;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{classes, columns, pupils};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Language, Wording};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use slint::platform::Key;
@@ -32,9 +33,9 @@ fn with_a_scrolling_sheet() -> Ui {
         for name in ["Ana", "Bea"] {
             pupils::add_new_pupil(connection, class, name, "").unwrap();
         }
-        let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        let exam = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
         columns::rename_column(connection, exam, "Exam").unwrap();
-        let notes = columns::add_column(connection, class, ColumnType::Info, Language::English).unwrap();
+        let notes = columns::add_column(connection, class, ColumnType::Info, Wording(Language::English)).unwrap();
         columns::rename_column(connection, notes, "Notes").unwrap();
         // wide enough to start out partly hidden, with its middle still in view to click
         columns::set_column_width(connection, notes, Some(220)).unwrap();

@@ -12,10 +12,10 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::items::round_sources;
 use super::view::{Refresh, current_evaluation_id};
 use super::{SharedState, run};
-use crate::gradebook::columns;
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::with_window2;
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::columns;
 
 /// Wires the column settings callbacks, in the order they were always wired.
 pub fn wire(window: &AppWindow, state: &SharedState) {

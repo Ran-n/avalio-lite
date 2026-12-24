@@ -9,11 +9,11 @@
 use crate::driver::{click, count, english, error_text, gradebook, type_into};
 use crate::fixtures::{cell_text, seeded};
 use crate::screens::{export_through_the_menu, import_file, import_through_the_menu};
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{cells, columns};
-use avalio_lite::i18n::{Language, Message, SpreadsheetMessage};
 use avalio_lite::window::dialogs::FileKind;
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{cells, columns};
+use avalio_lite_ui_texts::{Language, Message, SpreadsheetMessage, Wording};
 use slint::Model;
 use std::fs;
 
@@ -46,7 +46,7 @@ fn an_export_that_cut_a_text_says_which() {
     {
         let state = ui.session.state.borrow();
         let connection = state.connection().unwrap();
-        let notes = columns::add_column(connection, 1, ColumnType::Info, Language::English).unwrap();
+        let notes = columns::add_column(connection, 1, ColumnType::Info, Wording(Language::English)).unwrap();
         columns::rename_column(connection, notes, "Diary").unwrap();
         cells::set_cell(connection, notes, 1, &"x".repeat(40_000)).unwrap();
     }

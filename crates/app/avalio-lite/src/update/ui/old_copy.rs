@@ -11,10 +11,10 @@
 
 use slint::ComponentHandle;
 
-use crate::i18n::{self, Message, UpdateMessage};
 use crate::ui::{AppWindow, Update};
-use crate::update::registration::OldCopy;
 use crate::window::{view, with_window};
+use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
+use avalio_lite_update::registration::OldCopy;
 
 use super::updater::Updater;
 use super::view::show;
@@ -23,9 +23,9 @@ use super::view::show;
 /// this user's installed copy looks: a portable copy, or the all-users copy itself, is on purpose.
 #[cfg(windows)]
 pub fn find(updater: &Updater, exe_folder: &std::path::Path) {
-    use crate::update::windows::UninstallEntry;
+    use avalio_lite_update::windows::UninstallEntry;
     let own = UninstallEntry::default();
-    let found = crate::update::registration::old_all_users_copy(&own, &UninstallEntry::all_users(), exe_folder);
+    let found = avalio_lite_update::registration::old_all_users_copy(&own, &UninstallEntry::all_users(), exe_folder);
     if let Some(old) = &found {
         log::warn!(target: "avalio_lite::update", "an old all-users copy is still in {}", old.location.display());
     }
@@ -64,7 +64,7 @@ pub fn wire(window: &AppWindow, updater: &Updater) {
 fn remove(old: &OldCopy) -> std::io::Result<()> {
     #[cfg(windows)]
     {
-        crate::update::elevated::run_elevated_uninstaller(&old.uninstaller)
+        avalio_lite_update::elevated::run_elevated_uninstaller(&old.uninstaller)
     }
     #[cfg(not(windows))]
     {

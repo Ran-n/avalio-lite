@@ -7,7 +7,7 @@
 //! The data texts: the database, the logs, backups, the PIN and the lock; one of each, checked in
 //! both languages.
 
-use avalio_lite::i18n::{DataMessage, Message};
+use avalio_lite_ui_texts::{DataMessage, Message};
 
 use super::assert_messages_translated;
 

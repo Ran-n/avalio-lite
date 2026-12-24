@@ -26,8 +26,8 @@ use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use avalio_lite::update::signature::{BUILT_IN_KEYS, bridge, hashes, hex, minisign, readable_keys, secret_key};
-use avalio_lite::update::target::{
+use avalio_lite_signature::{BUILT_IN_KEYS, bridge, hashes, hex, minisign, readable_keys, secret_key};
+use avalio_lite_update::target::{
     APP, Form, bridge_asset_name, bridge_signature_name, current_version, signature_name,
 };
 use ed25519_dalek::{SigningKey, VerifyingKey};

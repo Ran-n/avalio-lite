@@ -14,14 +14,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use slint::ComponentHandle;
 
-use crate::i18n::{self, Message, UpdateMessage};
 use crate::ui::{AppWindow, Update, UpdateBanner};
-use crate::update::check::Offer;
-use crate::update::download::{self, Fetch, Progress, Saving, Verified};
-use crate::update::release::UpdateError;
-use crate::update::target::current_version;
 use crate::window::view;
 use crate::window::worker::{self, AtQuit, Background, Named, Panicked};
+use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
+use avalio_lite_update::check::Offer;
+use avalio_lite_update::download::{self, Fetch, Progress, Saving, Verified};
+use avalio_lite_update::release::UpdateError;
+use avalio_lite_update::target::current_version;
 
 use super::updater::{Running, Updater};
 use super::view::show;

@@ -1,0 +1,27 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:15.022588
+#+ Revised: 	2026/12/24 12:26:15.022588
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-pupil-view"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: what one pupil is shown of a class"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-gradebook.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

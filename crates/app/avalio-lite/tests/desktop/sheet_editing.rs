@@ -9,9 +9,9 @@
 
 use std::time::{Duration, Instant};
 
-use crate::common::Fixture;
 use crate::desktop_support::pixels::{Image, Rect, Rgb};
 use crate::desktop_support::{self, App, ThemeColours};
+use avalio_lite_state::test_support::Fixture;
 use serde_json::json;
 
 use super::fixtures::{FIRST_MARK, LONG_SURNAME, cells, config, relative_paths, with_sample_class};
@@ -19,12 +19,12 @@ use super::screens::{NORMAL, assert_on_screen, every_look};
 
 /// `fixture` with the sample class, and the longest surname given to Uxía.
 fn with_long_surname() -> Fixture {
-    use avalio_lite::gradebook::pupils;
+    use avalio_lite_gradebook::pupils;
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     {
         let connection = state.connection().unwrap();
-        let class = crate::common::sample_class(connection);
+        let class = avalio_lite_gradebook::test_support::sample_class(connection);
         let uxia = pupils::list_class_pupils(connection, class).unwrap()[4].id;
         pupils::set_surname(connection, uxia, LONG_SURNAME).unwrap();
     }
@@ -93,9 +93,9 @@ fn a_long_note_shows_its_end() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     {
-        use avalio_lite::gradebook::columns;
+        use avalio_lite_gradebook::columns;
         let connection = state.connection().unwrap();
-        let class = crate::common::sample_class(connection);
+        let class = avalio_lite_gradebook::test_support::sample_class(connection);
         let notes = columns::list_columns(connection, class).unwrap().last().unwrap().id;
         columns::move_column_to(connection, notes, FIRST_MARK).unwrap();
     }

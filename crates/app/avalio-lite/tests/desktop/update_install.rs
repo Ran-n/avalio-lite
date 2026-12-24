@@ -13,8 +13,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::json;
 
-use crate::common::Fixture;
 use crate::desktop_support::{self, App};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{config, with_sample_class};
 use super::screens::assert_on_screen;

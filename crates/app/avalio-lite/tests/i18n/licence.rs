@@ -6,7 +6,7 @@
 
 //! The licence texts: one of each, checked in both languages.
 
-use avalio_lite::i18n::{LicenceMessage, Message};
+use avalio_lite_ui_texts::{LicenceMessage, Message};
 
 use super::assert_messages_translated;
 

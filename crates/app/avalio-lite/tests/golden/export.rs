@@ -9,9 +9,9 @@
 use std::fs;
 use std::path::Path;
 
-use avalio_lite::gradebook::classes;
-use avalio_lite::i18n::Language;
 use avalio_lite_db as db;
+use avalio_lite_gradebook::classes;
+use avalio_lite_ui_texts::{Language, Wording};
 
 use crate::database::fill_current;
 use crate::{golden, updating};
@@ -49,7 +49,7 @@ fn the_sheet_export_matches_the_golden_dump() {
     fill_current(&connection);
     let class = classes::list_classes(&connection).unwrap()[0].id;
     let path = dir.path().join("1A.xlsx");
-    avalio_lite::spreadsheet::export::export_sheet(&connection, class, Language::English, &path).unwrap();
+    avalio_lite_spreadsheet::export::export_sheet(&connection, class, Wording(Language::English), &path).unwrap();
     let dump = workbook_dump(&path);
     if updating() {
         fs::write(golden("sheet-export.tsv"), &dump).unwrap();

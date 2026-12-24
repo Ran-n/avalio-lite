@@ -12,8 +12,8 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
-use crate::common::Fixture;
 use crate::desktop_support::App;
+use avalio_lite_state::test_support::Fixture;
 
 pub const PIN: &str = "2468";
 /// What the setup tests type as the folders, so the screen doesn't depend on where the test runs.
@@ -67,7 +67,7 @@ pub fn with_database() -> Fixture {
 pub fn with_sample_class() -> Fixture {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    crate::common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     state.shutdown();
     relative_paths(&fixture);
     fixture
@@ -75,17 +75,17 @@ pub fn with_sample_class() -> Fixture {
 
 /// The sample class with a group, its part and the group as the first mark columns, so they are on
 /// screen at every size (added from the menu, they would be at the far right).
-pub fn with_group() -> crate::common::Fixture {
-    use avalio_lite::gradebook::model::ColumnType;
-    use avalio_lite::gradebook::{classes, columns};
-    use avalio_lite::i18n::Language;
-    let fixture = crate::common::Fixture::new();
+pub fn with_group() -> avalio_lite_state::test_support::Fixture {
+    use avalio_lite_gradebook::model::ColumnType;
+    use avalio_lite_gradebook::{classes, columns};
+    use avalio_lite_ui_texts::{Language, Wording};
+    let fixture = avalio_lite_state::test_support::Fixture::new();
     let mut state = fixture.set_up();
     {
         let connection = state.connection().unwrap();
-        crate::common::sample_class(connection);
+        avalio_lite_gradebook::test_support::sample_class(connection);
         let class = classes::list_classes(connection).unwrap()[0].id;
-        let group = columns::add_column(connection, class, ColumnType::Group, Language::English).unwrap();
+        let group = columns::add_column(connection, class, ColumnType::Group, Wording(Language::English)).unwrap();
         // the group takes its part along, so the part lands at the first mark and the group after it
         columns::move_column_to(connection, group, FIRST_MARK).unwrap();
     }
@@ -98,7 +98,7 @@ pub fn with_group() -> crate::common::Fixture {
 pub fn with_locked_sample() -> Fixture {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    crate::common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     state.set_pin(PIN, PIN).unwrap();
     state.shutdown();
     relative_paths(&fixture);
@@ -118,12 +118,12 @@ pub fn with_info_column() -> Fixture {
 
 /// The sample class, and Xoán Vidal, who left the only other class there was: he is in none now.
 pub fn with_a_pupil_in_no_class() -> Fixture {
-    use avalio_lite::gradebook::{classes, pupils};
+    use avalio_lite_gradebook::{classes, pupils};
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     {
         let connection = state.connection().unwrap();
-        crate::common::sample_class(connection);
+        avalio_lite_gradebook::test_support::sample_class(connection);
         let spare = classes::create_class(connection, "Spare").unwrap();
         let pupil = pupils::add_new_pupil(connection, spare, "Xoán Vidal", "").unwrap();
         pupils::remove_from_class(connection, spare, pupil).unwrap();
@@ -165,12 +165,12 @@ pub fn sample_import(fixture: &Fixture) -> PathBuf {
 /// The sample class with three evaluations marked, the last one to be passed, with a resit
 /// and a year exam typed, whose columns are still hidden.
 pub fn with_a_year() -> Fixture {
-    use avalio_lite::gradebook::{cells, classes, columns, evaluations, pupils, year};
+    use avalio_lite_gradebook::{cells, classes, columns, evaluations, pupils, year};
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     {
         let connection = state.connection().unwrap();
-        crate::common::sample_class(connection);
+        avalio_lite_gradebook::test_support::sample_class(connection);
         let class = classes::list_classes(connection).unwrap()[0].id;
         let pupils = pupils::list_class_pupils(connection, class).unwrap();
         for marks in [

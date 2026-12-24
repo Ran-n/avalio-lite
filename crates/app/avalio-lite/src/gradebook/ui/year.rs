@@ -12,10 +12,10 @@ use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::{Refresh, current_class_id};
 use super::{SharedState, panel, pupil_panel, run, saved};
-use crate::gradebook::year::{self, AFTER_FAIL, AFTER_PASS};
 use crate::ui::{AppWindow, Gradebook, YearSheet};
 use crate::window::{view as window_view, with_window, with_window1, with_window2, with_window3};
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_gradebook::year::{self, AFTER_FAIL, AFTER_PASS};
 
 pub fn wire(window: &AppWindow, state: &SharedState) {
     wire_panel(window);

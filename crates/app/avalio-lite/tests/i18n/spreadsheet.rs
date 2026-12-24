@@ -7,7 +7,7 @@
 //! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
 //! singular and plural forms), checked in every language.
 
-use avalio_lite::i18n::{DataMessage, Language, Message, SpreadsheetMessage, text};
+use avalio_lite_ui_texts::{DataMessage, Language, Message, SpreadsheetMessage, text};
 
 use super::assert_messages_translated;
 

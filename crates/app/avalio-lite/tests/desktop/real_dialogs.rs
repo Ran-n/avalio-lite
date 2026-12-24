@@ -9,9 +9,9 @@
 
 use std::time::Duration;
 
-use crate::common::Fixture;
 use crate::desktop_support::real_app::RealApp;
 use crate::desktop_support::{self, ThemeColours};
+use avalio_lite_state::test_support::Fixture;
 
 /// How long the start is watched: past the first frame, which comes well within it.
 const START_WATCHED: Duration = Duration::from_secs(3);

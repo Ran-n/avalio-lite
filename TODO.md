@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **5** | **0** |
+| **4** | **0** |
 
 Next item number: 85
 
@@ -20,7 +20,6 @@ Next item number: 85
 
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
-- [77. Move the model layer into its own crates](#77-move-the-model-layer-into-its-own-crates)
 - [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
 
@@ -178,56 +177,6 @@ that repo. The user chose this order on 2026-12-09.
 ### Done when
 - [ ] `cargo audit` shows no RUSTSEC-2026-0543, and `cargo tree -i chrono` is empty.
 - [ ] The full test suite and the golden files pass unchanged.
-
----
-
-## 77. Move the model layer into its own crates
-
-**Why:** D15 puts the data and rules in `crates/model/`, one crate per domain, so the build stops them from
-using Slint or the UI. The platform crates are in place (`crates/platform/`, layered: error and windows,
-then storage, then config, db and logging).
-**Goal:** `crates/model/avalio-lite-{backup,gradebook,licence,lock,pupil-view,shortcuts,signature,spreadsheet,state,update}`
-exist; none depends on `slint` or any `avalio-lite-ui-*` crate.
-
-### Behaviour
-- Each crate takes the logic part of its folder: everything in `src/<feature>/` and `src/<feature>.rs` except
-  the `ui` submodule, which stays in the app crate until item 78. `pupil_view` becomes `avalio-lite-pupil-view`.
-- `avalio-lite-signature` is `src/update/signature/` alone, because the release tools (item 79) need it and
-  nothing else of updating.
-- `avalio-lite-state` is `src/state/` and depends on backup, lock, shortcuts, gradebook and the platform crates,
-  as today.
-- `ShortcutChangeError` (now in the app's `src/shortcuts/change_error.rs`) moves to `avalio-lite-shortcuts`.
-- Core logic still doesn't use the translations: the ports such as `ColumnTitles` stay, now in the model crates.
-
-### Out of scope
-- The UI wiring (item 78) and the tools (item 79).
-
-### Implementation
-1. Create the crates bottom-up so each builds before the next: shortcuts, lock, signature, licence, gradebook,
-   pupil-view, spreadsheet, backup, update, state. `git mv` the files; `pub` what the app crate's UI code uses.
-2. Replace `crate::<feature>` with the crate name in the app crate (`src/`, `tests/`), no re-exports at old paths.
-3. Logic that today calls a `pub(crate)` helper of a UI module (grep each crate's errors) gets the helper moved down
-   into the model crate; never a dependency upward.
-4. Move each domain's tests into its crate's `tests/it/main.rs`: `tests/gradebook/`, `tests/compute/`,
-   `tests/spreadsheet/`, `tests/backup/`, `tests/update/`, `tests/state/`, `tests/lock.rs`, `tests/licence.rs`,
-   `tests/shortcuts.rs`, `tests/pupil_view.rs`, `tests/duplicate.rs`, `tests/golden/` as fits.
-   `tests/common/` helpers go behind each crate's `test-support` feature.
-5. `.cargo/mutants.toml`: the excluded globs name `crates/app/**` and `crates/ui/**`; model crates are mutation-tested.
-6. Log targets change; update any test that names one.
-7. `metadata -c`/`-m`/`-v` as above.
-
-### Tests
-- The moved tests pass, only their paths changed. `cargo tree -p <each model crate> -e normal` shows no `slint` and
-  no `avalio-lite-ui-*`.
-- Full suite, clippy, release check; `cargo mutants --list` names the model crates.
-
-### Docs
-- `docs/design-decisions.md` D2: status `Superseded by D15`. `docs/development.md`: source map, mutation-testing paths.
-- Changelog: "Changed: the gradebook, backup, update and other rules are now their own crates (D15)."
-
-### Done when
-- [ ] No model crate depends on Slint or a UI crate (`cargo tree` output above).
-- [ ] Full suite, clippy, release check pass.
 
 ---
 

@@ -7,15 +7,16 @@
 //! The sheet's filter: a click on the summary's "passing" or "failing" count shows only those
 //! pupils, judged by the rounded final grade when the class has one; it is remembered.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{saved_preferences, seeded, with_second_class};
 use crate::screens::FIRST_MARK;
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{classes, columns, pupils};
-use avalio_lite::i18n::Language;
 use avalio_lite::ui::{RowFilter, Tone};
 use avalio_lite_config::SheetFilter;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{classes, columns, pupils};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 
 fn shown_names(ui: &Ui) -> Vec<String> {
@@ -137,11 +138,11 @@ fn with_rounded_final_grade() -> Ui {
         let class = classes::create_class(connection, "1A").unwrap();
         pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
         pupils::add_new_pupil(connection, class, "Bea", "").unwrap();
-        let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        let exam = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
         columns::rename_column(connection, exam, "Exam").unwrap();
-        columns::add_column(connection, class, ColumnType::Weighted, Language::English).unwrap();
+        columns::add_column(connection, class, ColumnType::Weighted, Wording(Language::English)).unwrap();
         // rounds the final grade, the last column that can be rounded
-        columns::add_column(connection, class, ColumnType::Round, Language::English).unwrap();
+        columns::add_column(connection, class, ColumnType::Round, Wording(Language::English)).unwrap();
     }
     state.shutdown();
     Ui::open(fixture)

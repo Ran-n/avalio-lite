@@ -13,15 +13,13 @@ use std::time::Instant;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::gradebook;
-use crate::i18n::{self, DataMessage, Message};
-use crate::lock::AttemptLimiter;
-use crate::pupil_view;
-use crate::state::SetupReason;
 use crate::ui::{AppWindow, Backup};
 use crate::window::report_failure;
 use crate::window::{SharedState, view, with_window, with_window1};
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_lock::AttemptLimiter;
+use avalio_lite_state::SetupReason;
+use avalio_lite_ui_texts::{self as i18n, DataMessage, Message};
 
 /// Wires the lock screen, the leaving of it and the PIN settings, in the order they were always wired.
 /// `limiter` counts wrong PINs, here and on the pupil view's cover.
@@ -39,8 +37,8 @@ pub fn wire(window: &AppWindow, state: &SharedState, limiter: &Rc<RefCell<Attemp
 /// Shows the lock screen; the database is already closed (or was never opened).
 pub fn show_locked(window: &AppWindow) {
     // a pupil's grades aren't there to come back to once the app is unlocked
-    pupil_view::ui::end(window);
-    gradebook::ui::avatars::forget_all();
+    crate::pupil_view::ui::end(window);
+    crate::gradebook::ui::avatars::forget_all();
     // a backup waiting for its PIN is dropped, so nothing of it stays open behind the lock
     window.global::<Backup>().invoke_pin_cancelled();
     window.set_unlock_pin(SharedString::new());
@@ -79,7 +77,7 @@ fn wire_unlock(window: &AppWindow, state: &SharedState, limiter: &Rc<RefCell<Att
             Ok(()) => {
                 window.set_unlock_error(SharedString::new());
                 window.set_locked(false);
-                gradebook::ui::show_database(window, &shared);
+                crate::gradebook::ui::show_database(window, &shared);
             }
             // the file went away while locked (e.g. its drive was unplugged): no PIN can open it, so
             // offer what a restart would, the setup screen saying it is missing

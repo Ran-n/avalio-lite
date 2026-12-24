@@ -8,10 +8,10 @@
 
 use crate::driver::{PIN, choose_language, click, find, gradebook, key, press_enter, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded};
-use avalio_lite::i18n::{Language, LanguageDetails};
 use avalio_lite::ui::Theme;
 use avalio_lite::window::theme::{apply_preference, dark_from, windows_prefers_dark};
 use avalio_lite_config::ThemeChoice;
+use avalio_lite_ui_texts::{Language, LanguageDetails};
 use slint::ComponentHandle;
 use slint::platform::Key;
 use std::fs;
@@ -149,7 +149,7 @@ fn the_picker_lists_every_language_by_its_own_name_and_each_switches_the_app() {
     assert!(!shows(&ui, "Español"), "the list stays shut until asked for");
     let picker = i_slint_backend_testing::ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker");
     crate::driver::click_element(&picker.into_iter().next().unwrap());
-    for language in avalio_lite::i18n::LANGUAGES {
+    for language in avalio_lite_ui_texts::LANGUAGES {
         assert!(shows(&ui, language.native_name()), "{} is offered", language.native_name());
     }
     click(&ui, "Español");
@@ -165,7 +165,7 @@ fn the_picker_lists_every_language_by_its_own_name_and_each_switches_the_app() {
 
 #[test]
 fn a_spanish_windows_opens_the_app_in_spanish() {
-    let fixture = crate::common::Fixture::new();
+    let fixture = avalio_lite_state::test_support::Fixture::new();
     fixture.set_up().shutdown();
     let ui = crate::common::Ui::open_in(fixture, Language::from_locale(Some("es-MX")));
     assert_eq!(ui.session.window.get_language_code(), "es");

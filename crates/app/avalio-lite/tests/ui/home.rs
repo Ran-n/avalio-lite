@@ -7,13 +7,14 @@
 //! The home page: where the app opens, a card per class with how it is doing, the card that
 //! creates a class, the guide shown while there is none, and Home in the sidebar.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, gradebook, press_enter, shows, shows_text, type_into, type_text};
 use crate::fixtures::seeded;
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{cells, classes, columns, pupils};
-use avalio_lite::i18n::Language;
 use avalio_lite::ui::Section;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{cells, classes, columns, pupils};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 
 /// Class "1A" with Ana, and class "2B" with Carla, on the page the app opens on.
@@ -122,10 +123,10 @@ fn a_card_shows_the_class_average_as_it_is_now() {
         let class = classes::create_class(connection, "1A").unwrap();
         let ana = pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
         pupils::add_new_pupil(connection, class, "Bea", "").unwrap();
-        let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        let exam = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
         columns::rename_column(connection, exam, "Exam").unwrap();
         columns::set_weight(connection, exam, "100").unwrap();
-        columns::add_column(connection, class, ColumnType::Weighted, Language::English).unwrap();
+        columns::add_column(connection, class, ColumnType::Weighted, Wording(Language::English)).unwrap();
         cells::set_cell(connection, exam, ana, "8").unwrap();
     }
     state.shutdown();

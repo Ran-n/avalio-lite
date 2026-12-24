@@ -12,8 +12,8 @@ fn main() -> std::process::ExitCode {
     let exe = std::env::current_exe().expect("the program knows where it is");
     let file = std::path::PathBuf::from(new);
     // the plain swap checks no hash; one the tests make unreadable must still reach the swap, which reports it
-    let blake3 = avalio_lite::update::signature::hashes::of_file(&file).map(|hashes| hashes.blake3).unwrap_or_default();
-    match avalio_lite::update::install::replace(&exe, &avalio_lite::update::download::Verified { file, blake3 }) {
+    let blake3 = avalio_lite_signature::hashes::of_file(&file).map(|hashes| hashes.blake3).unwrap_or_default();
+    match avalio_lite_update::install::replace(&exe, &avalio_lite_update::download::Verified { file, blake3 }) {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");

@@ -20,17 +20,17 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::avatars::{self, Size, class_avatar, class_avatars, class_initials, initials};
 use super::items::{cell_items, column_items, evaluation_item, number, round_sources, row_item, short_class_name};
 use super::{filter, panel, pupil_panel, saved};
-use crate::gradebook::compute::{
-    DISPLAY_DECIMALS, GradeSummary, Standing, grade_summary, judges_standing, passes_by_rounding, round_to,
-    rounds_final_grade, standing,
-};
-use crate::gradebook::model::{ClassSummary, Column, SheetRow};
-use crate::gradebook::year::load_year;
-use crate::gradebook::{classes, evaluations, pupils, sheet};
 use crate::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
 use crate::window::view::model;
 use avalio_lite_config::SheetFilter;
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_gradebook::compute::{
+    DISPLAY_DECIMALS, GradeSummary, Standing, grade_summary, judges_standing, passes_by_rounding, round_to,
+    rounds_final_grade, standing,
+};
+use avalio_lite_gradebook::model::{ClassSummary, Column, SheetRow};
+use avalio_lite_gradebook::year::load_year;
+use avalio_lite_gradebook::{classes, evaluations, pupils, sheet};
 use headers::{refresh_headers, refresh_widths};
 use totals::{show_summary, show_weight_total};
 

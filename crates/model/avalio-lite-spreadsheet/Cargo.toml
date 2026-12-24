@@ -1,0 +1,37 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:15.893080
+#+ Revised: 	2026/12/24 12:26:15.893080
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-spreadsheet"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: a class sheet as an Excel workbook, exported and imported"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-error.workspace = true
+avalio-lite-gradebook.workspace = true
+avalio-lite-storage.workspace = true
+calamine.workspace = true
+log.workspace = true
+rusqlite.workspace = true
+rust_xlsxwriter.workspace = true
+
+[dev-dependencies]
+avalio-lite-db.workspace = true
+avalio-lite-storage = { workspace = true, features = ["test-support"] }
+avalio-lite-ui-texts.workspace = true
+proptest.workspace = true
+tempfile.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

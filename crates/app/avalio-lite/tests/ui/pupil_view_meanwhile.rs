@@ -11,10 +11,10 @@ use crate::common::Ui;
 use crate::driver::{PIN, click, count, english, error_text, press_enter, shows, shows_text, type_text, with_control};
 use crate::pupil_screens::{assert_nothing_on_screen_has, open, open_for, sample, sample_with_pin, stage, unlock_with};
 use crate::screens::{automatic_check, error_on_screen, licence, next_version, release, update};
-use avalio_lite::gradebook::{classes, pupils};
-use avalio_lite::i18n::{Message, SheetMessage};
 use avalio_lite::ui::{PupilViewStage, UpdateBanner};
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::{classes, pupils};
+use avalio_lite_ui_texts::{Message, SheetMessage};
 
 /// The update's restart would open the sheet in front of the pupil when there is no PIN.
 #[test]

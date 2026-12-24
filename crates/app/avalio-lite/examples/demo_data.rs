@@ -10,11 +10,11 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{cells, classes, columns, pupils};
-use avalio_lite::i18n::Language;
 use avalio_lite_db as db;
 use avalio_lite_error::Result;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{cells, classes, columns, pupils};
+use avalio_lite_ui_texts::{Language, Wording};
 use rusqlite::Connection;
 
 /// First name and surname.
@@ -88,23 +88,23 @@ fn fill(connection: &Connection, language: Language) -> Result<()> {
     let words = words(language);
     let class_id = classes::create_class(connection, "2º ESO A")?;
     let other = classes::create_class(connection, "3º ESO B")?;
-    let exam = columns::add_column(connection, class_id, ColumnType::Test, language)?;
+    let exam = columns::add_column(connection, class_id, ColumnType::Test, Wording(language))?;
     columns::rename_column(connection, exam, words.exam)?;
     columns::set_weight(connection, exam, "50")?;
-    let lab = columns::add_column(connection, class_id, ColumnType::Test, language)?;
+    let lab = columns::add_column(connection, class_id, ColumnType::Test, Wording(language))?;
     columns::rename_column(connection, lab, words.lab)?;
     columns::set_weight(connection, lab, "20")?;
     columns::set_max_score(connection, lab, "5")?;
-    let project = columns::add_column(connection, class_id, ColumnType::Test, language)?;
+    let project = columns::add_column(connection, class_id, ColumnType::Test, Wording(language))?;
     columns::rename_column(connection, project, words.project)?;
-    let extra = columns::add_column(connection, class_id, ColumnType::Test, language)?;
+    let extra = columns::add_column(connection, class_id, ColumnType::Test, Wording(language))?;
     columns::rename_column(connection, extra, words.extra)?;
     columns::set_bonus(connection, extra, true)?;
     columns::set_weight(connection, extra, "10")?;
     columns::set_max_score(connection, extra, "1")?;
-    let notes = columns::add_column(connection, class_id, ColumnType::Info, language)?;
-    columns::add_column(connection, class_id, ColumnType::Weighted, language)?;
-    columns::add_column(connection, class_id, ColumnType::Round, language)?;
+    let notes = columns::add_column(connection, class_id, ColumnType::Info, Wording(language))?;
+    columns::add_column(connection, class_id, ColumnType::Weighted, Wording(language))?;
+    columns::add_column(connection, class_id, ColumnType::Round, Wording(language))?;
     for ((((first_name, surname), marks), note), bonus) in PUPILS.into_iter().zip(MARKS).zip(words.notes).zip(EXTRA) {
         let pupil = pupils::add_new_pupil(connection, class_id, first_name, surname)?;
         for (column, value) in [exam, lab, project].into_iter().zip(marks) {

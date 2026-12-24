@@ -15,8 +15,8 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
-use avalio_lite::update::target::VERSION_VARIABLE;
 use avalio_lite_config::CONFIG_DIR_ENV;
+use avalio_lite_update::target::VERSION_VARIABLE;
 use serde_json::{Value, json};
 
 use super::binaries::driver_exe;

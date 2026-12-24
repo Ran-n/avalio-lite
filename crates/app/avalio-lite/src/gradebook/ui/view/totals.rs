@@ -10,13 +10,13 @@
 
 use slint::ComponentHandle;
 
-use crate::gradebook::compute::{
+use crate::gradebook::ui::items::number;
+use crate::ui::{AppWindow, Gradebook};
+use avalio_lite_gradebook::compute::{
     DISPLAY_DECIMALS, GradeSummary, bonus_weight_total, grade_summary, grades_are_provisional, round_to,
     rounds_final_grade, weight_total,
 };
-use crate::gradebook::model::{Column, Sheet};
-use crate::gradebook::ui::items::number;
-use crate::ui::{AppWindow, Gradebook};
+use avalio_lite_gradebook::model::{Column, Sheet};
 
 /// The class average and pass / fail counts under the class name, by an evaluation's final grade.
 pub fn show_summary(window: &AppWindow, loaded: &Sheet) {

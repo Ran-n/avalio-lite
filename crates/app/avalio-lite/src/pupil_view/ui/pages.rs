@@ -10,17 +10,17 @@
 use rusqlite::Connection;
 use slint::{ComponentHandle, Image, ModelRc, SharedString};
 
-use crate::gradebook::model::Pupil;
 use crate::gradebook::ui::avatars::{Size, class_avatars, initials, pupil_avatar};
 use crate::gradebook::ui::items::{number, to_ui_tone};
 use crate::gradebook::ui::view::{FINAL_TAB, current_class_id, current_evaluation_id, ui_id};
-use crate::gradebook::year::load_year;
-use crate::gradebook::{pupils, sheet};
-use crate::i18n;
-use crate::pupil_view::{Grade, pupil_grades, pupil_year};
 use crate::ui::{AppWindow, GradeItem, PupilCard, PupilView};
 use crate::window::{SharedState, view};
 use avalio_lite_error::{AppError, Result};
+use avalio_lite_gradebook::model::Pupil;
+use avalio_lite_gradebook::year::load_year;
+use avalio_lite_gradebook::{pupils, sheet};
+use avalio_lite_pupil_view::{Grade, pupil_grades, pupil_year};
+use avalio_lite_ui_texts::{self as i18n, Wording};
 
 /// One pupil and their grades, ready for the page.
 pub struct Shown {
@@ -86,7 +86,9 @@ pub fn load_grades(window: &AppWindow, state: &SharedState, pupil_id: i32) -> Re
         let card = card(*number, pupil, pupil_avatar(connection, pupil.id, Size::Card)?);
         let has_next = listed.last().is_some_and(|(last, _)| last > number);
         let grades = match current_evaluation_id(window) {
-            FINAL_TAB => pupil_year(&load_year(connection, current_class_id(window))?, pupil.id, i18n::current()),
+            FINAL_TAB => {
+                pupil_year(&load_year(connection, current_class_id(window))?, pupil.id, Wording(i18n::current()))
+            }
             evaluation_id => pupil_grades(&sheet::load_sheet(connection, evaluation_id)?, pupil.id),
         };
         Ok(grades.map(|grades| Shown { card, has_next, grades }))

@@ -318,7 +318,7 @@ fn closing_the_window_keeps_its_place_for_the_next_start() {
 
 #[test]
 fn closing_before_the_first_run_is_done_keeps_nothing() {
-    let ui = Ui::open(common::Fixture::new());
+    let ui = Ui::open(avalio_lite_state::test_support::Fixture::new());
     close_window(&ui);
     assert!(!ui.fixture.store().path().exists(), "no settings file is written for it");
 }

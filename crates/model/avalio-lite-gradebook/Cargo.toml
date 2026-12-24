@@ -1,0 +1,41 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:26:14.494373
+#+ Revised: 	2026/12/24 12:26:14.494373
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-gradebook"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: classes, evaluations, pupils and their marks: storage and grade calculation"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# a scratch database and a sample class for the tests of every crate
+test-support = ["dep:avalio-lite-db", "dep:tempfile"]
+
+[dependencies]
+avalio-lite-db = { workspace = true, optional = true }
+avalio-lite-error.workspace = true
+image.workspace = true
+log.workspace = true
+rusqlite.workspace = true
+tempfile = { workspace = true, optional = true }
+
+[dev-dependencies]
+avalio-lite-backup.workspace = true
+avalio-lite-db = { workspace = true, features = ["test-support"] }
+avalio-lite-gradebook = { workspace = true, features = ["test-support"] }
+avalio-lite-ui-texts.workspace = true
+proptest.workspace = true
+tempfile.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

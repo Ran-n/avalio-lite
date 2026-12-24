@@ -14,9 +14,9 @@ use std::collections::HashMap;
 use rusqlite::Connection;
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
 
-use crate::gradebook::model::Pupil;
-use crate::gradebook::pictures;
 use avalio_lite_error::Result;
+use avalio_lite_gradebook::model::Pupil;
+use avalio_lite_gradebook::pictures;
 
 /// The pixels an avatar is drawn from, at least twice its size on screen so it stays sharp when
 /// Windows scales the display.
@@ -150,7 +150,7 @@ mod tests {
     use tempfile::TempDir;
 
     use super::{KEPT, KEPT_BYTES, Kept, Size, class_avatar, class_avatars, forget_all, pupil_avatar};
-    use crate::gradebook::{classes, pictures, pupils};
+    use avalio_lite_gradebook::{classes, pictures, pupils};
 
     thread_local! {
         /// how many pictures this test's thread has decoded

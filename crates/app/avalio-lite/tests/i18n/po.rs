@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use avalio_lite::i18n::{LANGUAGES, Language};
+use avalio_lite_ui_texts::{LANGUAGES, Language};
 
 use super::manifest_path;
 

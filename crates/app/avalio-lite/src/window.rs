@@ -19,8 +19,8 @@ use std::rc::Rc;
 
 use slint::ComponentHandle;
 
-use crate::state::AppState;
 use crate::ui::AppWindow;
+use avalio_lite_state::AppState;
 use dialogs::Dialogs;
 
 pub type SharedState = Rc<RefCell<AppState>>;

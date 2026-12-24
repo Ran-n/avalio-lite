@@ -30,7 +30,7 @@ fn double_click(ui: &Ui, element: &ElementHandle) {
 
 #[test]
 fn the_sheet_width_limits_match_the_stored_ones() {
-    use avalio_lite::gradebook::model::{MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH};
+    use avalio_lite_gradebook::model::{MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH};
     let ui = seeded();
     let widths = ui.session.window.global::<ColumnWidths>();
     assert_eq!(widths.get_column_min(), f32::from(MIN_COLUMN_WIDTH));

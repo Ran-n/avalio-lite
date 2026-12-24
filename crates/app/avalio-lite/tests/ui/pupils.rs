@@ -6,16 +6,17 @@
 
 //! Pupils: adding, renaming and removing them, and pupils from other classes or with no class.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{
     click, click_element, count, english, error_text, gradebook, key, press_enter, replace_text, shows, shows_text,
     type_into, type_text,
 };
 use crate::fixtures::{name_fields, seeded, with_second_class};
 use crate::screens::{error_on_screen, field_text};
-use avalio_lite::gradebook::{classes, pupils};
-use avalio_lite::i18n::{Message, SheetMessage};
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::{classes, pupils};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Message, SheetMessage};
 use slint::Model;
 use slint::platform::Key;
 

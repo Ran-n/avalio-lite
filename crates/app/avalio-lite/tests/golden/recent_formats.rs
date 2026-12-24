@@ -7,9 +7,9 @@
 //! Database samples of versions 8 to 17: each upgrades to the current schema with all its
 //! data.
 
-use avalio_lite::gradebook::model::ColumnKind;
-use avalio_lite::gradebook::{classes, evaluations, pictures, pupils, sheet};
 use avalio_lite_db::{self as db, migrations};
+use avalio_lite_gradebook::model::ColumnKind;
+use avalio_lite_gradebook::{classes, evaluations, pictures, pupils, sheet};
 use rusqlite::Connection;
 
 use crate::database::{assert_current_sheet, assert_group_class, column_order, sheet_widths};

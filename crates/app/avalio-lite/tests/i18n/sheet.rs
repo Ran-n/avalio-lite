@@ -6,7 +6,7 @@
 
 //! The sheet's texts: one of each, checked in both languages.
 
-use avalio_lite::i18n::{Message, SheetMessage};
+use avalio_lite_ui_texts::{Message, SheetMessage};
 
 use super::assert_messages_translated;
 

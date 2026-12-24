@@ -14,15 +14,14 @@ use std::rc::Rc;
 use slint::ComponentHandle;
 
 use super::{Ports, open};
-use crate::i18n::{self, AppMessage, Language, Message};
 use crate::update::ui::Updates;
 use crate::window::SharedDialogs;
 use crate::window::dialogs::NativeDialogs;
 use crate::window::worker::ThreadWorker;
 use crate::window::{theme, view};
-use crate::{licence, update};
 use avalio_lite_config::ConfigStore;
 use avalio_lite_logging::{self as logging, FileLogger};
+use avalio_lite_ui_texts::{self as i18n, AppMessage, Language, Message};
 
 /// The whole app with the native dialogs: see [`run_with`].
 pub fn run() -> ExitCode {
@@ -37,7 +36,8 @@ pub fn print_version() -> ExitCode {
     avalio_lite_windows::shell::attach_to_parent_terminal();
     use std::io::Write;
     let mut out = std::io::stdout();
-    match writeln!(out, "{} {}", crate::about::DISPLAY_NAME, env!("CARGO_PKG_VERSION")).and_then(|()| out.flush()) {
+    match writeln!(out, "{} {}", avalio_lite_config::DISPLAY_NAME, env!("CARGO_PKG_VERSION")).and_then(|()| out.flush())
+    {
         Ok(()) => ExitCode::SUCCESS,
         Err(_) => ExitCode::FAILURE,
     }
@@ -106,7 +106,7 @@ fn hide_until_painted() {}
 /// worker stop, the database closes, and only then a pending update is started.
 fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: Language) -> Result<(), String> {
     let store = ConfigStore::default_location().map_err(|error| i18n::error_message(i18n::current(), &error))?;
-    let client = licence::windows_client();
+    let client = avalio_lite_licence::windows_client();
     let ports = Ports {
         dialogs,
         licence: client.clone(),
@@ -116,10 +116,10 @@ fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: 
     };
     let session = open(store, logger, ports, system_language)?;
     hide_until_painted();
-    let checks = licence::ui::start_checks(&session.window, &client);
-    update::ui::after_start(&session.window, &session.updater);
+    let checks = crate::licence::ui::start_checks(&session.window, &client);
+    crate::update::ui::after_start(&session.window, &session.updater);
     // the first automatic check a minute after the window opens, then daily; stops with the window
-    update::ui::start(&session.window, &session.updater);
+    crate::update::ui::start(&session.window, &session.updater);
     if let Err(error) = &checks {
         log::error!("the daily licence check couldn't be started: {error}");
         view::show_error_text(
@@ -142,7 +142,7 @@ fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: 
     session.state.borrow_mut().shutdown();
     // last, with the database closed: the new version opens it
     if let Some(program) = restart
-        && let Err(error) = update::install::relaunch(&program, &[])
+        && let Err(error) = avalio_lite_update::install::relaunch(&program, &[])
     {
         session.updater.not_restarted(&error.to_string());
     }
@@ -152,8 +152,8 @@ fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: 
 /// The updater's ports in the real app: the two forges, the built-in keys, this build's target and
 /// where it runs from.
 fn real_updates() -> Updates {
-    let (sources, http) = update::source::configured();
-    let keys = update::signature::trusted_keys().unwrap_or_else(|error| {
+    let (sources, http) = avalio_lite_update::source::configured();
+    let keys = avalio_lite_signature::trusted_keys().unwrap_or_else(|error| {
         // the built-in keys are constants a test proves valid; with none, every download is refused
         log::error!("no release key to check updates with: {error}");
         Vec::new()
@@ -165,12 +165,12 @@ fn real_updates() -> Updates {
         sources,
         http,
         keys,
-        build: update::target::this_build(),
+        build: avalio_lite_update::target::this_build(),
         exe,
-        downloads: update::install::download_folder(),
-        limits: update::download::Limits::default(),
+        downloads: avalio_lite_update::install::download_folder(),
+        limits: avalio_lite_update::download::Limits::default(),
         automatic: true,
         worker: Rc::new(ThreadWorker::default()),
-        replace: update::install::replace,
+        replace: avalio_lite_update::install::replace,
     }
 }

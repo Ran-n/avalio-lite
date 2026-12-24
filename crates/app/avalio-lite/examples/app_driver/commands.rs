@@ -12,11 +12,11 @@ use std::path::Path;
 
 use crate::common::FakeDialogs;
 use crate::common::controls;
-use crate::common::licence::Mode;
 use crate::common::win32;
 use crate::{LICENCE, releases};
 use avalio_lite::app::placement;
 use avalio_lite::ui::AppWindow;
+use avalio_lite_licence::test_support::Mode;
 use i_slint_backend_testing::ElementHandle;
 use i_slint_core::window::{PopupWindowLocation, WindowInner};
 use serde_json::{Value, json};

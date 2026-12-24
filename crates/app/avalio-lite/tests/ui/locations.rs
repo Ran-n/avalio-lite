@@ -6,14 +6,14 @@
 
 //! Settings › data locations: moving the database and the logs, and opening another database.
 
-use crate::common::Fixture;
 use crate::driver::{click, english, error_text, gradebook};
 use crate::fixtures::{encrypted_fixture, open_folder_settings, seeded};
-use avalio_lite::gradebook::classes;
-use avalio_lite::i18n::{DataMessage, Message};
 use avalio_lite_config::DATABASE_FILE_NAME;
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::classes;
 use avalio_lite_logging::LOG_FILE_NAME;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{DataMessage, Message};
 use std::fs;
 
 // ---------------------------------------------------------------------------------------------

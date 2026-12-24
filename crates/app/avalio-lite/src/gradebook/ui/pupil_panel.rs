@@ -13,13 +13,13 @@ use slint::{ComponentHandle, Model, SharedString};
 use super::avatars::{Size, initials, pupil_avatar};
 use super::view::{Refresh, current_class_id, ui_id};
 use super::{SharedState, panel, run};
-use crate::gradebook::{pictures, pupils};
-use crate::i18n::{self, Message, SheetMessage};
 use crate::ui::{AppWindow, Gradebook, PupilPanelItem};
 use crate::window::dialogs::FileKind;
 use crate::window::view::model;
 use crate::window::{SharedDialogs, with_window, with_window1};
 use avalio_lite_error::Result;
+use avalio_lite_gradebook::{pictures, pupils};
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     wire_open(window, state);

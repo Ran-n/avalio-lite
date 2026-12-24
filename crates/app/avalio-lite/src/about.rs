@@ -9,11 +9,7 @@
 
 pub mod ui;
 
-use crate::licence::SUPPORT_EMAIL;
-
-/// The app's name as people read it: the window title, message boxes, `--version`, Windows'
-/// installed apps, the texts. Program, file and folder names stay `avalio-lite`.
-pub const DISPLAY_NAME: &str = "avalio lite";
+use avalio_lite_licence::SUPPORT_EMAIL;
 
 /// The main repository; GitLab mirrors it.
 pub const REPOSITORY: &str = "https://github.com/Ran-n/avalio-lite";

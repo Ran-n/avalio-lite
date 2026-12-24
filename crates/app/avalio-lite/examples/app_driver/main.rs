@@ -67,8 +67,8 @@ use std::process::ExitCode;
 use std::rc::Rc;
 
 use avalio_lite::app::Session;
+use avalio_lite_licence::test_support::FakeLicence;
 use common::FakeDialogs;
-use common::licence::FakeLicence;
 use serde_json::{Value, json};
 use slint::ComponentHandle;
 

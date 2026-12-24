@@ -15,12 +15,12 @@ use std::rc::Rc;
 
 use slint::ComponentHandle;
 
-use crate::backup::{self};
-use crate::i18n::{self, DataMessage, Message};
 use crate::ui::{self, AppWindow};
 use crate::window::dialogs::FileKind;
 use crate::window::report_failure;
 use crate::window::{SharedDialogs, SharedState, view, with_window};
+use avalio_lite_backup::{self as backup};
+use avalio_lite_ui_texts::{self as i18n, DataMessage, Message};
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     wire_export(window, state, dialogs);

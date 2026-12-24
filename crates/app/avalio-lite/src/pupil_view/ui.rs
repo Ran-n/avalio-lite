@@ -17,12 +17,11 @@ use std::time::Instant;
 
 use slint::{ComponentHandle, SharedString};
 
-use crate::gradebook;
-use crate::i18n::{self, Message, SheetMessage};
-use crate::lock::AttemptLimiter;
 use crate::ui::{AppWindow, PinAsked, PupilView, PupilViewStage, Update};
 use crate::window::{SharedState, report_failure, view, with_window, with_window1};
 use avalio_lite_config::PupilViewPin;
+use avalio_lite_lock::AttemptLimiter;
+use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 
 /// `PupilView.wanted-pupil` while the PIN is for leaving.
 const LEAVING: i32 = -1;
@@ -220,7 +219,7 @@ fn show_pupil(window: &AppWindow, state: &SharedState, pupil_id: i32) {
 /// and the list catch up, and it is said.
 fn pupil_is_gone(window: &AppWindow, state: &SharedState) {
     log::warn!("the pupil picked for the pupil view is no longer in the class");
-    if gradebook::ui::redraw_selecting(window, state, None) {
+    if crate::gradebook::ui::redraw_selecting(window, state, None) {
         show_menu(window, state);
         say(window, SheetMessage::PupilNotInClass);
     }

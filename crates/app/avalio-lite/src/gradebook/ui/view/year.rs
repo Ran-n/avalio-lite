@@ -17,18 +17,18 @@ use super::super::items::{number, row_item, to_ui_tone};
 use super::super::{filter, pupil_panel};
 use super::totals::show_figures;
 use super::{FINAL_TAB, current_class_id, keep_the_keyboard, show_class, ui_id};
-use crate::gradebook::columns::DEFAULT_ROUND_UP_FROM;
-use crate::gradebook::compute::{DISPLAY_DECIMALS, Standing, Tone, WeightProblem, passes, round_to};
-use crate::gradebook::model::SheetRow;
 use crate::gradebook::ui::avatars::{Size, class_avatars};
-use crate::gradebook::year::{
-    AFTER_FAIL, AFTER_PASS, ClassYear, YearEvaluation, YearRow, YearSettings, load_year, typed_share,
-};
-use crate::i18n;
 use crate::ui::{
     AppWindow, Gradebook, YearCell, YearColumn, YearRow as YearItem, YearSettingsItem, YearSheet, YearWeights,
 };
 use crate::window::view::model;
+use avalio_lite_gradebook::columns::DEFAULT_ROUND_UP_FROM;
+use avalio_lite_gradebook::compute::{DISPLAY_DECIMALS, Standing, Tone, WeightProblem, passes, round_to};
+use avalio_lite_gradebook::model::SheetRow;
+use avalio_lite_gradebook::year::{
+    AFTER_FAIL, AFTER_PASS, ClassYear, YearEvaluation, YearRow, YearSettings, load_year, typed_share,
+};
+use avalio_lite_ui_texts as i18n;
 
 /// Opens the class's year, or draws it anew.
 pub fn show(window: &AppWindow, connection: &Connection, class_id: i64) -> Result<()> {

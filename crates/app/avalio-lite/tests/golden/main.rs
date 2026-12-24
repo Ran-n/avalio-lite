@@ -19,7 +19,6 @@ mod early_formats;
 mod export;
 mod recent_formats;
 mod settings;
-mod signatures;
 
 use std::fs;
 use std::path::PathBuf;

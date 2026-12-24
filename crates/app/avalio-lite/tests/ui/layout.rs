@@ -6,10 +6,11 @@
 
 //! Layout regressions: each text fits its window at the smallest size and in Galician.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, elements, find};
 use crate::fixtures::seeded;
-use avalio_lite::i18n::{LANGUAGES, Language};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{LANGUAGES, Language};
 use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
@@ -20,7 +21,7 @@ use slint::ComponentHandle;
 fn regression_sheet_actions_fit_the_smallest_window_in_galician() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    crate::common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     state.set_language(Language::Galician).unwrap();
     state.shutdown();
     let ui = Ui::open(fixture);
@@ -64,7 +65,7 @@ fn regression_menu_options_are_tall_enough_for_their_hints() {
 fn regression_column_panel_buttons_fit_in_galician() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    crate::common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     state.set_language(Language::Galician).unwrap();
     state.shutdown();
     let ui = Ui::open(fixture);
@@ -110,7 +111,7 @@ fn the_rounding_s_count_fits_the_smallest_window_in_every_language() {
     for language in LANGUAGES {
         let fixture = Fixture::new();
         let mut state = fixture.set_up();
-        crate::common::sample_class(state.connection().unwrap());
+        avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
         state.set_language(language).unwrap();
         state.shutdown();
         let ui = Ui::open(fixture);
@@ -163,7 +164,7 @@ fn regression_the_summary_line_fits_the_smallest_window_in_every_language() {
     for language in LANGUAGES {
         let fixture = Fixture::new();
         let mut state = fixture.set_up();
-        crate::common::sample_class(state.connection().unwrap());
+        avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
         state.set_language(language).unwrap();
         state.shutdown();
         let ui = Ui::open(fixture);

@@ -70,9 +70,9 @@ fn a_class_picture_shows_on_its_card_in_the_sidebar_and_on_its_sheet() {
         .unwrap();
     {
         let connection = avalio_lite_db::open(&fixture.database(), None).unwrap();
-        let class = avalio_lite::gradebook::classes::list_classes(&connection).unwrap()[0].id;
-        let picture = avalio_lite::gradebook::pictures::from_file(&photo).unwrap();
-        avalio_lite::gradebook::pictures::set_class_picture(&connection, class, &picture).unwrap();
+        let class = avalio_lite_gradebook::classes::list_classes(&connection).unwrap()[0].id;
+        let picture = avalio_lite_gradebook::pictures::from_file(&photo).unwrap();
+        avalio_lite_gradebook::pictures::set_class_picture(&connection, class, &picture).unwrap();
     }
     let mut app = App::start_on_home(&config(&fixture), "en");
     every_look(&mut app, "home-picture", |app, image, _dark, _size| {

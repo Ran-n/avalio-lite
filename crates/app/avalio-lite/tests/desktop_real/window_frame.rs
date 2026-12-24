@@ -14,11 +14,11 @@ use windows_sys::Win32::Foundation::{POINT, RECT};
 
 use avalio_lite_config::WindowPlace;
 
-use crate::common::Fixture;
 use crate::desktop_support::{self, App};
 use crate::fixtures::{config, with_sample_class};
 use crate::real_input::RealInput;
 use crate::real_input::frame::{caption_point, corner_point, outer};
+use avalio_lite_state::test_support::Fixture;
 
 /// How far the tests drag, in physical pixels: clear of Snap, which only acts at a screen's edges.
 const MOVE: (i32, i32) = (60, 40);

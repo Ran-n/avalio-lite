@@ -9,7 +9,7 @@
 
 use slint::platform::Key as SlintKey;
 
-use crate::shortcuts::{Key, KeyCombo, Modifiers, ShortcutError};
+use avalio_lite_shortcuts::{Key, KeyCombo, Modifiers, ShortcutError};
 
 /// The special keys a shortcut may use, as Slint sends them.
 const NAMED_KEYS: [(Key, SlintKey); 4] = [

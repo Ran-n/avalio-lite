@@ -11,8 +11,8 @@ use crate::driver::{
     click, click_menu_option, count, english, error_text, gradebook, press_enter, shows, shows_text, type_into,
 };
 use crate::fixtures::{seeded, with_second_class};
-use avalio_lite::i18n::{Message, SheetMessage};
 use avalio_lite_error::AppError;
+use avalio_lite_ui_texts::{Message, SheetMessage};
 use slint::Model;
 
 // ---------------------------------------------------------------------------------------------

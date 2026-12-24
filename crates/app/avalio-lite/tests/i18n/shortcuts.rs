@@ -6,7 +6,7 @@
 
 //! The keyboard shortcut texts: one of each, checked in both languages.
 
-use avalio_lite::i18n::{Message, ShortcutsMessage};
+use avalio_lite_ui_texts::{Message, ShortcutsMessage};
 
 use super::assert_messages_translated;
 

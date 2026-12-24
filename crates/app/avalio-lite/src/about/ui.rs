@@ -10,9 +10,9 @@
 use slint::ComponentHandle;
 
 use super::Link;
-use crate::i18n::{self, AppMessage, Message};
 use crate::ui::{About, AboutLink, AppWindow};
 use crate::window::{SharedDialogs, view, with_window1};
+use avalio_lite_ui_texts::{self as i18n, AppMessage, Message};
 
 /// The link a card button names.
 pub fn link(clicked: AboutLink) -> Link {

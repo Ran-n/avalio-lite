@@ -7,13 +7,13 @@
 //! The language itself: its names, flags and numbers, and the words of the columns, exports, shortcuts
 //! and file dialogs in each language. Its codes and the system's locale are the config crate's tests.
 
-use avalio_lite::gradebook::model::{ColumnTitles, ColumnType};
-use avalio_lite::i18n::shortcuts::{action_label, display, key_names};
-use avalio_lite::i18n::{
-    LANGUAGES, Language, LanguageDetails, column_type_name, current, default_column_title, export_labels,
+use avalio_lite_gradebook::model::{ColumnTitles, ColumnType};
+use avalio_lite_shortcuts::{Action, KeyCombo};
+use avalio_lite_ui_texts::shortcuts::{action_label, display, key_names};
+use avalio_lite_ui_texts::{
+    LANGUAGES, Language, LanguageDetails, Wording, column_type_name, current, default_column_title, export_labels,
     localize_number, set_current,
 };
-use avalio_lite::shortcuts::{Action, KeyCombo};
 
 /// Kills the mutant that makes `native_name` return a made-up name.
 #[test]
@@ -125,12 +125,12 @@ fn export_words_are_translated() {
     assert_ne!(english.first_name, galician.first_name);
     assert_ne!(english.surname, galician.surname);
     assert_eq!(
-        avalio_lite::i18n::surname_headers().collect::<Vec<_>>(),
+        avalio_lite_ui_texts::surname_headers().collect::<Vec<_>>(),
         LANGUAGES.map(|language| export_labels(language).surname),
         "an import knows the surname header of every language"
     );
     assert_eq!(
-        avalio_lite::i18n::first_name_headers().collect::<Vec<_>>(),
+        avalio_lite_ui_texts::first_name_headers().collect::<Vec<_>>(),
         LANGUAGES.map(|language| export_labels(language).first_name)
     );
     assert_ne!(english.sheet, galician.sheet);
@@ -177,12 +177,12 @@ fn shift_is_maius_in_galician() {
 proptest::proptest! {
     #[test]
     fn a_localized_number_reads_back_as_the_same_value(value in -1000.0f64..1000.0) {
-        let formatted = avalio_lite::gradebook::compute::format_number(value);
+        let formatted = avalio_lite_gradebook::compute::format_number(value);
         for language in LANGUAGES {
             let shown = localize_number(language, &formatted);
             proptest::prop_assert_eq!(
-                avalio_lite::gradebook::compute::parse_number(&shown),
-                avalio_lite::gradebook::compute::parse_number(&formatted)
+                avalio_lite_gradebook::compute::parse_number(&shown),
+                avalio_lite_gradebook::compute::parse_number(&formatted)
             );
         }
     }
@@ -203,7 +203,7 @@ fn language_names_columns_like_default_column_title() {
         for column_type in types {
             for number in 1..=3 {
                 assert_eq!(
-                    language.default_title(column_type, number),
+                    Wording(language).default_title(column_type, number),
                     default_column_title(language, column_type, number),
                     "{language:?} {column_type:?} {number}"
                 );

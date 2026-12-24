@@ -6,13 +6,13 @@
 
 //! The column menus and the column panel from the keyboard, and the panel closing with the page.
 
-use crate::common::Fixture;
 use crate::driver::{click, gradebook, key, press_enter, replace_text, shows, type_into};
 use crate::fixtures::{open_folder_settings, seeded};
 use crate::screens::FIRST_MARK;
-use avalio_lite::gradebook::model::ColumnType;
-use avalio_lite::gradebook::{classes, columns};
-use avalio_lite::i18n::Language;
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 use slint::platform::Key;
 
@@ -24,7 +24,7 @@ fn regression_opening_another_database_closes_the_column_panel() {
     {
         let connection = state.connection().unwrap();
         let class = classes::create_class(connection, "Other class").unwrap();
-        columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+        columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
     }
     state.shutdown();
     let ui = seeded();

@@ -6,11 +6,12 @@
 
 //! Messages on the page: errors and notices shown on the screen that is open.
 
-use crate::common::{Fixture, Ui};
+use crate::common::Ui;
 use crate::driver::{click, english, with_control};
 use crate::fixtures::{open_settings, seeded, with_shortcut_config};
 use crate::screens::{break_saving_the_settings, error_on_screen};
-use avalio_lite::i18n::{DataMessage, Message};
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::{DataMessage, Message};
 
 /// The sheet showed `Gradebook.error-message` and Settings the window's, so a failure reported
 /// from the other page (the theme button in the sidebar, Ctrl+L) was set but never seen.

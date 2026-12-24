@@ -14,7 +14,7 @@
 
 use std::process::ExitCode;
 
-use avalio_lite::update::target::{Form, TARGETS, asset_name, bridge_asset_name, current_version, this_build};
+use avalio_lite_update::target::{Form, TARGETS, asset_name, bridge_asset_name, current_version, this_build};
 
 const USAGE: &str = "usage: avalio-lite-asset-name [<target> [portable|setup] [--bridge]]";
 

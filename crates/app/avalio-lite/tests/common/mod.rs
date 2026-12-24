@@ -9,8 +9,6 @@
 
 pub mod controls;
 pub mod event_loop;
-pub mod http;
-pub mod licence;
 pub mod logo;
 pub mod releases;
 pub mod win32;
@@ -24,125 +22,15 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use slint::ComponentHandle;
 
 use avalio_lite::app::{self, Ports, Session};
-use avalio_lite::i18n::Language;
-use avalio_lite::state::AppState;
-use avalio_lite::update::source::{FixedRelease, SharedSource};
-use avalio_lite::update::target::Build;
 use avalio_lite::window::dialogs::{Dialogs, FileKind};
 use avalio_lite::window::worker::{Done, InlineWorker, Job, Payload, Worker};
-use avalio_lite_config::{ConfigStore, DATABASE_FILE_NAME};
-use avalio_lite_logging::FileLogger;
+use avalio_lite_licence::test_support::FakeLicence;
+use avalio_lite_state::test_support::{Fixture, leaked_logger};
+use avalio_lite_ui_texts::Language;
+use avalio_lite_update::source::{FixedRelease, SharedSource};
+use avalio_lite_update::target::Build;
 use clavren_client::Client;
-use licence::FakeLicence;
-use log::LevelFilter;
 use releases::Running;
-use tempfile::TempDir;
-
-/// A scratch folder holding the settings, database and logs of one test.
-pub struct Fixture {
-    pub root: TempDir,
-}
-
-impl Fixture {
-    pub fn new() -> Self {
-        Self { root: avalio_lite_storage::test_support::scratch_dir() }
-    }
-
-    pub fn path(&self, name: &str) -> PathBuf {
-        self.root.path().join(name)
-    }
-
-    pub fn store(&self) -> ConfigStore {
-        ConfigStore::in_dir(&self.path("config"))
-    }
-
-    /// Automatic update checks off, for tests that run the real `launch`: it would otherwise ask
-    /// the real GitHub, and no test touches the network.
-    pub fn without_update_checks(&self) {
-        let mut config = self.store().load().unwrap().unwrap();
-        config.preferences.check_automatically = false;
-        self.store().save(&config).unwrap();
-    }
-
-    /// Where `set_up` puts the database.
-    pub fn database(&self) -> PathBuf {
-        self.path("data").join(DATABASE_FILE_NAME)
-    }
-
-    pub fn state(&self) -> AppState {
-        AppState::new(self.store(), leaked_logger())
-    }
-
-    /// A state with a fresh, unencrypted database in `data` and logs in `logs`.
-    pub fn set_up(&self) -> AppState {
-        let mut state = self.state();
-        state.create_database(&self.path("data"), &self.path("logs")).unwrap();
-        state
-    }
-}
-
-/// Class "2º ESO A": five pupils with passing, failing and missing marks in two tests (60 % out
-/// of 10, 40 % out of 5), a bonus project, a final grade, its rounding, and notes.
-pub fn sample_class(connection: &rusqlite::Connection) -> i64 {
-    use avalio_lite::gradebook::model::ColumnType;
-    use avalio_lite::gradebook::{cells, classes, columns, pupils};
-    let class = classes::create_class(connection, "2º ESO A").unwrap();
-    let names =
-        [("Ana", "Pérez"), ("Brais", "Otero"), ("Carla", "Iglesias"), ("Daniel", "Souto"), ("Uxía", "Fernández")];
-    let marks = [["8", "4,5", "1"], ["6,5", "1", ""], ["9,5", "5", "1"], ["4", "2,5", ""], ["3", "", "0,5"]];
-    let add = |kind, title: &str| {
-        let id = columns::add_column(connection, class, kind, Language::English).unwrap();
-        columns::rename_column(connection, id, title).unwrap();
-        id
-    };
-    let exam = add(ColumnType::Test, "Exam 1");
-    columns::set_weight(connection, exam, "60").unwrap();
-    let lab = add(ColumnType::Test, "Lab report");
-    columns::set_weight(connection, lab, "40").unwrap();
-    columns::set_max_score(connection, lab, "5").unwrap();
-    let project = add(ColumnType::Test, "Project");
-    columns::set_weight(connection, project, "10").unwrap();
-    columns::set_max_score(connection, project, "1").unwrap();
-    columns::set_bonus(connection, project, true).unwrap();
-    add(ColumnType::Weighted, "Final grade");
-    add(ColumnType::Round, "Report card");
-    let notes = add(ColumnType::Info, "Notes");
-    for ((first_name, surname), row) in names.into_iter().zip(marks) {
-        let pupil = pupils::add_new_pupil(connection, class, first_name, surname).unwrap();
-        for (column, mark) in [exam, lab, project].into_iter().zip(row) {
-            cells::set_cell(connection, column, pupil, mark).unwrap();
-        }
-    }
-    let daniel = pupils::list_class_pupils(connection, class).unwrap()[3].id;
-    cells::set_cell(connection, notes, daniel, "Resit in June").unwrap();
-    class
-}
-
-/// The ids of class `class`'s first-name and surname columns.
-pub fn name_columns(connection: &rusqlite::Connection, class: i64) -> (i64, i64) {
-    use avalio_lite::gradebook::columns;
-    use avalio_lite::gradebook::model::ColumnKind;
-    let listed = columns::list_columns(connection, class).unwrap();
-    let id = |kind: ColumnKind| listed.iter().find(|column| column.kind == kind).unwrap().id;
-    (id(ColumnKind::FirstName), id(ColumnKind::Surname))
-}
-
-/// The widths of class `class`'s first-name and surname columns (`None` for the default).
-pub fn name_widths(connection: &rusqlite::Connection, class: i64) -> (Option<u16>, Option<u16>) {
-    use avalio_lite::gradebook::columns;
-    let (first_name, surname) = name_columns(connection, class);
-    let listed = columns::list_columns(connection, class).unwrap();
-    let width = |id: i64| listed.iter().find(|column| column.id == id).unwrap().width;
-    (width(first_name), width(surname))
-}
-
-/// Resizes class `class`'s first-name and surname columns.
-pub fn set_name_widths(connection: &rusqlite::Connection, class: i64, first_name: u16, surname: u16) {
-    use avalio_lite::gradebook::columns;
-    let (first_name_column, surname_column) = name_columns(connection, class);
-    columns::set_column_width(connection, first_name_column, Some(first_name)).unwrap();
-    columns::set_column_width(connection, surname_column, Some(surname)).unwrap();
-}
 
 /// The Galician translation of a UI string, from the bundled `.po` file, so a test measures
 /// whatever wording ships.
@@ -154,16 +42,6 @@ pub fn galician(msgid: &str) -> String {
     lines.by_ref().find(|line| *line == wanted).unwrap_or_else(|| panic!("no Galician entry for {msgid:?}"));
     let translated = lines.next().and_then(|line| line.strip_prefix("msgstr ")).unwrap();
     translated.trim_matches('"').to_owned()
-}
-
-/// The key the tests sign releases with, in place of the real release key.
-pub fn release_key() -> ed25519_dalek::SigningKey {
-    ed25519_dalek::SigningKey::from_bytes(&[7; 32])
-}
-
-/// A logger of its own for each state; `AppState` needs a `'static` one.
-pub fn leaked_logger() -> &'static FileLogger {
-    Box::leak(Box::new(FileLogger::new(LevelFilter::Info)))
 }
 
 /// Answers the app's dialogs from a script and records what was asked.
@@ -342,7 +220,11 @@ impl Ui {
             fixture,
             system_language,
             (licence, client),
-            Running { build: Build::Release(releases::TARGET), exe: None, automatic: false },
+            Running {
+                build: Build::Release(avalio_lite_update::test_support::releases::TARGET),
+                exe: None,
+                automatic: false,
+            },
         )
     }
 
@@ -355,7 +237,11 @@ impl Ui {
             fixture,
             Language::English,
             (licence, client),
-            Running { build: Build::Release(releases::TARGET), exe: Some(exe), automatic: false },
+            Running {
+                build: Build::Release(avalio_lite_update::test_support::releases::TARGET),
+                exe: Some(exe),
+                automatic: false,
+            },
         )
     }
 
@@ -364,7 +250,11 @@ impl Ui {
     pub fn open_checking(fixture: Fixture) -> Self {
         let licence = FakeLicence::activated();
         let client = licence.client();
-        let running = Running { build: Build::Release(releases::TARGET), exe: None, automatic: true };
+        let running = Running {
+            build: Build::Release(avalio_lite_update::test_support::releases::TARGET),
+            exe: None,
+            automatic: true,
+        };
         Self::open_full(fixture, Language::English, (licence, client), running)
     }
 
@@ -420,7 +310,11 @@ impl Ui {
     pub fn open_on_home(fixture: Fixture) -> Self {
         let licence = FakeLicence::activated();
         let client = licence.client();
-        let running = Running { build: Build::Release(releases::TARGET), exe: None, automatic: false };
+        let running = Running {
+            build: Build::Release(avalio_lite_update::test_support::releases::TARGET),
+            exe: None,
+            automatic: false,
+        };
         Self::open_full_on_home(fixture, Language::English, (licence, client), running)
     }
 

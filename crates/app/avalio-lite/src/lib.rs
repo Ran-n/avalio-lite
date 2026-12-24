@@ -11,13 +11,11 @@ pub mod about;
 pub mod app;
 pub mod backup;
 pub mod gradebook;
-pub mod i18n;
 pub mod licence;
 pub mod lock;
 pub mod pupil_view;
 pub mod shortcuts;
 pub mod spreadsheet;
-pub mod state;
 pub mod update;
 pub mod window;
 

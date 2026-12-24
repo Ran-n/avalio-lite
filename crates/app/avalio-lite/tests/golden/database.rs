@@ -7,12 +7,12 @@
 //! The current database, plain and encrypted, built from fixed data; the helpers that fill it and
 //! check it, which the upgrade tests use too.
 
-use avalio_lite::gradebook::compute::evaluate_row;
-use avalio_lite::gradebook::model::{ColumnKind, ColumnType};
-use avalio_lite::gradebook::{cells, classes, columns, pictures, pupils, sheet};
-use avalio_lite::i18n::Language;
 use avalio_lite_db::{self as db, migrations};
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::compute::evaluate_row;
+use avalio_lite_gradebook::model::{ColumnKind, ColumnType};
+use avalio_lite_gradebook::{cells, classes, columns, pictures, pupils, sheet};
+use avalio_lite_ui_texts::{Language, Wording};
 use rusqlite::Connection;
 
 use crate::{PIN, golden, scratch_copy, updating};
@@ -23,14 +23,14 @@ pub(crate) fn fill_current(connection: &Connection) {
     let class = classes::create_class(connection, "1A").unwrap();
     let ana = pupils::add_new_pupil(connection, class, "Ana", "Pérez").unwrap();
     let bea = pupils::add_new_pupil(connection, class, "Bea", "").unwrap();
-    let exam = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+    let exam = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
     columns::rename_column(connection, exam, "Exam").unwrap();
-    let bonus = columns::add_column(connection, class, ColumnType::Test, Language::English).unwrap();
+    let bonus = columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
     columns::rename_column(connection, bonus, "Project").unwrap();
     columns::set_weight(connection, bonus, "10").unwrap();
     columns::set_bonus(connection, bonus, true).unwrap();
-    columns::add_column(connection, class, ColumnType::Weighted, Language::English).unwrap();
-    let notes = columns::add_column(connection, class, ColumnType::Info, Language::English).unwrap();
+    columns::add_column(connection, class, ColumnType::Weighted, Wording(Language::English)).unwrap();
+    let notes = columns::add_column(connection, class, ColumnType::Info, Wording(Language::English)).unwrap();
     cells::set_cell(connection, exam, ana, "7,5").unwrap();
     cells::set_cell(connection, exam, bea, "4").unwrap();
     cells::set_cell(connection, bonus, ana, "10").unwrap();
@@ -50,7 +50,7 @@ fn fill_group_class(connection: &Connection) {
     let class = classes::create_class(connection, "3C").unwrap();
     let ana = pupils::list_class_pupils(connection, classes::list_classes(connection).unwrap()[0].id).unwrap()[0].id;
     pupils::add_existing_pupil(connection, class, ana).unwrap();
-    let group = columns::add_column(connection, class, ColumnType::Group, Language::English).unwrap();
+    let group = columns::add_column(connection, class, ColumnType::Group, Wording(Language::English)).unwrap();
     columns::rename_column(connection, group, "Projects").unwrap();
     let second = columns::add_part(connection, group).unwrap();
     columns::set_max_score(connection, second, "100").unwrap();

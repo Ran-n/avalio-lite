@@ -14,19 +14,19 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use avalio_lite::app::{self, Ports, placement};
-use avalio_lite::i18n::Language;
 use avalio_lite::ui::{AppWindow, Section};
-use avalio_lite::update::source::SharedSource;
-use avalio_lite::update::target::Build;
 use avalio_lite::window::worker::{InlineWorker, ThreadWorker};
 use avalio_lite_config::ConfigStore;
 use avalio_lite_logging as logging;
+use avalio_lite_ui_texts::Language;
+use avalio_lite_update::source::SharedSource;
+use avalio_lite_update::target::Build;
 use slint::ComponentHandle;
 
 use crate::common;
 use crate::common::FakeDialogs;
-use crate::common::licence::FakeLicence;
 use crate::{DRIVEN, LICENCE, releases};
+use avalio_lite_licence::test_support::FakeLicence;
 
 /// Set by a test that wants the run on the page the app really opens on, the home page.
 const ON_HOME_VARIABLE: &str = "AVALIO_DRIVER_ON_HOME";
@@ -59,7 +59,7 @@ impl Options {
         };
         let build = match args.next().as_deref() {
             Some("source") => Build::Source,
-            _ => Build::Release(common::releases::TARGET),
+            _ => Build::Release(avalio_lite_update::test_support::releases::TARGET),
         };
         Ok(Self { config_dir, language, licence, build })
     }

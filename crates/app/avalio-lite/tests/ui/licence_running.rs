@@ -7,12 +7,12 @@
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
 
 use crate::common::Ui;
-use crate::common::licence::{FakeLicence, Mode, chrono_local_day};
 use crate::driver::{click, count, english, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, scroll_settings_to};
 use crate::screens::{error_on_screen, licence, licence_calls, licence_text, open_licence_settings, seeded_with};
-use avalio_lite::i18n::{self, Language, LicenceMessage, Message};
-use avalio_lite::licence::{Notice, SUPPORT_EMAIL};
+use avalio_lite_licence::{Notice, SUPPORT_EMAIL};
+use avalio_lite_licence::{test_support::FakeLicence, test_support::Mode, test_support::chrono_local_day};
+use avalio_lite_ui_texts::{self as i18n, Language, LicenceMessage, Message};
 use clavren_client::Outcome;
 use clavren_client::clock::Clock;
 

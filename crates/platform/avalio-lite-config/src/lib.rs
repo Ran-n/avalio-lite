@@ -27,6 +27,9 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
+/// The app's name as people read it: the window title, message boxes, `--version`, Windows'
+/// installed apps, the texts. Program, file and folder names stay `avalio-lite`.
+pub const DISPLAY_NAME: &str = "avalio lite";
 pub const APP_DIR_NAME: &str = "avalio-lite";
 /// The publisher, whose folder holds the app's own: `%APPDATA%\Breren\avalio-lite`.
 pub const VENDOR_DIR_NAME: &str = "Breren";
@@ -56,4 +59,9 @@ pub struct AppConfig {
     /// where it was left. Belongs to `database_path`, as `last_class` does.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub open_evaluations: BTreeMap<String, i64>,
+}
+
+/// A run-time override, read in debug builds only: a release build ignores every one of them.
+pub fn debug_override(variable: &str) -> Option<String> {
+    if cfg!(debug_assertions) { std::env::var(variable).ok().filter(|value| !value.is_empty()) } else { None }
 }

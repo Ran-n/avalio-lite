@@ -11,14 +11,14 @@ use slint::Image;
 use super::avatars::initials;
 use super::shown::shown_indexes;
 use super::view::{ui_id, ui_width};
-use crate::gradebook::columns::{DEFAULT_ROUND_UP_FROM, Direction, can_step, parts_of};
-use crate::gradebook::compute::{
-    Tone, depends_on_weights, evaluate_row, format_number, own_round_up_from, weights_add_up,
-};
-use crate::gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, Evaluation, SheetRow};
-use crate::i18n;
 use crate::ui::{self, CellItem, ColumnItem, EvaluationItem, RowItem};
 use crate::window::view::model;
+use avalio_lite_gradebook::columns::{DEFAULT_ROUND_UP_FROM, Direction, can_step, parts_of};
+use avalio_lite_gradebook::compute::{
+    Tone, depends_on_weights, evaluate_row, format_number, own_round_up_from, weights_add_up,
+};
+use avalio_lite_gradebook::model::{Column, ColumnKind, ColumnType, DuplicateContents, Evaluation, SheetRow};
+use avalio_lite_ui_texts as i18n;
 
 const NO_SOURCE: i32 = -1;
 
@@ -205,7 +205,7 @@ pub fn from_ui_contents(contents: ui::DuplicateContents) -> DuplicateContents {
 #[cfg(test)]
 mod tests {
     use super::{from_ui_type, short_class_name, to_ui_type};
-    use crate::gradebook::model::ColumnType;
+    use avalio_lite_gradebook::model::ColumnType;
 
     #[test]
     fn every_column_type_goes_to_the_interface_and_back() {

@@ -9,9 +9,10 @@
 
 use std::path::PathBuf;
 
-use crate::common::{Fixture, galician};
+use crate::common::galician;
 use crate::desktop_support::pixels::Rgb;
 use crate::desktop_support::{self, App, ThemeColours};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{PIN, config, with_locked_sample, with_sample_class};
 use super::screens::{assert_on_screen, every_look, galician_look};

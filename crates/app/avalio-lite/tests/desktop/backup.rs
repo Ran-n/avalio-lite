@@ -9,8 +9,8 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::common::Fixture;
 use crate::desktop_support::{self, App};
+use avalio_lite_state::test_support::Fixture;
 
 use super::fixtures::{PIN, config, with_sample_class};
 use super::screens::{MINIMUM, assert_on_screen, every_look_after, galician_look};
@@ -28,7 +28,7 @@ fn export_everything(app: &mut App) {
 fn make_backup() -> (Fixture, PathBuf) {
     let other = Fixture::new();
     let mut state = other.set_up();
-    crate::common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     state.set_pin(PIN, PIN).unwrap();
     let backup = other.path("avalio-lite-backup-2026-10-28.avalio");
     state.export_backup(&backup).unwrap();

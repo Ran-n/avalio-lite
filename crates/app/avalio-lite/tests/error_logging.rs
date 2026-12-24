@@ -13,13 +13,14 @@ use std::fs;
 use std::sync::Mutex;
 
 use avalio_lite::app;
-use avalio_lite::i18n::Language;
-use avalio_lite::state::Startup;
 use avalio_lite::ui::{Gradebook, Licence};
+use avalio_lite_licence::{test_support::FakeLicence, test_support::KEY, test_support::Mode};
 use avalio_lite_logging::LOG_FILE_NAME;
 use avalio_lite_logging::{self as logging, FileLogger};
-use common::licence::{FakeLicence, KEY, Mode};
-use common::{Fixture, Ui};
+use avalio_lite_state::Startup;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_texts::Language;
+use common::Ui;
 use slint::ComponentHandle;
 
 /// The logger is process-wide, so tests that read it take turns.
@@ -48,7 +49,7 @@ fn an_unreadable_settings_file_is_a_warning() {
     let log = logged(|| {
         fixture.state().start();
     });
-    assert!(has_line(&log, "WARN", "avalio_lite::state", "settings file unreadable"), "{log}");
+    assert!(has_line(&log, "WARN", "avalio_lite_state", "settings file unreadable"), "{log}");
 }
 
 #[test]
@@ -59,7 +60,7 @@ fn a_missing_database_is_a_warning() {
     let log = logged(|| {
         fixture.state().start();
     });
-    assert!(has_line(&log, "WARN", "avalio_lite::state", "database missing"), "{log}");
+    assert!(has_line(&log, "WARN", "avalio_lite_state", "database missing"), "{log}");
 }
 
 #[test]
@@ -71,7 +72,7 @@ fn a_database_that_cannot_be_read_is_an_error() {
         let startup = fixture.state().start();
         assert!(matches!(startup, Startup::NeedsSetup(_)));
     });
-    assert!(has_line(&log, "ERROR", "avalio_lite::state", "could not read the database"), "{log}");
+    assert!(has_line(&log, "ERROR", "avalio_lite_state", "could not read the database"), "{log}");
 }
 
 #[test]
@@ -121,7 +122,7 @@ fn wrong_pins_are_warnings_never_errors() {
             ui.session.window.invoke_unlock("1111".into());
         }
     });
-    assert!(has_line(&log, "WARN", "avalio_lite::lock", "wrong PIN entered (5 in a row)"), "{log}");
+    assert!(has_line(&log, "WARN", "avalio_lite_lock", "wrong PIN entered (5 in a row)"), "{log}");
     assert!(!log.contains("unlocking failed"), "{log}");
 }
 
@@ -130,7 +131,7 @@ fn wrong_pins_are_warnings_never_errors() {
 fn the_pupil_view_is_logged_without_names() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
-    common::sample_class(state.connection().unwrap());
+    avalio_lite_gradebook::test_support::sample_class(state.connection().unwrap());
     state.shutdown();
     let log = logged(|| {
         let ui = Ui::open(fixture);
@@ -204,7 +205,7 @@ fn the_pin_never_reaches_the_log() {
         state.remove_pin(SECOND).unwrap();
         state.shutdown();
     });
-    assert!(has_line(&log, "INFO", "avalio_lite::state", "database unlocked"), "{log}");
+    assert!(has_line(&log, "INFO", "avalio_lite_state", "database unlocked"), "{log}");
     assert!(!log.contains(FIRST) && !log.contains(SECOND), "{log}");
 }
 
