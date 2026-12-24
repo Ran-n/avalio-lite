@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.365284
-+ Revised: 	2026/12/10 11:31:51.159773
++ Revised: 	2026/12/24 12:10:42.508119
 */
 
 //! The app's core: the settings, the open database and its PIN, data moves and backups. No UI
@@ -42,6 +42,9 @@ pub struct AppState {
     /// The settings file as last read, even when it pointed at a database that is gone: its
     /// preferences and shortcuts carry over to whatever database is chosen next.
     read: Option<AppConfig>,
+    /// The version to skip (or `Some(None)`: none) as chosen on the first-run screen, where there are
+    /// no settings to save it in yet; it goes into the first ones saved.
+    pending_skip: Option<Option<String>>,
     shortcuts: Shortcuts,
     /// Shortcut entries from the settings file that were ignored, until they have been shown.
     shortcut_problems: Vec<ShortcutProblem>,
@@ -56,6 +59,7 @@ impl AppState {
             connection: None,
             key: None,
             read: None,
+            pending_skip: None,
             shortcuts: Shortcuts::defaults(),
             shortcut_problems: Vec::new(),
         }
@@ -116,6 +120,8 @@ impl AppState {
     fn save_config(&mut self, config: AppConfig) -> Result<()> {
         self.store.save(&config)?;
         self.config = Some(config);
+        // the settings of a newly chosen database were built from `preferences()`, which has it
+        self.pending_skip = None;
         Ok(())
     }
 

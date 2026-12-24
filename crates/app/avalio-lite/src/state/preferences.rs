@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/23 17:19:40.162005
++ Revised: 	2026/12/24 12:10:42.748713
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -51,9 +51,14 @@ impl AppState {
     }
 
     /// The current view preferences: those of the chosen database's settings, else those last read
-    /// from the settings file (e.g. when its database went missing), else the defaults.
+    /// from the settings file (e.g. when its database went missing), else the defaults. A version
+    /// skipped before a database was chosen is in them too.
     pub fn preferences(&self) -> Preferences {
-        self.settings().map(|config| config.preferences.clone()).unwrap_or_default()
+        let mut preferences = self.settings().map(|config| config.preferences.clone()).unwrap_or_default();
+        if let Some(skipped) = &self.pending_skip {
+            preferences.skipped_version.clone_from(skipped);
+        }
+        preferences
     }
 
     /// The `[shortcuts]` entries to keep when the settings are written for a newly chosen database.
@@ -174,9 +179,15 @@ impl AppState {
         self.update_preferences(|preferences| preferences.update_failed = reason)
     }
 
-    /// Skips `version` and older ones; a later version is offered again. `None` stops skipping.
+    /// Skips `version` and older ones; a later version is offered again. `None` stops skipping. Before
+    /// a database is chosen it is kept in memory, and saved with the settings the choice writes.
     pub fn set_skipped_version(&mut self, version: Option<&semver::Version>) -> Result<()> {
         let version = version.and_then(|version| avalio_lite_config::checked_version(&version.to_string()));
+        if self.config.is_none() {
+            log::info!("the choice about skipping a version is kept until a database is chosen");
+            self.pending_skip = Some(version);
+            return Ok(());
+        }
         self.update_preferences(|preferences| preferences.skipped_version = version)
     }
 

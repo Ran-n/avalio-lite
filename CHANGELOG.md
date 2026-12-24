@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 08:45:55.412884
++ Revised: 	2026/12/24 12:10:29.454809
 -->
 
 # Changelog
@@ -15,6 +15,10 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 
 - The development guide says what the real mouse and keyboard tests need from the computer (an unlocked screen, nothing else coming to the front), and how to look at a draft release's files before signing them. Nothing in the app changes
+
+### Fixed
+
+- **Skip this version** on the first-run screen no longer shows an error, and the skip is kept once a database is chosen
 
 ## [0.17.0] - 2026-12-24
 

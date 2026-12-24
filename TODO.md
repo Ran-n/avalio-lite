@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/22 09:52:52.383173
++ Revised: 	2026/12/24 12:10:52.620407
 -->
 
 # TODO
@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **8** | **0** |
+| **7** | **0** |
 
 Next item number: 85
 
@@ -25,7 +25,6 @@ Next item number: 85
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
 - [82. Cache pupil and class pictures instead of decoding them on every redraw](#82-cache-pupil-and-class-pictures-instead-of-decoding-them-on-every-redraw)
 - [83. Let a very long text cell no longer block a class's Excel export](#83-let-a-very-long-text-cell-no-longer-block-a-classs-excel-export)
-- [84. Remember "Skip this version" when it is clicked on the setup screen](#84-remember-skip-this-version-when-it-is-clicked-on-the-setup-screen)
 
 ## Adding an item
 
@@ -409,34 +408,3 @@ as today, and `tests/architecture.rs` checks every crate's dependencies against 
 
 ---
 
-## 84. Remember "Skip this version" when it is clicked on the setup screen
-
-**Why:** the update banner also shows on the first-run (setup) screen, before a database is chosen. **Skip this version** there calls `set_skipped_version` (`src/state/preferences.rs`), which goes through `update_config` (`src/state.rs`) and fails with `NoDatabaseOpen` because no config exists yet, so the user sees an error. Updating from there works. Found in the 0.16.0 full sweep.
-**Goal:** skipping works on the setup screen too, and the skip is kept once the database is created or opened.
-
-### Behaviour
-- On the setup screen, **Skip this version** hides the offer at once, with no error.
-- The skip is saved with the first config the setup writes (new database or existing one opened).
-- **Stop skipping** on the setup screen forgets the pending skip.
-- If the app is closed before a database is chosen, the skip is lost (nothing is saved anywhere yet); the offer shows again next start.
-
-### Out of scope
-- Where settings live once a database is chosen.
-
-### Implementation
-1. `src/state.rs`: a pending skipped version held in memory while `config` is `None`.
-2. `src/state/preferences.rs` `set_skipped_version`: with no config, set the pending value instead of failing.
-3. The setup's first save (where the new `AppConfig` is built) applies the pending skip.
-4. `src/update/ui/schedule.rs` (line ~171): read the pending value too, so a check on the setup screen respects it.
-
-### Tests
-- `tests/state/`: skip with no database → `Ok`; create the database → the saved config holds the version; stop skipping → nothing saved.
-- `tests/update/` or desktop: click Skip on the setup screen → no error shown, banner gone.
-
-### Docs
-- `docs/development.md` (updater): the pending skip before setup. Changelog: "Fixed: **Skip this version** on the first-run screen no longer shows an error, and the skip is kept once the database is chosen."
-
-### Done when
-- [ ] Skip on the setup screen shows no error and survives choosing a database (tests).
-
----

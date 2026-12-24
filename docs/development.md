@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/24 08:45:40.151663
++ Revised: 	2026/12/24 12:10:52.254528
 -->
 
 # Developing avalio-lite
@@ -125,7 +125,7 @@ crates/
       spreadsheet/  Excel export (writing, safe names, the columns tab in `export/settings.rs`) and import (cell text in `import/cell.rs`, read, plan, apply) of a class sheet; `ui` wires it to the window
       lock/         PIN rules and guess limiting; `ui` wires the lock screen
       licence/      the licence check through Clavren (clavren-client): server, product, trusted token keys, and what the licence screen says for each answer; `ui` wires the screen
-      update/       the updater, one module per concern: which build this is and the asset names (target.rs), the forges' answers (release.rs), GitHub and GitLab and the one HTTP client (source.rs), the check and its schedule (check.rs), the release keys and signatures (signature.rs: minisign's format in signature/minisign.rs, the two hashes in signature/hashes.rs, the 0.10.0 format in signature/bridge.rs), the verified download (download.rs), replacing and relaunching the program (install.rs), the uninstall entry (registration.rs, windows.rs); `ui.rs` re-exports the public paths of `ui/`, one file per concern: the state (`updater.rs`), the callbacks (`wiring.rs`), the timers and checks (`schedule.rs`), the download and install (`installing.rs`) and what is shown (`view.rs`), which wire the banner and the Updates card
+      update/       the updater, one module per concern: which build this is and the asset names (target.rs), the forges' answers (release.rs), GitHub and GitLab and the one HTTP client (source.rs), the check and its schedule (check.rs), the release keys and signatures (signature.rs: minisign's format in signature/minisign.rs, the two hashes in signature/hashes.rs, the 0.10.0 format in signature/bridge.rs), the verified download (download.rs), replacing and relaunching the program (install.rs), the uninstall entry (registration.rs, windows.rs); `ui.rs` re-exports the public paths of `ui/`, one file per concern: the state (`updater.rs`), the callbacks (`wiring.rs`), the timers and checks (`schedule.rs`), the download and install (`installing.rs`) and what is shown (`view.rs`), which wire the banner and the Updates card. **Skip this version** works on the first-run screen too, where there are no settings to save it in: the state keeps it in memory (`pending_skip`) and it goes into the settings the first database chosen writes
       bin/          the release tools: avalio-lite-sign (signs and checks release files) and avalio-lite-asset-name (prints an asset's name for the release workflow)
       shortcuts/    keyboard shortcuts: the actions, their keys and the rules for config.toml, with no Slint code; `ui/` wires them to the window and reads key events (`ui/key_events.rs`)
       i18n/         interface language: Rust-side texts by topic (`messages/` for the enums, one folder per language for the texts, with one file per topic and the errors in `errors.rs`)

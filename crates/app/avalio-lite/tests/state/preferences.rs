@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.339413
-+ Revised: 	2026/12/23 17:19:47.424466
++ Revised: 	2026/12/24 12:10:44.646134
 */
 
 //! Setup and the remembered preferences: folders, columns, the sidebar, language and theme.
@@ -117,6 +117,53 @@ fn the_update_choices_are_remembered_across_restarts() {
     restarted.set_skipped_version(None).unwrap();
     assert_eq!(restarted.preferences().skipped_version, None, "nothing is skipped any more");
     restarted.shutdown();
+}
+
+/// On the first-run screen there are no settings to save it in, which was refused as an error.
+#[test]
+fn a_version_skipped_before_a_database_is_chosen_is_saved_with_it() {
+    let fixture = Fixture::new();
+    let mut state = fixture.state();
+    let skipped = semver::Version::new(9, 8, 7);
+    state.set_skipped_version(Some(&skipped)).unwrap();
+    assert_eq!(state.preferences().skipped_version.as_deref(), Some("9.8.7"), "a check on that screen heeds it");
+    assert_eq!(fixture.store().load().unwrap(), None, "nothing is saved yet");
+    state.create_database(&fixture.path("data"), &fixture.path("logs")).unwrap();
+    assert_eq!(fixture.store().load().unwrap().unwrap().preferences.skipped_version.as_deref(), Some("9.8.7"));
+    state.set_skipped_version(None).unwrap();
+    assert_eq!(state.preferences().skipped_version, None, "from then on the settings decide");
+    state.shutdown();
+}
+
+#[test]
+fn a_skip_taken_back_before_a_database_is_chosen_leaves_nothing() {
+    let fixture = Fixture::new();
+    fixture.set_up().shutdown();
+    let other = Fixture::new();
+    let mut state = other.state();
+    state.set_skipped_version(Some(&semver::Version::new(9, 8, 7))).unwrap();
+    state.set_skipped_version(None).unwrap();
+    state.open_existing(&fixture.database(), &other.path("logs")).unwrap();
+    assert_eq!(other.store().load().unwrap().unwrap().preferences.skipped_version, None);
+    state.shutdown();
+}
+
+/// The settings of a database that went missing are kept for the next one, but not a skip taken back.
+#[test]
+fn a_skip_taken_back_while_the_database_is_missing_stays_taken_back() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    state.set_skipped_version(Some(&semver::Version::new(9, 8, 7))).unwrap();
+    state.shutdown();
+    std::fs::remove_file(fixture.database()).unwrap();
+    let mut state = fixture.state();
+    assert!(matches!(state.start(), Startup::NeedsSetup(_)));
+    assert_eq!(state.preferences().skipped_version.as_deref(), Some("9.8.7"));
+    state.set_skipped_version(None).unwrap();
+    assert_eq!(state.preferences().skipped_version, None);
+    state.create_database(&fixture.path("data"), &fixture.path("logs")).unwrap();
+    assert_eq!(state.preferences().skipped_version, None);
+    state.shutdown();
 }
 
 #[test]

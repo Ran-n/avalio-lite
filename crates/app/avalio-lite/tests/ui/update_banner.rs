@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.279437
-+ Revised: 	2026/12/23 17:19:48.091656
++ Revised: 	2026/12/24 12:10:48.304110
 */
 
 //! The update banner and Settings › Updates: what each check result shows.
 
 use crate::common::licence::FakeLicence;
 use crate::common::{Fixture, Ui};
-use crate::driver::{click, english, shows, shows_text};
+use crate::driver::{click, english, shows, shows_text, type_into};
 use crate::fixtures::{open_settings, saved_preferences, scroll_settings_until, seeded};
 use crate::screens::{
     automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, release,
@@ -132,6 +132,26 @@ fn skipping_a_version_hides_it_until_a_newer_one() {
     ui.releases.set(Ok(release(&later.to_string())));
     automatic_check(&ui);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "a newer one is offered");
+}
+
+/// The first-run screen has no settings to save the skip in yet, which showed an error.
+#[test]
+fn a_version_skipped_on_the_setup_screen_stays_skipped_once_a_database_is_made() {
+    let ui = Ui::open(Fixture::new());
+    let version = next_version();
+    ui.releases.set(Ok(release(&version)));
+    automatic_check(&ui);
+    assert!(ui.session.window.get_setup_required());
+    click(&ui, "Skip this version");
+    assert!(ui.session.window.get_error_message().is_empty(), "{}", ui.session.window.get_error_message());
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
+    automatic_check(&ui);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "the next check heeds it");
+    type_into(&ui, "Database folder", &ui.fixture.path("data").display().to_string());
+    type_into(&ui, "Log folder", &ui.fixture.path("logs").display().to_string());
+    click(&ui, "Create database");
+    assert!(!ui.session.window.get_setup_required());
+    assert_eq!(saved_preferences(&ui.fixture).skipped_version.as_deref(), Some(version.as_str()));
 }
 
 #[test]
