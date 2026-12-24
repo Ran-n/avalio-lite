@@ -565,7 +565,7 @@ msgid "What's new"
 msgstr "Novedades"
 
 msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
-msgstr "¿Has encontrado un problema o tienes una pregunta? Infórmalo o escribe a support.avalio.lite@breren.com."
+msgstr "¿Has encontrado un problema o tienes una pregunta? Comunícalo o escribe a support.avalio.lite@breren.com."
 
 msgid "Report a problem"
 msgstr "Informar de un problema"

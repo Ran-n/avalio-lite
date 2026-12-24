@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:43.954533
-+ Revised: 	2026/12/24 13:15:08.713751
++ Revised: 	2026/12/24 17:55:09.351050
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in French.
@@ -26,22 +26,22 @@ pub(super) fn message(message: &DataMessage) -> String {
             classes_added(*classes, *pupils, *existing, file)
         }
         DataMessage::BackupClassesRenamed { pairs } => {
-            format!("Renommées car le nom était déjà pris : {}.", renamings(pairs))
+            format!("Renommées car le nom était déjà pris : {}.", renamings(pairs))
         }
-        DataMessage::BackupHasNoClasses => "La sauvegarde ne contient aucune classe ; rien n'a été ajouté.".to_owned(),
+        DataMessage::BackupHasNoClasses => "La sauvegarde ne contient aucune classe ; rien n'a été ajouté.".to_owned(),
         DataMessage::LockNeedsPin => {
             "Définis un code PIN dans les Paramètres pour verrouiller l'application.".to_owned()
         }
         DataMessage::PinTurnedOn => "La base de données est maintenant chiffrée avec ton code PIN.".to_owned(),
-        DataMessage::PinChanged => "Code PIN modifié ; la base de données a été rechiffrée avec le nouveau.".to_owned(),
-        DataMessage::PinTurnedOff => "Code PIN retiré ; la base de données n'est plus chiffrée.".to_owned(),
+        DataMessage::PinChanged => "Code PIN modifié ; la base de données a été rechiffrée avec le nouveau.".to_owned(),
+        DataMessage::PinTurnedOff => "Code PIN retiré ; la base de données n'est plus chiffrée.".to_owned(),
     }
 }
 
 /// The question before a restore replaces everything in the app.
 fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
     format!(
-        "Remplacer tout ce qui se trouve dans l'application par la sauvegarde {file} ({}, {}) ?\n\nToutes les classes, tous les élèves et toutes les notes actuels seront remplacés. Cette action est irréversible. Exporte d'abord une sauvegarde si tu pourrais en avoir besoin.",
+        "Remplacer tout ce qui se trouve dans l'application par la sauvegarde {file} ({}, {}) ?\n\nToutes les classes, tous les élèves et toutes les notes actuels seront remplacés. Cette action est irréversible. Exporte d'abord une sauvegarde si tu risques d'en avoir besoin.",
         counted(classes, "classe", "classes"),
         counted(pupils, "élève", "élèves"),
     )

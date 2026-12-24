@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:52.393631
-+ Revised: 	2026/12/24 13:15:08.994053
++ Revised: 	2026/12/24 17:55:09.998119
 */
 
 //! The texts about Excel exports and imports, in French.
@@ -16,18 +16,18 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Classeur Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
-            format!("Les poids des contrôles font {total} %, et non 100 % : les notes finales sont provisoires.")
+            format!("Les poids des contrôles font {total} %, et non 100 % : les notes finales sont provisoires.")
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what =
                 if *count > 1 { "notes ou observations déjà saisies" } else { "note ou observation déjà saisie" };
-            format!("Importer remplacera {count} {what} dans {class}. Continuer ?")
+            format!("Importer remplacera {count} {what} dans {class}. Continuer ?")
         }
         SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
             import_done(*pupils, *new_pupils, *marks, class)
         }
         SpreadsheetMessage::ImportLeftOut { headers, count } => {
-            format!("{} : {headers}.", plural(*count, "Laissé de côté", "Laissés de côté"))
+            format!("{} : {headers}.", plural(*count, "Laissé de côté", "Laissés de côté"))
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
@@ -37,9 +37,9 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
 /// The texts an export cut because a cell of Excel couldn't hold them.
 fn cut_cells(count: usize, first: &str) -> String {
     if count == 1 {
-        format!("1 texte était trop long pour Excel et est coupé dans le fichier : {first}.")
+        format!("1 texte était trop long pour Excel et est coupé dans le fichier : {first}.")
     } else {
-        format!("{count} textes étaient trop longs pour Excel et sont coupés dans le fichier. Le premier : {first}.")
+        format!("{count} textes étaient trop longs pour Excel et sont coupés dans le fichier. Le premier : {first}.")
     }
 }
 
@@ -51,7 +51,7 @@ fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> S
         String::new()
     };
     format!(
-        "Import terminé : {pupils} {}{added} et {marks} {} dans {class}.",
+        "Import terminé : {pupils} {}{added} et {marks} {} dans {class}.",
         plural(pupils, "élève", "élèves"),
         plural(marks, "note ou observation", "notes ou observations")
     )

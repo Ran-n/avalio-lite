@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:37.010911
-#+ Revised: 	2026/12/10 09:11:20.758228
+#+ Revised: 	2026/12/24 17:55:07.218250
 # ------------------------------------------------------------------------------
 
 /target
@@ -17,7 +17,7 @@
 # cargo-mutants output
 mutants.out*/
 
-# Claude Code's local state (worktrees, scratch copies), which cargo-mutants would otherwise copy
+# worktrees and scratch copies a tool keeps here, which cargo-mutants would otherwise copy
 /.claude/
 
 # exports and backups a manual run may drop here

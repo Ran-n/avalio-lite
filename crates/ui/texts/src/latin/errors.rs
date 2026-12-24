@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.834531
-+ Revised: 	2026/12/24 13:15:10.859178
++ Revised: 	2026/12/24 17:55:12.278159
 */
 
 //! The error texts in Latin, grouped by what went wrong: the database, files and folders, the
@@ -79,7 +79,7 @@ fn database(error: &AppError) -> String {
 /// What went wrong with the database, in words the user can act on.
 fn database_problem(source: &rusqlite::Error) -> String {
     match DatabaseProblem::of(source) {
-        DatabaseProblem::Busy => "Alius programmatis tabulam datorum utitur. Claude et iterum conare.".to_owned(),
+        DatabaseProblem::Busy => "Aliud programma tabula datorum utitur. Claude et iterum conare.".to_owned(),
         DatabaseProblem::Damaged => {
             "Fasciculus tabulae datorum laesus est, aut tabula datorum avalio lite non est.".to_owned()
         }
@@ -156,7 +156,7 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
         IoProblem::Denied => {
             format!("avalio lite {path} uti non licet. Alium locum elige, aut iura eius recognosce.")
         }
-        IoProblem::InUse => format!("Alius programmatis {path} utitur. Claude et iterum conare."),
+        IoProblem::InUse => format!("Aliud programma {path} utitur. Claude et iterum conare."),
         IoProblem::Full => {
             format!("Non satis spatii liberi est pro {path}. Spatium libera aut alium locum elige.")
         }

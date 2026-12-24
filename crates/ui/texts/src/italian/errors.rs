@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:07.796861
-+ Revised: 	2026/12/24 13:15:10.328635
++ Revised: 	2026/12/24 17:55:11.926234
 */
 
 //! The error texts in Italian, grouped by what went wrong: the database, files and folders, the fields
@@ -70,7 +70,7 @@ fn database(error: &AppError) -> String {
         AppError::KeptAside { kept, path } => {
             let (kept, path) = (kept.display(), path.display());
             format!(
-                "Non ha funzionato e i tuoi dati non è stato possibile rimetterli al loro posto. Sono al sicuro in {kept}. Con l'app chiusa, sposta ciò che c'è in {path}, poi dai alla copia salvata quel nome per usarla di nuovo."
+                "Non ha funzionato e non è stato possibile rimettere i tuoi dati al loro posto. Sono al sicuro in {kept}. Con l'app chiusa, sposta ciò che c'è in {path}, poi dai alla copia salvata quel nome per usarla di nuovo."
             )
         }
         AppError::NoDatabaseOpen => "Nessun database è aperto.".to_owned(),

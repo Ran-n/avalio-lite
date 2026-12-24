@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.356943
-+ Revised: 	2026/12/24 13:15:07.979100
++ Revised: 	2026/12/24 17:55:08.901409
 */
 
 //! The update texts in English: the Settings status lines, the banner and the note after an update.
@@ -57,7 +57,7 @@ fn check_failed(reasons: &[(String, CheckError)]) -> String {
 /// The banner while the update downloads: a percentage, a size, or nothing when neither is known.
 fn downloading(version: &str, progress: &Option<Progress>) -> String {
     match progress {
-        Some(Progress::Percent(percent)) => format!("Downloading avalio lite {version}… {percent} %"),
+        Some(Progress::Percent(percent)) => format!("Downloading avalio lite {version}… {percent}%"),
         Some(Progress::Bytes(bytes)) => {
             format!("Downloading avalio lite {version}… {} MiB", mebibytes(*bytes, '.'))
         }

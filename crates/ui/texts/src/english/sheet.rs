@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.033853
-+ Revised: 	2026/12/24 13:15:07.843396
++ Revised: 	2026/12/24 17:55:08.698629
 */
 
 //! The sheet's texts in English: the confirmations and the note on Ctrl+S.
@@ -24,7 +24,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
             format!("Delete the column \"{column}\" and everything typed in it?")
         }
         SheetMessage::ConfirmDeleteGroup { column } => format!(
-            "Delete the group \"{column}\"?\n\nIts parts stay, with their marks, as tests weighing 0 %."
+            "Delete the group \"{column}\"?\n\nIts parts stay, with their marks, as tests weighing 0%."
         ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("Delete {pupil}? They're in no class; this can't be undone.")

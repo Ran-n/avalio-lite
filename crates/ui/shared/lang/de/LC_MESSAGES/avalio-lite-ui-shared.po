@@ -165,7 +165,7 @@ msgid "Start with a class"
 msgstr "Beginnen Sie mit einer Klasse"
 
 msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
-msgstr "Jede Klasse bekommt ein eigenes Blatt: Schüler links untereinander, Tests und Anmerkungen oben nebeneinander."
+msgstr "Jede Klasse bekommt eine eigene Tabelle: Schüler links untereinander, Tests und Anmerkungen oben nebeneinander."
 
 msgid "Class name, e.g. 2º ESO A"
 msgstr "Klassenname, z. B. 8a"
@@ -450,10 +450,10 @@ msgid "Next column (Alt+→)"
 msgstr "Nächste Spalte (Alt+→)"
 
 msgid "Move left (Ctrl+←)"
-msgstr "Nach links verschieben (Ctrl+←)"
+msgstr "Nach links verschieben (Strg+←)"
 
 msgid "Move right (Ctrl+→)"
-msgstr "Nach rechts verschieben (Ctrl+→)"
+msgstr "Nach rechts verschieben (Strg+→)"
 
 msgid "Enter your licence key"
 msgstr "Geben Sie Ihren Lizenzschlüssel ein"
@@ -648,7 +648,7 @@ msgid "Create a class: type its name in the card below."
 msgstr "Legen Sie eine Klasse an: Geben Sie ihren Namen in der Karte unten ein."
 
 msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
-msgstr "Fügen Sie auf ihrer Tabelle Schüler und Spalten hinzu: Tests, eine Gesamtnote, Anmerkungen."
+msgstr "Fügen Sie in ihrer Tabelle Schüler und Spalten hinzu: Tests, eine Gesamtnote, Anmerkungen."
 
 msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
 msgstr "Geben Sie die Noten ein. Alles wird beim Schreiben gespeichert; kehren Sie über Start in der Seitenleiste hierher zurück."

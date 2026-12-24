@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:42.339307
-+ Revised: 	2026/12/24 13:15:12.628859
++ Revised: 	2026/12/24 17:55:13.416963
 */
 
 //! The texts the whole app shows when something outside a screen fails, in Spanish.
@@ -12,7 +12,7 @@ use crate::messages::AppMessage;
 pub(super) fn message(message: &AppMessage) -> String {
     match message {
         AppMessage::WindowFailed => {
-            "No se pudo iniciar avalio lite. Ciérrala y ábrela de nuevo; si sigue pasando, el registro tiene los detalles."
+            "No se pudo iniciar avalio lite. Ciérralo y ábrelo de nuevo; si sigue pasando, el registro tiene los detalles."
                 .to_owned()
         }
         AppMessage::BackgroundFailed => {

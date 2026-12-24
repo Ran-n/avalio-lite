@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:51.795681
-+ Revised: 	2026/12/24 13:15:13.176767
++ Revised: 	2026/12/24 17:55:13.900821
 */
 
 //! The texts about Excel exports and imports, in Spanish.
@@ -19,9 +19,9 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {
-                ("se sustituirá", "nota u observación")
+                ("se sustituirá", "nota o anotación")
             } else {
-                ("se sustituirán", "notas u observaciones")
+                ("se sustituirán", "notas o anotaciones")
             };
             format!("Al importar {verb} {count} {what} que ya hay en {class}. ¿Continuar?")
         }
@@ -56,7 +56,7 @@ fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> S
     format!(
         "{verb} {pupils} {}{added} y {marks} {} en {class}.",
         plural(pupils, "alumno", "alumnos"),
-        plural(marks, "nota u observación", "notas u observaciones")
+        plural(marks, "nota o anotación", "notas o anotaciones")
     )
 }
 

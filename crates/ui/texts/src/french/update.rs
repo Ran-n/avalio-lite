@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:53.513140
-+ Revised: 	2026/12/24 13:15:09.036642
++ Revised: 	2026/12/24 17:55:10.122874
 */
 
 //! The update texts in French: the Settings status lines, the banner and the note after an update.
@@ -32,7 +32,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             format!("avalio lite {version} est sorti, mais il n'existe pas encore de version pour ce système.")
         }
         UpdateMessage::Skipped { version, time } => {
-            format!("avalio lite {version} est disponible ; tu as choisi de l'ignorer (vérifié à {time}).")
+            format!("avalio lite {version} est disponible ; tu as choisi de l'ignorer (vérifié à {time}).")
         }
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} est disponible."),
@@ -43,10 +43,10 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             "avalio lite a été mis à jour, mais n'a pas pu se relancer seul. Relance-le depuis le menu Démarrer ou depuis son dossier.".to_owned()
         }
         UpdateMessage::OldCopy { location } => {
-            format!("Un ancien avalio lite pour tous les utilisateurs se trouve encore dans {location} ; ses icônes ouvrent l'ancienne version.")
+            format!("Un ancien avalio lite pour tous les utilisateurs se trouve encore dans {location} ; ses icônes ouvrent l'ancienne version.")
         }
         UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("L'ancienne copie n'a pas pu être supprimée : {reason}. Désinstalle « avalio-lite » dans Paramètres › Applications de Windows.")
+            format!("L'ancienne copie n'a pas pu être supprimée : {reason}. Désinstalle « avalio-lite » dans Paramètres › Applications de Windows.")
         }
     }
 }
@@ -54,14 +54,14 @@ pub(super) fn message(message: &UpdateMessage) -> String {
 /// Every source's reason for failing, in order, as the Settings line shows them.
 fn check_failed(reasons: &[(String, CheckError)]) -> String {
     let reasons: Vec<String> =
-        reasons.iter().map(|(source, error)| format!("{source} : {}", check_reason(error))).collect();
-    format!("Impossible de rechercher les mises à jour : {}.", reasons.join(" ; "))
+        reasons.iter().map(|(source, error)| format!("{source} : {}", check_reason(error))).collect();
+    format!("Impossible de rechercher les mises à jour : {}.", reasons.join(" ; "))
 }
 
 /// The banner while the update downloads: a percentage, a size, or nothing when neither is known.
 fn downloading(version: &str, progress: &Option<Progress>) -> String {
     match progress {
-        Some(Progress::Percent(percent)) => format!("Téléchargement d'avalio lite {version}… {percent} %"),
+        Some(Progress::Percent(percent)) => format!("Téléchargement d'avalio lite {version}… {percent} %"),
         Some(Progress::Bytes(bytes)) => {
             format!("Téléchargement d'avalio lite {version}… {} Mio", mebibytes(*bytes, ','))
         }
@@ -112,7 +112,7 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
                 "le fichier est utilisé ou ne peut pas être modifié"
             };
             return format!(
-                "avalio lite n'a pas pu se remplacer à {path} : {reason}. Télécharge-le depuis la page de la version : {page}"
+                "avalio lite n'a pas pu se remplacer à {path} : {reason}. Télécharge-le depuis la page de la version : {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {
@@ -121,5 +121,5 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
         UpdateError::Disk(_) => "il n'a pas pu être enregistré sur cet ordinateur".to_owned(),
         UpdateError::BrokeOff | UpdateError::Cancelled => "le téléchargement a été interrompu".to_owned(),
     };
-    format!("Impossible de télécharger avalio lite {version} : {reason}. Réessaie, ou télécharge-le depuis {page}")
+    format!("Impossible de télécharger avalio lite {version} : {reason}. Réessaie, ou télécharge-le depuis {page}")
 }

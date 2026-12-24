@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/24 17:43:04.438563
++ Revised: 	2026/12/24 17:55:16.188696
 -->
 
 # avalio lite user guide
@@ -50,7 +50,7 @@ Drag the right edge of a column's header to change its width (double-click the e
 **The year's grade.** From the second evaluation on, a **Final** tab closes the row. It shows one column per evaluation with its final grade as it is, before rounding, then the year's **Final grade** (their mean) and that grade **Rounded**. The names can be edited there too; pupils, columns and marks are added on the evaluations.
 
 - **It counts what is finished.** An evaluation counts once every test in it that weighs something has a mark for at least one pupil. Until all of them count, and the pupil has a grade in each, the year's grade is the mean so far, in grey with a "!".
-- **How it is graded** opens on the right when you click the open **Final** tab again, or any header of marks. All of it is per class:
+- **How the year is graded** opens on the right when you click the open **Final** tab again, or any header of marks. All of it is per class:
   - **Weights.** All evaluations count the same until you type a %. One left empty takes an equal share of what the others leave: with 40 for the first of three, the other two count 30 each. If the weights don't add up to 100 %, or leave nothing for an evaluation without one, a warning shows and the year's grades turn grey.
   - **Must be passed.** Failing that evaluation fails the year, whatever the mean. An evaluation is passed as on its own sheet, where a rounding of its final grade decides.
   - **Out of**, **Decimals** and **Round up from** set the year's maximum and its rounding, as in a rounded column.
@@ -118,12 +118,12 @@ The app keeps the middle square of the photo, made small, inside the database: y
 
 With a [PIN](#pin-and-encryption), it is asked **before each pupil's grades** (picked or next) and **before going back to the sheet**. It isn't asked to open the list or to go back to it, so at most you type it once per pupil. To go faster in class, **Settings → PIN and encryption → Showing pupils their grades → Only to go back to the sheet** asks for it only when you leave: pupils can then be shown one after another without it, but whoever is at the computer can look at any pupil's grades. **Ask for the PIN before each pupil** is the default and puts it back. The page that asks names the pupil it is for, and **Back to the list** gives up. Wrong PINs count together with those on the lock screen.
 
-Without a PIN nothing is asked, so a pupil could open someone else's grades (the list says so). Set one in **Settings → PIN** to prevent it. Locking ends the mode, so unlocking shows the sheet. Closing and reopening the app does too: with a PIN it opens on the lock screen, without one on the sheet. The mode doesn't start while an update is downloading, because the update restarts the app.
+Without a PIN nothing is asked, so a pupil could open someone else's grades (the list says so). Set one in **Settings → PIN and encryption** to prevent it. Locking ends the mode, so unlocking shows the sheet. Closing and reopening the app does too: with a PIN it opens on the lock screen, without one on the sheet. The mode doesn't start while an update is downloading, because the update restarts the app.
 
 ### Excel
 
 - **⋯ → Export to Excel…** saves the sheet as an .xlsx file in the sheet's column order, First name and Surname included, with the marks as numbers and a second tab listing each column's settings. When the two name columns come first, they stay in view as you scroll sideways. An Excel cell holds at most 32,767 characters: a longer note is cut in the file and ends in "…", and the message after the export says how many were cut and where the first one is. Your data in the app stays whole.
-- **⋯ → Import from Excel…** adds the pupils of a workbook (.xlsx, .xls or .ods) and fills in the marks under columns with the same titles. It finds the names by their headers anywhere in the first row: **First name** / **Nome** and **Surname** / **Apelidos**. With neither header, the first column holds the whole name (and with only a surname header, the first column is the first name, or the second when the surname is in the first); a name written surname first there, as in "Pérez López, Ana", is split at its comma. The headers are the first row that has anything in it, so a blank row or column before the table doesn't matter. Pupils are matched by their full name, so a file with one name column still finds Ana Pérez. Rows with marks or a surname but no first name are skipped, and the report says how many. It asks before replacing marks that are already there.
+- **⋯ → Import from Excel…** adds the pupils of a workbook (.xlsx, .xls or .ods) and fills in the marks under columns with the same titles. It finds the names by their headers anywhere in the first row: **First name** and **Surname**, or the same headers in any of the app's languages (**Nome** and **Apelidos** in Galician). With neither header, the first column holds the whole name (and with only a surname header, the first column is the first name, or the second when the surname is in the first); a name written surname first there, as in "Pérez López, Ana", is split at its comma. The headers are the first row that has anything in it, so a blank row or column before the table doesn't matter. Pupils are matched by their full name, so a file with one name column still finds Ana Pérez. Rows with marks or a surname but no first name are skipped, and the report says how many. It asks before replacing marks that are already there.
 
 To back up all classes at once, use a [backup](#backups) instead.
 
@@ -169,7 +169,7 @@ Both default to `Documents\avalio-lite`, and a folder must be given in full, wit
 
 The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting or changing the PIN deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`) are deleted the next time the database opens. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
 
-The only file in a fixed place is `%APPDATA%\Breren\avalio-lite\config.toml`, which holds those two locations (0.10.0 and earlier kept it in `%APPDATA%\avalio-lite`; the first start of a newer version moves it). If that file can't be read, the app keeps it as `config.toml.bad`, asks for the locations again, and writes a new one. If a database file is empty, cut short or not an avalio-lite database, the app reports it and never sets up a new database over it. Uninstalling never deletes your database or logs.
+Only two files are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.dat` (see [Licence](#licence)) and `config.toml`, which holds those two locations (0.10.0 and earlier kept `config.toml` in `%APPDATA%\avalio-lite`; the first start of a newer version moves it). If `config.toml` can't be read, the app keeps it as `config.toml.bad`, asks for the locations again, and writes a new one. If a database file is empty, cut short or not an avalio-lite database, the app reports it and never sets up a new database over it. Uninstalling never deletes your database or logs.
 
 ### Backups
 
@@ -200,7 +200,7 @@ While the app is open, the PIN is kept in memory only while the database is unlo
 
 ## Licence
 
-avalio-lite needs a licence key, which looks like `BRN-XXXX-XXXX-XXXX-XXXX` and comes by email. The app checks it with Clavren, Breren's licence server, at `clavren.breren.com`. Only the key and a code for this computer are sent; your marks never leave your computer.
+avalio lite needs a licence key, which looks like `BRN-XXXX-XXXX-XXXX-XXXX` and comes by email. The app checks it with Clavren, Breren's licence server, at `clavren.breren.com`. Only the key and a code for this computer are sent; your marks never leave your computer.
 
 - **Activating:** after choosing your folders (and typing your PIN, if the database has one), the app shows **Enter your licence key**. Type the key (capitals, spaces and dashes don't matter) and press **Activate** or Enter. This needs the internet.
 - **Offline:** once activated, the app opens straight away, with or without internet, for up to 30 days after its last check.
@@ -214,22 +214,22 @@ What the licence screen can say:
 
 | Message | What it means | What to do |
 |---|---|---|
-| That key isn't valid for avalio-lite | The key is mistyped, unknown, or for another product | Check it against the email |
+| That key isn't valid for avalio lite | The key is mistyped, unknown, or for another product | Check it against the email |
 | This key is already in use on another computer | The key is active on another computer or Windows account | Write to support.avalio.lite@breren.com to move it |
 | This licence has been cancelled | The licence was revoked | Write to support.avalio.lite@breren.com |
 | Your licence ended on … | A licence for a set period has run out | Write to support.avalio.lite@breren.com to renew it, then press **Check again** |
-| avalio-lite can't be licensed at the moment | Licensing for avalio-lite is paused | Write to support.avalio.lite@breren.com |
-| Connect to the internet so avalio-lite can confirm your licence | 30 days without a check, or the computer's clock was set back | Connect and press **Check again** |
+| avalio lite can't be licensed at the moment | Licensing for avalio lite is paused | Write to support.avalio.lite@breren.com |
+| Connect to the internet so avalio lite can confirm your licence | 30 days without a check, or the computer's clock was set back | Connect and press **Check again** |
 | Too many attempts | The server asks to wait | Try again after the minutes shown |
 | The licence server can't be reached | No internet, or the server is down | Check the connection and try again |
 | The licence couldn't be saved on this computer | The licence file couldn't be written | Check that there is free space and try again; the log has the details |
 
 ## Updates
 
-- **Looking for a new version:** about a minute after the app opens, and then once a day, it asks GitHub and GitLab for the latest release. When a newer version is out, a bar across the very top of the window, above every screen (the lock and licence screens too, but never the pupil view), says *avalio-lite X.Y.Z is available.*
+- **Looking for a new version:** about a minute after the app opens, and then once a day, it asks GitHub and GitLab for the latest release. When a newer version is out, a bar across the very top of the window, above every screen (the lock and licence screens too, but never the pupil view), says *avalio lite X.Y.Z is available.*
 - **Update and restart** downloads the new version, checks that it is the developer's (each release is signed in minisign's format; the app checks the signature before it downloads anything, then the file's checksum and the signature over the file before it uses it), puts it in place of the running program and opens it again. Everything you typed is already saved. The next start says *Updated to avalio lite X.Y.Z.* in the same bar at the top, until you close it with ×. While it downloads, the bar shows how far it has come, and **Cancel** stops it.
 - **Skip this version** hides the bar until a newer version is out. **Hide** (×, at the bar's right end) hides it until you open the app again. When there is more than one thing to say, the bar shows the most pressing (a download, then a new version, then an old copy to remove, then *Updated to*), and × uncovers the next.
-- **Settings → Updates** shows the version you are running and what the last check found (*avalio-lite is up to date (checked 14:02).*). **Check for updates automatically** turns the daily check on or off (it starts on). **Check now** looks straight away. **Stop skipping X.Y.Z** offers a version you skipped again. **Update and restart** is there too.
+- **Settings → Updates** shows the version you are running and what the last check found (*avalio lite is up to date (checked 14:02).*). **Check for updates automatically** turns the daily check on or off (it starts on). **Check now** looks straight away. **Stop skipping X.Y.Z** offers a version you skipped again. **Update and restart** is there too.
 - **What it sends:** only the request for the latest release, with the app's name and version. Nothing about you, this computer or your marks. Turning off the automatic check stops it.
 - If the check or the download fails, the app says why in plain words (for example *Couldn't check for updates: GitHub: the request timed out; GitLab: the server answered 503.*) and stays as it was; a download that failed or didn't verify is deleted, never run. Try again later, or download the new version by hand from the release page the message names. A check that runs by itself and fails only changes the line in Settings; it tries again an hour later.
 - **An old copy for all users:** if avalio lite was once installed *for all users*, the updates of 0.11.0 to 0.13.0 put a second copy beside it instead of upgrading it, and the old one's icons kept opening the old version. The newer copy finds the old one when it starts and says where it is; **Remove the old copy** runs its uninstaller (Windows asks for administrator rights first). Your classes and marks stay as they are.

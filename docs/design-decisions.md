@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/24 13:15:15.291788
++ Revised: 	2026/12/24 17:55:15.883369
 -->
 
 # Design decisions
@@ -13,6 +13,8 @@ Why the code is laid out as it is. Each entry is a short architecture decision r
 gets easier, what it costs) and its **Status**. A decision is `Accepted (TODO item N)` until the
 backlog item that carries it out ships, then `Done`. Decisions are never deleted: one that is
 reversed gets the status `Superseded by Dn`, and the new entry says why.
+
+Paths in D1 to D14 are as they were when each was written; D15 says which crate each folder became.
 
 Product decisions (column types, grade formulas) are in the [user guide](user-guide.md).
 
@@ -274,7 +276,7 @@ splitting it there would be permanent code; that can be a decision of its own.
 
 ## D11. The schema is checked for BCNF, table by table
 
-**Context:** every schema must be in Boyce-Codd normal form (`feedback_database_bcnf`): for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `019_year_grade.sql`.
+**Context:** every schema must be in Boyce-Codd normal form: for every non-trivial dependency, its determinant is a superkey. Nothing wrote the check down, and `sheet_columns` has settings that depend on its `kind` (enforced by CHECK constraints), which needed an argument rather than an assumption. The check first ran on migrations `001_initial.sql` to `010_names_required.sql`, and found one violation, the rounded column's class copy. It is checked again below as the schema stands after `019_year_grade.sql`.
 
 **Decision:** the check, table by table:
 
@@ -362,7 +364,7 @@ Classes' pictures (2026-11-29) follow the same rules in `class_pictures` (013): 
 `window/`, `app/`), but only `tests/architecture.rs` keeps the layers apart, by reading `use` lines: the build
 lets any file use any other. The user's rule for every project is a skeleton whose layers the build enforces
 (`app`, `model`, `ui`, `platform`, `tools`), organised as a large project from the start. No skeleton existed for
-Rust + Slint; this one was approved on 2026-12-10 and is saved with the user's rules as "Rust + Slint desktop app".
+Rust + Slint; this one was approved on 2026-12-10.
 
 **Decision:** a virtual Cargo workspace, `members = ["crates/*/*"]`, `default-members` naming the app, shared
 `[workspace.package]`, `[workspace.dependencies]` and `[workspace.lints]` (each member: `[lints] workspace = true`).

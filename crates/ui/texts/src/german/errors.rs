@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:57.175635
-+ Revised: 	2026/12/24 13:15:09.695846
++ Revised: 	2026/12/24 17:55:11.328502
 */
 
 //! The error texts in German, grouped by what went wrong: the database, files and folders, the
@@ -69,7 +69,7 @@ fn database(error: &AppError) -> String {
         AppError::KeptAside { kept, path } => {
             let (kept, path) = (kept.display(), path.display());
             format!(
-                "Das hat nicht funktioniert, und Ihre Daten konnten nicht an ihren Platz zurückgebracht werden. Sie sind sicher unter {kept} gespeichert. Schließen Sie die App, entfernen Sie alles unter {path} und geben Sie der gesicherten Kopie danach wieder ihren ursprünglichen Namen, damit sie erneut verwendet werden kann."
+                "Das hat nicht funktioniert, und Ihre Daten konnten nicht an ihren Platz zurückgebracht werden. Sie sind sicher unter {kept} gespeichert. Schließen Sie die App, entfernen Sie alles unter {path} und geben Sie der gesicherten Kopie danach genau diesen Namen, um sie wieder zu verwenden."
             )
         }
         AppError::NoDatabaseOpen => "Es ist keine Datenbank geöffnet.".to_owned(),
@@ -144,7 +144,7 @@ fn pupils_in_file(error: &AppError) -> String {
             format!("Die Datei enthält „{name}“ zweimal; jeder Schüler darf nur einmal vorkommen.")
         }
         AppError::AmbiguousPupilInFile(name) => format!(
-            "Diese Klasse hat mehr als einen Eintrag „{name}“; die Datei sagt nicht, wessen Noten das sind. Geben Sie ihnen im Blatt und in der Datei verschiedene Namen, oder tragen Sie diese Noten von Hand ein."
+            "Diese Klasse hat mehr als einen Eintrag „{name}“; die Datei sagt nicht, wessen Noten das sind. Geben Sie ihnen in der Tabelle und in der Datei verschiedene Namen, oder tragen Sie diese Noten von Hand ein."
         ),
         _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
@@ -223,14 +223,14 @@ pub(crate) fn shortcut_error(error: &ShortcutChangeError) -> String {
             "Diese Taste kann nicht für ein Tastenkürzel verwendet werden.".to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
-            "Fügen Sie Ctrl oder Alt hinzu: Ein einzelner Buchstabe würde in der Zelle geschrieben.".to_owned()
+            "Fügen Sie Strg oder Alt hinzu: Ein einzelner Buchstabe würde in der Zelle geschrieben.".to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
-            "Ctrl+Alt ist auf vielen Tastaturen die AltGr-Taste, daher kann diese Kombination nicht verwendet werden."
+            "Strg+Alt ist auf vielen Tastaturen die AltGr-Taste, daher kann diese Kombination nicht verwendet werden."
                 .to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
-            format!("Ctrl+{letter} wird zum Bearbeiten von Text verwendet.")
+            format!("Strg+{letter} wird zum Bearbeiten von Text verwendet.")
         }
         ShortcutChangeError::Shortcut(ShortcutError::Clash { keys, taken_by }) => {
             format!("{} wird bereits für „{}“ verwendet.", display(Language::German, keys), action_label(*taken_by))

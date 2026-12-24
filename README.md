@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/24 17:43:03.978291
++ Revised: 	2026/12/24 17:55:07.645926
 -->
 
 <div align="center">
@@ -17,19 +17,19 @@ A gradebook for teachers that works like a spreadsheet, does the maths for you, 
 </div>
 
 <p align="center">
-  <a href="https://github.com/Ran-n/avalio-lite/releases/latest"><img src="https://img.shields.io/badge/Download_for_Windows-free-2f54d6?style=for-the-badge" alt="Download for Windows" height="40"></a>
+  <a href="https://github.com/Ran-n/avalio-lite/releases/latest"><img src="assets/badges/download-windows.svg" alt="Download for Windows" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ran-n/avalio-lite/releases"><img src="https://img.shields.io/badge/GitHub-releases-181717?logo=github&logoColor=white" alt="GitHub releases"></a>
-  <a href="https://gitlab.com/Ran-n/avalio-lite/-/releases"><img src="https://img.shields.io/badge/GitLab-releases-FC6D26?logo=gitlab&logoColor=white" alt="GitLab releases"></a>
+  <a href="https://github.com/Ran-n/avalio-lite/releases"><img src="assets/badges/github-releases.svg" alt="GitHub releases"></a>
+  <a href="https://gitlab.com/Ran-n/avalio-lite/-/releases"><img src="assets/badges/gitlab-releases.svg" alt="GitLab releases"></a>
 </p>
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/Ran-n/avalio-lite?label=version&color=2f54d6" alt="Latest version"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-555" alt="Platform: Windows">
-  <img src="https://img.shields.io/badge/languages-14-555" alt="Languages: 14, Galician, English and Spanish among them">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PBL_v2.1-555" alt="License: PayBack License v2.1"></a>
+  <img src="assets/badges/platform.svg" alt="Platform: Windows">
+  <img src="assets/badges/languages.svg" alt="Languages: 14, Galician, English and Spanish among them">
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: PayBack License v2.1"></a>
 </p>
 
 <p align="center">
@@ -136,7 +136,7 @@ avalio lite is a **Windows** app (64-bit). Download the latest release from [Git
 
 | File | Choose it if… |
 |---|---|
-| `avalio-lite-<version>-windows-x86_64-setup.exe` | You want a normal install, with a Start-menu entry, an optional desktop icon and an uninstaller. It doesn't need administrator rights. |
+| `avalio-lite-<version>-windows-x86_64-setup.exe` | **The installer. Pick this one on Windows.** You want a normal install, with a Start-menu entry, an optional desktop icon and an uninstaller. It doesn't need administrator rights. |
 | `avalio-lite-<version>-windows-x86_64-portable.exe` | You want one file you can run from anywhere, even a USB stick, without installing anything. |
 
 Each file comes with a `.b3` checksum and a `.minisig` signature. The app uses them to check its own updates; you don't need to download either.
@@ -303,7 +303,7 @@ The full technical documentation lives in separate files:
 
 **Built with:** [Rust](https://www.rust-lang.org/), [Slint](https://slint.dev/) 1.18 for the desktop UI, and [SQLite](https://sqlite.org/) through `rusqlite`, encrypted with [SQLCipher](https://www.zetetic.net/sqlcipher/) when a PIN is set. Dependency versions are defined in [Cargo.toml](Cargo.toml).
 
-**Credits:** Slint is used under its Royalty-free Desktop, Mobile, and Web Applications License 2.0 (see Settings › About in the app); the icons are drawn for the app; the licence of every crate it is built with is listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+**Credits:** Slint is used under its Royalty-free Desktop, Mobile, and Web Applications License 2.0 (see Settings › About in the app); the icons are drawn for the app; the badges are from [shields.io](https://shields.io), with logos from [Simple Icons](https://simpleicons.org) (CC0); the licence of every crate it is built with is listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
 ---
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:27.459064
-+ Revised: 	2026/12/24 13:15:11.585174
++ Revised: 	2026/12/24 17:55:12.950619
 */
 
 //! The licence texts in Portuguese: the licence screen's notices, the sheet's warnings and the Settings
@@ -62,7 +62,7 @@ fn expired(date: Option<&str>, email: &str) -> String {
 
 /// The notice for a computer that has to connect to the internet to check the licence.
 fn needs_internet() -> String {
-    "Liga-te à Internet para que o avalio lite possa confirmar a tua licença. Funciona sem ligação durante 30 dias seguidos."
+    "Liga-te à Internet para que o avalio lite possa confirmar a tua licença. Funciona sem ligação até 30 dias seguidos."
         .to_owned()
 }
 

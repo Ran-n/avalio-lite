@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:36.783637
-+ Revised: 	2026/12/24 13:15:08.375604
++ Revised: 	2026/12/24 17:55:08.991566
 */
 
 //! The sheet's texts in Esperanto: the confirmations and the note on Ctrl+S.
@@ -12,7 +12,7 @@ use crate::messages::SheetMessage;
 pub(super) fn message(message: &SheetMessage) -> String {
     match message {
         SheetMessage::ConfirmDeleteClass { class } => format!(
-            "Ĉu forigi la klason «{class}» kun ĉiuj ĝiaj kolumnoj kaj notoj?\n\nLiaj lernantoj restas en iliaj aliaj klasoj."
+            "Ĉu forigi la klason «{class}» kun ĉiuj ĝiaj kolumnoj kaj notoj?\n\nĜiaj lernantoj restas en siaj aliaj klasoj."
         ),
         SheetMessage::ConfirmDeleteEvaluation { evaluation } => format!(
             "Ĉu forigi «{evaluation}» kun ĉiuj ĝiaj kolumnoj kaj notoj?\n\nLa lernantoj restas en la klaso, kun siaj notoj en la aliaj taksadoj."
@@ -27,7 +27,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
             "Ĉu forigi la grupon «{column}»?\n\nĜiaj partoj restas, kun siaj notoj, kiel testoj kun pezo de 0 %."
         ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
-            format!("Ĉu forigi la lernanton {pupil}? Lernanto ne estas en iu ajn klaso; tio ne eblas malfari.")
+            format!("Ĉu forigi la lernanton {pupil}? Tiu lernanto estas en neniu klaso; tio ne eblas malfari.")
         }
         SheetMessage::UntitledColumn { letter } => format!("kolumno {letter} (sen titolo)"),
         SheetMessage::EverythingSaved => "Ĉio estas konservita. avalio lite konservas ĉiun ŝanĝon dum vi tajpas.".to_owned(),

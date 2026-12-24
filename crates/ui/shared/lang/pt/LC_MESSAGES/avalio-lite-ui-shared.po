@@ -690,7 +690,7 @@ msgid "Show only the mark of {}"
 msgstr "Mostrar só a classificação de {}"
 
 msgid "Add a part to {}"
-msgstr "Adicionar uma parte a {}"
+msgstr "Acrescentar uma parte a {}"
 
 msgid "Mark"
 msgstr "Classificação"
@@ -711,13 +711,13 @@ msgid "Part of “{}”: a mark out of a maximum that counts only through its gr
 msgstr "Parte de «{}»: uma nota sobre um máximo que só conta através do seu grupo"
 
 msgid "Bonus group"
-msgstr "Grupo extra"
+msgstr "Grupo bónus"
 
 msgid "Show the parts"
 msgstr "Mostrar as partes"
 
 msgid "+ Add part"
-msgstr "+ Adicionar parte"
+msgstr "+ Acrescentar parte"
 
 msgid "{n} part"
 msgid_plural "{n} parts"
@@ -725,7 +725,7 @@ msgstr[0] "{n} parte"
 msgstr[1] "{n} partes"
 
 msgid "OK, add the pupil"
-msgstr "OK, adicionar o aluno"
+msgstr "OK, acrescentar o aluno"
 
 msgid "Round up from"
 msgstr "Sobe a partir de"

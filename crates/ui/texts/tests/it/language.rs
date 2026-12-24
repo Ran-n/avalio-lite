@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.493117
-+ Revised: 	2026/12/24 13:15:14.062277
++ Revised: 	2026/12/24 17:55:15.293896
 */
 
 //! The language itself: its names, flags and numbers, and the words of the columns, exports, shortcuts
@@ -142,6 +142,7 @@ fn shift_is_maius_in_galician() {
     assert_eq!(key_names(Language::Galician, &combo), ["Ctrl", "Maiús", "D"]);
     assert_eq!(display(Language::Galician, &combo), "Ctrl+Maiús+D");
     assert_eq!(display(Language::Spanish, &combo), "Ctrl+Mayús+D");
+    assert_eq!(display(Language::German, &combo), "Strg+Umschalt+D");
     for language in LANGUAGES {
         assert_eq!(key_names(language, &combo).len(), 3, "{language:?}");
     }

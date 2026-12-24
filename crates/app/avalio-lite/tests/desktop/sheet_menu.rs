@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.772599
-+ Revised: 	2026/11/24 17:54:08.962670
++ Revised: 	2026/12/24 17:55:07.859051
 */
 
 //! The sheet's "⋯" menu: how it looks at each size, a cancelled export, importing a workbook from it
@@ -106,7 +106,7 @@ fn the_sheet_menu_and_import_in_galician() {
     }
     app.answer_dialogs(&[], &[&workbook], &[]);
     app.click_in_popup(&crate::common::galician("Import from Excel…"));
-    let report = "Importáronse 2 alumnos e 0 notas ou observacións en 2º ESO A. Quedou fóra: Phone.";
+    let report = "Importáronse 2 alumnos e 0 notas ou anotacións en 2º ESO A. Quedou fóra: Phone.";
     assert_eq!(app.state()["status"], report);
     let image = galician_look(&mut app, "sheet-imported");
     assert_on_screen(&image, green_banner(&colours, &image, false), "the import report");

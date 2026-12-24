@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.272220
-+ Revised: 	2026/12/24 13:14:57.241810
++ Revised: 	2026/12/24 17:55:07.923775
 */
 
 //! Column settings: the defaults for each kind, bonus tests and validation.
@@ -117,7 +117,7 @@ fn new_column_titles_follow_the_interface_language() {
     for column_type in [ColumnType::Test, ColumnType::Test, ColumnType::Weighted, ColumnType::Info] {
         columns::add_column(&connection, class_id, column_type, Wording(Language::Galician)).unwrap();
     }
-    assert_eq!(titles(&connection, class_id), ["Proba 1", "Proba 2", "Nota final", "Observacións"]);
+    assert_eq!(titles(&connection, class_id), ["Proba 1", "Proba 2", "Nota final", "Anotacións"]);
 }
 
 #[test]

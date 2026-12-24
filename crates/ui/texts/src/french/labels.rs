@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:46.604044
-+ Revised: 	2026/12/24 13:15:08.806340
++ Revised: 	2026/12/24 17:55:09.695726
 */
 
 //! The fixed words in French: an exported workbook's headers, column kinds, new columns' titles and
@@ -22,7 +22,7 @@ pub(crate) const EXPORT: ExportLabels = ExportLabels {
     column_headers: [
         "Colonne",
         "Type",
-        "Poids %",
+        "Poids %",
         "Maximum",
         "Bonus",
         "Arrondi",

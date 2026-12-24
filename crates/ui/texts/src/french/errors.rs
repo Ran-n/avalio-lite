@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:45.117095
-+ Revised: 	2026/12/24 13:15:08.759379
++ Revised: 	2026/12/24 17:55:09.509449
 */
 
 //! The error texts in French, grouped by what went wrong: the database, files and folders, the fields
@@ -57,7 +57,7 @@ fn database(error: &AppError) -> String {
     match error {
         AppError::Database(source) => database_problem(source),
         AppError::NewerSchema { found, supported } => format!(
-            "Cette base de données a été créée avec une version plus récente d'avalio lite (schéma {found} ; cette version lit jusqu'au {supported}). Mets l'application à jour pour l'ouvrir."
+            "Cette base de données a été créée avec une version plus récente d'avalio lite (schéma {found} ; cette version lit jusqu'au {supported}). Mets l'application à jour pour l'ouvrir."
         ),
         AppError::IntegrityCheckFailed(path) => format!("La base de données de {} est endommagée.", path.display()),
         AppError::NotADatabase(path) => {
@@ -90,7 +90,7 @@ fn database_problem(source: &rusqlite::Error) -> String {
             "Il n'y a pas assez d'espace libre pour la base de données. Libère de la place et réessaie.".to_owned()
         }
         DatabaseProblem::Other => {
-            "Un problème est survenu avec la base de données. Réessaie ; le journal contient les détails.".to_owned()
+            "Un problème est survenu avec la base de données. Réessaie ; le journal contient les détails.".to_owned()
         }
     }
 }
@@ -103,7 +103,7 @@ fn files(error: &AppError) -> String {
             format!("Le fichier de paramètres {} est endommagé et ne peut pas être lu.", path.display())
         }
         AppError::ConfigSerialize(_) => {
-            "Impossible d'enregistrer tes paramètres. Réessaie ; le journal contient les détails.".to_owned()
+            "Impossible d'enregistrer tes paramètres. Réessaie ; le journal contient les détails.".to_owned()
         }
         AppError::NoConfigDir => "Impossible de trouver ton dossier de paramètres.".to_owned(),
         AppError::EmptyPath(Folder::Database) => "Choisis un dossier pour la base de données.".to_owned(),
@@ -139,14 +139,14 @@ fn files(error: &AppError) -> String {
 fn pupils_in_file(error: &AppError) -> String {
     match error {
         AppError::NoPupilsInFile(path) => format!(
-            "{} ne contient aucun élève : sa première ligne doit avoir un en-tête Prénom (ou les prénoms dans sa première colonne), avec un élève sur chaque ligne en dessous.",
+            "{} ne contient aucun élève : sa première ligne doit avoir un en-tête Prénom (ou les prénoms dans sa première colonne), avec un élève sur chaque ligne en dessous.",
             path.display()
         ),
         AppError::DuplicatePupilInFile(name) => {
-            format!("Le fichier contient « {name} » deux fois ; chaque élève ne peut y figurer qu'une fois.")
+            format!("Le fichier contient « {name} » deux fois ; chaque élève ne peut y figurer qu'une fois.")
         }
         AppError::AmbiguousPupilInFile(name) => format!(
-            "Cette classe a plus d'un « {name} », et le fichier ne dit pas à qui sont ces notes. Donne-leur des noms différents sur la feuille et dans le fichier, ou saisis ces notes à la main."
+            "Cette classe a plus d'un « {name} », et le fichier ne dit pas à qui sont ces notes. Donne-leur des noms différents sur la feuille et dans le fichier, ou saisis ces notes à la main."
         ),
         _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
@@ -169,7 +169,7 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
             )
         }
         IoProblem::Other => format!(
-            "Impossible d'accéder à {path}. Vérifie qu'il est disponible et réessaie ; le journal contient les détails."
+            "Impossible d'accéder à {path}. Vérifie qu'il est disponible et réessaie ; le journal contient les détails."
         ),
     }
 }
@@ -178,19 +178,19 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
 fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "Un nom ne peut pas être vide.".to_owned(),
-        AppError::DuplicateClassName(name) => format!("Il existe déjà une classe nommée « {name} »."),
+        AppError::DuplicateClassName(name) => format!("Il existe déjà une classe nommée « {name} »."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
-            format!("« {value} » n'est pas un poids valide. Utilise un nombre de 0 à 1000.")
+            format!("« {value} » n'est pas un poids valide. Utilise un nombre de 0 à 1000.")
         }
         AppError::InvalidNumber { field: NumberField::MaxScore, value } => {
-            format!("« {value} » n'est pas un maximum valide. Utilise un nombre supérieur à 0 et allant jusqu'à 10000.")
+            format!("« {value} » n'est pas un maximum valide. Utilise un nombre supérieur à 0 et allant jusqu'à 10000.")
         }
         AppError::InvalidNumber { field: NumberField::Decimals, value } => {
-            format!("« {value} » n'est pas un nombre de décimales valide. Utilise 0, 1, 2 ou 3.")
+            format!("« {value} » n'est pas un nombre de décimales valide. Utilise 0, 1, 2 ou 3.")
         }
         AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
             format!(
-                "« {value} » n'est pas un seuil valide pour arrondir vers le haut. Utilise un nombre de 0,01 à 0,99, comme 0,6."
+                "« {value} » n'est pas un seuil valide pour arrondir vers le haut. Utilise un nombre de 0,01 à 0,99, comme 0,6."
             )
         }
         AppError::NotEditable => "Cette valeur ne peut pas être modifiée.".to_owned(),
@@ -199,7 +199,7 @@ fn fields(error: &AppError) -> String {
                 .to_owned()
         }
         AppError::InvalidPin => {
-            "Un code PIN comporte de 4 à 128 caractères : chiffres, lettres, espaces ou symboles.".to_owned()
+            "Un code PIN comporte de 4 à 128 caractères : chiffres, lettres, espaces ou symboles.".to_owned()
         }
         AppError::PinMismatch => "Les deux codes PIN ne correspondent pas. Saisis deux fois le même code.".to_owned(),
         AppError::WrongPin => "Code PIN incorrect.".to_owned(),
@@ -212,14 +212,14 @@ fn fields(error: &AppError) -> String {
 pub(crate) fn shortcut_error(error: &ShortcutChangeError) -> String {
     match error {
         ShortcutChangeError::Invalid(problems) => format!(
-            "Certains raccourcis clavier de config.toml n'étaient pas valides et utilisent les valeurs par défaut : {}.",
+            "Certains raccourcis clavier de config.toml n'étaient pas valides et utilisent les valeurs par défaut : {}.",
             entries(problems)
         ),
         ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => {
             "Cette touche ne peut pas être utilisée dans un raccourci.".to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
-            "Ajoute Ctrl ou Alt : une simple lettre s'écrirait dans la cellule.".to_owned()
+            "Ajoute Ctrl ou Alt : une simple lettre s'écrirait dans la cellule.".to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
             "Ctrl+Alt correspond à la touche AltGr sur de nombreux claviers, donc elle ne peut pas être utilisée."

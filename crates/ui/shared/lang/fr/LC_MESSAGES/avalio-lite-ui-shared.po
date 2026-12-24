@@ -52,7 +52,7 @@ msgid "The language of the app. Names and marks you type stay as they are."
 msgstr "La langue de l'application. Les noms et les notes que tu saisis restent tels quels."
 
 msgid "Where should your marks be kept?"
-msgstr "Où veux-tu garder tes notes ?"
+msgstr "Où veux-tu garder tes notes ?"
 
 msgid "Find your data"
 msgstr "Retrouve tes données"
@@ -70,7 +70,7 @@ msgid "The database couldn't be opened ({}). Open another one, or start a new on
 msgstr "La base de données n'a pas pu être ouverte ({}). Ouvre-en une autre, ou crées-en une nouvelle."
 
 msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
-msgstr "La base de données verrouillée reste à {}, sans modification ; rouvre-la avec son code PIN quand tu veux. Sans le code PIN, personne ne peut la lire. Pour repartir de zéro, crée une nouvelle base de données dans un autre dossier."
+msgstr "La base de données verrouillée reste à {}, sans modification ; rouvre-la avec son code PIN quand tu veux. Sans le code PIN, personne ne peut la lire. Pour repartir de zéro, crée une nouvelle base de données dans un autre dossier."
 
 msgid "Back to the lock screen"
 msgstr "Retour à l'écran de verrouillage"
@@ -96,7 +96,7 @@ msgstr[0] "{n} élève"
 msgstr[1] "{n} élèves"
 
 msgid "Test weights add up to {}%, not 100%"
-msgstr "Les poids des contrôles font {} %, et non 100 %"
+msgstr "Les poids des contrôles font {} %, et non 100 %"
 
 msgid "Bonus test"
 msgstr "Contrôle bonus"
@@ -129,7 +129,7 @@ msgid "Surname…"
 msgstr "Nom…"
 
 msgid "Next, add a column: a test to mark, or an info column for notes."
-msgstr "Ensuite, ajoute une colonne : un contrôle à noter, ou une colonne d'information pour les remarques."
+msgstr "Ensuite, ajoute une colonne : un contrôle à noter, ou une colonne d'information pour les remarques."
 
 msgid "Test"
 msgstr "Contrôle"
@@ -165,7 +165,7 @@ msgid "Start with a class"
 msgstr "Commence par une classe"
 
 msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
-msgstr "Chaque classe a sa propre feuille : les élèves en lignes, les contrôles et les remarques en colonnes."
+msgstr "Chaque classe a sa propre feuille : les élèves en lignes, les contrôles et les remarques en colonnes."
 
 msgid "Class name, e.g. 2º ESO A"
 msgstr "Nom de la classe, p. ex. 4e A"
@@ -186,7 +186,7 @@ msgid "+ Add pupil"
 msgstr "+ Ajouter un élève"
 
 msgid "+{}% bonus"
-msgstr "+{} % de bonus"
+msgstr "+{} % de bonus"
 
 msgid "Add from another class…"
 msgstr "Ajouter depuis une autre classe…"
@@ -213,7 +213,7 @@ msgid "Appearance"
 msgstr "Apparence"
 
 msgid "Average: the mean of the marked tests"
-msgstr "Moyenne : la moyenne des contrôles notés"
+msgstr "Moyenne : la moyenne des contrôles notés"
 
 msgid "Change PIN"
 msgstr "Changer le code PIN"
@@ -234,7 +234,7 @@ msgid "Close"
 msgstr "Fermer"
 
 msgid "Counts on top of the 100%"
-msgstr "Compte en plus des 100 %"
+msgstr "Compte en plus des 100 %"
 
 msgid "Current PIN"
 msgstr "Code PIN actuel"
@@ -246,16 +246,16 @@ msgid "Dark mode"
 msgstr "Mode sombre"
 
 msgid "Decimals: {}"
-msgstr "Décimales : {}"
+msgstr "Décimales : {}"
 
 msgid "Delete"
 msgstr "Supprimer"
 
 msgid "Final grade: adds up the tests by their weights"
-msgstr "Note finale : additionne les contrôles selon leur poids"
+msgstr "Note finale : additionne les contrôles selon leur poids"
 
 msgid "Info: free text, such as notes"
-msgstr "Information : texte libre, comme des remarques"
+msgstr "Information : texte libre, comme des remarques"
 
 msgid "Light"
 msgstr "Clair"
@@ -282,22 +282,22 @@ msgid "Repeat PIN"
 msgstr "Ressaisir le code PIN"
 
 msgid "Rounded: another column rounded to whole marks or decimals"
-msgstr "Arrondi : une autre colonne arrondie à l'unité ou aux décimales"
+msgstr "Arrondi : une autre colonne arrondie à l'unité ou aux décimales"
 
 msgid "Rounds"
 msgstr "Arrondit"
 
 msgid "Test: a mark out of a maximum that counts towards the final grade"
-msgstr "Contrôle : une note sur un maximum qui compte dans la note finale"
+msgstr "Contrôle : une note sur un maximum qui compte dans la note finale"
 
 msgid "Text"
 msgstr "Texte"
 
 msgid "The normal tests add up to {}%."
-msgstr "Les contrôles normaux font {} %."
+msgstr "Les contrôles normaux font {} %."
 
 msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
-msgstr "Les contrôles normaux font {} %. Les contrôles bonus ajoutent {} % en plus, jusqu'à la note maximale."
+msgstr "Les contrôles normaux font {} %. Les contrôles bonus ajoutent {} % en plus, jusqu'à la note maximale."
 
 msgid "Title"
 msgstr "Titre"
@@ -322,7 +322,7 @@ msgstr[0] "{n} réussit grâce à l'arrondi"
 msgstr[1] "{n} réussissent grâce à l'arrondi"
 
 msgid "Only for this pupil. Empty: as the column, from {}."
-msgstr "Seulement pour cet élève. Vide : comme la colonne, dès {}."
+msgstr "Seulement pour cet élève. Vide : comme la colonne, dès {}."
 
 msgid "Showing {} of {}"
 msgstr "{} sur {} affichés"
@@ -339,10 +339,10 @@ msgid "PIN and encryption"
 msgstr "Code PIN et chiffrement"
 
 msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
-msgstr "Le fichier de base de données est chiffré avec ton code PIN. L'application le demande à l'ouverture ; verrouille-la quand tu veux avec le bouton Verrouiller ou avec {}."
+msgstr "Le fichier de base de données est chiffré avec ton code PIN. L'application le demande à l'ouverture ; verrouille-la quand tu veux avec le bouton Verrouiller ou avec {}."
 
 msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
-msgstr "Chiffre le fichier de base de données avec un code PIN d'au moins 4 caractères, chiffres ou lettres. Quiconque possède une copie du fichier peut essayer des codes sans limite : un code court ne freine qu'un coup d'œil rapide, un long mot de passe avec des lettres arrête tout le monde. Si tu l'oublies, personne ne peut récupérer les données : garde-le en lieu sûr."
+msgstr "Chiffre le fichier de base de données avec un code PIN d'au moins 4 caractères, chiffres ou lettres. Quiconque possède une copie du fichier peut essayer des codes sans limite : un code court ne freine qu'un coup d'œil rapide, un long mot de passe avec des lettres arrête tout le monde. Si tu l'oublies, personne ne peut récupérer les données : garde-le en lieu sûr."
 
 msgid "Encrypt with this PIN"
 msgstr "Chiffrer avec ce code PIN"
@@ -357,7 +357,7 @@ msgid "Unlock"
 msgstr "Déverrouiller"
 
 msgid "Forgot the PIN?"
-msgstr "Code PIN oublié ?"
+msgstr "Code PIN oublié ?"
 
 msgid "Letters"
 msgstr "Lettres"
@@ -426,7 +426,7 @@ msgid "Add classes from a backup…"
 msgstr "Ajouter des classes depuis une sauvegarde…"
 
 msgid "{}%"
-msgstr "{} %"
+msgstr "{} %"
 
 msgid "provisional"
 msgstr "provisoire"
@@ -507,10 +507,10 @@ msgid "Column width"
 msgstr "Largeur de la colonne"
 
 msgid "First name: the same in every class the pupil is in"
-msgstr "Prénom : le même dans toutes les classes où figure l'élève"
+msgstr "Prénom : le même dans toutes les classes où figure l'élève"
 
 msgid "Surname: the same in every class the pupil is in"
-msgstr "Nom : le même dans toutes les classes où figure l'élève"
+msgstr "Nom : le même dans toutes les classes où figure l'élève"
 
 msgid "Update and restart"
 msgstr "Mettre à jour et redémarrer"
@@ -546,7 +546,7 @@ msgid "Open the Breren website"
 msgstr "Ouvrir le site de Breren"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.1: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "avalio lite est sous la PayBack License (PBL) 2.1 : gratuit pour les personnes, pas pour un but lucratif. Il est construit avec du code libre, sous ses propres licences."
+msgstr "avalio lite est sous la PayBack License (PBL) 2.1 : gratuit pour les personnes, pas pour un but lucratif. Il est construit avec du code libre, sous ses propres licences."
 
 msgid "Read the licence"
 msgstr "Lire la licence"
@@ -564,7 +564,7 @@ msgid "What's new"
 msgstr "Nouveautés"
 
 msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
-msgstr "Tu as trouvé un problème ou tu as une question ? Signale-le, ou écris à support.avalio.lite@breren.com."
+msgstr "Tu as trouvé un problème ou tu as une question ? Signale-le, ou écris à support.avalio.lite@breren.com."
 
 msgid "Report a problem"
 msgstr "Signaler un problème"
@@ -591,7 +591,7 @@ msgid "no mark yet"
 msgstr "pas encore de note"
 
 msgid "Grades marked with ! are provisional: they can still change."
-msgstr "Les notes marquées d'un ! sont provisoires : elles peuvent encore changer."
+msgstr "Les notes marquées d'un ! sont provisoires : elles peuvent encore changer."
 
 msgid "Back to the list"
 msgstr "Retour à la liste"
@@ -612,7 +612,7 @@ msgid "Each pupil sees only their own grades. Showing a pupil and going back to 
 msgstr "Chaque élève ne voit que ses propres notes. Montrer les notes d'un élève et revenir à la feuille demandent ton code PIN."
 
 msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
-msgstr "Chaque élève ne voit que ses propres notes. Sans code PIN, toute personne devant l'ordinateur peut ouvrir celles des autres ; définis un code PIN dans les Paramètres pour l'empêcher."
+msgstr "Chaque élève ne voit que ses propres notes. Sans code PIN, toute personne devant l'ordinateur peut ouvrir celles des autres ; définis un code PIN dans les Paramètres pour l'empêcher."
 
 msgid "Picture of {}"
 msgstr "Photo de {}"
@@ -645,13 +645,13 @@ msgid "No final grades yet"
 msgstr "Pas encore de note finale"
 
 msgid "Create a class: type its name in the card below."
-msgstr "Crée une classe : saisis son nom dans la carte ci-dessous."
+msgstr "Crée une classe : saisis son nom dans la carte ci-dessous."
 
 msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
-msgstr "Sur sa feuille, ajoute des élèves et des colonnes : contrôles, une note finale, remarques."
+msgstr "Sur sa feuille, ajoute des élèves et des colonnes : contrôles, une note finale, remarques."
 
 msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
-msgstr "Saisis les notes. Tout est enregistré au fil de la saisie ; reviens ici depuis Accueil dans la barre latérale."
+msgstr "Saisis les notes. Tout est enregistré au fil de la saisie ; reviens ici depuis Accueil dans la barre latérale."
 
 msgid "OK, saved"
 msgstr "OK, enregistré"
@@ -669,10 +669,10 @@ msgid "Only to go back to the sheet"
 msgstr "Seulement pour revenir à la feuille"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Chaque élève ne voit que ses propres notes. Revenir à la feuille demande ton code PIN ; montrer les notes d'un élève non (Paramètres › Code PIN et chiffrement)."
+msgstr "Chaque élève ne voit que ses propres notes. Revenir à la feuille demande ton code PIN ; montrer les notes d'un élève non (Paramètres › Code PIN et chiffrement)."
 
 msgid "Language: {}"
-msgstr "Langue : {}"
+msgstr "Langue : {}"
 
 msgid "Class picture"
 msgstr "Photo de la classe"
@@ -687,7 +687,7 @@ msgid "Show the parts of {}"
 msgstr "Afficher les parties de {}"
 
 msgid "Show only the mark of {}"
-msgstr "N’afficher que la note de {}"
+msgstr "N'afficher que la note de {}"
 
 msgid "Add a part to {}"
 msgstr "Ajouter une partie à {}"
@@ -696,19 +696,19 @@ msgid "Mark"
 msgstr "Note"
 
 msgid "{}: mark"
-msgstr "{} : note"
+msgstr "{} : note"
 
 msgid "Parts hidden"
 msgstr "Masquées"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Groupe : la moyenne de ses parties, chacune sur son propre maximum ; il compte comme un contrôle"
+msgstr "Groupe : la moyenne de ses parties, chacune sur son propre maximum ; il compte comme un contrôle"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
-msgstr "Partie : une note sur un maximum ; elle n'appartient à aucun groupe, elle ne compte donc nulle part"
+msgstr "Partie : une note sur un maximum ; elle n'appartient à aucun groupe, elle ne compte donc nulle part"
 
 msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
-msgstr "Partie de « {} » : une note sur un maximum qui ne compte qu'à travers son groupe"
+msgstr "Partie de « {} » : une note sur un maximum qui ne compte qu'à travers son groupe"
 
 msgid "Bonus group"
 msgstr "Groupe bonus"
@@ -794,7 +794,7 @@ msgid "An evaluation without a weight takes an equal share of what the others le
 msgstr "Une évaluation sans poids prend une part égale de ce que laissent les autres. Échouer à une évaluation qui doit être réussie fait échouer l'année, quelle que soit la moyenne."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
-msgstr "Les poids saisis font déjà {} %, une évaluation sans poids ne compte donc pas"
+msgstr "Les poids saisis font déjà {} %, une évaluation sans poids ne compte donc pas"
 
 msgid "Evaluation weights add up to {}%, not 100%"
-msgstr "Les poids des évaluations font {} %, et non 100 %"
+msgstr "Les poids des évaluations font {} %, et non 100 %"

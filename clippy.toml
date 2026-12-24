@@ -1,10 +1,10 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/22 21:06:23.855849
-#+ Revised: 	2026/11/23 00:02:35.274980
+#+ Revised: 	2026/12/24 17:55:07.776231
 # ------------------------------------------------------------------------------
 
-# The clean-code limits, as Clippy checks them (the author's reference_lint_configs.md). The lints
+# The clean-code limits, as Clippy checks them. The lints
 # that use these numbers are switched on in Cargo.toml, [lints.clippy]; CI runs
 # cargo clippy --all-targets -- -D warnings. An exception is written beside the code as
 # #[expect(clippy::<lint>, reason = "...")].

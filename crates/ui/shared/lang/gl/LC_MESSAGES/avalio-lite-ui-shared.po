@@ -102,7 +102,7 @@ msgid "Bonus test"
 msgstr "Proba extra"
 
 msgid "Hide weights & scales"
-msgstr "Ocultar pesos e escalas"
+msgstr "Agochar pesos e escalas"
 
 msgid "Show weights & scales"
 msgstr "Amosar pesos e escalas"
@@ -535,7 +535,7 @@ msgid "About"
 msgstr "Acerca de"
 
 msgid "Marks, weights and final grades for teachers, kept on this computer."
-msgstr "Notas, pesos e cualificacións finais para docentes, gardados neste ordenador."
+msgstr "Notas, pesos e notas finais para docentes, gardados neste ordenador."
 
 msgid "By {}"
 msgstr "Por {}"
@@ -565,7 +565,7 @@ msgid "What's new"
 msgstr "Novidades"
 
 msgid "Found a problem or have a question? Report it, or write to support.avalio.lite@breren.com."
-msgstr "Atopaches un problema ou tes unha pregunta? Infórmao ou escribe a support.avalio.lite@breren.com."
+msgstr "Atopaches un problema ou tes unha pregunta? Comunícao ou escribe a support.avalio.lite@breren.com."
 
 msgid "Report a problem"
 msgstr "Informar dun problema"
@@ -574,7 +574,7 @@ msgid "Write to support"
 msgstr "Escribir ao soporte"
 
 msgid "Show a pupil their grades…"
-msgstr "Amosar as notas a un alumno…"
+msgstr "Amosarlle as notas a un alumno…"
 
 msgid "Choose a pupil"
 msgstr "Escolle un alumno"
@@ -610,7 +610,7 @@ msgid "Your PIN, to show the grades of {}"
 msgstr "O teu PIN, para amosar as notas de {}"
 
 msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
-msgstr "Cada alumno só ve as súas notas. Amosar un alumno e volver á folla piden o teu PIN."
+msgstr "Cada alumno só ve as súas notas. Amosarlle as notas a un alumno e volver á folla piden o teu PIN."
 
 msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
 msgstr "Cada alumno só ve as súas notas. Sen PIN, calquera que estea no ordenador pode abrir as dos demais; pon un PIN en Axustes para evitalo."
@@ -649,7 +649,7 @@ msgid "Create a class: type its name in the card below."
 msgstr "Crea unha clase: escribe o seu nome na tarxeta de abaixo."
 
 msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
-msgstr "Na súa folla, engade alumnos e columnas: probas, unha nota final, observacións."
+msgstr "Na súa folla, engade alumnos e columnas: probas, unha nota final, anotacións."
 
 msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
 msgstr "Escribe as notas. Todo se garda ao escribir; volve aquí desde Inicio na barra lateral."
@@ -670,7 +670,7 @@ msgid "Only to go back to the sheet"
 msgstr "Só para volver á folla"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Cada alumno ve só as súas notas. Volver á folla pide o teu PIN; amosar un alumno non (Axustes › PIN e cifrado)."
+msgstr "Cada alumno ve só as súas notas. Volver á folla pide o teu PIN; amosarlle as notas a un alumno non (Axustes › PIN e cifrado)."
 
 msgid "Language: {}"
 msgstr "Idioma: {}"
@@ -700,7 +700,7 @@ msgid "{}: mark"
 msgstr "{}: nota"
 
 msgid "Parts hidden"
-msgstr "Ocultas"
+msgstr "Agochadas"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
 msgstr "Grupo: a media das súas partes, cada unha sobre o seu propio máximo; conta coma unha proba"
@@ -771,7 +771,7 @@ msgid "Resits and year exam"
 msgstr "Recuperacións e exame final"
 
 msgid "Shows the columns to type them in. Hidden, those typed still count."
-msgstr "Mostra as columnas para escribilas. Agochadas, as que haxa escritas seguen a contar."
+msgstr "Amosa as columnas para escribilas. Agochadas, as que haxa escritas seguen a contar."
 
 msgid "After a fail"
 msgstr "Despois dun suspenso"

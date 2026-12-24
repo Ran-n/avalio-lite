@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:58.701948
-+ Revised: 	2026/12/24 13:15:06.411708
++ Revised: 	2026/12/24 17:55:08.488471
 */
 
 //! The fixed words in Catalan: an exported workbook's headers, column kinds, new columns' titles and
@@ -45,7 +45,7 @@ pub(crate) fn kind_name(column_type: ColumnType) -> &'static str {
 pub(crate) fn new_column_title(column_type: ColumnType, number: usize) -> String {
     match column_type {
         ColumnType::FirstName | ColumnType::Surname => kind_name(column_type).to_owned(),
-        ColumnType::Info => "Observacions".to_owned(),
+        ColumnType::Info => "Anotacions".to_owned(),
         ColumnType::Test => format!("Prova {number}"),
         ColumnType::Group => "Grup".to_owned(),
         ColumnType::Part => format!("Part {number}"),

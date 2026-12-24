@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:42.088449
-+ Revised: 	2026/12/24 13:15:08.660660
++ Revised: 	2026/12/24 17:55:09.269325
 */
 
 //! The texts the whole app shows when something outside a screen fails, in French.
@@ -12,11 +12,11 @@ use crate::messages::AppMessage;
 pub(super) fn message(message: &AppMessage) -> String {
     match message {
         AppMessage::WindowFailed => {
-            "avalio lite n'a pas pu démarrer. Ferme-le et rouvre-le ; si cela se reproduit, le journal contient les détails."
+            "avalio lite n'a pas pu démarrer. Ferme-le et rouvre-le ; si cela se reproduit, le journal contient les détails."
                 .to_owned()
         }
         AppMessage::BackgroundFailed => {
-            "Impossible de lancer cette action. Réessaie ; le journal contient les détails.".to_owned()
+            "Impossible de lancer cette action. Réessaie ; le journal contient les détails.".to_owned()
         }
         AppMessage::LinkFailed { address } => {
             format!("Impossible d'ouvrir {address}. Copie-le dans ton navigateur.")

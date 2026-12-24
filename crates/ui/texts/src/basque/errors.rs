@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:40.429773
-+ Revised: 	2026/12/24 13:15:05.501298
++ Revised: 	2026/12/24 17:55:08.244243
 */
 
 //! The error texts in Basque, grouped by what went wrong: the database, files and folders, the
@@ -81,9 +81,7 @@ fn database(error: &AppError) -> String {
 /// What went wrong with the database, in words the user can act on.
 fn database_problem(source: &rusqlite::Error) -> String {
     match DatabaseProblem::of(source) {
-        DatabaseProblem::Busy => {
-            "Beste programa batek datu-basea erabiltzen ari da. Itxi eta saiatu berriro.".to_owned()
-        }
+        DatabaseProblem::Busy => "Beste programa bat datu-basea erabiltzen ari da. Itxi eta saiatu berriro.".to_owned(),
         DatabaseProblem::Damaged => {
             "Datu-basearen fitxategia hondatuta dago edo ez da avalio lite-ren datu-base bat.".to_owned()
         }
@@ -163,7 +161,7 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
                 "avalio lite-k ez du baimenik {path} erabiltzeko. Aukeratu beste leku bat edo begiratu bere baimenak."
             )
         }
-        IoProblem::InUse => format!("Beste programa batek {path} erabiltzen ari da. Itxi eta saiatu berriro."),
+        IoProblem::InUse => format!("Beste programa bat {path} erabiltzen ari da. Itxi eta saiatu berriro."),
         IoProblem::Full => {
             format!("Ez dago {path}-rentzako leku libre nahikorik. Askatu lekua edo aukeratu beste leku bat.")
         }

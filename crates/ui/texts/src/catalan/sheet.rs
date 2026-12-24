@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:06.395350
-+ Revised: 	2026/12/24 13:15:06.541665
++ Revised: 	2026/12/24 17:55:08.558527
 */
 
 //! The sheet's texts in Catalan: the confirmations and the note on Ctrl+S.
@@ -32,7 +32,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
         SheetMessage::UntitledColumn { letter } => format!("columna {letter} (sense títol)"),
         SheetMessage::EverythingSaved => "Tot està desat. avalio lite desa cada canvi en escriure'l.".to_owned(),
         SheetMessage::LastChangeNotSaved => {
-            "El teu últim canvi no s'ha desat. Torna-l'hi a escriure; si torna a fallar, el missatge diu per què.".to_owned()
+            "El teu últim canvi no s'ha desat. Torna'l a escriure; si torna a fallar, el missatge diu per què.".to_owned()
         }
         SheetMessage::ConfirmRemovePicture { name: pupil } => format!("Eliminar la foto de {pupil}?"),
         SheetMessage::PictureFileType => "Imatge".to_owned(),

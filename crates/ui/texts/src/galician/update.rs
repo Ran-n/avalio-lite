@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.166152
-+ Revised: 	2026/12/24 13:15:09.490456
++ Revised: 	2026/12/24 17:55:11.157842
 */
 
 //! The update texts in Galician: the Settings status lines, the banner and the note after an update.
@@ -40,7 +40,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Actualizado a avalio lite {version}."),
         UpdateMessage::NotRestarted => {
-            "avalio lite actualizouse, pero non se puido abrir de novo só. Ábreo outra vez desde o menú Inicio ou o seu cartafol.".to_owned()
+            "avalio lite actualizouse, pero non se puido volver abrir por si só. Ábreo outra vez desde o menú Inicio ou o seu cartafol.".to_owned()
         }
         UpdateMessage::OldCopy { location } => {
             format!("Aínda hai un avalio lite vello para todos os usuarios en {location}; as súas iconas abren a versión vella.")
@@ -102,7 +102,7 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
         }
         UpdateError::NotSigned(_) => {
             return format!(
-                "A descarga de avalio lite {version} non está asinada coa chave de publicación de avalio lite, así que non se instalou."
+                "A descarga de avalio lite {version} non está asinada coa clave de publicación de avalio lite, así que non se instalou."
             );
         }
         UpdateError::Replace { path, denied } => {

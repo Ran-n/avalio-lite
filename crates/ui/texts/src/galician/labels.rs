@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:53.848732
-+ Revised: 	2026/12/24 13:15:09.247518
++ Revised: 	2026/12/24 17:55:10.462976
 */
 
 //! The fixed words in Galician: an exported workbook's headers, column kinds, new columns' titles and
@@ -45,7 +45,7 @@ pub(crate) fn kind_name(column_type: ColumnType) -> &'static str {
 pub(crate) fn new_column_title(column_type: ColumnType, number: usize) -> String {
     match column_type {
         ColumnType::FirstName | ColumnType::Surname => kind_name(column_type).to_owned(),
-        ColumnType::Info => "Observacións".to_owned(),
+        ColumnType::Info => "Anotacións".to_owned(),
         ColumnType::Test => format!("Proba {number}"),
         ColumnType::Group => "Grupo".to_owned(),
         ColumnType::Part => format!("Parte {number}"),

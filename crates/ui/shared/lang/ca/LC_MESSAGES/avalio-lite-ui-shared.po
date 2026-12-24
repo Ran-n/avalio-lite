@@ -682,7 +682,7 @@ msgid "Group"
 msgstr "Grup"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Parts qualificades sobre el seu propi màxim, fetes mitjana en una nota que compta com una prova"
+msgstr "Parts qualificades sobre el seu propi màxim, la mitjana de les quals dona una nota que compta com una prova"
 
 msgid "Show the parts of {}"
 msgstr "Mostra les parts de {}"
@@ -744,7 +744,7 @@ msgid "Evaluation name"
 msgstr "Nom de l'avaluació"
 
 msgid "Delete evaluation"
-msgstr "Eliminar avaluació"
+msgstr "Suprimeix l'avaluació"
 
 msgid "Evaluations"
 msgstr "Avaluacions"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.903872
-+ Revised: 	2026/12/24 13:15:14.279998
++ Revised: 	2026/12/24 17:55:15.614353
 */
 
 //! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
@@ -62,9 +62,9 @@ fn import_messages_count_in_every_language() {
     };
     assert_eq!(english(&done(1, 0, 1)), "Imported 1 pupil and 1 mark or note into 1A.");
     assert_eq!(english(&done(3, 2, 0)), "Imported 3 pupils (2 new) and 0 marks or notes into 1A.");
-    assert_eq!(galician(&done(1, 1, 1)), "Importouse 1 alumno (1 novo) e 1 nota ou observación en 1A.");
-    assert_eq!(galician(&done(3, 2, 0)), "Importáronse 3 alumnos (2 novos) e 0 notas ou observacións en 1A.");
-    assert_eq!(galician(&done(2, 0, 2)), "Importáronse 2 alumnos e 2 notas ou observacións en 1A.");
+    assert_eq!(galician(&done(1, 1, 1)), "Importouse 1 alumno (1 novo) e 1 nota ou anotación en 1A.");
+    assert_eq!(galician(&done(3, 2, 0)), "Importáronse 3 alumnos (2 novos) e 0 notas ou anotacións en 1A.");
+    assert_eq!(galician(&done(2, 0, 2)), "Importáronse 2 alumnos e 2 notas ou anotacións en 1A.");
     let added =
         |classes, pupils| Message::Data(DataMessage::BackupClassesAdded { classes, pupils, existing: 0, file: "Exam" });
     assert_eq!(galician(&added(1, 3)), "Engadiuse 1 clase e 3 alumnos desde Exam.");
@@ -72,10 +72,10 @@ fn import_messages_count_in_every_language() {
     assert_eq!(english(&added(1, 1)), "Added 1 class and 1 pupil from Exam.");
     let overwrite = |count| Message::Spreadsheet(SpreadsheetMessage::ConfirmImportOverwrite { count, class: "1A" });
     assert_eq!(english(&overwrite(1)), "Importing replaces 1 mark or note already in 1A. Continue?");
-    assert_eq!(galician(&overwrite(1)), "Ao importar substitúese 1 nota ou observación que xa hai en 1A. Continuar?");
+    assert_eq!(galician(&overwrite(1)), "Ao importar substitúese 1 nota ou anotación que xa hai en 1A. Continuar?");
     assert_eq!(
         galician(&overwrite(12)),
-        "Ao importar substitúense 12 notas ou observacións que xa hai en 1A. Continuar?"
+        "Ao importar substitúense 12 notas ou anotacións que xa hai en 1A. Continuar?"
     );
     let left_out = |headers, count| Message::Spreadsheet(SpreadsheetMessage::ImportLeftOut { headers, count });
     assert_eq!(galician(&left_out("Teléfono", 1)), "Quedou fóra: Teléfono.");
