@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:47.678810
-+ Revised: 	2026/12/24 13:15:05.974163
++ Revised: 	2026/12/24 23:02:33.855401
 */
 
 //! The texts about Excel exports and imports, in Basque.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Excel liburua".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Proben pisuen batura {total} %, ez 100 %: azken notak behin-behinekoak dira.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "Ez du gainditu: gainditu beharreko ebaluazio bat falta zaio.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "Urteko notak behin-behinekoak dira: oraindik alda daitezke.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {

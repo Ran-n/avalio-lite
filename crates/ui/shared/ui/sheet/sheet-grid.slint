@@ -2,6 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { ColumnType, ColumnWidths, Gradebook } from "../gradebook.slint";
 import { IconButton } from "../components/buttons.slint";
+import { KeyboardArea } from "../components/focus.slint";
 import { TextField } from "../components/fields.slint";
 import { ColumnHeader } from "../column-header.slint";
 import { GroupBand } from "../group-band.slint";
@@ -309,6 +310,7 @@ export component SheetGrid inherits Rectangle {
                             y: (parent.height - self.height) / 2;
                             glyph: "×";
                             tooltip: row.full-name + ": " + @tr("Remove from this class");
+                            area: KeyboardArea.sheet;
                             destructive: true;
                             clicked => { Gradebook.remove-pupil(row.pupil-id); }
                         }

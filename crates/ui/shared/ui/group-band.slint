@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { ColumnItem, Gradebook } from "gradebook.slint";
 import { IconButton } from "components/buttons.slint";
-import { FocusRing, KeyboardPress } from "components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "components/focus.slint";
 import { HeaderTouch } from "header-touch.slint";
 
 // "+ Add part" on the band: a small button that reads as one, on the band's own colour. Short of
@@ -42,6 +42,7 @@ component AddPartButton inherits Rectangle {
         clicked => { root.clicked(); }
     }
     keys := KeyboardPress {
+        area: KeyboardArea.sheet;
         pressed => { root.clicked(); }
     }
     if keys.has-focus: FocusRing { border-radius: root.border-radius; }
@@ -81,6 +82,7 @@ export component GroupBand inherits Rectangle {
         drag-cancelled => { root.drag-cancelled(); }
     }
     keys := KeyboardPress {
+        area: KeyboardArea.sheet;
         pressed => { Gradebook.open-column-panel(root.index); }
     }
     if keys.has-focus: FocusRing { }
@@ -101,6 +103,7 @@ export component GroupBand inherits Rectangle {
         VerticalLayout {
             alignment: center;
             IconButton {
+                area: KeyboardArea.sheet;
                 glyph: root.group.parts-hidden ? "›" : "‹";
                 tooltip: root.group.parts-hidden ? @tr("Show the parts of {}", root.title) : @tr("Show only the mark of {}", root.title);
                 clicked => { Gradebook.set-parts-hidden(root.group.id, !root.group.parts-hidden); }

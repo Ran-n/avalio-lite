@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:08:39.938192
-+ Revised: 	2026/12/24 13:14:55.633837
++ Revised: 	2026/12/24 23:02:15.683308
 */
 
 //! The Final tab: the evaluations side by side with the year's grade, how it is graded, resits and the
@@ -95,6 +95,10 @@ fn an_evaluation_that_must_be_passed_fails_the_year() {
     let ana = row(&ui, 0);
     assert_eq!((ana.rounded.as_str(), ana.standing, ana.grade_tone), ("5", Tone::Fail, Tone::Fail));
     assert_eq!((gradebook(&ui).get_passing(), gradebook(&ui).get_failing()), (1, 1));
+    key(&ui, Key::Escape);
+    // a 5 that fails is said in words, not only in red
+    assert!(shows_text(&ui, "Ana, Rounded: 5 (fails)"));
+    assert!(shows_text(&ui, "Bea, Rounded: 9"));
     gradebook(&ui).invoke_filter_rows(RowFilter::Failing);
     assert_eq!((gradebook(&ui).get_rows().row_count(), sheet(&ui).get_rows().row_count()), (1, 1));
     assert_eq!(gradebook(&ui).get_rows().row_data(0).unwrap().first_name, "Ana");
@@ -196,4 +200,55 @@ fn excel_and_the_pupil_view_show_the_year() {
         view.get_grades().iter().map(|grade| (grade.title.to_string(), grade.text.to_string())).collect();
     let expected = [("1st evaluation", "9"), ("2nd evaluation", "8"), ("Final grade", "8.5"), ("Rounded", "9")];
     assert_eq!(grades, expected.map(|(title, text)| (title.to_owned(), text.to_owned())));
+}
+
+/// Typing on the Final tab worked every class's year out again on each key.
+#[test]
+fn regression_a_mark_of_the_year_leaves_the_other_classes_figures_alone() {
+    let ui = with_second_class();
+    click(&ui, "+ Evaluation");
+    click(&ui, "Final");
+    let classes = gradebook(&ui).get_classes();
+    let other = classes.iter().position(|class| class.name == "2B").unwrap();
+    // a figure 2B can't have: it stays only while nothing works 2B's out again
+    let marked = avalio_lite_ui_shared::ui::ClassItem { passing: 99, ..classes.row_data(other).unwrap() };
+    classes.set_row_data(other, marked);
+    sheet(&ui).invoke_exam_edited(0, "7".into());
+    let shown = gradebook(&ui).get_classes();
+    let figures = |index| shown.row_data(index).map(|class| (class.passing, class.average.to_string())).unwrap();
+    assert_eq!(figures(other).0, 99);
+    assert_eq!(figures(1 - other), (1, "7".to_owned()), "the open class's follow the exam");
+}
+
+/// An evaluation whose tests' weights don't make 100 % says provisional on its own sheet, but the Final
+/// tab and the pupil's page showed its grade as settled.
+#[test]
+fn regression_a_grade_from_incomplete_weights_is_provisional_on_the_year_too() {
+    let ui = two_evaluations();
+    let first = sheet(&ui).get_columns().row_data(0).unwrap().evaluation_id;
+    gradebook(&ui).invoke_select_evaluation(first);
+    let exam = gradebook(&ui).get_columns().row_data(2).unwrap().id;
+    gradebook(&ui).invoke_set_weight(exam, "80".into());
+    gradebook(&ui).invoke_select_evaluation(0);
+    let provisional: Vec<bool> = row(&ui, 0).cells.iter().map(|cell| cell.provisional).collect();
+    assert_eq!(provisional, [true, false]);
+    let view = ui.session.window.global::<PupilView>();
+    view.invoke_open();
+    view.invoke_show_pupil(view.get_pupils().row_data(0).unwrap().id);
+    let provisional: Vec<bool> = view.get_grades().iter().map(|grade| grade.provisional).collect();
+    assert_eq!(provisional[..2], [true, false]);
+}
+
+/// The pupil's own page says it in words too.
+#[test]
+fn a_pupil_held_back_by_an_evaluation_is_told_so() {
+    let ui = two_evaluations();
+    click(&ui, "Final");
+    click(&ui, "1st evaluation, Must be passed");
+    let view = ui.session.window.global::<PupilView>();
+    view.invoke_open();
+    view.invoke_show_pupil(view.get_pupils().row_data(0).unwrap().id);
+    assert!(shows_text(&ui, "Rounded: 5 / 10 (fails)"));
+    let told: Vec<bool> = view.get_grades().iter().map(|grade| grade.fails_anyway).collect();
+    assert_eq!(told, [false, false, true, true]);
 }

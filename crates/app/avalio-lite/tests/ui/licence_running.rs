@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.027769
-+ Revised: 	2026/12/24 15:02:37.403513
++ Revised: 	2026/12/24 23:02:14.032934
 */
 
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
@@ -10,12 +10,15 @@ use crate::common::Ui;
 use crate::driver::{click, count, english, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, scroll_settings_to};
 use crate::screens::{error_on_screen, licence, licence_calls, licence_text, open_licence_settings, seeded_with};
+use crate::update_schedule::pass;
 use avalio_lite_licence::test_support::{FakeLicence, Mode, days, local_day};
 use avalio_lite_licence::{Notice, SUPPORT_EMAIL};
+use avalio_lite_ui_licence::REFRESH;
 use avalio_lite_ui_texts::{self as i18n, Language, LicenceMessage, Message};
 use clavren_client::Outcome;
 use clavren_client::clock::Clock;
 use jiff::Timestamp;
+use std::time::Duration;
 
 /// What the daily check would hand the window.
 fn deliver(ui: &Ui, outcome: Outcome) {
@@ -119,6 +122,58 @@ fn check_now_without_internet_says_so_and_keeps_the_app_running() {
     click(&ui, "Check now");
     assert_eq!(error_on_screen(&ui), licence_text(&Notice::Unreachable));
     assert!(licence(&ui).get_licensed(), "the cached token still holds");
+}
+
+/// A request that failed says nothing about the licence saved here, whoever made it.
+#[test]
+fn regression_a_check_that_fails_never_locks_an_app_whose_licence_holds() {
+    let ui = seeded_with(FakeLicence::activated(), Language::English);
+    let window = &ui.session.window;
+    let failures = [
+        (Err(Notice::Unreachable), Notice::Unreachable),
+        (Err(Notice::NotSaved), Notice::NotSaved),
+        (Ok(Outcome::Unreachable), Notice::Unreachable),
+        (Ok(Outcome::InvalidKey), Notice::InvalidKey),
+    ];
+    for (answer, notice) in failures {
+        avalio_lite_ui_licence::show(window, &ui.licence.client(), &answer);
+        assert!(licence(&ui).get_licensed(), "{answer:?}");
+        assert_eq!(error_on_screen(&ui), licence_text(&notice), "it is said");
+    }
+}
+
+/// The warnings were worked out at the start and after an answer that changed: an app left open gave none.
+#[test]
+fn regression_the_warning_comes_while_the_app_stays_open_and_is_said_once() {
+    let now = Timestamp::now();
+    let ui = seeded_with(FakeLicence::at(now).activate(), Language::English);
+    let window = &ui.session.window;
+    let client = ui.licence.client();
+    let _lines = avalio_lite_ui_licence::keep_current(window, &client);
+    pass(REFRESH + Duration::from_secs(1));
+    assert!(window.get_status_message().is_empty(), "time to spare");
+    // the daily check brings an end two weeks away: still "licensed", so no answer reaches the window
+    ui.licence.ends_at(Some(now + days(10)));
+    assert!(client.check().unwrap().is_licensed());
+    pass(REFRESH);
+    assert!(window.get_status_message().starts_with("Your licence ends on "), "{}", window.get_status_message());
+    assert!(licence(&ui).get_term().starts_with("Until "), "and the card is right");
+    window.set_status_message("".into());
+    pass(REFRESH);
+    assert!(window.get_status_message().is_empty(), "not again every hour");
+}
+
+#[test]
+fn a_licence_that_runs_out_while_the_app_is_open_shows_the_licence_page() {
+    let ui = seeded_with(FakeLicence::activated(), Language::English);
+    let _lines = avalio_lite_ui_licence::keep_current(&ui.session.window, &ui.licence.client());
+    ui.licence.advance(days(31));
+    pass(REFRESH + Duration::from_secs(1));
+    assert!(!licence(&ui).get_licensed());
+    assert!(shows_text(&ui, &licence_text(&Notice::NeedsInternet)));
+    licence(&ui).set_notice("the last answer".into());
+    pass(REFRESH);
+    assert_eq!(licence(&ui).get_notice(), "the last answer", "the page itself is left alone");
 }
 
 #[test]

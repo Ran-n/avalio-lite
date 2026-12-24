@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:26:14.494373
-#+ Revised: 	2026/12/24 13:14:56.584701
+#+ Revised: 	2026/12/24 23:02:18.059512
 # ------------------------------------------------------------------------------
 
 [package]
@@ -27,6 +27,7 @@ image.workspace = true
 log.workspace = true
 rusqlite.workspace = true
 tempfile = { workspace = true, optional = true }
+unicode-normalization.workspace = true
 
 [dev-dependencies]
 avalio-lite-backup.workspace = true

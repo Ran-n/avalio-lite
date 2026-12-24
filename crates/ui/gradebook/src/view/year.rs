@@ -1,12 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:04:47.089674
-+ Revised: 	2026/12/24 13:15:04.142488
++ Revised: 	2026/12/24 23:02:31.297081
 */
 
 //! Draws the Final tab: every evaluation's final grade side by side with the resits and the year exam,
 //! and the year's grade they make. The pupils' names and pictures go in the sheet's own rows, so
 //! renaming one and their panel work as on any tab. The figures are worked out in `gradebook::year`.
+
+use std::collections::HashMap;
 
 use avalio_lite_config::SheetFilter;
 use avalio_lite_error::Result;
@@ -17,8 +19,9 @@ use slint::{ComponentHandle, Model};
 
 use super::super::items::row_item;
 use super::super::{filter, pupil_panel};
+use super::class_list::refresh_open_class;
 use super::totals::show_figures;
-use super::{keep_the_keyboard, show_class};
+use super::{keep_the_keyboard, show_class, update};
 use avalio_lite_gradebook::columns::DEFAULT_ROUND_UP_FROM;
 use avalio_lite_gradebook::compute::{DISPLAY_DECIMALS, Standing, Tone, WeightProblem, passes, round_to};
 use avalio_lite_gradebook::model::SheetRow;
@@ -26,7 +29,8 @@ use avalio_lite_gradebook::year::{
     AFTER_FAIL, AFTER_PASS, ClassYear, YearEvaluation, YearRow, YearSettings, load_year, typed_share,
 };
 use avalio_lite_ui_shared::ui::{
-    AppWindow, Gradebook, YearCell, YearColumn, YearRow as YearItem, YearSettingsItem, YearSheet, YearWeights,
+    AppWindow, Gradebook, KeyboardArea, YearCell, YearColumn, YearRow as YearItem, YearSettingsItem, YearSheet,
+    YearWeights,
 };
 use avalio_lite_ui_texts as i18n;
 use avalio_lite_ui_workspace::view::model;
@@ -50,7 +54,7 @@ pub fn show(window: &AppWindow, connection: &Connection, class_id: i64) -> Resul
     gradebook.set_rows(model(named.collect()));
     gradebook.set_columns(model(Vec::new()));
     gradebook.set_header_blocks(model(Vec::new()));
-    keep_the_keyboard(window);
+    keep_the_keyboard(window, KeyboardArea::Sheet);
     show_settings(window, &year);
     pupil_panel::keep_in_sync(window, connection)
 }
@@ -62,8 +66,9 @@ pub fn refresh(window: &AppWindow, connection: &Connection) -> Result<()> {
     let year = load_year(connection, class_id)?;
     let named = window.global::<Gradebook>().get_rows();
     let rows = window.global::<YearSheet>().get_rows();
+    let by_pupil: HashMap<i32, &YearRow> = year.rows.iter().map(|row| (ui_id(row.pupil.id), row)).collect();
     for (index, shown) in named.iter().enumerate() {
-        let Some(row) = year.rows.iter().find(|row| ui_id(row.pupil.id) == shown.pupil_id) else {
+        let Some(row) = by_pupil.get(&shown.pupil_id) else {
             return show(window, connection, class_id);
         };
         let (Some(before), wanted) = (rows.row_data(index), year_item(&year, row)) else { continue };
@@ -75,16 +80,7 @@ pub fn refresh(window: &AppWindow, connection: &Connection) -> Result<()> {
         }
     }
     show_settings(window, &year);
-    Ok(())
-}
-
-/// Puts `wanted` in a model of the same length, touching only what differs.
-fn update<T: PartialEq>(shown: &impl Model<Data = T>, wanted: impl Iterator<Item = T>) {
-    for (index, item) in wanted.enumerate() {
-        if shown.row_data(index).as_ref() != Some(&item) {
-            shown.set_row_data(index, item);
-        }
-    }
+    refresh_open_class(window, connection, year.summary())
 }
 
 fn keeps(filter: SheetFilter, year: &ClassYear, row: &YearRow) -> bool {
@@ -157,7 +153,7 @@ fn year_item(year: &ClassYear, row: &YearRow) -> YearItem {
         YearCell {
             grade: grade_text(row.grades[index]).into(),
             tone: to_ui_tone(standing_tone(row.standings[index])),
-            provisional: !evaluation.finished,
+            provisional: evaluation.provisional,
             resit: resit.into(),
             resit_invalid: is_invalid(resit, max_score),
         }
@@ -173,6 +169,7 @@ fn year_item(year: &ClassYear, row: &YearRow) -> YearItem {
         grade_tone: to_ui_tone(grade_tone(row, max_score)),
         rounded: i18n::localize_number(i18n::current(), &rounded).into(),
         standing: to_ui_tone(standing_tone(row.year.standing)),
+        fails_anyway: row.fails_despite_grade(max_score),
         provisional: row.year.provisional,
     }
 }

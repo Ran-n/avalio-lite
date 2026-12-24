@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:46.986787
-+ Revised: 	2026/12/21 00:42:21.611593
++ Revised: 	2026/12/24 23:02:52.753972
 */
 
 //! The errors about values typed into fields, in Spanish: names, numbers, rounding sources and PINs.
@@ -13,6 +13,7 @@ pub(super) fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "El nombre no puede quedar vacío.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Ya hay una clase llamada «{name}»."),
+        AppError::DuplicateColumnTitle(name) => format!("Ya hay una columna llamada «{name}»."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» no es un peso válido. Usa un número de 0 a 1000.")
         }

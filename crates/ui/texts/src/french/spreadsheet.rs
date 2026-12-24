@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:52.393631
-+ Revised: 	2026/12/24 17:55:09.998119
++ Revised: 	2026/12/24 23:02:40.127315
 */
 
 //! The texts about Excel exports and imports, in French.
@@ -17,6 +17,12 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Classeur Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Les poids des contrôles font {total} %, et non 100 % : les notes finales sont provisoires.")
+        }
+        SpreadsheetMessage::ExportHeldBack => {
+            "Échoue : une évaluation à réussir obligatoirement ne l'est pas.".to_owned()
+        }
+        SpreadsheetMessage::ExportYearProvisional => {
+            "Les notes de l'année sont provisoires : elles peuvent encore changer.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what =

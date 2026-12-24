@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.150653
-+ Revised: 	2026/11/23 11:49:16.150653
++ Revised: 	2026/12/24 23:02:28.083431
 */
 
 //! Moving the settings of 0.10.0 and earlier, from their own folder to the publisher's folder. The
@@ -12,7 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::CONFIG_FILE_NAME;
-use super::store::write_flushed;
+use avalio_lite_storage::write_flushed;
 
 /// Moves the settings of 0.10.0 and earlier from `legacy` to `dir`: copy, check the copy, then
 /// delete the original (and `legacy` itself, once empty). Returns the folder to use: `dir`, or

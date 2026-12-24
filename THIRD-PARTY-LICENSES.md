@@ -52,7 +52,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [chrono](https://crates.io/crates/chrono/0.4.46) | 0.4.46 | MIT OR Apache-2.0 |
 | clavren-client | 0.7.0 | see its licence file |
 | clavren-protocol | 0.7.0 | see its licence file |
-| [clipboard-win](https://crates.io/crates/clipboard-win/5.5.0) | 5.5.0 | BSL-1.0 |
+| [clipboard-win](https://crates.io/crates/clipboard-win/5.5.1) | 5.5.1 | BSL-1.0 |
 | [clru](https://crates.io/crates/clru/0.6.3) | 0.6.3 | MIT |
 | [cmov](https://crates.io/crates/cmov/0.5.4) | 0.5.4 | Apache-2.0 OR MIT |
 | [codepage](https://crates.io/crates/codepage/0.1.3) | 0.1.3 | Apache-2.0 OR MIT |
@@ -224,7 +224,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [proc-macro2](https://crates.io/crates/proc-macro2/1.0.107) | 1.0.107 | MIT OR Apache-2.0 |
 | [profiling](https://crates.io/crates/profiling/1.0.18) | 1.0.18 | MIT OR Apache-2.0 |
 | [pulldown-cmark](https://crates.io/crates/pulldown-cmark/0.13.6) | 0.13.6 | MIT |
-| [pxfm](https://crates.io/crates/pxfm/0.2.2) | 0.2.2 | BSD-3-Clause OR Apache-2.0 |
+| [pxfm](https://crates.io/crates/pxfm/0.2.3) | 0.2.3 | BSD-3-Clause OR Apache-2.0 |
 | [quick-error](https://crates.io/crates/quick-error/2.0.1) | 2.0.1 | MIT/Apache-2.0 |
 | [quick-xml](https://crates.io/crates/quick-xml/0.42.0) | 0.42.0 | MIT |
 | [quote](https://crates.io/crates/quote/1.0.47) | 1.0.47 | MIT OR Apache-2.0 |
@@ -248,6 +248,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [rustc-hash](https://crates.io/crates/rustc-hash/1.1.0) | 1.1.0 | Apache-2.0/MIT |
 | [rustls](https://crates.io/crates/rustls/0.23.49) | 0.23.49 | Apache-2.0 OR ISC OR MIT |
 | [rustls-pki-types](https://crates.io/crates/rustls-pki-types/1.16.0) | 1.16.0 | MIT OR Apache-2.0 |
+| [rustls-platform-verifier](https://crates.io/crates/rustls-platform-verifier/0.7.1) | 0.7.1 | MIT OR Apache-2.0 |
 | [rustls-webpki](https://crates.io/crates/rustls-webpki/0.103.17) | 0.103.17 | ISC |
 | [rustversion](https://crates.io/crates/rustversion/1.0.23) | 1.0.23 | MIT OR Apache-2.0 |
 | [scoped-tls-hkt](https://crates.io/crates/scoped-tls-hkt/0.1.5) | 0.1.5 | MIT/Apache-2.0 |
@@ -264,7 +265,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [simd-adler32](https://crates.io/crates/simd-adler32/0.3.10) | 0.3.10 | MIT |
 | [simdutf8](https://crates.io/crates/simdutf8/0.1.5) | 0.1.5 | MIT OR Apache-2.0 |
 | [simplecss](https://crates.io/crates/simplecss/0.2.2) | 0.2.2 | Apache-2.0 OR MIT |
-| [siphasher](https://crates.io/crates/siphasher/1.0.5) | 1.0.5 | MIT OR Apache-2.0 |
+| [siphasher](https://crates.io/crates/siphasher/1.0.6) | 1.0.6 | MIT OR Apache-2.0 |
 | [skia-bindings](https://crates.io/crates/skia-bindings/0.153.3) | 0.153.3 | MIT |
 | [skia-safe](https://crates.io/crates/skia-safe/0.153.3) | 0.153.3 | MIT |
 | [skrifa](https://crates.io/crates/skrifa/0.44.0) | 0.44.0 | MIT OR Apache-2.0 |
@@ -296,8 +297,8 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [taffy](https://crates.io/crates/taffy/0.10.1) | 0.10.1 | MIT |
 | [tempfile](https://crates.io/crates/tempfile/3.27.0) | 3.27.0 | MIT OR Apache-2.0 |
 | [text-size](https://crates.io/crates/text-size/1.1.1) | 1.1.1 | MIT OR Apache-2.0 |
-| [thiserror](https://crates.io/crates/thiserror/2.0.21) | 2.0.21 | MIT OR Apache-2.0 |
-| [thiserror-impl](https://crates.io/crates/thiserror-impl/2.0.21) | 2.0.21 | MIT OR Apache-2.0 |
+| [thiserror](https://crates.io/crates/thiserror/2.0.24) | 2.0.24 | MIT OR Apache-2.0 |
+| [thiserror-impl](https://crates.io/crates/thiserror-impl/2.0.24) | 2.0.24 | MIT OR Apache-2.0 |
 | [tiny-skia](https://crates.io/crates/tiny-skia/0.12.0) | 0.12.0 | BSD-3-Clause |
 | [tiny-skia-path](https://crates.io/crates/tiny-skia-path/0.12.0) | 0.12.0 | BSD-3-Clause |
 | [tinystr](https://crates.io/crates/tinystr/0.8.5) | 0.8.5 | Unicode-3.0 |
@@ -317,6 +318,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [unicode-bidi](https://crates.io/crates/unicode-bidi/0.3.18) | 0.3.18 | MIT OR Apache-2.0 |
 | [unicode-ident](https://crates.io/crates/unicode-ident/1.0.27) | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | [unicode-linebreak](https://crates.io/crates/unicode-linebreak/0.1.5) | 0.1.5 | Apache-2.0 |
+| [unicode-normalization](https://crates.io/crates/unicode-normalization/0.1.26) | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | [unicode-script](https://crates.io/crates/unicode-script/0.5.9) | 0.5.9 | MIT OR Apache-2.0 |
 | [unicode-segmentation](https://crates.io/crates/unicode-segmentation/1.14.0) | 1.14.0 | MIT OR Apache-2.0 |
 | [unicode-vo](https://crates.io/crates/unicode-vo/0.1.0) | 0.1.0 | MIT/Apache-2.0 |
@@ -331,7 +333,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [utf8-zero](https://crates.io/crates/utf8-zero/0.8.1) | 0.8.1 | MIT OR Apache-2.0 |
 | [utf8_iter](https://crates.io/crates/utf8_iter/1.1.0) | 1.1.0 | Apache-2.0 OR MIT |
 | [utf_types](https://crates.io/crates/utf_types/1.0.0) | 1.0.0 | Apache-2.0 OR MIT |
-| [uuid](https://crates.io/crates/uuid/1.29.3) | 1.29.3 | Apache-2.0 OR MIT |
+| [uuid](https://crates.io/crates/uuid/1.30.0) | 1.30.0 | Apache-2.0 OR MIT |
 | [vtable](https://crates.io/crates/vtable/0.5.1) | 0.5.1 | MIT OR Apache-2.0 |
 | [vtable-macro](https://crates.io/crates/vtable-macro/0.5.1) | 0.5.1 | MIT OR Apache-2.0 |
 | [web-time](https://crates.io/crates/web-time/1.1.0) | 1.1.0 | MIT OR Apache-2.0 |
@@ -378,9 +380,9 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [zerotrie](https://crates.io/crates/zerotrie/0.2.5) | 0.2.5 | Unicode-3.0 |
 | [zerovec](https://crates.io/crates/zerovec/0.11.9) | 0.11.9 | Unicode-3.0 |
 | [zerovec-derive](https://crates.io/crates/zerovec-derive/0.11.7) | 0.11.7 | Unicode-3.0 |
-| [zip](https://crates.io/crates/zip/9.10.0) | 9.10.0 | MIT |
+| [zip](https://crates.io/crates/zip/9.10.1) | 9.10.1 | MIT |
 | [zlib-rs](https://crates.io/crates/zlib-rs/0.6.10) | 0.6.10 | Zlib |
 | [zmij](https://crates.io/crates/zmij/1.0.23) | 1.0.23 | MIT |
 | [zopfli](https://crates.io/crates/zopfli/0.8.4) | 0.8.4 | Apache-2.0 |
-| [zune-core](https://crates.io/crates/zune-core/0.5.5) | 0.5.5 | MIT OR Apache-2.0 OR Zlib |
-| [zune-jpeg](https://crates.io/crates/zune-jpeg/0.5.17) | 0.5.17 | MIT OR Apache-2.0 OR Zlib |
+| [zune-core](https://crates.io/crates/zune-core/0.5.6) | 0.5.6 | MIT OR Apache-2.0 OR Zlib |
+| [zune-jpeg](https://crates.io/crates/zune-jpeg/0.5.19) | 0.5.19 | MIT OR Apache-2.0 OR Zlib |

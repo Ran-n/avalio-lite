@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:21.846210
-+ Revised: 	2026/12/24 13:15:11.085155
++ Revised: 	2026/12/24 23:02:48.122069
 */
 
 //! The texts about Excel exports and imports, in Latin.
@@ -17,6 +17,8 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Pondera probationum summam {total} % efficiunt, non 100 %: notae finales provisoriae sunt.")
         }
+        SpreadsheetMessage::ExportHeldBack => "Non superavit: aestimatio superanda superata non est.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => "Notae anni provisoriae sunt: adhuc mutari possunt.".to_owned(),
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what = plural(*count, "notam aut annotationem", "notas aut annotationes");
             format!("Importatio substituit {count} {what} iam in {class}. Pergere?")

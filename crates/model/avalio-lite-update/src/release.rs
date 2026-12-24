@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.186961
-+ Revised: 	2026/12/24 13:15:01.374240
++ Revised: 	2026/12/24 23:02:25.692536
 */
 
 //! A release as a forge describes it, the forges' answers read into it, and what can go wrong on
@@ -133,6 +133,10 @@ pub enum UpdateError {
     /// can't be changed. The system's own words go to the log.
     #[error("couldn't replace {path} ({})", if *denied { "no permission" } else { "in use or can't be changed" })]
     Replace { path: String, denied: bool },
+    /// the helper with administrator rights hadn't ended when the app stopped waiting: the program at
+    /// `path` may be the old one or the new one
+    #[error("no answer from the helper replacing {path}")]
+    ReplaceUnknown { path: String },
     /// the download thread panicked
     #[error("the download broke off")]
     BrokeOff,

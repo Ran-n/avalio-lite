@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:19.131159
-+ Revised: 	2026/12/24 13:15:10.955283
++ Revised: 	2026/12/24 23:02:47.810190
 */
 
 //! The licence texts in Latin: the licence screen's notices, the sheet's warnings and the Settings
@@ -47,7 +47,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "avalio lite clavem licentiae ad currendum indiget. Eam per nuntium electronicum accepisti; talis est:
+    "avalio lite clavem licentiae ad currendum indiget. Eam apud breren.com/avalio-lite pete; talis est:
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }

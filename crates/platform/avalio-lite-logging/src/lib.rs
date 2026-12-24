@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.523539
-+ Revised: 	2026/12/10 11:32:00.828936
++ Revised: 	2026/12/24 23:02:29.219070
 */
 
 //! The app's log: a file in the folder the user chose, the older one set aside once it grows too big, and
 //! the level from `LOG_LEVEL`. Where the folder is comes from the settings (`avalio-lite-config`).
 
+use std::any::Any;
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -162,6 +163,12 @@ pub fn format_record(record: &Record) -> String {
 
 pub fn level_from(value: Option<&str>) -> LevelFilter {
     value.and_then(|text| LevelFilter::from_str(text.trim()).ok()).unwrap_or(DEFAULT_LEVEL)
+}
+
+/// What a panic said, from the payload it carries.
+pub fn panic_text(payload: &(dyn Any + Send)) -> String {
+    let fixed = payload.downcast_ref::<&str>().map(|text| (*text).to_owned());
+    fixed.or_else(|| payload.downcast_ref::<String>().cloned()).unwrap_or_else(|| "no message".to_owned())
 }
 
 /// Installs the global logger once; later calls return the same instance.

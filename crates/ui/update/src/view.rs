@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.534111
-+ Revised: 	2026/12/24 13:15:14.635796
++ Revised: 	2026/12/24 23:02:55.732856
 */
 
 //! What the banner and Settings › Updates show, as the updater stands, in the current language.
@@ -16,7 +16,7 @@ use avalio_lite_update::check::{Offer, Status};
 use avalio_lite_update::registration::OldCopy;
 use avalio_lite_update::target::{Build, current_version};
 
-use super::updater::{Inner, Updater};
+use super::updater::{Inner, Step, Updater};
 
 /// Shows the banner and Settings › Updates as the updater stands, in the current language: after
 /// every change, and after the language changed.
@@ -45,8 +45,10 @@ fn show_settings(update: &Update<'_>, language: Language, updater: &Updater) {
     update.set_automatic(preferences.check_automatically);
     update.set_checking(inner.checking);
     update.set_skipped(preferences.skipped_version.clone().unwrap_or_default().into());
-    update.set_available(inner.offer.is_some());
-    update.set_downloading(inner.download.is_some());
+    // while the new version goes in place there is nothing to start or cancel
+    let placing = inner.download.as_ref().is_some_and(|running| running.step == Step::Placing);
+    update.set_available(inner.offer.is_some() && !placing);
+    update.set_downloading(inner.download.is_some() && !placing);
 }
 
 /// The status line: the source build's note, the last check's result and its time, or that nothing
@@ -59,13 +61,14 @@ fn status_text(language: Language, inner: &Inner, build: Build) -> String {
     }
 }
 
-/// The banner for what the updater has: the download under way, else the offer not dismissed,
+/// The banner for what the updater has: the update under way, else the offer not dismissed,
 /// else the old all-users copy left behind, else that this run is an update, else nothing. One
 /// strip, so the most pressing shows and its × uncovers the next.
 fn show_banner(update: &Update<'_>, language: Language, updater: &Updater) {
     let inner = updater.inner.borrow();
     let offer = inner.offer.as_ref().filter(|offer| inner.dismissed.as_ref() != Some(offer.version()));
     match (&inner.download, offer, &inner.old_copy) {
+        (Some(running), _, _) if running.step == Step::Placing => show_installing(update, language, &running.version),
         (Some(running), _, _) => show_downloading(update, language, &running.version),
         (None, Some(offer), _) => show_offer(update, language, offer),
         (None, None, Some(old)) => show_old_copy(update, language, old),
@@ -99,6 +102,14 @@ fn show_downloading(update: &Update<'_>, language: Language, version: &semver::V
         update.set_banner_text(i18n::text(language, &message).into());
     }
     update.set_banner(UpdateBanner::Downloading);
+}
+
+/// The banner while the new version goes in place, which may be waiting for an answer to Windows' question.
+fn show_installing(update: &Update<'_>, language: Language, version: &semver::Version) {
+    let version = version.to_string();
+    let message = Message::Update(UpdateMessage::Installing { version: &version });
+    update.set_banner_text(i18n::text(language, &message).into());
+    update.set_banner(UpdateBanner::Installing);
 }
 
 /// The banner offering the newer version.

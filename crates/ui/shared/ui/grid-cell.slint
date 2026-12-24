@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Tone } from "gradebook.slint";
 import { ScrollingTextInput } from "components/fields.slint";
-import { FocusRing, KeyboardPress } from "components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "components/focus.slint";
 
 // One cell of a sheet. Typed cells are borderless until focused; calculated cells
 // show their value as a pass / fail pill.
@@ -12,6 +12,9 @@ export component GridCell inherits Rectangle {
     in property <Tone> tone;
     in property <bool> numeric;
     in property <bool> provisional;
+    // the pupil fails though the number reads as a pass (an evaluation that must be passed): said by a
+    // sign and in words, not only in red
+    in property <bool> fails-anyway;
     // "pupil, column", so a screen reader says which cell this is
     in property <string> spoken-label;
     // a rounded mark: pressing it asks for the pupil's own rounding, which the cell shows when set
@@ -59,7 +62,7 @@ export component GridCell inherits Rectangle {
     // A calculated cell is one readable item holding its value (and that it is provisional); a typed
     // cell is its own text field. The pill's texts below are drawn only.
     property <string> spoken-value: root.text == "" ? root.spoken-label
-        : root.spoken-label + ": " + root.text + (root.provisional ? " (" + @tr("provisional") + ")" : "");
+        : root.spoken-label + ": " + root.text + (root.provisional ? " (" + @tr("provisional") + ")" : root.fails-anyway ? " (" + @tr("fails") + ")" : "");
     if root.computed && !root.rounded: Rectangle {
         accessible-role: AccessibleRole.text;
         accessible-label: root.spoken-value;
@@ -75,6 +78,7 @@ export component GridCell inherits Rectangle {
             clicked => { root.own-rounding-asked(); }
         }
         keys := KeyboardPress {
+            area: KeyboardArea.sheet;
             pressed => { root.own-rounding-asked(); }
             changed has-focus => { root.rounding-focused = self.has-focus; }
         }
@@ -117,6 +121,14 @@ export component GridCell inherits Rectangle {
                 font-weight: 800;
                 vertical-alignment: center;
                 color: Theme.warn;
+            }
+            if root.fails-anyway && !root.provisional: Text {
+                text: "✗";
+                accessible-role: AccessibleRole.none;
+                font-size: Theme.text-m;
+                font-weight: 700;
+                vertical-alignment: center;
+                color: Theme.fail;
             }
             Text {
                 text: root.text;

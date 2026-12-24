@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/24 13:29:08.449820
++ Revised: 	2026/12/24 23:02:24.544629
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -128,10 +128,15 @@ impl AppState {
     }
 
     /// Switches to the database in `config`: opens it, or, when it is encrypted, closes the
-    /// current one and waits for its PIN. A file that is already there must be an avalio-lite
+    /// current one and waits for its PIN. One set aside by an interrupted change goes back first, so it is
+    /// opened rather than hidden by a new one. A file that is already there must be an avalio-lite
     /// database; it is checked before anything changes, so a stray file leaves the app as it was.
     fn choose(&mut self, config: AppConfig) -> Result<Opened> {
+        super::protection::put_back_interrupted(&config.database_path);
         let kind = if config.database_path.exists() { Some(existing_kind(&config.database_path)?) } else { None };
+        if kind.is_none() {
+            super::protection::keep_for_good(&config.database_path)?;
+        }
         self.adopt_shortcuts(&config);
         if kind == Some(FileKind::Encrypted) {
             let log_dir = config.log_dir.clone();
@@ -143,12 +148,7 @@ impl AppState {
         let connection = db::open_upgrading(&config.database_path, None)?;
         let path = config.database_path.clone();
         self.activate(config, connection)?;
-        // a database made here just now (none was there) has no leftovers of its own: a
-        // `.previous` beside it is what a crashed PIN change left of the one that went missing,
-        // maybe the only good copy, so it stays
-        if kind.is_some() {
-            super::protection::clear_leftovers(&path);
-        }
+        super::protection::clear_leftovers(&path);
         Ok(Opened::Ready)
     }
 }

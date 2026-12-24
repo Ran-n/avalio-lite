@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:06.763567
-+ Revised: 	2026/11/23 16:34:35.683462
++ Revised: 	2026/12/24 23:02:48.947465
 */
 
 //! The app topic of `Message`. Its texts are in `english/app.rs` and `galician/app.rs`.
@@ -11,6 +11,8 @@
 pub enum AppMessage<'a> {
     /// the window couldn't be created or run; the reason is in the log, not in the dialog
     WindowFailed,
+    /// a second copy was started, and the first one's window couldn't be brought forward
+    AlreadyOpen,
     /// work meant to run in the background (a check or a download) couldn't be started
     BackgroundFailed,
     /// Windows wouldn't open a link (Settings › About); the address, to copy by hand

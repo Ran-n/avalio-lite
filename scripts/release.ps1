@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.621895
-+ Revised: 	2026/12/24 13:15:15.571966
++ Revised: 	2026/12/24 23:02:57.233546
 #>
 
 # The maintainer's half of a release, run after the release workflow (.github/workflows/release.yml)
@@ -198,8 +198,16 @@ Write-Host '  the sums match, and the bridge copies are copies of the current fi
 # --- 3 attestations ------------------------------------------------------------------------------
 
 Step '3. build attestations'
+# made by this repository's release workflow, on a runner of GitHub's, from this very tag and commit:
+# without these, an attestation by any workflow of the repository, for any commit, would do
+$builtBy = @(
+    '--signer-workflow', "$GitHubRepo/.github/workflows/release.yml",
+    '--source-ref', "refs/tags/$tag",
+    '--source-digest', $tagCommit,
+    '--deny-self-hosted-runners'
+)
 foreach ($exe in $exes) {
-    & gh attestation verify (Join-Path $work $exe) --repo $GitHubRepo
+    & gh attestation verify (Join-Path $work $exe) --repo $GitHubRepo @builtBy
     if ($LASTEXITCODE -ne 0) { throw "no valid build attestation for $exe; nothing is signed" }
 }
 

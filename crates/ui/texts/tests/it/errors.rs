@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.411982
-+ Revised: 	2026/12/24 13:15:14.019370
++ Revised: 	2026/12/24 23:02:54.610447
 */
 
 //! The error texts, grouped as the translations group them (database, files and folders, fields and
@@ -57,6 +57,7 @@ pub fn every_field_error() -> Vec<AppError> {
     vec![
         AppError::EmptyName,
         AppError::DuplicateClassName("1A".into()),
+        AppError::DuplicateColumnTitle("Exam".into()),
         AppError::InvalidNumber { field: NumberField::Weight, value: "x".into() },
         AppError::InvalidNumber { field: NumberField::MaxScore, value: "x".into() },
         AppError::InvalidNumber { field: NumberField::Decimals, value: "x".into() },
@@ -112,6 +113,7 @@ fn error_group(error: &AppError) -> &'static str {
         | AppError::AmbiguousPupilInFile(_) => "files",
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource

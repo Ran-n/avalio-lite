@@ -8,6 +8,8 @@ export enum UpdateBanner {
     offer,
     // it is downloading: Cancel
     downloading,
+    // the new version is going in place, perhaps after a yes to Windows: no buttons
+    installing,
     // an old copy installed for all users is still there, its icons opening the old version:
     // Remove the old copy, ×
     old-copy,
@@ -37,6 +39,8 @@ export global Update {
     in property <string> banner-text;
 
     callback check-now();
+    // the link on the lock, licence and setup screens (update-link.slint): offers a skipped version too
+    callback check-from-any-screen();
     callback set-automatic(bool);
     callback stop-skipping();
     // Update and restart, from the banner or Settings

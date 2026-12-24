@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.147311
-+ Revised: 	2026/12/24 13:15:03.518411
++ Revised: 	2026/12/24 23:02:30.262332
 */
 
 //! The tabs over the sheet: opening, adding, naming and deleting an evaluation of the open class, the
@@ -11,7 +11,7 @@ use avalio_lite_ui_workspace::sheet::current_class_id;
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::Refresh;
-use super::{SharedState, run};
+use super::{SharedState, confirmed, run};
 use avalio_lite_error::AppError;
 use avalio_lite_gradebook::evaluations;
 use avalio_lite_ui_shared::ui::{AppWindow, Gradebook};
@@ -70,7 +70,7 @@ fn wire_delete_evaluation(window: &AppWindow, state: &SharedState, dialogs: &Sha
             return;
         };
         let question = SheetMessage::ConfirmDeleteEvaluation { evaluation: &shown.name };
-        if !dialogs.confirm(&i18n::text(i18n::current(), &Message::Sheet(question))) {
+        if !confirmed(window, &dialogs, &i18n::text(i18n::current(), &Message::Sheet(question))) {
             return;
         }
         run(window, &shared, "delete evaluation", |connection| {

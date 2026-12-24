@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:12.355628
-+ Revised: 	2026/12/24 13:15:10.573123
++ Revised: 	2026/12/24 23:02:45.969486
 */
 
 //! The texts about Excel exports and imports, in Italian.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Cartella di lavoro di Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("I pesi delle verifiche sommano {total}%, non 100%: i voti finali sono provvisori.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "Non supera: una valutazione che va superata non lo è.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "I voti dell'anno sono provvisori: possono ancora cambiare.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {

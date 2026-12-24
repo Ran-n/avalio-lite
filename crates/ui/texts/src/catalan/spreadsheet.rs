@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:09.237531
-+ Revised: 	2026/12/24 17:55:08.631908
++ Revised: 	2026/12/24 23:02:35.231360
 */
 
 //! The texts about Excel exports and imports, in Catalan.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Llibre d'Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Els pesos de les proves sumen {total} %, no el 100 %: les notes finals són provisionals.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "No aprova: té suspesa una avaluació que cal aprovar.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "Les notes del curs són provisionals: encara poden canviar.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:41.624131
-+ Revised: 	2026/12/21 00:42:19.803346
++ Revised: 	2026/12/24 23:02:33.555389
 */
 
 //! The errors about values typed into fields, in Basque: names, numbers, rounding sources and PINs.
@@ -13,6 +13,7 @@ pub(super) fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "Izenak ezin du hutsik egon.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Dagoeneko badago «{name}» izeneko klase bat."),
+        AppError::DuplicateColumnTitle(name) => format!("Dagoeneko badago «{name}» izeneko zutabe bat."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» ez da baliozko pisu bat. Erabili 0tik 1000ra bitarteko zenbaki bat.")
         }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:30.112915
-+ Revised: 	2026/12/24 13:15:07.472880
++ Revised: 	2026/12/24 23:02:36.577393
 */
 
 //! The update texts in Chinese: the Settings status lines, the banner and the note after an update.
@@ -31,6 +31,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} 已可用。"),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("正在安装 avalio lite {version}… 如果 Windows 请求许可，请选择“是”。")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("avalio lite 已更新到版本 {version}。"),
         UpdateMessage::NotRestarted => {
@@ -99,6 +102,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
             let reason =
                 if *denied { "无法写入其所在文件夹" } else { "文件正在使用中或无法更改" };
             return format!("avalio lite 无法替换 {path}：{reason}。请从版本页面手动下载：{page}");
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "尚不清楚 {path} 处的 avalio lite 是否已被替换。请过几分钟重新打开；如果仍是旧版本，请从 {page} 下载新版本。"
+            );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {
             network_reason(*reason)

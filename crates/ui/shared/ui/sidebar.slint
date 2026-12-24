@@ -2,7 +2,7 @@ import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Gradebook } from "gradebook.slint";
 import { TextField } from "components/fields.slint";
-import { FocusRing, KeyboardPress } from "components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "components/focus.slint";
 import { BrandMark, Icon, IconKind } from "components/icons.slint";
 import { IconNavItem, NavItem } from "components/navigation.slint";
 import { Shortcuts } from "shortcuts.slint";
@@ -119,6 +119,7 @@ export component Sidebar inherits Rectangle {
             vertical-stretch: 1;
             for class in Gradebook.classes: NavItem {
                 label: class.name;
+                area: KeyboardArea.classes;
                 detail: class.pupil-count;
                 compact: root.collapsed;
                 short-label: class.short-name;
@@ -146,6 +147,8 @@ export component Sidebar inherits Rectangle {
                     if (Gradebook.create-class(text)) {
                         self.clear();
                     }
+                    // ready for the next one, also when a side panel closed with the class that was open
+                    self.focus-input();
                 }
             }
             if !root.collapsed: Text {

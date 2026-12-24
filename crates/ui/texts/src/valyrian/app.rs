@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:53.721707
-+ Revised: 	2026/12/24 13:15:13.392674
++ Revised: 	2026/12/24 23:02:53.674355
 */
 
 //! The texts the whole app shows when something outside a screen fails, in High Valyrian.
@@ -14,6 +14,7 @@ pub(super) fn message(message: &AppMessage) -> String {
         AppMessage::WindowFailed => {
             "avalio lite ōvi nē pōte. Lōrvi ēs pe ōvi anōn; jaqi ke ēs kēpa ōdi, rekordi ir ēs dātagor.".to_owned()
         }
+        AppMessage::AlreadyOpen => "avalio lite ir ōvi sīr, yn zȳho fenestra nē ōdi. Lōrvi ēs pe tāzi anōn.".to_owned(),
         AppMessage::BackgroundFailed => "Ēs nē pōte ōvi. Tāzi anōn; rekordi ir ēs dātagor.".to_owned(),
         AppMessage::LinkFailed { address } => format!("{address} nē ōvi pōte. Kopi ēs ir ēs retumilōr."),
     }

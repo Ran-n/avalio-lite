@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.390966
-+ Revised: 	2026/12/24 13:15:15.472923
++ Revised: 	2026/12/24 23:02:57.129734
 #>
 
 # Runs the default test suite under coverage and fails when line coverage drops below the gate.
@@ -32,7 +32,7 @@
 #   crates\tools\avalio-lite-sign\src\main.rs: the key asked for in a terminal, and a good signature by a built-in key
 #       a test has no terminal, and never the real key: release.ps1 checks each release with it.
 #   src\app\placement.rs apply, a saved place whose screen is too small or can't be read;
-#   src\app\placement\work_area.rs, GetCursorPos or AdjustWindowRectExForDpi failing
+#   crates\platform\avalio-lite-windows\src\screen.rs, GetCursorPos or AdjustWindowRectExForDpi failing
 #       the test machine's screens always fit the window and can be read (restore on a small screen
 #       is tested by itself); Windows only refuses the calls outside an interactive desktop, where
 #       the window can't open anyway.

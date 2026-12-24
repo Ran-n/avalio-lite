@@ -1,7 +1,7 @@
 ; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/24 13:15:15.387447
+;+ Revised: 	2026/12/24 23:02:56.563945
 ; ------------------------------------------------------------------------------
 
 ; Inno Setup script for the avalio-lite setup (installer) for Windows 64-bit.
@@ -27,7 +27,7 @@
 #endif
 
 [Setup]
-; The app reads this uninstall record (HKCU\...\Uninstall\{...}_is1) to tell where it was installed,
+; The app reads this uninstall record (...\Uninstall\{...}_is1, in HKLM for all users or HKCU for one) to tell where it was installed,
 ; so the AppId must never change. Inno reads "{{" as one "{".
 AppId={{6F2B8A1E-3C4D-4E5F-9A7B-8C1D2E3F4A5B}
 AppName=avalio lite
@@ -37,16 +37,24 @@ AppPublisherURL=https://breren.com
 DefaultDirName={autopf}\avalio-lite
 DefaultGroupName=avalio lite
 DisableProgramGroupPage=yes
-; Per user, no administrator rights: {autopf} is then %LOCALAPPDATA%\Programs.
-PrivilegesRequired=lowest
-; "dialog" (which allows /ALLUSERS and /CURRENTUSER too): a new install asks "for me only" (the
-; default) or "for all users". It must stay: without it Inno ignores UsePreviousPrivileges, and a
-; silent update of an all-users install (the updater of 0.10.0 and earlier runs this installer)
-; then put a second, per-user copy beside it and left the old one and its icons in place.
+; Always the group above, never the one of an earlier install: Inno would keep putting the shortcut in the
+; "avalio-lite" group of the setups up to 0.10.0, which [InstallDelete] removes.
+UsePreviousGroup=no
+; The setup asks for its language, starting from Windows' own: many who want Galician have Windows in
+; Spanish. A silent install doesn't ask. Default yes, stated here on purpose.
+ShowLanguageDialog=yes
+; For all users: {autopf} is Program Files, with administrator rights (UAC). A silent install that says
+; nothing is this one too.
+PrivilegesRequired=admin
+; "dialog" (which allows /ALLUSERS and /CURRENTUSER too): a new install asks "for all users" (the
+; default) or "for me only", which needs no rights and goes to %LOCALAPPDATA%\Programs. It must stay:
+; without it Inno ignores UsePreviousPrivileges, and an update of a copy in the other mode (the updater of
+; 0.10.0 and earlier runs this installer silently) puts a second copy beside it and leaves the old one
+; and its icons in place.
 PrivilegesRequiredOverridesAllowed=dialog
 ; Default yes, stated here on purpose: an earlier install is upgraded in its own mode and folder
-; without asking, an all-users one with administrator rights (UAC). Needs an AppId without
-; constants, and "dialog" above.
+; without asking: a per-user one needs no administrator rights, an all-users one does. Needs an AppId
+; without constants, and "dialog" above.
 UsePreviousPrivileges=yes
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}
@@ -69,6 +77,19 @@ UninstallDisplayIcon={app}\avalio-lite.exe
 CloseApplications=force
 RestartApplications=no
 
+[Languages]
+; the app's languages that Inno Setup has a translation for; English first, for any other Windows language
+Name: "en"; MessagesFile: "compiler:Default.isl"
+; not one of the translations Inno Setup installs: its unofficial one, completed (see the file)
+Name: "gl"; MessagesFile: "Galician.isl"
+Name: "ca"; MessagesFile: "compiler:Languages\Catalan.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+
 [Tasks]
 ; off by default: the desktop icon is opt-in
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -80,6 +101,8 @@ Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "avalio-lite.exe"; Flags: ig
 [InstallDelete]
 ; the shortcuts earlier setups made under the hyphenated name, so an upgrade leaves no second entry
 Type: files; Name: "{autoprograms}\avalio-lite\avalio-lite.lnk"
+; an upgrade by the setups up to 0.17.0 left the new name in the old group
+Type: files; Name: "{autoprograms}\avalio-lite\avalio lite.lnk"
 Type: dirifempty; Name: "{autoprograms}\avalio-lite"
 Type: files; Name: "{autodesktop}\avalio-lite.lnk"
 
@@ -89,7 +112,7 @@ Name: "{autodesktop}\avalio lite"; Filename: "{app}\avalio-lite.exe"; Tasks: des
 
 [Run]
 ; a normal install offers to open the app at the end; a silent install never does
-Filename: "{app}\avalio-lite.exe"; Description: "{cm:LaunchProgram,avalio lite}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\avalio-lite.exe"; Description: "{cm:LaunchProgram,avalio lite}"; Flags: nowait postinstall skipifsilent runasoriginaluser
 ; For the bridge: copies 0.6.0 to 0.10.0 run this setup silently with /RELAUNCH=1 and expect it to
 ; open the app again. Remove it with the bridge file names (after 2027-05-15).
 ; As the user: an all-users setup has administrator rights, which the app must not inherit.

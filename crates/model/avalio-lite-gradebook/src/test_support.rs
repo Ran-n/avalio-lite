@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:33.890663
-+ Revised: 	2026/12/24 13:14:57.008494
++ Revised: 	2026/12/24 23:02:19.894187
 */
 
 //! Helpers the tests of every crate share (the `test-support` feature): a scratch database, a sample
@@ -11,8 +11,8 @@ use avalio_lite_db as db;
 use rusqlite::Connection;
 use tempfile::TempDir;
 
-use crate::model::{ColumnKind, ColumnTitles, ColumnType, Evaluation};
-use crate::{cells, classes, columns, pupils};
+use crate::model::{Column, ColumnKind, ColumnTitles, ColumnType, Evaluation};
+use crate::{cells, classes, columns, evaluations, pupils};
 
 /// Titles that say only the kind and the number, for tests to which the wording is all the same.
 #[derive(Debug, Clone, Copy)]
@@ -39,11 +39,12 @@ pub fn open() -> (TempDir, Connection) {
 /// of 10, 40 % out of 5), a bonus project, a final grade, its rounding, and notes.
 pub fn sample_class(connection: &Connection) -> i64 {
     let class = classes::create_class(connection, "2º ESO A").unwrap();
+    let evaluation = evaluations::first_evaluation(connection, class).unwrap();
     let names =
         [("Ana", "Pérez"), ("Brais", "Otero"), ("Carla", "Iglesias"), ("Daniel", "Souto"), ("Uxía", "Fernández")];
     let marks = [["8", "4,5", "1"], ["6,5", "1", ""], ["9,5", "5", "1"], ["4", "2,5", ""], ["3", "", "0,5"]];
     let add = |kind, title: &str| {
-        let id = columns::add_column(connection, class, kind, PlainTitles).unwrap();
+        let id = columns::add_column(connection, evaluation, kind, PlainTitles).unwrap();
         columns::rename_column(connection, id, title).unwrap();
         id
     };
@@ -70,17 +71,22 @@ pub fn sample_class(connection: &Connection) -> i64 {
     class
 }
 
-/// The ids of class `class`'s first-name and surname columns.
+/// The ids of the first-name and surname columns of class `class`'s first evaluation.
 pub fn name_columns(connection: &Connection, class: i64) -> (i64, i64) {
-    let listed = columns::list_columns(connection, class).unwrap();
+    let listed = first_columns(connection, class);
     let id = |kind: ColumnKind| listed.iter().find(|column| column.kind == kind).unwrap().id;
     (id(ColumnKind::FirstName), id(ColumnKind::Surname))
+}
+
+fn first_columns(connection: &Connection, class: i64) -> Vec<Column> {
+    let evaluation = evaluations::first_evaluation(connection, class).unwrap();
+    columns::list_columns(connection, evaluation).unwrap()
 }
 
 /// The widths of class `class`'s first-name and surname columns (`None` for the default).
 pub fn name_widths(connection: &Connection, class: i64) -> (Option<u16>, Option<u16>) {
     let (first_name, surname) = name_columns(connection, class);
-    let listed = columns::list_columns(connection, class).unwrap();
+    let listed = first_columns(connection, class);
     let width = |id: i64| listed.iter().find(|column| column.id == id).unwrap().width;
     (width(first_name), width(surname))
 }

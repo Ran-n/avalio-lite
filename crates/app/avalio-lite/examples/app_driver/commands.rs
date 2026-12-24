@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.540332
-+ Revised: 	2026/12/24 13:14:49.936409
++ Revised: 	2026/12/24 23:02:10.078638
 */
 
 //! The driver's commands, one function each (`main`'s `dispatch` calls them by name). Each reads its
@@ -17,7 +17,8 @@ use crate::{LICENCE, releases};
 use avalio_lite::app::placement;
 use avalio_lite_licence::test_support::Mode;
 use avalio_lite_ui_shared::testing::ElementHandle;
-use avalio_lite_ui_shared::ui::AppWindow;
+use avalio_lite_ui_shared::ui::{AppWindow, Update, UpdateBanner};
+use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
 use i_slint_core::window::{PopupWindowLocation, WindowInner};
 use serde_json::{Value, json};
 use slint::ComponentHandle;
@@ -39,6 +40,17 @@ pub fn size(window: &AppWindow, command: &Value) -> Result<Value, String> {
     // started, as the mouse may be on a screen of another scale, which would redraw it at that one
     let (area, _) = placement::work_area_at(placement::PRIMARY_SCREEN)?;
     window.window().set_position(slint::PhysicalPosition::new(area.left, area.top));
+    Ok(json!({}))
+}
+
+/// `old-copy`: the bar about an old copy for all users in `location`, as at a start that found one, without
+/// touching what this computer really has installed.
+pub fn old_copy(window: &AppWindow, command: &Value) -> Result<Value, String> {
+    let location = command["location"].as_str().ok_or("missing location")?;
+    let message = Message::Update(UpdateMessage::OldCopy { location });
+    let update = window.global::<Update>();
+    update.set_banner_text(i18n::text(i18n::current(), &message).into());
+    update.set_banner(UpdateBanner::OldCopy);
     Ok(json!({}))
 }
 

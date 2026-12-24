@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.111885
-+ Revised: 	2026/12/24 13:15:01.341430
++ Revised: 	2026/12/24 23:02:25.546034
 */
 
-//! The system's record of the installed app (Windows: the installer's uninstall entry under
-//! `HKCU`). An in-app update only swaps the binary, so at the next start the new version brings the
+//! The system's record of the installed app (Windows: the installer's uninstall entry, under `HKLM`
+//! for all users or `HKCU` for one). An in-app update only swaps the binary, so at the next start the new version brings the
 //! record up to date, but only when the record is this copy's: a portable copy elsewhere never
 //! touches it.
 
@@ -18,7 +18,7 @@ pub const APP_ID: &str = "{6F2B8A1E-3C4D-4E5F-9A7B-8C1D2E3F4A5B}";
 /// What the installed app is listed as: the plain name, which an update doesn't make stale.
 use avalio_lite_config::DISPLAY_NAME;
 
-/// The uninstall key under `HKCU`.
+/// The uninstall key, under `HKLM` or `HKCU`.
 pub fn uninstall_key() -> String {
     format!(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_ID}_is1")
 }
@@ -90,15 +90,24 @@ pub struct OldCopy {
 }
 
 /// The all-users copy left behind, when this copy, in `exe_folder`, is this user's installed one
-/// (`own`, the `HKCU` record) and `all_users` (the `HKLM` record) is a copy in another folder with an
-/// uninstaller. A portable copy, or the all-users copy itself, finds none: those are on purpose.
-pub fn old_all_users_copy(own: &dyn Record, all_users: &dyn Record, exe_folder: &Path) -> Option<OldCopy> {
+/// (`own`, the `HKCU` record) and `all_users` (the `HKLM` record) is an older copy in another folder with
+/// an uninstaller. A portable copy, or the all-users copy itself, finds none: those are on purpose. So is
+/// an all-users copy at `current` or newer, which someone installed for everybody since.
+pub fn old_all_users_copy(
+    own: &dyn Record,
+    all_users: &dyn Record,
+    (exe_folder, current): (&Path, &semver::Version),
+) -> Option<OldCopy> {
     let own_location = own.text("InstallLocation")?;
     if comparable(Path::new(&own_location)) != comparable(exe_folder) {
         return None;
     }
     let location = all_users.text("InstallLocation")?;
     if comparable(Path::new(&location)) == comparable(exe_folder) {
+        return None;
+    }
+    let theirs = all_users.text("DisplayVersion").and_then(|version| semver::Version::parse(&version).ok());
+    if theirs.is_some_and(|version| version >= *current) {
         return None;
     }
     let uninstaller = all_users.text("UninstallString")?;

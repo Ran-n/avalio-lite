@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.660799
-+ Revised: 	2026/12/24 13:15:01.220154
++ Revised: 	2026/12/24 23:02:25.093131
 */
 
 //! The proof a download must hold before and after it: the signed BLAKE3 hash and the minisign
@@ -23,6 +23,8 @@ pub struct Proof {
     pub blake3: String,
     pub key: VerifyingKey,
     pub signature: Parsed,
+    /// the `.minisig` as it was published, for whoever checks it again
+    pub text: String,
 }
 
 impl Proof {
@@ -30,11 +32,11 @@ impl Proof {
     /// over the BLAKE2b-512 hash of the bytes received.
     pub(super) fn check(&self, got: &Hashes, name: &str) -> Result<(), UpdateError> {
         if !got.blake3.eq_ignore_ascii_case(&self.blake3) {
-            log::error!(target: "avalio_lite::update", "{name} didn't match its checksum");
+            log::error!("{name} didn't match its checksum");
             return Err(UpdateError::ChecksumMismatch);
         }
         minisign::check_file(&self.key, &self.signature, &got.blake2b).map_err(|error| {
-            log::error!(target: "avalio_lite::update", "{name}'s signature doesn't hold over its bytes");
+            log::error!("{name}'s signature doesn't hold over its bytes");
             UpdateError::NotSigned(error)
         })
     }
@@ -50,5 +52,5 @@ pub fn proof(http: &Http, offer: &Offer, keys: &[VerifyingKey]) -> Result<Proof,
     let key =
         minisign::accept(keys, &signature, &minisign::trusted_comment(offer.version(), &offer.asset.name, &blake3))
             .map_err(UpdateError::NotSigned)?;
-    Ok(Proof { blake3, key, signature })
+    Ok(Proof { blake3, key, signature, text })
 }

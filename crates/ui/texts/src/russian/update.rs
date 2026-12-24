@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:40.865906
-+ Revised: 	2026/12/24 13:15:12.450378
++ Revised: 	2026/12/24 23:02:52.170746
 */
 
 //! The update texts in Russian: the Settings status lines, the banner and the note after an update.
@@ -39,6 +39,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("Доступна версия avalio lite {version}."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => installing(version),
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Обновление avalio lite до версии {version} установлено."),
         UpdateMessage::NotRestarted => {
@@ -51,6 +52,11 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             format!("Не удалось удалить старую копию: {reason}. Удалите «avalio-lite» в разделе «Параметры Windows › Приложения».")
         }
     }
+}
+
+/// The banner while the new version goes in place, which Windows may ask about.
+fn installing(version: &str) -> String {
+    format!("Установка avalio lite {version}… Если Windows запросит разрешение, согласитесь.")
 }
 
 /// Every source's reason for failing, in order, as the Settings line shows them.
@@ -114,6 +120,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
                 "файл занят или его нельзя изменить"
             };
             return format!("avalio lite не удалось заменить {path}: {reason}. Скачайте её со страницы версии: {page}");
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "Пока неизвестно, заменена ли программа avalio lite в {path}. Откройте её снова через несколько минут; если это всё ещё старая версия, скачайте новую: {page}"
+            );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {
             network_reason(*reason)

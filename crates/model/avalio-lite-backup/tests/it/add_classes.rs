@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.583684
-+ Revised: 	2026/12/24 13:14:56.254444
++ Revised: 	2026/12/24 23:02:17.562563
 */
 
 //! Adding the classes of a backup: columns, pupils matched by name, and the names taken.
@@ -126,7 +126,7 @@ fn pupils_match_by_unique_name_and_shared_pupils_stay_shared() {
     assert_eq!(in_x[0], (ana, "Ana".to_owned()), "the one Ana here joins, under her name here");
     assert_eq!(in_y[0].0, ana, "a pupil shared in the backup stays one pupil");
     assert_eq!(in_x.iter().map(|(_, name)| name.as_str()).collect::<Vec<_>>(), ["Ana", "Brais", "Dani"]);
-    assert_eq!(pupils::pupils_named(&target, "brais").unwrap().len(), 3, "two Brais here: a new one");
+    assert_eq!(pupils::pupils_by_name(&target).unwrap()["brais"].len(), 3, "two Brais here: a new one");
     assert_ne!(in_x[2].0, in_y[1].0, "the two Danis stay two pupils");
     assert_eq!(count(&target, "pupils"), 6);
 }
@@ -296,7 +296,7 @@ fn regression_two_backup_pupils_never_join_the_same_pupil_here() {
     pupils::add_new_pupil(&source, y, "Ana García", "").unwrap();
 
     let summary = backup::add_classes(&target, &source).unwrap();
-    assert_eq!((summary.pupils, summary.existing_pupils), (3, 1));
+    assert_eq!((summary.pupils, summary.existing_pupils), (3, 0));
     let ids = |class: &str| -> Vec<i64> {
         pupils::list_class_pupils(&target, class_id(&target, class))
             .unwrap()
@@ -305,10 +305,9 @@ fn regression_two_backup_pupils_never_join_the_same_pupil_here() {
             .collect()
     };
     let (in_x, in_y) = (ids("X"), ids("Y"));
-    assert_eq!(in_x[0], ana, "the first one joins the Ana here");
-    assert_ne!(in_x[1], ana);
+    assert!(!in_x.contains(&ana), "which of the three is the Ana here would be a guess");
     assert!(!in_x.contains(&in_y[0]), "the Ana of Y is a pupil of her own");
-    assert_eq!(count(&target, "pupils"), 3);
+    assert_eq!(count(&target, "pupils"), 4);
 }
 
 #[test]

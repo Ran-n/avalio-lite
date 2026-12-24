@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.946786
-+ Revised: 	2026/12/24 13:15:13.532697
++ Revised: 	2026/12/24 23:02:53.848265
 */
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the
@@ -40,6 +40,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -158,6 +159,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "Nōma nē pōte ir vōsi.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Ir tōr hanōr nōmi «{name}»."),
+        AppError::DuplicateColumnTitle(name) => format!("Ir tōr kolūmna nōmi «{name}»."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» nē ir valid pēsa. Usa nōmer ō 0 ō 1000.")
         }

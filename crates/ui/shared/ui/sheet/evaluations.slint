@@ -4,7 +4,7 @@ import { Theme } from "../theme.slint";
 import { EvaluationItem, Gradebook } from "../gradebook.slint";
 import { YearSheet } from "../year.slint";
 import { TextField } from "../components/fields.slint";
-import { FocusRing, KeyboardPress } from "../components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "../components/focus.slint";
 import { Icon, IconKind } from "../components/icons.slint";
 import { MenuOption, MenuSurface } from "../components/menu.slint";
 
@@ -13,7 +13,19 @@ component EvaluationTab inherits Rectangle {
     in property <string> text;
     in property <bool> selected;
     callback clicked();
+    // the tab is the open one now, just opened or just made so
+    callback opened();
 
+    init => {
+        if (root.selected) {
+            root.opened();
+        }
+    }
+    changed selected => {
+        if (root.selected) {
+            root.opened();
+        }
+    }
     height: Theme.control-height;
     border-radius: Theme.radius-s;
     background: root.selected ? Theme.accent-soft : touch.has-hover ? Theme.raised : transparent;
@@ -46,7 +58,10 @@ component EvaluationTab inherits Rectangle {
         mouse-cursor: MouseCursor.pointer;
         clicked => { root.clicked(); }
     }
-    keys := KeyboardPress { pressed => { root.clicked(); } }
+    keys := KeyboardPress {
+        area: KeyboardArea.tabs;
+        pressed => { root.clicked(); }
+    }
     if keys.has-focus: FocusRing { border-radius: root.border-radius; }
 }
 
@@ -59,8 +74,16 @@ export component EvaluationTabs inherits Rectangle {
     height: Theme.control-height;
     accessible-role: tab-list;
     accessible-label: @tr("Evaluations");
+    // scrolls sideways just enough to show the tab from `x` to `x + width` whole
+    function reveal(x: length, width: length) {
+        let room = 24px;
+        let left = -view.content-x;
+        let target = x - room < left ? x - room : x + width + room > left + view.width ? x + width + room - view.width : left;
+        view.content-x = -max(0px, min(target, view.content-width - view.width));
+    }
+
     // more tabs than fit scroll sideways
-    Flickable {
+    view := Flickable {
         content-width: max(self.width, tabs.preferred-width);
         content-height: self.height;
         tabs := HorizontalLayout {
@@ -69,6 +92,7 @@ export component EvaluationTabs inherits Rectangle {
             for evaluation in Gradebook.evaluations: tab := EvaluationTab {
                 text: evaluation.name;
                 selected: evaluation.id == Gradebook.current-evaluation-id;
+                opened => { root.reveal(self.x, self.width); }
                 clicked => {
                     if (self.selected) {
                         root.open-left = tab.absolute-position.x;
@@ -86,6 +110,7 @@ export component EvaluationTabs inherits Rectangle {
             if Gradebook.evaluations.length > 1: EvaluationTab {
                 text: @tr("Final");
                 selected: Gradebook.current-evaluation-id == YearSheet.tab-id;
+                opened => { root.reveal(self.x, self.width); }
                 clicked => {
                     if (self.selected) {
                         YearSheet.open-panel();
@@ -95,6 +120,17 @@ export component EvaluationTabs inherits Rectangle {
                 }
             }
         }
+    }
+    // an edge with more tabs past it fades out, so the row shows it scrolls
+    if view.content-x < -1px: Rectangle {
+        x: 0px;
+        width: 24px;
+        background: @linear-gradient(90deg, Theme.canvas 0%, Theme.canvas.transparentize(1) 100%);
+    }
+    if view.content-width + view.content-x > view.width + 1px: Rectangle {
+        x: parent.width - self.width;
+        width: 24px;
+        background: @linear-gradient(90deg, Theme.canvas.transparentize(1) 0%, Theme.canvas 100%);
     }
 }
 
@@ -107,11 +143,11 @@ export component EvaluationMenuContent inherits MenuSurface {
         padding: 8px;
         spacing: 6px;
         TextField {
+            init => { self.focus-input(); }
             text: root.evaluation.title;
             // left empty, the evaluation goes by its place
             placeholder: root.evaluation.default-name;
             spoken-label: @tr("Evaluation name");
-            leaves-on-enter: true;
             edited(text) => { Gradebook.rename-evaluation(root.evaluation.id, text); }
             accepted => { root.close(); }
         }
@@ -119,6 +155,7 @@ export component EvaluationMenuContent inherits MenuSurface {
         if Gradebook.evaluations.length > 1: MenuOption {
             title: @tr("Delete evaluation");
             destructive: true;
+            takes-focus: true;
             clicked => {
                 // closing takes the menu's content away, the evaluation with it: its id is read first
                 let id = root.evaluation.id;

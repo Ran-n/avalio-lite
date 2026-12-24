@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:05.327359
-+ Revised: 	2026/12/21 11:30:15.098207
++ Revised: 	2026/12/24 23:02:12.603823
 */
 
 //! The app as users run it: the shipped exe, with no driver, so its real Windows dialogs open and
@@ -92,6 +92,11 @@ impl RealApp {
     /// The dialog the app opened, if one appears within the usual time.
     pub fn folder_dialog(&self) -> Option<OtherWindow> {
         dialog_of(self.pid, &self.window, DIALOG_TIMEOUT)
+    }
+
+    /// Whether `dialog` belongs to the app's window.
+    pub fn owns(&self, dialog: &OtherWindow) -> bool {
+        dialog.belongs_to(&self.window)
     }
 
     /// Closes `dialog` the way the user would, again now and then, until it is gone or `within`

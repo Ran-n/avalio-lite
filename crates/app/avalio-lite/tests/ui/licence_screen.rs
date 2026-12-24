@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.113846
-+ Revised: 	2026/12/24 15:02:37.564811
++ Revised: 	2026/12/24 23:02:14.234790
 */
 
 //! The licence screen: the first activation, key errors, and the licence page at start.
@@ -182,6 +182,10 @@ fn an_ended_licence_says_so_and_offers_to_check_again() {
     let notice = licence(&ui).get_notice().to_string();
     assert!(notice.starts_with("Your licence") && notice.contains(SUPPORT_EMAIL), "{notice}");
     assert!(shows(&ui, "Check again"));
+    assert!(shows(&ui, "Licence key"), "or a new key, which is what the user may have been sent");
+    ui.licence.server.set_mode(Mode::Normal);
+    activate(&ui, KEY);
+    assert!(licence(&ui).get_licensed());
 }
 
 #[test]

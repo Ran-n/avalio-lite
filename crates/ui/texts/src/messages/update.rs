@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.486606
-+ Revised: 	2026/12/24 13:15:11.312167
++ Revised: 	2026/12/24 23:02:49.436944
 */
 
 //! The update topic of `Message`. Its texts are in `english/update.rs` and `galician/update.rs`.
@@ -51,6 +51,11 @@ pub enum UpdateMessage<'a> {
     Downloading {
         version: &'a str,
         progress: Option<Progress>,
+    },
+    /// the banner while the verified download is put in place; for a copy installed for all users
+    /// Windows asks for permission meanwhile
+    Installing {
+        version: &'a str,
     },
     /// a download or install failed; `page` is the release page to download it from by hand
     Failed {

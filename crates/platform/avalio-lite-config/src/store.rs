@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.008960
-+ Revised: 	2026/12/10 11:31:58.541172
++ Revised: 	2026/12/24 23:02:28.499882
 */
 
 //! Reading and writing `config.toml` safely: the save goes through a temporary file, and a settings
@@ -56,7 +56,7 @@ impl ConfigStore {
         }
         let text = toml::to_string_pretty(config)?;
         let temporary = self.path.with_extension("toml.tmp");
-        let written = write_flushed(&temporary, text.as_bytes())
+        let written = storage::write_flushed(&temporary, text.as_bytes())
             .map_err(io_at(&temporary))
             .and_then(|()| fs::rename(&temporary, &self.path).map_err(io_at(&self.path)));
         if written.is_err()
@@ -85,11 +85,4 @@ impl ConfigStore {
         self.unreadable.store(false, Ordering::Relaxed);
         Ok(())
     }
-}
-
-/// Writes `bytes` to a new `path` and waits until they are on the disk.
-pub(super) fn write_flushed(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let mut file = fs::File::create(path)?;
-    std::io::Write::write_all(&mut file, bytes)?;
-    file.sync_all()
 }

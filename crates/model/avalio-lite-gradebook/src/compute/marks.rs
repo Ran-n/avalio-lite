@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.592331
-+ Revised: 	2026/12/24 13:14:56.817673
++ Revised: 	2026/12/24 23:02:19.142706
 */
 
 //! The number behind every cell of a row: the typed scores, the groups made of their parts, the
 //! final grades and averages made of the tests and groups, and the roundings of any of those.
 
-use super::numbers::{DISPLAY_DECIMALS, parse_number, round_from};
-use super::shown_number;
+use super::measure::Rounding;
+use super::numbers::{parse_number, round_from};
 use super::weights::FULL_WEIGHT;
 use crate::columns::ROUND_UP_FROM_RANGE;
 use crate::model::{Column, ColumnKind};
@@ -59,7 +59,8 @@ fn rounded(columns: &[Column], values: &[String], numbers: &[Option<f64>]) -> Ve
         .map(|((column, number), raw)| match column.kind {
             ColumnKind::Round { source, decimals, up_from } => {
                 let up_from = own_round_up_from(raw).unwrap_or(up_from);
-                rounding_source(columns, numbers, source, decimals).map(|value| round_from(value, decimals, up_from))
+                rounding_source(columns, numbers, source)
+                    .map(|(kind, value)| round_number(kind, value, Rounding { decimals, up_from }))
             }
             _ => *number,
         })
@@ -127,14 +128,14 @@ fn average(marks: &[TestMark], max_score: f64) -> Option<f64> {
     Some(graded.iter().sum::<f64>() / graded.len() as f64 * max_score)
 }
 
-/// The number a rounded column rounds: its source's as the sheet shows it, so a 4.495 that shows as
-/// 4.5 rounds as a 4.5, unless the exact one is higher (a mark never goes down for it). A column
-/// that keeps as many decimals as the sheet shows, or more, rounds the exact number.
-fn rounding_source(columns: &[Column], numbers: &[Option<f64>], source: Option<i64>, decimals: u8) -> Option<f64> {
+/// The kind and the number of the column a rounded one rounds.
+fn rounding_source(columns: &[Column], numbers: &[Option<f64>], source: Option<i64>) -> Option<(ColumnKind, f64)> {
     let index = columns.iter().position(|column| Some(column.id) == source)?;
-    let exact = numbers[index]?;
-    if decimals >= DISPLAY_DECIMALS {
-        return Some(exact);
-    }
-    shown_number(columns[index].kind, Some(exact)).map(|shown| shown.max(exact))
+    numbers[index].map(|number| (columns[index].kind, number))
+}
+
+/// Rounds a calculated grade from what the sheet shows of it, and a typed mark, which shows as typed,
+/// from the mark itself.
+fn round_number(kind: ColumnKind, exact: f64, rounding: Rounding) -> f64 {
+    if kind.is_computed() { rounding.round(exact) } else { round_from(exact, rounding.decimals, rounding.up_from) }
 }

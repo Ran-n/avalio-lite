@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:23:35.735511
-+ Revised: 	2026/12/24 13:14:59.743776
++ Revised: 	2026/12/24 23:02:22.941304
 */
 
 //! Saves a class's year as an .xlsx workbook: the Final tab as it shows on screen, on one tab.
@@ -9,7 +9,7 @@
 use std::path::Path;
 
 use rusqlite::Connection;
-use rust_xlsxwriter::{Workbook, XlsxError};
+use rust_xlsxwriter::{Note, Workbook, XlsxError};
 
 use super::{
     CutCells, ExportTexts, Value, column_number, row_number, save, tab_name, write_error, write_header, write_value,
@@ -22,6 +22,8 @@ use avalio_lite_gradebook::year::{ClassYear, YearRow, load_year, typed_share};
 
 /// The name columns, which stay in view while scrolling sideways.
 const NAME_COLUMNS: u16 = 2;
+/// The year's grade and its rounding, the last columns.
+const YEAR_COLUMNS: usize = 2;
 
 /// Saves the year of class `class_id` to `path`, replacing the file there. Says which texts were cut
 /// because Excel's cells couldn't hold them.
@@ -52,6 +54,15 @@ fn year_workbook(
                 cuts.add(Some(&row.pupil), &headers[column]);
             }
         }
+        if row.fails_despite_grade(year.settings.rules.max_score) {
+            let rounded = column_number(headers.len() - 1)?;
+            tab.insert_note(row_number(index + 1)?, rounded, &Note::new(texts.held_back()).add_author_prefix(false))?;
+        }
+    }
+    if year.rows.iter().any(|row| row.year.grade.is_some() && row.year.provisional) {
+        // a note on the header, not a line under the marks, which an import would take for a pupil
+        let grade = column_number(headers.len() - YEAR_COLUMNS)?;
+        tab.insert_note(0, grade, &Note::new(texts.year_provisional()).add_author_prefix(false))?;
     }
     tab.set_freeze_panes(1, NAME_COLUMNS)?;
     tab.autofit();

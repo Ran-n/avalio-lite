@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.012344
-+ Revised: 	2026/12/24 13:15:03.386007
++ Revised: 	2026/12/24 23:02:30.130352
 */
 
 //! Adding, moving and deleting columns from the sheet's header, and a group's parts. A column's own
@@ -15,7 +15,7 @@ use slint::{ComponentHandle, Model};
 use super::items::from_ui_type;
 use super::shown::full_place;
 use super::view::Refresh;
-use super::{SharedState, run};
+use super::{SharedState, confirmed, run};
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_gradebook::columns;
 use avalio_lite_ui_shared::ui::ColumnType;
@@ -119,7 +119,7 @@ fn wire_delete_column(window: &AppWindow, state: &SharedState, dialogs: &SharedD
         } else {
             SheetMessage::ConfirmDeleteColumn { column }
         };
-        if !dialogs.confirm(&i18n::text(i18n::current(), &Message::Sheet(question))) {
+        if !confirmed(window, &dialogs, &i18n::text(i18n::current(), &Message::Sheet(question))) {
             return;
         }
         run(window, &shared, "delete column", |connection| {

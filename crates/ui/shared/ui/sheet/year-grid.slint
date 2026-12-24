@@ -2,7 +2,7 @@ import { ScrollView } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { ColumnWidths, Gradebook } from "../gradebook.slint";
 import { YearSheet } from "../year.slint";
-import { FocusRing, KeyboardPress } from "../components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "../components/focus.slint";
 import { Tag } from "../components/surfaces.slint";
 import { GridCell } from "../grid-cell.slint";
 import { NameCell, SurnameCell } from "name-cell.slint";
@@ -38,7 +38,10 @@ component YearHeader inherits Rectangle {
         mouse-cursor: MouseCursor.pointer;
         clicked => { YearSheet.open-panel(); }
     }
-    keys := KeyboardPress { pressed => { YearSheet.open-panel(); } }
+    keys := KeyboardPress {
+        area: KeyboardArea.sheet;
+        pressed => { YearSheet.open-panel(); }
+    }
     if keys.has-focus: FocusRing { }
     VerticalLayout {
         padding: 12px;
@@ -69,7 +72,7 @@ component YearHeader inherits Rectangle {
 }
 
 component Faint inherits Text {
-    color: Theme.faint;
+    color: Theme.muted;
     font-size: 12px;
     vertical-alignment: center;
 }
@@ -198,8 +201,17 @@ export component YearGrid inherits Rectangle {
                             clicked => { Gradebook.open-pupil-panel(pupil.pupil-id); }
                         }
                     }
-                    NameCell { width: root.first-name-width; pupil: pupil; }
-                    SurnameCell { width: root.surname-width; pupil: pupil; }
+                    NameCell {
+                        width: root.first-name-width;
+                        pupil: pupil;
+                        // the names have no place among the evaluations, so they go by -2 and -1
+                        changed has-focus => { Gradebook.cell-focus-changed(r, -2, self.has-focus); }
+                    }
+                    SurnameCell {
+                        width: root.surname-width;
+                        pupil: pupil;
+                        changed has-focus => { Gradebook.cell-focus-changed(r, -1, self.has-focus); }
+                    }
                     for cell[c] in YearSheet.rows[r].cells: marks := HorizontalLayout {
                         spacing: 1px;
                         GridCell {
@@ -275,6 +287,7 @@ export component YearGrid inherits Rectangle {
                         numeric: true;
                         text: YearSheet.rows[r].grade;
                         tone: YearSheet.rows[r].grade-tone;
+                        fails-anyway: YearSheet.rows[r].fails-anyway;
                         provisional: YearSheet.rows[r].provisional;
                         spoken-label: pupil.full-name + ", " + @tr("Final grade");
                     }
@@ -284,6 +297,7 @@ export component YearGrid inherits Rectangle {
                         numeric: true;
                         text: YearSheet.rows[r].rounded;
                         tone: YearSheet.rows[r].standing;
+                        fails-anyway: YearSheet.rows[r].fails-anyway;
                         provisional: YearSheet.rows[r].provisional;
                         spoken-label: pupil.full-name + ", " + @tr("Rounded");
                     }

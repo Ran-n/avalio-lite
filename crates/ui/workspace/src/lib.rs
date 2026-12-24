@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.432066
-+ Revised: 	2026/12/24 13:15:14.965967
++ Revised: 	2026/12/24 23:02:56.265664
 */
 
 //! The UI kit every feature's UI crate uses: the shared state and dialogs handles, the callback
@@ -25,6 +25,9 @@ use slint::ComponentHandle;
 use avalio_lite_state::AppState;
 use avalio_lite_ui_shared::ui::AppWindow;
 use dialogs::Dialogs;
+
+#[doc(hidden)]
+pub use log; // for `report_failure!` in other crates
 
 pub type SharedState = Rc<RefCell<AppState>>;
 pub type SharedDialogs = Rc<dyn Dialogs>;
@@ -61,7 +64,7 @@ window_callbacks! {
 #[macro_export]
 macro_rules! report_failure {
     ($window:expr, $action:expr, $error:expr) => {{
-        log::warn!("{} failed: {}", $action, $error);
+        $crate::log::warn!("{} failed: {}", $action, $error);
         $crate::view::show_error($window, $error);
     }};
 }

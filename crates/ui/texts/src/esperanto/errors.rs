@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:34.261231
-+ Revised: 	2026/12/24 13:15:08.233311
++ Revised: 	2026/12/24 23:02:38.156977
 */
 
 //! The error texts in Esperanto, grouped by what went wrong: the database, files and folders, the
@@ -40,6 +40,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -172,6 +173,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "La nomo ne povas resti malplena.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Jam estas klaso nomita «{name}»."),
+        AppError::DuplicateColumnTitle(name) => format!("Jam estas kolumno nomita «{name}»."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» ne estas valida pezo. Uzu nombron de 0 ĝis 1000.")
         }

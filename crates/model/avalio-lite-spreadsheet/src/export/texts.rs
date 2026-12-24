@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:26:18.583629
-+ Revised: 	2026/12/24 13:14:59.699674
++ Revised: 	2026/12/24 23:02:22.782748
 */
 
 //! The words an exported workbook needs, asked for through a port: the texts are the interface's, and the
@@ -48,4 +48,8 @@ pub trait ExportTexts: ColumnTitles {
     fn localize_number(&self, number: &str) -> String;
     /// The note under the marks while the weights add up to `total` instead of 100 %.
     fn weights_warning(&self, total: &str) -> String;
+    /// The note on the year's grade while it can still change.
+    fn year_provisional(&self) -> String;
+    /// The note on a grade that is a pass by its number, of a pupil who fails for one evaluation.
+    fn held_back(&self) -> String;
 }

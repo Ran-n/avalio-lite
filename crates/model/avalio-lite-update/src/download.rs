@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.534581
-+ Revised: 	2026/12/24 13:15:01.174274
++ Revised: 	2026/12/24 23:02:24.962735
 */
 
 //! The verified download. Order matters: the `.b3` and the `.minisig` are fetched and the
@@ -71,13 +71,13 @@ pub struct Saving<'a> {
     pub cancel: &'a AtomicBool,
 }
 
-/// A download whose proof held: the file, and the signed hash it was checked against, which whoever
-/// puts it in place checks again.
+/// A download whose proof held: the file, and the `.minisig` it was checked against, which the
+/// helper with administrator rights checks again.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Verified {
     pub file: PathBuf,
-    /// lowercase hex
-    pub blake3: String,
+    /// the release's signature file, as published
+    pub signature: String,
 }
 
 /// Downloads the offered asset into a new temporary file in `saving.folder` once its proof holds,
@@ -99,15 +99,15 @@ pub fn download(fetch: &Fetch, saving: &Saving, mut progress: impl FnMut(Progres
     let mut file = file;
     let client = http.for_download(limits.stall, limits.total);
     let streaming = Saving { folder, limits, cancel };
-    let blake3 = stream((&client, offer), &mut file, &streaming, &mut progress).and_then(|got| {
+    stream((&client, offer), &mut file, &streaming, &mut progress).and_then(|got| {
         proof.check(&got, &offer.asset.name)?;
         if cancel.load(Ordering::SeqCst) {
             return Err(UpdateError::Cancelled);
         }
-        Ok(got.blake3)
+        Ok(())
     })?;
     let (_, path) = file.keep().map_err(|error| UpdateError::Disk(error.to_string()))?;
-    Ok(Verified { file: path, blake3 })
+    Ok(Verified { file: path, signature: proof.text })
 }
 
 /// Streams the asset into `file` in 64 KiB chunks and returns its hashes.
@@ -159,7 +159,7 @@ fn declared_length(
 ) -> Result<Option<u64>, UpdateError> {
     let declared = response.body().content_length();
     if declared.is_some_and(|length| length > limits.size) {
-        log::warn!(target: "avalio_lite::update", "{} declares {declared:?} bytes, over the limit", offer.asset.name);
+        log::warn!("{} declares {declared:?} bytes, over the limit", offer.asset.name);
         return Err(UpdateError::TooLarge(NetworkError::TooLarge));
     }
     Ok(declared)
@@ -168,7 +168,7 @@ fn declared_length(
 /// Stops a download that was cancelled (a quit or Cancel) or has run past the whole-download limit.
 fn check_running(saving: &Saving, started: Instant, name: &str) -> Result<(), UpdateError> {
     if saving.cancel.load(Ordering::SeqCst) {
-        log::info!(target: "avalio_lite::update", "the download of {name} was cancelled");
+        log::info!("the download of {name} was cancelled");
         return Err(UpdateError::Cancelled);
     }
     if started.elapsed() > saving.limits.total {

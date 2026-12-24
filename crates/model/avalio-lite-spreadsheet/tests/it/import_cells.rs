@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.428709
-+ Revised: 	2026/12/24 13:15:00.090653
++ Revised: 	2026/12/24 23:02:23.670414
 */
 
 //! Import of cell values and headers: how each cell and each header is read and matched.
@@ -86,7 +86,9 @@ fn a_repeated_header_uses_the_first() {
 fn a_header_fills_the_first_column_with_its_title() {
     let scratch = Scratch::new();
     let (class, ..) = small_class(&scratch);
-    scratch.column(class, ColumnType::Test, "Exam");
+    let twin = scratch.column(class, ColumnType::Test, "Twin");
+    // two columns of one title, as versions up to 0.17 allowed
+    scratch.connection.execute("UPDATE sheet_columns SET title = 'Exam' WHERE id = ?1", [twin]).unwrap();
     let path = scratch.workbook("x.xlsx", &[vec![Text("Pupil"), Text("Exam")], vec![Text("Ana"), Number(4.0)]]);
     scratch.import(class, &path);
     assert_eq!(scratch.rows(class)[0].1, strings(&["", "4", "", ""]));

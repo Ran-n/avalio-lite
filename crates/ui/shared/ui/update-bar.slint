@@ -3,7 +3,8 @@ import { ActionButton, ButtonKind, IconButton } from "components/buttons.slint";
 import { Update, UpdateBanner } from "update.slint";
 
 // "avalio lite 0.11.0 is available. · Update and restart · Skip this version ×", while it
-// downloads "Downloading avalio lite 0.11.0… 42 % · Cancel", and after an update "Updated to avalio
+// downloads "Downloading avalio lite 0.11.0… 42 % · Cancel", while it goes in place "Installing avalio
+// lite 0.11.0…", and after an update "Updated to avalio
 // lite 0.11.0. ×": a strip across the top of the window,
 // above the sidebar and every page, like the notification bar of other desktop programs.
 export component UpdateBar inherits Rectangle {
@@ -21,6 +22,8 @@ export component UpdateBar inherits Rectangle {
             spacing: 8px;
             Text {
                 text: Update.banner-text;
+                // the longest sentences don't fit beside their buttons in the smallest window
+                wrap: word-wrap;
                 vertical-alignment: center;
                 color: Theme.text;
                 font-weight: 600;
@@ -50,8 +53,9 @@ export component UpdateBar inherits Rectangle {
             Rectangle {
                 horizontal-stretch: 1;
             }
-            // centred on the row like the buttons beside it; a download is stopped with Cancel
-            if Update.banner != UpdateBanner.downloading: VerticalLayout {
+            // centred on the row like the buttons beside it; a download is stopped with Cancel, and nothing
+            // stops a version going in place
+            if Update.banner != UpdateBanner.downloading && Update.banner != UpdateBanner.installing: VerticalLayout {
                 alignment: center;
                 IconButton {
                     glyph: "×";

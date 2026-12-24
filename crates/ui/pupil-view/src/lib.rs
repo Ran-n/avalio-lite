@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.804233
-+ Revised: 	2026/12/24 13:15:04.468681
++ Revised: 	2026/12/24 23:02:32.136552
 */
 
 //! Wires the pupil view: the list of pupils, one pupil's grades over the whole window, and the PIN
 //! between them. With a PIN, leaving for the sheet asks for it, and so does showing a pupil (picked
-//! or next) unless Settings says only leaving should; going back to the list never does. What each page holds is in `pages`, what a pupil may see in
-//! the parent. Every callback first checks the stage it belongs to, so nothing skips the PIN.
+//! or next) unless Settings says only leaving should; going back to the list never does. What each page
+//! holds is in `pages`, what a pupil may see in `avalio-lite-pupil-view`. Every callback first checks the stage it belongs to, so nothing skips the PIN.
 
 mod pages;
 

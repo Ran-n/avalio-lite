@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:19.228698
-+ Revised: 	2026/12/24 13:14:54.641669
++ Revised: 	2026/12/24 23:02:14.542616
 */
 
 //! What asks for the PIN in the pupil view, and what doesn't, in either setting of Settings › PIN and
@@ -49,6 +49,7 @@ fn next_asks_and_shows_the_pupil_after_by_number() {
     open_for(&ui, "Iglesias, Carla");
     click(&ui, "Next pupil");
     assert_eq!(stage(&ui), PupilViewStage::Pin);
+    assert!(!shows(&ui, "Check for updates now"), "no business of a pupil at the screen");
     assert!(shows_text(&ui, "Your PIN, to show the grades of Brais Otero"));
     assert_nothing_on_screen_has(&ui, &["Carla", "Exam 1", "Pérez"]);
     unlock_with(&ui, PIN);

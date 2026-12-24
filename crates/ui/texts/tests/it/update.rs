@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:10.003580
-+ Revised: 	2026/12/24 13:15:14.329234
++ Revised: 	2026/12/24 23:02:54.903676
 */
 
 //! The update texts: one of each, every way a check or a download can fail included, checked in both
@@ -31,6 +31,7 @@ pub fn every_update_message() -> Vec<Message<'static>> {
         UpdateMessage::Downloading { version: "0.12.0", progress: None },
         UpdateMessage::Downloading { version: "0.12.0", progress: Some(Progress::Percent(42)) },
         UpdateMessage::Downloading { version: "0.12.0", progress: Some(Progress::Bytes(3_250_000)) },
+        UpdateMessage::Installing { version: "0.12.0" },
     ];
     for error in every_update_error() {
         all.push(UpdateMessage::Failed { version: "0.12.0", error, page: "https://example.org/release" });
@@ -58,6 +59,7 @@ fn listed_here(message: &UpdateMessage<'_>) {
         | UpdateMessage::CheckFailed { .. }
         | UpdateMessage::Offer { .. }
         | UpdateMessage::Downloading { .. }
+        | UpdateMessage::Installing { .. }
         | UpdateMessage::Failed { .. }
         | UpdateMessage::Updated { .. }
         | UpdateMessage::NotRestarted
@@ -123,6 +125,7 @@ fn every_update_error() -> Vec<&'static UpdateError> {
         UpdateError::Disk("full".into()),
         UpdateError::Replace { path: r"C:\Programs\avalio-lite\avalio-lite.exe".into(), denied: true },
         UpdateError::Replace { path: r"D:\avalio-lite.exe".into(), denied: false },
+        UpdateError::ReplaceUnknown { path: r"C:\Program Files\avalio-lite\avalio-lite.exe".into() },
         UpdateError::BrokeOff,
     ]);
     for error in &all {
@@ -135,6 +138,7 @@ fn every_update_error() -> Vec<&'static UpdateError> {
             | UpdateError::Cancelled
             | UpdateError::Disk(_)
             | UpdateError::Replace { .. }
+            | UpdateError::ReplaceUnknown { .. }
             | UpdateError::BrokeOff => {}
         }
     }

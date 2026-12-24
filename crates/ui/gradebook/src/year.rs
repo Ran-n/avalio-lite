@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:04:47.173068
-+ Revised: 	2026/12/24 13:15:04.183860
++ Revised: 	2026/12/24 23:02:31.782874
 */
 
 //! What is typed on the Final tab: the resits and year exams, and in its panel how the year is graded.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.266960
-+ Revised: 	2026/12/24 13:15:03.855931
++ Revised: 	2026/12/24 23:02:30.882500
 */
 
 //! The pupils on the sheet: adding, renaming, taking out of the class, and deleting one who is in no class,
@@ -11,7 +11,7 @@ use avalio_lite_ui_workspace::sheet::current_class_id;
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::Refresh;
-use super::{SharedState, filter, run};
+use super::{SharedState, confirmed, filter, run};
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_gradebook::model::Pupil;
 use avalio_lite_gradebook::pupils;
@@ -77,9 +77,11 @@ fn wire_delete_pupil_in_no_class(window: &AppWindow, state: &SharedState, dialog
             run(window, &shared, "delete pupil in no class", |_| Err(AppError::NotEditable));
             return;
         };
-        if !asker
-            .confirm(&i18n::text(i18n::current(), &Message::Sheet(SheetMessage::ConfirmDeletePupil { pupil: &name })))
-        {
+        if !confirmed(
+            window,
+            &asker,
+            &i18n::text(i18n::current(), &Message::Sheet(SheetMessage::ConfirmDeletePupil { pupil: &name })),
+        ) {
             return;
         }
         let class_id = current_class_id(window);
@@ -125,7 +127,7 @@ fn wire_remove_pupil(window: &AppWindow, state: &SharedState, dialogs: &SharedDi
             run(window, &shared, "remove pupil", |_| Err(AppError::NotEditable));
             return;
         };
-        if !dialogs.confirm(&question) {
+        if !confirmed(window, &dialogs, &question) {
             return;
         }
         let class_id = current_class_id(window);

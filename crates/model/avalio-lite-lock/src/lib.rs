@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:41.384483
-+ Revised: 	2026/12/24 13:14:58.853859
++ Revised: 	2026/12/24 23:02:21.263273
 */
 
 //! PIN rules and guess limiting. The PIN itself is the database's encryption key
-//! (see `db`): it is never stored, and a wrong PIN simply can't open the file.
+//! (see `avalio-lite-db`): it is never stored, and a wrong PIN simply can't open the file.
 
 use std::fmt;
 use std::time::{Duration, Instant};

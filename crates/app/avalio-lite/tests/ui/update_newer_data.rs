@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:00:49.030190
-+ Revised: 	2026/12/24 13:14:55.350959
++ Revised: 	2026/12/24 23:02:14.976247
 */
 
 //! A database made by a newer version (the old copy can't open it): the app looks for that version
@@ -12,10 +12,13 @@ use crate::common::Ui;
 use crate::driver::click;
 use crate::fixtures::seeded;
 use crate::screens::{automatic_check, next_version, release, update};
+use crate::update_schedule::pass;
 use avalio_lite_db::migrations;
 use avalio_lite_error::AppError;
 use avalio_lite_ui_shared::ui::UpdateBanner;
+use avalio_lite_ui_update::{NEWER_DATA_RETRY, look_for_newer_data};
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::Duration;
 
 /// The flag is one per process: these tests take turns with it.
 static FLAG: Mutex<()> = Mutex::new(());
@@ -50,6 +53,27 @@ fn regression_newer_data_offers_the_new_version_even_when_it_was_skipped() {
     avalio_lite_ui_update::look_for_newer_data(&ui.session.window, &ui.session.updater);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "Update and restart, on whatever screen");
     assert!(update(&ui).get_banner_text().contains(&version));
+}
+
+/// Without internet at that moment, the one check failed and nobody looked again for a day.
+#[test]
+fn regression_a_failed_check_for_newer_data_is_made_again_until_it_gets_an_answer() {
+    const MOMENT: Duration = Duration::from_secs(1);
+    let _turn = flag_turn();
+    let ui = seeded();
+    meet_newer_data();
+    look_for_newer_data(&ui.session.window, &ui.session.updater);
+    assert_eq!(ui.releases.calls(), 1, "it failed: nothing is set to answer");
+    pass(NEWER_DATA_RETRY + MOMENT);
+    assert_eq!(ui.releases.calls(), 2);
+    pass(NEWER_DATA_RETRY + MOMENT);
+    assert_eq!(ui.releases.calls(), 2, "each wait is twice the last");
+    ui.releases.set(Ok(release(&next_version())));
+    pass(NEWER_DATA_RETRY);
+    assert_eq!(ui.releases.calls(), 3);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    pass(NEWER_DATA_RETRY * 60);
+    assert_eq!(ui.releases.calls(), 3, "answered: no more checks for it");
 }
 
 #[test]

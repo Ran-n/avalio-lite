@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.777280
-+ Revised: 	2026/12/10 11:31:41.127539
++ Revised: 	2026/12/24 23:02:17.277689
 */
 
 //! Opening a backup: a checked copy beside the database, never the file itself.
@@ -13,6 +13,7 @@ use rusqlite::Connection;
 
 use avalio_lite_db as db;
 use avalio_lite_error::{AppError, Result, io_at};
+use avalio_lite_storage as storage;
 
 /// A backup opened for reading: a copy of the chosen file (which is never changed), upgraded by the
 /// migrations if it is older. The copy is deleted when this is dropped, whatever happened.
@@ -63,7 +64,7 @@ pub struct BackupContents {
 /// `WrongPin` only when none of them opens it; any error deletes the copy.
 pub fn open_copy(file: &Path, copy: &Path, keys: &[Option<&str>]) -> Result<OpenedBackup> {
     db::remove_files(copy)?;
-    if let Err(error) = fs::copy(file, copy) {
+    if let Err(error) = fs::copy(file, copy).and_then(|_| storage::make_writable(copy)) {
         // a copy cut short (a full disk, say) may still hold readable data
         db::discard(copy);
         return Err(io_at(file)(error));

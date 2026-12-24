@@ -1,14 +1,14 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.079628
-+ Revised: 	2026/12/02 09:12:32.079628
++ Revised: 	2026/12/24 23:02:56.703143
 #>
 
 # Builds the Windows setup (installer) into a folder, named by avalio-lite-asset-name, with the version
 # from Cargo.toml:
 #   packaging\windows\build-installer.ps1
 #   packaging\windows\build-installer.ps1 -Binary target\release\avalio-lite.exe -OutputDirectory dist
-# The setup installs that exe per user, under the name avalio-lite.exe; it is the same binary as the
+# The setup installs that exe for all users (or for one, when told so), under the name avalio-lite.exe; it is the same binary as the
 # portable release. Needs Inno Setup 6: https://jrsoftware.org/isinfo.php (winget install JRSoftware.InnoSetup).
 # Relative paths are taken from the repository root.
 

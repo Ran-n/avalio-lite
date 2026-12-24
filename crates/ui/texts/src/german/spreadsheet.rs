@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:03.130539
-+ Revised: 	2026/12/24 13:15:10.063557
++ Revised: 	2026/12/24 23:02:43.903914
 */
 
 //! The texts about Excel exports and imports, in German.
@@ -16,6 +16,12 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Excel-Arbeitsmappe".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Die Gewichte der Tests ergeben zusammen {total} %, nicht 100 %: Die Gesamtnoten sind vorläufig.")
+        }
+        SpreadsheetMessage::ExportHeldBack => {
+            "Nicht bestanden: Eine Bewertung, die bestanden werden muss, ist es nicht.".to_owned()
+        }
+        SpreadsheetMessage::ExportYearProvisional => {
+            "Die Jahresnoten sind vorläufig: Sie können sich noch ändern.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what, existing) = if *count == 1 {

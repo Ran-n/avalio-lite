@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/24 15:02:36.274254
+#+ Revised: 	2026/12/24 23:02:09.942764
 # ------------------------------------------------------------------------------
 
 [package]
@@ -25,6 +25,7 @@ avalio-lite-lock.workspace = true
 avalio-lite-logging.workspace = true
 avalio-lite-signature.workspace = true
 avalio-lite-state.workspace = true
+avalio-lite-storage.workspace = true
 avalio-lite-ui-about.workspace = true
 avalio-lite-ui-backup.workspace = true
 avalio-lite-ui-gradebook.workspace = true
@@ -57,6 +58,7 @@ avalio-lite-signature = { workspace = true, features = ["test-support"] }
 avalio-lite-state = { workspace = true, features = ["test-support"] }
 avalio-lite-storage = { workspace = true, features = ["test-support"] }
 avalio-lite-ui-shared = { workspace = true, features = ["test-support"] }
+avalio-lite-ui-workspace = { workspace = true, features = ["test-support"] }
 avalio-lite-update = { workspace = true, features = ["test-support"] }
 avalio-lite-backup.workspace = true
 avalio-lite-shortcuts.workspace = true

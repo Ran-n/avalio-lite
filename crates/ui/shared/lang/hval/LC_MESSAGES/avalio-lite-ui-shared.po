@@ -431,6 +431,9 @@ msgstr "{} %"
 msgid "provisional"
 msgstr "tēmpōr"
 
+msgid "fails"
+msgstr "nē trapas"
+
 msgid "no class"
 msgstr "nē hanōr"
 

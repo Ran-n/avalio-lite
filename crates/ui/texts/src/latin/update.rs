@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:22.565809
-+ Revised: 	2026/12/24 13:15:11.126741
++ Revised: 	2026/12/24 23:02:48.622325
 */
 
 //! The update texts in Latin: the Settings status lines, the banner and the note after an update.
@@ -37,6 +37,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} praesto est."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("avalio lite {version} instituitur… Si Windows veniam rogat, concede.")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Renovatum ad avalio lite {version}."),
         UpdateMessage::NotRestarted => {
@@ -113,6 +116,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
             };
             return format!(
                 "avalio lite se in {path} substituere non potuit: {reason}. Descende eum ex pagina dimissionis: {page}"
+            );
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "Nondum constat utrum avalio lite in {path} substitutus sit. Aperi eum iterum post paucas minutas; si adhuc vetus versio est, novam descende ex {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {

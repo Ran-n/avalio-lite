@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.673886
-+ Revised: 	2026/12/24 13:15:09.203120
++ Revised: 	2026/12/24 23:02:41.160263
 */
 
 //! The error texts in Galician, grouped by what went wrong: the database, files and folders, the
@@ -40,6 +40,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -172,6 +173,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "O nome non pode quedar baleiro.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Xa hai unha clase chamada «{name}»."),
+        AppError::DuplicateColumnTitle(name) => format!("Xa hai unha columna chamada «{name}»."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» non é un peso válido. Usa un número de 0 a 1000.")
         }

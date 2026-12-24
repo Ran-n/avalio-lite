@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/24 13:15:00.551246
++ Revised: 	2026/12/24 23:02:24.244200
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -161,6 +161,15 @@ impl AppState {
     /// Notes when a successful check ended; a failed one isn't noted.
     pub fn set_last_check(&mut self, at: Timestamp) -> Result<()> {
         self.update_preferences(|preferences| preferences.last_check = Some(at.as_second()))
+    }
+
+    /// Forgets the last check, so the next start looks again at once: a newer version is out, and its
+    /// banner has to come back.
+    pub fn forget_last_check(&mut self) -> Result<()> {
+        if self.preferences().last_check.is_none() {
+            return Ok(());
+        }
+        self.update_preferences(|preferences| preferences.last_check = None)
     }
 
     /// Notes the version now running; returns the one that ran before, if it was another.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:28.628183
-+ Revised: 	2026/12/24 13:15:07.396854
++ Revised: 	2026/12/24 23:02:36.254254
 */
 
 //! The texts about Excel exports and imports, in Chinese.
@@ -17,6 +17,8 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("测验权重合计 {total}%，而不是 100%：总评成绩为暂定。")
         }
+        SpreadsheetMessage::ExportHeldBack => "不及格：有一次必须及格的评估未及格。".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => "学年成绩为暂定：仍可能更改。".to_owned(),
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             format!("导入时将替换 {class} 中已有的 {count} 条成绩或备注。是否继续？")
         }

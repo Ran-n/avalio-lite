@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.854801
-+ Revised: 	2026/12/24 13:14:56.400060
++ Revised: 	2026/12/24 23:02:17.793277
 */
 
 //! Opening a backup file: its PIN, older and newer versions, and files that are not backups.
@@ -170,4 +170,21 @@ fn a_version_5_backup_opens_with_its_names_as_first_names() {
         (Some(260), None),
         "its width too"
     );
+}
+
+/// The copy of a read-only file is read-only too, and SQLite couldn't switch it to WAL.
+#[test]
+fn regression_a_read_only_backup_opens_and_stays_read_only() {
+    let (_other, file) = backup_of_another(None);
+    let mut permissions = fs::metadata(&file).unwrap().permissions();
+    permissions.set_readonly(true);
+    fs::set_permissions(&file, permissions).unwrap();
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    let opened = state.open_backup(&file, None).unwrap();
+    state.restore_backup(opened).unwrap();
+    assert!(!restore_copy(&fixture).exists());
+    assert!(fs::metadata(&file).unwrap().permissions().readonly(), "the backup itself is left as it was");
+    avalio_lite_storage::make_writable(&file).unwrap();
+    state.shutdown();
 }

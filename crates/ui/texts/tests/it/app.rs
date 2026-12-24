@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.242270
-+ Revised: 	2026/12/24 13:15:13.922242
++ Revised: 	2026/12/24 23:02:54.425682
 */
 
 //! The app-level texts: one of each, checked in both languages.
@@ -15,12 +15,16 @@ use super::assert_messages_translated;
 pub fn every_app_message() -> Vec<Message<'static>> {
     let all = [
         AppMessage::WindowFailed,
+        AppMessage::AlreadyOpen,
         AppMessage::BackgroundFailed,
         AppMessage::LinkFailed { address: "https://breren.com" },
     ];
     for message in &all {
         match message {
-            AppMessage::WindowFailed | AppMessage::BackgroundFailed | AppMessage::LinkFailed { .. } => {}
+            AppMessage::WindowFailed
+            | AppMessage::AlreadyOpen
+            | AppMessage::BackgroundFailed
+            | AppMessage::LinkFailed { .. } => {}
         }
     }
     all.into_iter().map(Message::App).collect()

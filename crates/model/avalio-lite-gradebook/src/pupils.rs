@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.468773
-+ Revised: 	2026/12/10 11:31:41.918087
++ Revised: 	2026/12/24 23:02:19.776462
 */
 
 //! Pupils and which class they are in: listing, adding, renaming, moving out of a class and deleting. How
@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use rusqlite::{Connection, Params, params};
 
-use super::model::{Pupil, clean_name, clean_surname, name_match_key, name_sort_key};
+use super::model::{Pupil, clean_name, clean_surname, name_match_key};
 use super::update_one;
 use avalio_lite_error::Result;
 
@@ -28,7 +28,7 @@ pub fn list_class_pupils(connection: &Connection, class_id: i64) -> Result<Vec<P
 /// Pupils of a class by surname: their number in the class is their place in this list, from 1.
 pub fn class_list(connection: &Connection, class_id: i64) -> Result<Vec<Pupil>> {
     let mut pupils = list_class_pupils(connection, class_id)?;
-    pupils.sort_by_cached_key(|pupil| name_sort_key(&pupil.listed_name()));
+    pupils.sort_by_cached_key(Pupil::sort_key);
     Ok(pupils)
 }
 
@@ -43,7 +43,7 @@ pub fn pupils_not_in_class(connection: &Connection, class_id: i64) -> Result<Vec
     )
     .map(|mut pupils| {
         // sorted here: SQLite's NOCASE only folds A to Z, which put "Álvaro" after "Zoe"
-        pupils.sort_by_cached_key(|pupil| name_sort_key(&pupil.listed_name()));
+        pupils.sort_by_cached_key(Pupil::sort_key);
         pupils
     })
 }
@@ -55,7 +55,7 @@ pub fn pupils_in_no_class(connection: &Connection) -> Result<Vec<Pupil>> {
         "SELECT id, first_name, surname FROM pupils WHERE id NOT IN (SELECT pupil_id FROM class_pupils) ORDER BY id",
         [],
     )?;
-    pupils.sort_by_cached_key(|pupil| name_sort_key(&pupil.listed_name()));
+    pupils.sort_by_cached_key(Pupil::sort_key);
     Ok(pupils)
 }
 
@@ -94,18 +94,9 @@ pub fn insert_new_pupil(connection: &Connection, class_id: i64, first_name: &str
     Ok(pupil_id)
 }
 
-/// Every pupil whose full name (first name and surname) is `full_name`, ignoring case (in any
-/// alphabet, unlike SQLite's NOCASE) and outer spaces: "Ana Pérez" finds Ana / Pérez, and also a
-/// pupil whose whole name is still in the first name.
-pub fn pupils_named(connection: &Connection, full_name: &str) -> Result<Vec<Pupil>> {
-    let key = name_match_key(full_name);
-    let mut pupils = all_pupils(connection)?;
-    pupils.retain(|pupil| name_match_key(&pupil.full_name()) == key);
-    Ok(pupils)
-}
-
-/// Every pupil's id by their full name as `pupils_named` compares it, read once: for matching many
-/// names (a whole backup) without reading every pupil for each.
+/// Every pupil's id by their full name (first name and surname) as `name_match_key` gives it, read once:
+/// for matching the names of a whole backup or workbook. "Ana Pérez" is Ana / Pérez, and also a pupil whose
+/// whole name is still in the first name.
 pub fn pupils_by_name(connection: &Connection) -> Result<HashMap<String, Vec<i64>>> {
     let mut by_name: HashMap<String, Vec<i64>> = HashMap::new();
     for pupil in all_pupils(connection)? {

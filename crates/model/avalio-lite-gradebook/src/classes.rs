@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.782114
-+ Revised: 	2026/12/23 19:51:48.659944
++ Revised: 	2026/12/24 23:02:18.338080
 */
 
 //! Classes: listing, adding, renaming, duplicating and deleting them. A class's evaluations are in
@@ -44,7 +44,7 @@ pub fn create_class(connection: &Connection, name: &str) -> Result<i64> {
         .execute("INSERT INTO classes (name) VALUES (?1)", [&name])
         .map_err(|error| duplicate_or(error, &name))?;
     let id = connection.last_insert_rowid();
-    log::info!("created class {id} \"{name}\"");
+    log::info!("created class {id}");
     Ok(id)
 }
 

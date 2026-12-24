@@ -1,13 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.224094
-+ Revised: 	2026/12/24 13:14:50.404968
++ Revised: 	2026/12/24 23:02:10.828959
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
 //! Settings screens live here; each feature's own wiring is in its crate (`crates/ui/`); what one asks of another goes through `screens`. The process around
 //! the window (logging, `--version`, the start and the clean shutdown) is in `lifecycle`.
 
+mod instance;
 mod lifecycle;
 pub mod placement;
 mod screens;
@@ -71,6 +72,7 @@ pub fn open(
     let preferences = saved_preferences(&store);
     let state = Rc::new(RefCell::new(AppState::new(store, logger)));
     let window = AppWindow::new().map_err(|error| error.to_string())?;
+    dialogs.belong_to(&window);
     language::list(&window);
     language::apply(&window, preferences.language.unwrap_or(system_language));
     theme::apply_preference(&window, &preferences, system_dark);

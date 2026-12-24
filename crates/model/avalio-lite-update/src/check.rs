@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.052384
-+ Revised: 	2026/12/09 22:04:18.951204
++ Revised: 	2026/12/24 23:02:24.816062
 */
 
 //! The check: every source asked at once, the newest version any of them reports considered, and
@@ -83,12 +83,12 @@ pub fn ask_all(sources: &[SharedSource]) -> Vec<(String, Result<Release, CheckEr
                     Ok(handle) => match handle.join() {
                         Ok(Ok(answer)) => answer,
                         Ok(Err(_)) | Err(_) => {
-                            log::error!(target: "avalio_lite::update", "asking {name} broke off");
+                            log::error!("asking {name} broke off");
                             Err(CheckError::BrokeOff)
                         }
                     },
                     Err(error) => {
-                        log::error!(target: "avalio_lite::update", "couldn't ask {name}: {error}");
+                        log::error!("couldn't ask {name}: {error}");
                         Err(CheckError::BrokeOff)
                     }
                 };
@@ -130,7 +130,7 @@ pub fn decide(
                 }
             }
             Err(error) => {
-                log::warn!(target: "avalio_lite::update", "{name}: {error}");
+                log::warn!("{name}: {error}");
                 failures.push((name, error));
             }
         }
@@ -155,12 +155,12 @@ pub fn decide(
 
 /// How long until the first automatic check after the window opened: at least
 /// `FIRST_CHECK_DELAY`, else when a day has passed since the last successful check. A last check
-/// in the future (the clock was set back) waits at most one interval.
+/// in the future (the clock was ahead then, or was set back) says nothing about when the forges were
+/// really asked, so it counts as none.
 pub fn first_check_in(last_check: Option<Timestamp>, now: Timestamp) -> Duration {
-    let due = last_check.map_or(Duration::ZERO, |last| {
-        let since = Duration::try_from(now.duration_since(last)).unwrap_or(Duration::ZERO);
-        if last > now { AFTER_SUCCESS } else { AFTER_SUCCESS.saturating_sub(since) }
-    });
+    // a negative time since then doesn't convert: the check is due
+    let since = last_check.and_then(|last| Duration::try_from(now.duration_since(last)).ok());
+    let due = since.map_or(Duration::ZERO, |since| AFTER_SUCCESS.saturating_sub(since));
     due.max(FIRST_CHECK_DELAY)
 }
 

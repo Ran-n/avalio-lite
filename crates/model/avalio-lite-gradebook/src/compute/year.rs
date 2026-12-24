@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.027042
-+ Revised: 	2026/12/23 19:51:50.319953
++ Revised: 	2026/12/24 23:02:19.272589
 */
 
 //! The year's grade: the mean of a class's evaluations, with resits, the year exam and the
@@ -11,9 +11,9 @@
 //! Grades are shares of their maximum here (0.65 for 6.5 out of 10), since evaluations may be marked
 //! out of different maximums.
 
-use super::numbers::{DISPLAY_DECIMALS, round_from, round_to};
+use super::measure::{Measure, Rounding};
 use super::weights::{FULL_WEIGHT, WEIGHT_TOLERANCE};
-use super::{PASS_FRACTION, Standing, passes};
+use super::{PASS_FRACTION, Standing};
 
 /// What counts when a pupil who had failed takes a resit or the year exam.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -47,6 +47,14 @@ pub struct YearRules {
     pub up_from: u8,
     pub after_fail: AfterFail,
     pub after_pass: AfterPass,
+}
+
+impl YearRules {
+    /// The year's grade always passes by its rounding.
+    fn measure(&self) -> Measure {
+        let rounding = Rounding { decimals: self.decimals, up_from: self.up_from };
+        Measure { max_score: self.max_score, rounding: Some(rounding) }
+    }
 }
 
 /// What each evaluation of a class counts, in %, and what is wrong with it.
@@ -85,8 +93,8 @@ pub fn evaluation_weights(typed: &[Option<f64>]) -> EvaluationWeights {
 pub struct EvaluationResult {
     /// the exact final grade; `None` while there is none
     pub grade: Option<f64>,
-    /// whether the pupil passes the evaluation on its own sheet, where its rounding may decide
-    pub standing: Option<Standing>,
+    /// how its own sheet tells a pass from a fail for the pupil, before a resit and after it
+    pub measure: Measure,
     pub resit: Option<f64>,
     /// what it counts next to the others, in %
     pub weight: f64,
@@ -118,12 +126,13 @@ pub struct Year {
 /// evaluation failed that must be passed, until the year exam decides.
 pub fn year_of(results: &[EvaluationResult], exam: Option<f64>, rules: &YearRules) -> Year {
     let settled: Vec<Settled> = results.iter().map(|result| settle(result, rules)).collect();
+    let measure = rules.measure();
     let mean = mean(results, &settled);
     let must_failed = results
         .iter()
         .zip(&settled)
         .any(|(result, settled)| result.must_pass && result.finished && settled.standing == Some(Standing::Failing));
-    let so_far = mean.map(|mean| match year_standing(mean, rules) {
+    let so_far = mean.map(|mean| match measure.standing(mean) {
         Standing::Passing if !must_failed => Standing::Passing,
         _ => Standing::Failing,
     });
@@ -137,8 +146,8 @@ pub fn year_of(results: &[EvaluationResult], exam: Option<f64>, rules: &YearRule
         evaluations: settled.iter().map(|settled| settled.grade).collect(),
         standings: settled.iter().map(|settled| settled.standing).collect(),
         grade: share.map(|share| share * rules.max_score),
-        rounded: share.map(|share| rounded(share, rules)),
-        standing: share.map(|share| if held_back { Standing::Failing } else { year_standing(share, rules) }),
+        rounded: share.map(|share| measure.judged(share)),
+        standing: share.map(|share| if held_back { Standing::Failing } else { measure.standing(share) }),
         provisional: results
             .iter()
             .any(|result| !result.finished || (result.grade.is_none() && result.resit.is_none())),
@@ -153,17 +162,12 @@ struct Settled {
 }
 
 fn settle(result: &EvaluationResult, rules: &YearRules) -> Settled {
-    match (result.grade, result.resit) {
-        (Some(grade), Some(resit)) => {
-            let counts = combined((grade, result.standing), resit, rules);
-            // the resit changed nothing: the evaluation's own sheet, which may round, still says
-            let same = (counts - grade).abs() < f64::EPSILON;
-            let standing = if same { result.standing } else { Some(share_standing(counts)) };
-            Settled { grade: Some(counts), standing }
-        }
-        (None, Some(resit)) => Settled { grade: Some(resit), standing: Some(share_standing(resit)) },
-        (grade, None) => Settled { grade, standing: result.standing },
-    }
+    let standing = |grade| result.measure.standing(grade);
+    let grade = match (result.grade, result.resit) {
+        (Some(grade), Some(resit)) => Some(combined((grade, Some(standing(grade))), resit, rules)),
+        (grade, resit) => grade.or(resit),
+    };
+    Settled { grade, standing: grade.map(standing) }
 }
 
 /// What counts of the grade there was, passed or not, and the new mark.
@@ -193,26 +197,4 @@ fn mean(results: &[EvaluationResult], settled: &[Settled]) -> Option<f64> {
         .filter_map(|(result, settled)| Some((settled.grade?, result.weight)))
         .fold((0.0, 0.0), |(sum, weights), (grade, weight)| (sum + grade * weight, weights + weight));
     (weights > 0.0).then(|| sum / weights)
-}
-
-/// The share as the rounded column shows it, from the two decimals the grade shows: a grade that
-/// reads 4.50 rounds as 4.5 (as an evaluation's rounded column does).
-fn rounded(share: f64, rules: &YearRules) -> f64 {
-    let exact = share * rules.max_score;
-    let shown = if rules.decimals < DISPLAY_DECIMALS { round_to(exact, DISPLAY_DECIMALS).max(exact) } else { exact };
-    round_from(shown, rules.decimals, rules.up_from)
-}
-
-/// Whether a share of the year's maximum passes, by the rounded grade.
-fn year_standing(share: f64, rules: &YearRules) -> Standing {
-    standing_at(rounded(share, rules), rules.max_score)
-}
-
-/// Whether a share passes as it shows out of 10, so 4.996 (shown 5) does.
-fn share_standing(share: f64) -> Standing {
-    standing_at(round_to(share * 10.0, DISPLAY_DECIMALS), 10.0)
-}
-
-fn standing_at(grade: f64, max_score: f64) -> Standing {
-    if passes(grade, max_score) { Standing::Passing } else { Standing::Failing }
 }

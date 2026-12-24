@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.255058
-+ Revised: 	2026/12/24 13:15:07.930094
++ Revised: 	2026/12/24 23:02:37.398934
 */
 
 //! The texts about Excel exports and imports, in English.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Excel workbook".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Test weights add up to {total}%, not 100%: final grades are provisional.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "Fails: an evaluation that must be passed isn't.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "The year's grades are provisional: they can still change.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what = plural(*count, "mark or note", "marks or notes");

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/24 13:15:00.603738
++ Revised: 	2026/12/24 23:02:24.408217
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -17,12 +17,14 @@ use rusqlite::Connection;
 use super::AppState;
 use super::file_kind::existing_kind;
 use avalio_lite_db as db;
-use avalio_lite_error::{AppError, Result};
+use avalio_lite_error::{AppError, Result, io_at};
 use avalio_lite_lock::{Pin, pins_match, validate_new_pin};
 use avalio_lite_storage::with_suffix;
 
 const REKEY_SUFFIX: &str = ".rekey";
 const BACKUP_SUFFIX: &str = ".previous";
+/// Followed by the time: a file set aside that a new database took the place of.
+const KEPT_SUFFIX: &str = ".kept-";
 
 /// A crash or power cut in the middle of a PIN change or restore, after the old file was set aside and
 /// before the new one took its place, leaves no database at `path` and the whole old one at
@@ -41,6 +43,21 @@ pub(super) fn put_back_interrupted(path: &Path) {
         Ok(()) => log::warn!("a change was interrupted; the database set aside was put back at {}", path.display()),
         Err(error) => log::error!("couldn't put {} back: {error}", previous.display()),
     }
+}
+
+/// Before a new database is made at `path`: a file still set aside there (`.previous`, which couldn't be put
+/// back) may be the only copy of the one that went missing, and the new database's clean-up would delete it
+/// as a leftover of its own. It gets a name nothing deletes; when it can't, no database is made.
+pub(super) fn keep_for_good(path: &Path) -> Result<()> {
+    let previous = with_suffix(path, BACKUP_SUFFIX);
+    if !previous.exists() {
+        return Ok(());
+    }
+    let stamp = jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S%3f");
+    let kept = with_suffix(path, &format!("{KEPT_SUFFIX}{stamp}"));
+    fs::rename(&previous, &kept).map_err(io_at(&previous))?;
+    log::warn!("a new database is made; the one set aside before it is kept as {}", kept.display());
+    Ok(())
 }
 
 /// Removes what a crash or power cut in the middle of a PIN change or a backup could leave next to

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.941290
-+ Revised: 	2026/12/24 13:14:54.038447
++ Revised: 	2026/12/24 23:02:13.804849
 */
 
 //! Layout regressions: each text fits its window at the smallest size and in Galician.
@@ -11,7 +11,7 @@ use crate::driver::{click, elements, find};
 use crate::fixtures::seeded;
 use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_shared::testing::ElementHandle;
-use avalio_lite_ui_texts::{LANGUAGES, Language};
+use avalio_lite_ui_texts::{LANGUAGES, Language, Message, UpdateMessage};
 use slint::ComponentHandle;
 
 /// In Galician at the window's minimum width, the sheet's title row (class name, summary line and
@@ -185,4 +185,60 @@ fn inside_its_card(window: &avalio_lite_ui_shared::ui::AppWindow, button: &Eleme
         start <= top && top < end
     });
     card.is_none_or(|card| bottom <= card.absolute_position().y + card.size().height - 8.0)
+}
+
+/// The screens before the sheet are one card each, taller than a small screen leaves room for (1366×768
+/// at 150 % is about 910×470): the card scrolls, so its last button is reached by mouse too.
+#[test]
+fn regression_the_lock_and_setup_cards_scroll_on_a_small_screen() {
+    let ui = crate::fixtures::encrypted();
+    let window = &ui.session.window;
+    window.set_fit_min_width(400.0);
+    window.set_fit_min_height(300.0);
+    window.window().set_size(slint::LogicalSize::new(910.0, 470.0));
+    scroll_to_the_end(&ui);
+    assert_inside(&ui, "Forgot the PIN?", 470.0);
+    click(&ui, "Forgot the PIN?");
+    scroll_to_the_end(&ui);
+    assert_inside(&ui, "Back to the lock screen", 470.0);
+    assert_inside(&ui, "Create database", 470.0);
+}
+
+/// The wheel turned over the middle of the window, further than any card is tall.
+fn scroll_to_the_end(ui: &Ui) {
+    let size = ui.session.window.window().size().to_logical(ui.session.window.window().scale_factor());
+    let position = slint::LogicalPosition::new(size.width / 2.0, size.height / 2.0);
+    let event = slint::platform::WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -2000.0 };
+    ui.session.window.window().dispatch_event(event);
+}
+
+fn assert_inside(ui: &Ui, label: &str, height: f32) {
+    let control = find(ui, label);
+    let bottom = control.absolute_position().y + control.size().height;
+    assert!(bottom <= height, "{label} ends at {bottom}, past the {height} px window");
+}
+
+/// "The old copy in … is still there" is the longest sentence the bar shows, with a folder in it.
+#[test]
+fn regression_the_old_copy_bar_fits_the_smallest_window_in_every_language() {
+    for language in LANGUAGES {
+        let fixture = Fixture::new();
+        let mut state = fixture.set_up();
+        state.set_language(language).unwrap();
+        state.shutdown();
+        let ui = Ui::open(fixture);
+        ui.session.window.window().set_size(slint::LogicalSize::new(1000.0, 600.0));
+        let update = ui.session.window.global::<avalio_lite_ui_shared::ui::Update>();
+        let old = UpdateMessage::OldCopy { location: "C:\\Program Files\\avalio lite" };
+        update.set_banner_text(avalio_lite_ui_texts::text(language, &Message::Update(old)).into());
+        update.set_banner(avalio_lite_ui_shared::ui::UpdateBanner::OldCopy);
+        for type_name in ["IconButton", "ActionButton"] {
+            let bar = ElementHandle::find_by_element_type_name(&ui.session.window, type_name)
+                .filter(|button| button.absolute_position().y < 40.0);
+            for button in bar {
+                let right = button.absolute_position().x + button.size().width;
+                assert!(right <= 1000.0, "{language:?}: {type_name} ends at {right}");
+            }
+        }
+    }
 }

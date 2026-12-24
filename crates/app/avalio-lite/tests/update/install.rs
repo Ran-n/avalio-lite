@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:35.852622
-+ Revised: 	2026/12/24 13:14:55.806864
++ Revised: 	2026/12/24 23:02:16.147655
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
@@ -17,7 +17,10 @@ use std::time::{Duration, Instant};
 /// The example program next to the test binaries (cargo builds examples for the tests).
 fn example(name: &str) -> PathBuf {
     let deps = std::env::current_exe().unwrap();
-    deps.parent().unwrap().parent().unwrap().join("examples").join(format!("{name}.exe"))
+    let program = deps.parent().unwrap().parent().unwrap().join("examples").join(format!("{name}.exe"));
+    let how = "cargo builds it with the whole test run, not with `--test update` alone";
+    assert!(program.is_file(), "{} isn't built: {how}; run `cargo build --example {name}` first", program.display());
+    program
 }
 
 #[test]

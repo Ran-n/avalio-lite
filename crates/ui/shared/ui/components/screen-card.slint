@@ -1,0 +1,41 @@
+// The one card of a screen that stands before the sheet: setup, lock and licence.
+
+import { ScrollView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+
+// A card in the middle of the whole window. In a window too low for it (1366 × 768 at 150 % leaves about
+// 470 px) the screen scrolls, so the card's last buttons are always within reach.
+export component ScreenCard inherits Rectangle {
+    in property <length> card-width;
+    // what the card keeps from the window's edges once it scrolls
+    property <length> margin: 16px;
+
+    background: Theme.canvas;
+    // keep clicks from reaching the app underneath
+    TouchArea { }
+    view := ScrollView {
+        width: parent.width;
+        height: parent.height;
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, content.preferred-height + 2 * root.margin);
+        card := Rectangle {
+            x: (view.content-width - self.width) / 2;
+            y: (view.content-height - self.height) / 2;
+            width: root.card-width;
+            height: content.preferred-height;
+            background: Theme.surface;
+            border-radius: Theme.radius-l;
+            border-width: 1px;
+            border-color: Theme.line;
+            drop-shadow-blur: 40px;
+            drop-shadow-offset-y: 16px;
+            drop-shadow-color: Theme.shadow;
+            content := VerticalLayout {
+                width: parent.width;
+                padding: 32px;
+                spacing: 18px;
+                @children
+            }
+        }
+    }
+}

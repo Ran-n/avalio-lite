@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.870291
-+ Revised: 	2026/12/24 13:15:05.100823
++ Revised: 	2026/12/24 23:02:32.883491
 */
 
 //! The sheet's Excel menu entries: export the open evaluation to a workbook, and import pupils and
@@ -14,6 +14,7 @@ use std::rc::Rc;
 
 use slint::{ComponentHandle, Model};
 
+use avalio_lite_config::documents_dir;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_spreadsheet::export::{self, CutCells};
 use avalio_lite_spreadsheet::import::{self, ImportSummary, LeftOut};
@@ -35,7 +36,7 @@ fn wire_export(window: &AppWindow, dialogs: &SharedDialogs, screens: &SharedScre
     let (screens, dialogs) = (screens.clone(), dialogs.clone());
     window.global::<Gradebook>().on_export_sheet(with_window(window, move |window| {
         let class = window.global::<Gradebook>().get_class_name();
-        let start = last_folder.borrow().clone().or_else(dirs::document_dir).unwrap_or_default();
+        let start = last_folder.borrow().clone().unwrap_or_else(documents_dir);
         let proposed =
             format!("{}.{}", export::file_name(&proposed_name(window)), FileKind::Spreadsheet.save_extensions()[0]);
         let Some(path) = dialogs.save_file(FileKind::Spreadsheet, &start, &proposed) else { return };

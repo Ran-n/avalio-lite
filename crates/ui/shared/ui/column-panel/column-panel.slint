@@ -189,6 +189,7 @@ export component ColumnPanel inherits Rectangle {
                             spacing: 6px;
                             FieldLabel { text: @tr("Rounds"); }
                             rounds := ComboBox {
+                                accessible-label: @tr("Rounds");
                                 model: Gradebook.round-sources;
                                 current-index: root.column.source-index;
                                 selected => { Gradebook.set-round-source(root.column.id, self.current-index); }

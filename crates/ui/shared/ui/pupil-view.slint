@@ -47,6 +47,8 @@ export struct GradeItem {
     tone: Tone,
     // a final grade while the test weights don't add up to 100 %
     provisional: bool,
+    // fails though the number reads as a pass, held back by an evaluation that must be passed
+    fails-anyway: bool,
 }
 
 export global PupilView {

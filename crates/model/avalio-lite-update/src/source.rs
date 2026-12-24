@@ -1,15 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.826099
-+ Revised: 	2026/12/24 13:15:01.419537
++ Revised: 	2026/12/24 23:02:25.831332
 */
 
 //! Where releases are read from: GitHub and GitLab, both asked on every check (`check`), and one
 //! HTTP client for everything the updater fetches. Sources are a strategy, so tests use fakes.
 
 use std::io::Read;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
+
+use ureq::tls::{RootCerts, TlsConfig};
 
 use super::release::{CheckError, NetworkError, Release, parse_github, parse_gitlab};
 use avalio_lite_config::debug_override;
@@ -69,7 +71,11 @@ impl Http {
     }
 
     fn build(transport: Transport, per_read: Option<Duration>, whole: Duration) -> Self {
+        // Windows' own certificates, as the browser uses: a school network that opens HTTPS adds its
+        // certificate there, and the release's signature protects the download anyway
+        let tls = TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build();
         let config = ureq::Agent::config_builder()
+            .tls_config(tls)
             .https_only(transport == Transport::HttpsOnly)
             .timeout_connect(Some(CONNECT_TIMEOUT))
             .timeout_per_read(per_read)
@@ -151,59 +157,4 @@ pub fn configured() -> (Vec<SharedSource>, Http) {
     let sources: Vec<SharedSource> =
         vec![Arc::new(Forge::github(github, http.clone())), Arc::new(Forge::gitlab(gitlab, http.clone()))];
     (sources, http)
-}
-
-/// Answers with whatever was set last: for the tests and the desktop test driver.
-pub struct FixedRelease {
-    name: String,
-    answer: Mutex<Option<Result<Release, CheckError>>>,
-    calls: Mutex<usize>,
-    panics: std::sync::atomic::AtomicBool,
-}
-
-impl Default for FixedRelease {
-    fn default() -> Self {
-        Self::named("GitHub")
-    }
-}
-
-impl FixedRelease {
-    pub fn named(name: &str) -> Self {
-        Self {
-            name: name.to_owned(),
-            answer: Mutex::default(),
-            calls: Mutex::default(),
-            panics: std::sync::atomic::AtomicBool::default(),
-        }
-    }
-
-    /// Makes the next asks panic, as a bug in the lookup would.
-    pub fn panic_on_ask(&self) {
-        self.panics.store(true, std::sync::atomic::Ordering::Relaxed);
-    }
-
-    pub fn set(&self, answer: Result<Release, CheckError>) {
-        *self.answer.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(answer);
-    }
-
-    /// How many times the latest release was asked for.
-    pub fn calls(&self) -> usize {
-        *self.calls.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
-}
-
-impl ReleaseSource for FixedRelease {
-    fn name(&self) -> &str {
-        &self.name
-    }
-
-    fn latest(&self) -> Result<Release, CheckError> {
-        *self.calls.lock().unwrap_or_else(std::sync::PoisonError::into_inner) += 1;
-        assert!(!self.panics.load(std::sync::atomic::Ordering::Relaxed), "the lookup broke");
-        self.answer
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clone()
-            .unwrap_or(Err(CheckError::Network(NetworkError::ConnectionFailed)))
-    }
 }

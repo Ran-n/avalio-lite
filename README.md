@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/24 17:55:07.645926
++ Revised: 	2026/12/24 21:28:08.487757
 -->
 
 <div align="center">
@@ -136,7 +136,7 @@ avalio lite is a **Windows** app (64-bit). Download the latest release from [Git
 
 | File | Choose it if… |
 |---|---|
-| `avalio-lite-<version>-windows-x86_64-setup.exe` | **The installer. Pick this one on Windows.** You want a normal install, with a Start-menu entry, an optional desktop icon and an uninstaller. It doesn't need administrator rights. |
+| `avalio-lite-<version>-windows-x86_64-setup.exe` | **The installer. Pick this one on Windows.** You want a normal install, with a Start-menu entry, an optional desktop icon and an uninstaller. It installs for everyone on the computer, so Windows asks for administrator permission; choose *only for me* to install without it. |
 | `avalio-lite-<version>-windows-x86_64-portable.exe` | You want one file you can run from anywhere, even a USB stick, without installing anything. |
 
 Each file comes with a `.b3` checksum and a `.minisig` signature. The app uses them to check its own updates; you don't need to download either.
@@ -169,7 +169,7 @@ The two older-named copies (`avalio-lite-<version>-setup.exe` and `-portable.exe
 ## Getting started
 
 1. **Choose a folder** for your marks when the app first opens (`Documents\avalio-lite` is suggested).
-2. **Enter your licence key**, the `BRN-…` key you received by email, and press **Activate**.
+2. **Enter your licence key**, which looks like `BRN-…` ([ask for one](https://breren.com/avalio-lite/)), and press **Activate**.
 3. **Add a class:** type its name in **+ New class** and press Enter.
 4. **Add pupils:** in the last row, type the first name, press Enter, type the surname and press Enter again.
 5. **Add columns** with **+ Add column**, for example two tests and a final grade. Click a column's header to set its weight and maximum mark.
@@ -299,11 +299,12 @@ The full technical documentation lives in separate files:
 | [Contributing](CONTRIBUTING.md) | Reporting bugs, suggesting features, submitting changes and the commit style |
 | [Contributors](CONTRIBUTORS) | Who has contributed, and the revenue shares the license records |
 | [Changelog](CHANGELOG.md) | What changed in each version |
-| [Backlog](TODO.md) | What is planned next |
+| [To do](TODO.md) | What is planned next |
+| [Backlog](BACKLOG.md) | Ideas nobody plans yet |
 
 **Built with:** [Rust](https://www.rust-lang.org/), [Slint](https://slint.dev/) 1.18 for the desktop UI, and [SQLite](https://sqlite.org/) through `rusqlite`, encrypted with [SQLCipher](https://www.zetetic.net/sqlcipher/) when a PIN is set. Dependency versions are defined in [Cargo.toml](Cargo.toml).
 
-**Credits:** Slint is used under its Royalty-free Desktop, Mobile, and Web Applications License 2.0 (see Settings › About in the app); the icons are drawn for the app; the badges are from [shields.io](https://shields.io), with logos from [Simple Icons](https://simpleicons.org) (CC0); the licence of every crate it is built with is listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+**Credits:** Slint is used under its Royalty-free Desktop, Mobile, and Web Applications License 2.0 (see Settings › About in the app); the icons are drawn for the app; the badges are from [shields.io](https://shields.io), with logos from [Simple Icons](https://simpleicons.org) (CC0); the installer's Galician texts are [Inno Setup's unofficial translation](https://jrsoftware.org/files/istrans/) by Julio Mojón Fuentes and Lorena García, modified, under the Inno Setup licence; the licence of every crate it is built with is listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
 ---
 

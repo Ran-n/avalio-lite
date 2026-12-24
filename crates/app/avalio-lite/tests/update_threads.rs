@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.098075
-+ Revised: 	2026/12/24 13:14:55.926171
++ Revised: 	2026/12/24 23:02:16.378320
 */
 
 //! A download on its real thread, with the event loop running: its progress on the banner, Cancel,
@@ -83,7 +83,7 @@ impl App {
         );
         self.until("the progress", move |window| {
             let shown = window.global::<Update>().get_banner_text();
-            banner(window) == UpdateBanner::Downloading && shown != started && shown.ends_with(" %")
+            banner(window) == UpdateBanner::Downloading && shown != started && shown.ends_with('%')
         });
     }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/12/24 13:15:14.679946
++ Revised: 	2026/12/24 23:02:55.886741
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
@@ -19,12 +19,13 @@ use avalio_lite_update::check::Status;
 use super::installing::install;
 use super::old_copy;
 use super::schedule::{Asked, check_now, schedule};
-use super::updater::Updater;
+use super::updater::{Step, Updater};
 use super::view::show;
 
 /// Wires every callback of the Update global to the updater.
 pub fn wire(window: &AppWindow, updater: &Updater) {
     wire_check_now(window, updater);
+    wire_check_from_any_screen(window, updater);
     wire_set_automatic(window, updater);
     wire_install(window, updater);
     wire_cancel(window, updater);
@@ -40,6 +41,17 @@ fn wire_check_now(window: &AppWindow, updater: &Updater) {
     let shared = updater.clone();
     let callback = with_window(window, move |window| check_now(window, &shared, Asked::ByTheUser));
     window.global::<Update>().on_check_now(callback);
+}
+
+/// The link on the screens before the app itself: a check whose answer shows beside the link, and which
+/// offers a skipped or hidden version too, since whoever is stuck there may need it.
+fn wire_check_from_any_screen(window: &AppWindow, updater: &Updater) {
+    let shared = updater.clone();
+    let callback = with_window(window, move |window| {
+        shared.inner.borrow_mut().dismissed = None;
+        check_now(window, &shared, Asked::FromAnyScreen);
+    });
+    window.global::<Update>().on_check_from_any_screen(callback);
 }
 
 /// The automatic-check switch: saved, then the timer planned again and the view redrawn.
@@ -63,12 +75,16 @@ fn wire_install(window: &AppWindow, updater: &Updater) {
     window.global::<Update>().on_install(callback);
 }
 
-/// Cancel: the download's flag is set and its place cleared, so its result is dropped.
+/// Cancel: the download's flag is set and its place cleared, so its result is dropped. Once the new
+/// version is going in place there is nothing left to cancel.
 fn wire_cancel(window: &AppWindow, updater: &Updater) {
     let shared = updater.clone();
     let callback = with_window(window, move |window| {
         if let Some(running) = &shared.inner.borrow().download {
-            log::info!(target: "avalio_lite::update", "cancelling the download of {}", running.version);
+            if running.step == Step::Placing {
+                return;
+            }
+            log::info!("cancelling the download of {}", running.version);
             running.cancel.store(true, Ordering::SeqCst);
         }
         shared.inner.borrow_mut().download = None;

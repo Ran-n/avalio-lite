@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:52.882316
-+ Revised: 	2026/12/24 13:15:03.215103
++ Revised: 	2026/12/24 23:02:30.005626
 */
 
 //! The class list: opening, adding, renaming, duplicating and deleting a class, the last after asking,
@@ -13,7 +13,7 @@ use slint::{ComponentHandle, SharedString};
 
 use super::items::from_ui_contents;
 use super::view::{self, Refresh};
-use super::{SharedState, run};
+use super::{SharedState, confirmed, run};
 use avalio_lite_gradebook::{classes, pictures};
 use avalio_lite_ui_shared::ui::{AppWindow, Gradebook};
 use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
@@ -52,7 +52,7 @@ fn wire_remove_class_picture(window: &AppWindow, state: &SharedState, dialogs: &
     window.global::<Gradebook>().on_remove_class_picture(with_window(window, move |window| {
         let name = window.global::<Gradebook>().get_class_name();
         let question = Message::Sheet(SheetMessage::ConfirmRemovePicture { name: &name });
-        if !dialogs.confirm(&i18n::text(i18n::current(), &question)) {
+        if !confirmed(window, &dialogs, &i18n::text(i18n::current(), &question)) {
             return;
         }
         let class_id = current_class_id(window);
@@ -146,7 +146,7 @@ fn wire_delete_class(window: &AppWindow, state: &SharedState, dialogs: &SharedDi
     window.global::<Gradebook>().on_delete_class(with_window(window, move |window| {
         let name = window.global::<Gradebook>().get_class_name();
         let question = i18n::text(i18n::current(), &Message::Sheet(SheetMessage::ConfirmDeleteClass { class: &name }));
-        if !dialogs.confirm(&question) {
+        if !confirmed(window, &dialogs, &question) {
             return;
         }
         let class_id = current_class_id(window);

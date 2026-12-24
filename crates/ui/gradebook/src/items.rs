@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.148480
-+ Revised: 	2026/12/24 13:15:03.658086
++ Revised: 	2026/12/24 23:02:30.381092
 */
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.
@@ -195,17 +195,7 @@ mod tests {
 
     #[test]
     fn every_column_type_goes_to_the_interface_and_back() {
-        for column_type in [
-            ColumnType::FirstName,
-            ColumnType::Surname,
-            ColumnType::Info,
-            ColumnType::Test,
-            ColumnType::Group,
-            ColumnType::Part,
-            ColumnType::Weighted,
-            ColumnType::Average,
-            ColumnType::Round,
-        ] {
+        for column_type in ColumnType::ALL {
             assert_eq!(from_ui_type(to_ui_type(column_type)), column_type);
         }
     }

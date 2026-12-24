@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.640367
-+ Revised: 	2026/12/24 13:14:51.889430
++ Revised: 	2026/12/24 23:02:12.769588
 */
 
 //! The app's real window, through Win32: found by its process, captured with `PrintWindow`, and
@@ -22,8 +22,8 @@ use windows_sys::Win32::Graphics::Gdi::{
 use windows_sys::Win32::Storage::Xps::PrintWindow;
 use windows_sys::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetClassNameW, GetClientRect, GetWindowRect, PostMessageW, WM_CLOSE, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL,
+    GW_OWNER, GetClassNameW, GetClientRect, GetWindow, GetWindowRect, PostMessageW, WM_CLOSE, WM_KEYDOWN, WM_KEYUP,
+    WM_KILLFOCUS, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL,
 };
 
 use super::pixels::Image;
@@ -259,6 +259,12 @@ pub struct OtherWindow {
 }
 
 impl OtherWindow {
+    /// Whether it belongs to `window`, so it stays in front of it and the window waits for its answer.
+    pub fn belongs_to(&self, window: &AppWindow) -> bool {
+        // SAFETY: reads the owner of a window handle from EnumWindows.
+        unsafe { GetWindow(self.hwnd, GW_OWNER) == window.hwnd }
+    }
+
     /// Closes it as its close button would; a dialog closed so is cancelled.
     pub fn close(&self) {
         // SAFETY: posting a message to a window handle from EnumWindows.

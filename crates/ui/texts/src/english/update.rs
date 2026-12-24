@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.356943
-+ Revised: 	2026/12/24 17:55:08.901409
++ Revised: 	2026/12/24 23:02:37.551659
 */
 
 //! The update texts in English: the Settings status lines, the banner and the note after an update.
@@ -33,6 +33,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} is available."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("Installing avalio lite {version}… If Windows asks for permission, say yes.")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Updated to avalio lite {version}."),
         UpdateMessage::NotRestarted => {
@@ -104,6 +107,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
                 if *denied { "its folder can't be written to" } else { "the file is in use or can't be changed" };
             return format!(
                 "avalio lite couldn't replace itself at {path}: {reason}. Download it from the release page instead: {page}"
+            );
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "It isn't known yet whether avalio lite was replaced at {path}. Open it again in a few minutes; if it is still the old version, download the new one from {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {

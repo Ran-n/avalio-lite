@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.378811
-+ Revised: 	2026/12/24 12:10:34.429555
++ Revised: 	2026/12/24 23:02:49.215570
 */
 
 //! The spreadsheet topic of `Message`. Its texts are in `english/spreadsheet.rs` and
@@ -25,6 +25,11 @@ pub enum SpreadsheetMessage<'a> {
     ExportWeightsWarning {
         total: &'a str,
     },
+    /// the note on an exported year's grades while they can still change
+    ExportYearProvisional,
+    /// the note on an exported grade that is a pass by its number, of a pupil who fails because of an
+    /// evaluation that must be passed
+    ExportHeldBack,
     ConfirmImportOverwrite {
         count: usize,
         class: &'a str,

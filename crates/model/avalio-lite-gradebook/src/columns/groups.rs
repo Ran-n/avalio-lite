@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.474000
-+ Revised: 	2026/12/24 13:14:56.686950
++ Revised: 	2026/12/24 23:02:18.648353
 */
 
 //! Grouped tests: a group's parts, added one at a time next to it, linked to it in `group_parts`,
@@ -12,7 +12,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use super::kinds::{kind_fields, part_title};
 use super::order::renumber;
 use super::{DEFAULT_MAX_SCORE, insert_column, list_columns};
-use crate::model::{Column, ColumnKind};
+use crate::model::{Column, ColumnKind, ColumnType};
 use crate::update_one;
 use avalio_lite_error::{AppError, Result};
 
@@ -29,7 +29,7 @@ pub fn add_part(connection: &Connection, group_id: i64) -> Result<i64> {
 
 /// `add_part` inside a transaction the caller holds.
 pub(super) fn add_part_in(connection: &Connection, group_id: i64) -> Result<i64> {
-    let evaluation_id = column_evaluation(connection, group_id, "group")?.ok_or(AppError::NotEditable)?;
+    let evaluation_id = column_evaluation(connection, group_id, ColumnType::Group)?.ok_or(AppError::NotEditable)?;
     let existing = list_columns(connection, evaluation_id)?;
     let group = existing.iter().find(|column| column.id == group_id).ok_or(AppError::NotEditable)?;
     let parts: Vec<&Column> = parts_of(&existing, group_id).collect();
@@ -71,7 +71,7 @@ pub fn set_parts_hidden(connection: &Connection, group_id: i64, hidden: bool) ->
 /// else is `NotEditable`, checked before the file's triggers would refuse it.
 pub(super) fn set_part_group(connection: &Connection, part_id: i64, group_id: i64) -> Result<()> {
     const LINK: &str = "INSERT OR REPLACE INTO group_parts (column_id, group_column_id) VALUES (?1, ?2)";
-    let evaluation_id = column_evaluation(connection, part_id, "part")?.ok_or(AppError::NotEditable)?;
+    let evaluation_id = column_evaluation(connection, part_id, ColumnType::Part)?.ok_or(AppError::NotEditable)?;
     require_group(connection, evaluation_id, group_id)?;
     connection.execute(LINK, params![part_id, group_id])?;
     Ok(())
@@ -79,7 +79,7 @@ pub(super) fn set_part_group(connection: &Connection, part_id: i64, group_id: i6
 
 /// Refuses a group that isn't a group of `evaluation_id` (`NotEditable`).
 pub(super) fn require_group(connection: &Connection, evaluation_id: i64, group_id: i64) -> Result<()> {
-    match column_evaluation(connection, group_id, "group")? {
+    match column_evaluation(connection, group_id, ColumnType::Group)? {
         Some(evaluation) if evaluation == evaluation_id => Ok(()),
         _ => Err(AppError::NotEditable),
     }
@@ -104,12 +104,12 @@ pub(super) fn release_parts(connection: &Connection, group_id: i64) -> Result<()
     Ok(())
 }
 
-/// The evaluation of column `column_id` when it is of `kind`; `None` when there is no such column.
-fn column_evaluation(connection: &Connection, column_id: i64, kind: &str) -> Result<Option<i64>> {
+/// The evaluation of column `column_id` when it is of the `wanted` type; `None` when there is no such column.
+fn column_evaluation(connection: &Connection, column_id: i64, wanted: ColumnType) -> Result<Option<i64>> {
     let evaluation_id = connection
         .query_row(
             "SELECT evaluation_id FROM sheet_columns WHERE id = ?1 AND kind = ?2",
-            params![column_id, kind],
+            params![column_id, wanted.code()],
             |row| row.get(0),
         )
         .optional()?;

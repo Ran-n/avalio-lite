@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.370989
-+ Revised: 	2026/12/23 19:52:15.284583
++ Revised: 	2026/12/24 23:02:14.361358
 */
 
 //! The real window, wired as in the app, driven on Slint's headless backend: elements are found
@@ -34,6 +34,7 @@ mod fixtures;
 mod group_blocks;
 mod groups;
 mod home;
+mod keyboard_focus;
 mod language;
 mod layout;
 mod licence_running;
@@ -60,6 +61,7 @@ mod shortcuts;
 mod sidebar;
 mod startup;
 mod update_banner;
+mod update_link;
 mod update_newer_data;
 mod update_old_copy;
 mod update_restart;

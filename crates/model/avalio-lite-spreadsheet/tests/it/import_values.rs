@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.731717
-+ Revised: 	2026/12/24 13:15:00.220685
++ Revised: 	2026/12/24 23:02:24.092545
 */
 
 //! Import of rows: pupils matched by name, unchanged values and the error cells.
@@ -295,6 +295,7 @@ mod cell_values {
         // 7.3 worked out by a formula is 7.2999999999999989, which imported as "7.299999999999999"
         assert_eq!(cell_text(&Data::Float(7.3_f64.next_down())).as_deref(), Some("7.3"));
         assert_eq!(cell_text(&Data::Float(0.1 + 0.2)).as_deref(), Some("0.3"));
+        assert_eq!(cell_text(&Data::Float(1.82)).as_deref(), Some("1.82"), "found by a random case");
         assert_eq!(cell_text(&Data::Float(f64::NAN)), None);
         assert_eq!(cell_text(&Data::Float(f64::INFINITY)), None);
     }

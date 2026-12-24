@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:37.215592
-+ Revised: 	2026/12/24 13:15:12.080807
++ Revised: 	2026/12/24 23:02:51.737769
 */
 
 //! The licence texts in Russian: the licence screen's notices, the sheet's warnings and the Settings
@@ -47,7 +47,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "Для работы avalio lite нужен ключ лицензии. Он был прислан вам по электронной почте; его вид такой:
+    "Для работы avalio lite нужен ключ лицензии. Запросите его на breren.com/avalio-lite; он выглядит так:
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }

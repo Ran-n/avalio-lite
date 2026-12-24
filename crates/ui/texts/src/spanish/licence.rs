@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:49.896215
-+ Revised: 	2026/12/24 13:15:12.916529
++ Revised: 	2026/12/24 23:02:53.064361
 */
 
 //! The licence texts in Spanish: the licence screen's notices, the sheet's warnings and the Settings
@@ -48,7 +48,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "avalio lite necesita una clave de licencia para funcionar. La recibiste por correo; tiene esta forma:
+    "avalio lite necesita una clave de licencia para funcionar. Pídela en breren.com/avalio-lite; tiene esta forma:
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }

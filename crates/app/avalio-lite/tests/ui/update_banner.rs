@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.279437
-+ Revised: 	2026/12/24 15:02:37.721017
++ Revised: 	2026/12/24 23:02:14.697676
 */
 
 //! The update banner and Settings › Updates: what each check result shows.
@@ -41,7 +41,7 @@ fn a_newer_release_shows_the_banner_and_the_settings_line() {
         english(&Message::Update(UpdateMessage::Available { version: &version, time }))
     });
     assert!(update(&ui).get_available());
-    assert!(saved_preferences(&ui.fixture).last_check.is_some(), "a successful check is noted");
+    assert_eq!(saved_preferences(&ui.fixture).last_check, None, "the next start looks again, to offer it again");
     assert_eq!((ui.releases.calls(), ui.gitlab.calls()), (1, 1), "both forges were asked");
 }
 
@@ -63,6 +63,7 @@ fn up_to_date_and_no_build_show_no_banner_only_their_line() {
     assert_checked_just_now(&update(&ui).get_status_line(), |time| {
         english(&Message::Update(UpdateMessage::UpToDate { time }))
     });
+    assert!(saved_preferences(&ui.fixture).last_check.is_some(), "a successful check is noted");
     let version = next_version();
     ui.releases.set(Ok(Release { assets: Vec::new(), ..release(&version) }));
     update(&ui).invoke_check_now();

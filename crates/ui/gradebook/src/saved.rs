@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/14 22:47:09.678780
-+ Revised: 	2026/12/24 13:15:03.899394
++ Revised: 	2026/12/24 23:02:30.989130
 */
 
 //! The acknowledgement on the sheet's summary line that changes are saved: the app saves as you
@@ -69,6 +69,7 @@ pub fn leaves_typed_data_unsaved(error: &AppError) -> bool {
         | AppError::KeptAside { .. }
         | AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource

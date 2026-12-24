@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.418192
-+ Revised: 	2026/12/24 13:15:01.555008
++ Revised: 	2026/12/24 23:02:26.896369
 */
 
 //! Releases published on the fixture server for the updater tests: the asset this build updates
@@ -13,7 +13,7 @@ use std::path::Path;
 use crate::check::Offer;
 use crate::download::Verified;
 use crate::release::{Asset, Release, UpdateError};
-use crate::source::{FixedRelease, Http, SharedSource};
+use crate::source::{Http, SharedSource};
 use crate::target::{Form, asset_name, checksum_name, signature_name};
 use avalio_lite_signature::checksum_line;
 use avalio_lite_signature::hashes::{self, Hashes};
@@ -21,6 +21,7 @@ use avalio_lite_signature::minisign;
 use avalio_lite_signature::test_support::version;
 use ed25519_dalek::SigningKey;
 
+use super::fixed::FixedRelease;
 use super::http::{self, Served, Server};
 
 pub const TARGET: &str = "windows-x86_64";

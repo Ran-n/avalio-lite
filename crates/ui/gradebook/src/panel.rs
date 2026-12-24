@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:43.679671
-+ Revised: 	2026/12/24 13:15:03.756477
++ Revised: 	2026/12/24 23:02:30.624947
 */
 
 //! The column panel: opening it on a column, and keeping it showing that column as the sheet changes. What
@@ -54,12 +54,17 @@ fn show(window: &AppWindow, column: &Column, columns: &[Column], index: i32) {
     gradebook.set_panel_column(model(vec![column_item(column, columns)]));
 }
 
-/// Closes the panel, and the year's settings, which take the same place.
+/// Closes the panel, and the year's settings, which take the same place. The keyboard was in the panel, so
+/// the window takes it, or no shortcut would work.
 pub fn close(window: &AppWindow) {
     let gradebook = window.global::<Gradebook>();
+    let was_open = gradebook.get_panel_index() != CLOSED || window.global::<YearSheet>().get_panel_open();
     gradebook.set_panel_index(CLOSED);
     gradebook.set_panel_column(model(Vec::<ColumnItem>::new()));
     window.global::<YearSheet>().set_panel_open(false);
+    if was_open {
+        window.invoke_take_keyboard();
+    }
 }
 
 /// After the sheet is reloaded (a column moved, added or deleted, a group's parts shown or hidden),

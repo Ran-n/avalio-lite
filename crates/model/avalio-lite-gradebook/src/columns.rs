@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.917995
-+ Revised: 	2026/12/23 17:18:49.896403
++ Revised: 	2026/12/24 23:02:18.473405
 */
 
 //! An evaluation's columns: listing, adding, copying, renaming, width and deleting them. The settings each
@@ -25,7 +25,9 @@ use std::collections::HashMap;
 
 use rusqlite::{Connection, params};
 
-use super::model::{Column, ColumnKind, ColumnTitles, ColumnType, MIN_COLUMN_WIDTH, clamp_width, clean_name};
+use super::model::{
+    Column, ColumnKind, ColumnTitles, ColumnType, MIN_COLUMN_WIDTH, clamp_width, clean_name, name_match_key,
+};
 use super::update_one;
 use avalio_lite_error::{AppError, Result};
 use groups::{add_part_in, release_parts, require_group, set_part_group};
@@ -35,12 +37,12 @@ use kinds::{
 use order::renumber;
 use settings::require_round_source;
 
-pub const DEFAULT_MAX_SCORE: f64 = 10.0;
-pub const MAX_DECIMALS: u8 = 3;
+pub(crate) const DEFAULT_MAX_SCORE: f64 = 10.0;
+pub(crate) const MAX_DECIMALS: u8 = 3;
 /// Where a new rounded column rounds up from, in hundredths of its last place: half up.
 pub const DEFAULT_ROUND_UP_FROM: u8 = 50;
 /// The range a rounded column rounds up from, in hundredths of its last place: from 0.01 to 0.99.
-pub const ROUND_UP_FROM_RANGE: std::ops::RangeInclusive<u8> = 1..=99;
+pub(crate) const ROUND_UP_FROM_RANGE: std::ops::RangeInclusive<u8> = 1..=99;
 /// The largest weight a test takes, in %: ten times the whole grade is already far past any real
 /// use, and a bound keeps the sums finite.
 pub const MAX_WEIGHT: f64 = 1000.0;
@@ -128,15 +130,32 @@ pub fn insert_column(connection: &Connection, evaluation_id: i64, title: &str, k
 }
 
 /// Renames a column; a name column's title follows the interface language, so it is refused
-/// (`NotEditable`).
+/// (`NotEditable`). So is a title another column of the evaluation has (`DuplicateColumnTitle`): the import
+/// and a rounded column's list of sources tell columns apart by it.
 pub fn rename_column(connection: &Connection, column_id: i64, title: &str) -> Result<()> {
     let title = clean_name(title)?;
+    refuse_taken(connection, column_id, &title)?;
     update_one(
         connection,
         "UPDATE sheet_columns SET title = ?2 WHERE id = ?1 AND kind NOT IN ('first_name', 'surname')",
         params![column_id, title],
     )?;
     log::info!("renamed column {column_id}");
+    Ok(())
+}
+
+/// Refuses a title another column of `column_id`'s evaluation has, compared as every name is. (Two such
+/// columns from before this rule both stay, until one is renamed.)
+fn refuse_taken(connection: &Connection, column_id: i64, title: &str) -> Result<()> {
+    let mut statement = connection.prepare(
+        "SELECT other.title FROM sheet_columns other JOIN sheet_columns renamed USING (evaluation_id)
+         WHERE renamed.id = ?1 AND other.id <> ?1",
+    )?;
+    let titles = statement.query_map([column_id], |row| row.get(0))?.collect::<rusqlite::Result<Vec<String>>>()?;
+    let key = name_match_key(title);
+    if titles.iter().any(|other| name_match_key(other) == key) {
+        return Err(AppError::DuplicateColumnTitle(title.to_owned()));
+    }
     Ok(())
 }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 09:42:12.835428
-+ Revised: 	2026/12/24 13:15:02.970642
++ Revised: 	2026/12/24 23:02:29.900931
 */
 
 //! The Backup card in Settings: exporting everything to an `.avalio` file, restoring one, and
@@ -15,7 +15,8 @@ use std::rc::Rc;
 
 use slint::ComponentHandle;
 
-use avalio_lite_backup::{self as backup};
+use avalio_lite_backup as backup;
+use avalio_lite_config::documents_dir;
 use avalio_lite_ui_shared::ui::{self, AppWindow};
 use avalio_lite_ui_texts::{self as i18n, DataMessage, Message};
 use avalio_lite_ui_workspace::dialogs::FileKind;
@@ -33,7 +34,7 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
     let last_folder: Rc<RefCell<Option<PathBuf>>> = Rc::default();
     let (shared, dialogs) = (state.clone(), dialogs.clone());
     window.global::<ui::Backup>().on_export_everything(with_window(window, move |window| {
-        let start = last_folder.borrow().clone().unwrap_or_else(documents);
+        let start = last_folder.borrow().clone().unwrap_or_else(documents_dir);
         let name = backup::default_file_name(jiff::ZonedDateTime::now().date());
         let Some(destination) = dialogs.save_file(FileKind::Backup, &start, &name) else { return };
         *last_folder.borrow_mut() = destination.parent().map(Path::to_path_buf);
@@ -50,8 +51,4 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
             }
         }
     }));
-}
-
-fn documents() -> PathBuf {
-    dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default()
 }

@@ -1,7 +1,7 @@
 // The pop-up menu and its entries.
 
 import { Theme } from "../theme.slint";
-import { FocusRing } from "focus.slint";
+import { FocusRing, KeyboardPress } from "focus.slint";
 
 // Floating surface for menus and pickers.
 export component MenuSurface inherits Rectangle {
@@ -21,6 +21,8 @@ export component MenuOption inherits Rectangle {
     in property <bool> destructive;
     // the option the keyboard is on
     in property <bool> active;
+    // outside a `Menu`, which moves between its options itself: Tab reaches the option
+    in property <bool> takes-focus;
     callback clicked();
 
     // at least one comfortable row, and as tall as a hint that wraps to more lines needs
@@ -45,7 +47,11 @@ export component MenuOption inherits Rectangle {
         clicked => { root.clicked(); }
     }
     accessible-action-default => { root.clicked(); }
-    if root.active: FocusRing { border-radius: root.border-radius; }
+    keys := KeyboardPress {
+        enabled: root.takes-focus;
+        pressed => { root.clicked(); }
+    }
+    if root.active || keys.has-focus: FocusRing { border-radius: root.border-radius; }
 }
 
 export struct MenuEntry {

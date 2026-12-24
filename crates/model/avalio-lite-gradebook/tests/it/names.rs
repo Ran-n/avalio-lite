@@ -1,14 +1,21 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.625518
-+ Revised: 	2026/12/24 13:14:58.223208
++ Revised: 	2026/12/24 23:02:20.789062
 */
 
 //! Names: sorting and matching them in any alphabet, and first names with surnames.
 
 use avalio_lite_error::AppError;
+use avalio_lite_gradebook::model::name_match_key;
 use avalio_lite_gradebook::test_support::open;
 use avalio_lite_gradebook::{classes, pupils};
+use rusqlite::Connection;
+
+/// The ids of the pupils with this full name.
+fn named(connection: &Connection, full_name: &str) -> Vec<i64> {
+    pupils::pupils_by_name(connection).unwrap().remove(&name_match_key(full_name)).unwrap_or_default()
+}
 
 #[test]
 fn regression_accented_names_sort_with_their_letter() {
@@ -37,9 +44,7 @@ fn regression_names_match_ignoring_case_in_any_alphabet() {
     let class = classes::create_class(&connection, "1A").unwrap();
     let alvaro = pupils::add_new_pupil(&connection, class, "Álvaro Núñez", "").unwrap();
     pupils::add_new_pupil(&connection, class, "Alvaro Nunez", "").unwrap();
-    let found: Vec<i64> =
-        pupils::pupils_named(&connection, "  ÁLVARO NÚÑEZ ").unwrap().into_iter().map(|pupil| pupil.id).collect();
-    assert_eq!(found, [alvaro], "case is ignored, accents are not");
+    assert_eq!(named(&connection, "  ÁLVARO NÚÑEZ "), [alvaro], "case is ignored, accents are not");
 }
 
 #[test]
@@ -68,6 +73,11 @@ mod name_keys {
         assert_eq!(name_sort_key("a\u{303}"), name_sort_key("ã"), "a tilde makes a letter of its own only of n");
         assert_eq!(name_sort_key("Ýago"), name_sort_key("yago"));
         assert!(name_sort_key("nz") < name_sort_key("ña") && name_sort_key("ña") < name_sort_key("o"));
+        assert!(name_sort_key("ия") < name_sort_key("йа") && name_sort_key("йа") < name_sort_key("к"));
+        for (whole, marked) in [("šime", "s\u{30C}ime"), ("ёлка", "е\u{308}лка"), ("й", "и\u{306}")] {
+            assert_eq!(name_sort_key(whole), name_sort_key(marked), "{whole}");
+        }
+        assert_eq!(name_sort_key(" ana  maría "), name_sort_key("Ana María"), "extra spaces change nothing");
     }
 
     proptest! {
@@ -95,7 +105,7 @@ mod decomposed_accents {
         assert_eq!(name_match_key("Franc\u{327}ois"), name_match_key("françois"));
         assert_ne!(name_match_key("Alvaro"), name_match_key("Álvaro"), "accents still count");
         assert_eq!(name_match_key("x\u{301}"), "x\u{301}", "a mark no letter takes stays as it is");
-        // every accent the table knows, against the same letter typed in one piece
+        // the same letter typed in one piece
         for (marked, whole) in [
             ("e\u{300}", "è"),
             ("o\u{302}", "ô"),
@@ -107,12 +117,14 @@ mod decomposed_accents {
             ("c\u{327}", "ç"),
             ("и\u{306}", "й"),
             ("е\u{308}", "ё"),
+            ("s\u{326}tefan", "ștefan"),
+            ("ma\u{306}da\u{306}lina", "mădălina"),
+            ("kovac\u{30C}", "kovač"),
+            ("a\u{30A}sa", "åsa"),
+            ("nguye\u{302}\u{303}n", "nguyễn"),
             ("ana  maría\u{a0}pérez", "ana maría pérez"),
         ] {
             assert_eq!(name_match_key(marked), whole, "{whole}");
-        }
-        for unmatched in ["y\u{300}", "e\u{303}", "a\u{327}", "a\u{30A}"] {
-            assert_eq!(name_match_key(unmatched), unmatched, "{unmatched:?} has no letter of its own here");
         }
     }
 }
@@ -161,14 +173,19 @@ fn pupil_menus_sort_by_surname_then_first_name() {
     let (_dir, connection) = open();
     let other = classes::create_class(&connection, "Other").unwrap();
     let here = classes::create_class(&connection, "Here").unwrap();
-    for (first_name, surname) in
-        [("Ana", "Rodríguez"), ("Bea", "Pérez"), ("Álvaro", ""), ("Ana", "Pérez"), ("Xoán", "Alonso")]
-    {
+    for (first_name, surname) in [
+        ("Ana", "Rodríguez"),
+        ("Ana", "Pérez López"),
+        ("Bea", "Pérez"),
+        ("Álvaro", ""),
+        ("Ana", "Pérez"),
+        ("Xoán", "Alonso"),
+    ] {
         pupils::add_new_pupil(&connection, other, first_name, surname).unwrap();
     }
     let listed: Vec<String> =
         pupils::pupils_not_in_class(&connection, here).unwrap().iter().map(|pupil| pupil.listed_name()).collect();
-    assert_eq!(listed, ["Alonso, Xoán", "Álvaro", "Pérez, Ana", "Pérez, Bea", "Rodríguez, Ana"]);
+    assert_eq!(listed, ["Alonso, Xoán", "Álvaro", "Pérez, Ana", "Pérez, Bea", "Pérez López, Ana", "Rodríguez, Ana"]);
     classes::delete_class(&connection, other).unwrap();
     let in_no_class: Vec<String> =
         pupils::pupils_in_no_class(&connection).unwrap().iter().map(|pupil| pupil.listed_name()).collect();
@@ -181,7 +198,5 @@ fn full_names_match_whichever_field_holds_the_words() {
     let class = classes::create_class(&connection, "1A").unwrap();
     let split = pupils::add_new_pupil(&connection, class, "Álvaro", "Núñez").unwrap();
     let whole = pupils::add_new_pupil(&connection, class, "Álvaro Núñez", "").unwrap();
-    let found: Vec<i64> =
-        pupils::pupils_named(&connection, " álvaro NÚÑEZ ").unwrap().into_iter().map(|pupil| pupil.id).collect();
-    assert_eq!(found, [split, whole], "the full name is compared, ignoring case");
+    assert_eq!(named(&connection, " álvaro NÚÑEZ "), [split, whole], "the full name is compared, ignoring case");
 }

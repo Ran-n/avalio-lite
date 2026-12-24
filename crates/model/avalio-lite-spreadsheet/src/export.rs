@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/24 13:14:59.570600
++ Revised: 	2026/12/24 23:02:22.559458
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -26,7 +26,7 @@ use avalio_lite_gradebook::compute::{
 };
 use avalio_lite_gradebook::model::{Column, ColumnKind, Sheet};
 use avalio_lite_gradebook::{classes, evaluations, sheet};
-use avalio_lite_storage::partial_path;
+use avalio_lite_storage::{self as storage, partial_path};
 
 pub use cuts::CutCells;
 use cuts::fitting;
@@ -117,7 +117,8 @@ fn write_marks(
         }
     }
     tab.set_freeze_panes(1, frozen_columns(&sheet.columns))?;
-    // before the note, which would otherwise widen the names column to its whole length
+    // before the note (which the import knows by its "100 %", see `import::read`): it would otherwise widen the names
+    // column to its whole length
     tab.autofit();
     if grades_are_provisional(&sheet.columns) {
         let total = texts.localize_number(&format_number(weight_total(&sheet.columns)));
@@ -201,7 +202,7 @@ pub(super) fn column_number(index: usize) -> std::result::Result<ColNum, XlsxErr
 fn save(workbook: &mut Workbook, path: &Path) -> Result<()> {
     let bytes = workbook.save_to_buffer().map_err(|error| write_error(path, error))?;
     let partial = partial_path(path);
-    if let Err(error) = fs::write(&partial, bytes).and_then(|()| fs::rename(&partial, path)) {
+    if let Err(error) = storage::write_flushed(&partial, &bytes).and_then(|()| fs::rename(&partial, path)) {
         if partial.exists()
             && let Err(cleanup) = fs::remove_file(&partial)
         {

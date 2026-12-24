@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:39.876805
-+ Revised: 	2026/12/24 13:15:08.548877
++ Revised: 	2026/12/24 23:02:39.110834
 */
 
 //! The update texts in Esperanto: the Settings status lines, the banner and the note after an update.
@@ -37,6 +37,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} haveblas."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("Instalado de avalio lite {version}… Se Windows petas permeson, konsentu.")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Ĝisdatigita al avalio lite {version}."),
         UpdateMessage::NotRestarted => {
@@ -113,6 +116,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
             };
             return format!(
                 "avalio lite ne povis anstataŭigi sin en {path}: {reason}. Elŝutu ĝin de la eldona paĝo: {page}"
+            );
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "Ankoraŭ ne estas sciate, ĉu avalio lite estis anstataŭigita en {path}. Malfermu ĝin denove post kelkaj minutoj; se ĝi ankoraŭ estas la malnova versio, elŝutu la novan de {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {

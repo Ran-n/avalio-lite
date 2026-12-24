@@ -1,17 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/24 13:15:01.857426
++ Revised: 	2026/12/24 23:02:27.522561
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
 
 use crate::support::files_in;
 use avalio_lite_config::DISPLAY_NAME;
-use avalio_lite_signature::hashes;
 use avalio_lite_signature::test_support::version;
 use avalio_lite_update::download::{PREFIX, Verified};
-use avalio_lite_update::install::{LEFTOVER_AGE, clean_leftovers, relaunch, replace};
+use avalio_lite_update::install::{LEFTOVER_AGE, Leftovers, clean_leftovers, relaunch, replace};
 use avalio_lite_update::registration::{self, APP_ID, Outcome, Record, Value};
 use avalio_lite_update::release::UpdateError;
 use std::collections::HashMap;
@@ -20,9 +19,14 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant, SystemTime};
 
-/// `file` as a download whose proof held.
+/// `file` as a download whose proof held (the plain swap has no use for its signature).
 fn verified(file: &Path) -> Verified {
-    Verified { file: file.to_path_buf(), blake3: hashes::of_file(file).unwrap().blake3 }
+    Verified { file: file.to_path_buf(), signature: String::new() }
+}
+
+/// Cleans up in the scratch `folder`: downloads and the old updater's folder in it, and next to `exe`.
+fn clean(folder: &Path, exe: Option<&Path>) {
+    clean_leftovers(&Leftovers { downloads: folder, exe, bridge: &folder.join("bridge") }, SystemTime::now());
 }
 
 /// Something in the way of moving it aside: the program is left as it was.
@@ -78,7 +82,7 @@ fn leftover_cleanup_removes_old_downloads_only() {
     age(&old, LEFTOVER_AGE + Duration::from_secs(60));
     age(&other, LEFTOVER_AGE * 3);
     age(&young, LEFTOVER_AGE - Duration::from_secs(60));
-    clean_leftovers(dir.path(), None, SystemTime::now());
+    clean(dir.path(), None);
     let mut left = files_in(dir.path());
     left.sort();
     assert_eq!(left, [format!("{PREFIX}folder"), format!("{PREFIX}young"), "keep.txt".to_owned()]);
@@ -93,8 +97,19 @@ fn leftover_cleanup_removes_what_0_10_0_left_next_to_the_program() {
     for file in [&exe, &dir.path().join("avalio-lite.exe.old"), &dir.path().join("avalio-lite.exe.new")] {
         fs::write(file, b"x").unwrap();
     }
-    clean_leftovers(&dir.path().join("downloads"), Some(&exe), SystemTime::now());
+    clean(&dir.path().join("downloads"), Some(&exe));
     assert_eq!(files_in(dir.path()), ["avalio-lite.exe"]);
+}
+
+/// Its folder in the temp directory: the one it is told, never the real one behind a test's back.
+#[test]
+fn leftover_cleanup_removes_the_old_updaters_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let bridge = dir.path().join("bridge");
+    fs::create_dir(&bridge).unwrap();
+    fs::write(bridge.join("avalio-lite-setup.exe"), b"x").unwrap();
+    clean(dir.path(), None);
+    assert!(!bridge.exists());
 }
 
 #[test]
@@ -106,7 +121,7 @@ fn a_leftover_that_cannot_be_removed_stays_and_the_others_go() {
         fs::write(file, b"x").unwrap();
     }
     let held = avalio_lite_storage::test_support::hold_against_removal(&old);
-    clean_leftovers(&dir.path().join("downloads"), Some(&exe), SystemTime::now());
+    clean(&dir.path().join("downloads"), Some(&exe));
     drop(held);
     assert_eq!(files_in(dir.path()), ["avalio-lite.exe.old"], "tried again at the next start");
 }
@@ -214,12 +229,33 @@ fn the_entry_is_the_installers_app_id() {
     assert_eq!(DISPLAY_NAME, "avalio lite");
 }
 
-/// The real registry, under a scratch key of this user's that the test removes.
+/// A key of this user's for one test, removed when the test ends, also by a failed assertion. Not under
+/// a parent the tests share: removing that would take another run's key away.
+struct ScratchKey(String);
+
+impl ScratchKey {
+    fn new() -> Self {
+        Self(format!(r"Software\avalio-lite-test-{}", uuid::Uuid::new_v4()))
+    }
+
+    fn full(&self) -> String {
+        format!(r"HKCU\{}", self.0)
+    }
+}
+
+impl Drop for ScratchKey {
+    fn drop(&mut self) {
+        // nothing to do about a failure while the test may be failing already
+        let _ = Command::new("reg").args(["delete", &self.full(), "/f"]).output();
+    }
+}
+
+/// The real registry, under a scratch key of this user's.
 #[test]
 fn the_windows_entry_reads_and_writes_text_and_numbers() {
     use avalio_lite_update::windows::UninstallEntry;
-    let key = format!(r"Software\avalio-lite-tests\{}", uuid::Uuid::new_v4());
-    let full = format!(r"HKCU\{key}");
+    let scratch = ScratchKey::new();
+    let (key, full) = (&scratch.0, scratch.full());
     assert!(
         Command::new("reg")
             .args(["add", &full, "/v", "InstallLocation", "/d", r"C:\x\", "/f"])
@@ -228,7 +264,7 @@ fn the_windows_entry_reads_and_writes_text_and_numbers() {
             .status
             .success()
     );
-    let mut entry = UninstallEntry::at(&key);
+    let mut entry = UninstallEntry::at(key);
     let outcome = registration::bring_up_to_date(&mut entry, Path::new(r"C:\x"), &version("3.4.5"));
     let read = (
         entry.text("DisplayVersion"),
@@ -239,12 +275,11 @@ fn the_windows_entry_reads_and_writes_text_and_numbers() {
     let missing = entry.text("Nothing");
     // a value of another type than asked for is as good as none
     let wrong_type = (entry.number("DisplayVersion"), entry.text("MajorVersion"));
-    Command::new("reg").args(["delete", r"HKCU\Software\avalio-lite-tests", "/f"]).output().unwrap();
     assert_eq!(outcome.unwrap(), Outcome::Updated);
     assert_eq!(read, (Some("3.4.5".into()), Some(DISPLAY_NAME.into()), Some(3), Some(4)));
     assert_eq!(missing, None);
     assert_eq!(wrong_type, (None, None));
-    let mut gone = UninstallEntry::at(r"Software\avalio-lite-tests\gone");
+    let mut gone = UninstallEntry::at(&format!(r"{key}\gone"));
     assert!(gone.write("DisplayVersion", &Value::Text("1".into())).is_err(), "no key, no write");
 }
 

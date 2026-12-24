@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 11:31:37.612484
-+ Revised: 	2026/12/10 11:31:37.612484
++ Revised: 	2026/12/24 23:02:27.948903
 */
 
 //! The interface languages: which there are, their codes, and the one Windows is set to. They live
-//! here because the saved settings name the language picked; what each language's texts say is in the
-//! app's `i18n`.
+//! here because the saved settings name the language picked; what each language's texts say is in
+//! `avalio-lite-ui-texts` and the window's `lang/` files.
 
 use serde::{Deserialize, Serialize};
 

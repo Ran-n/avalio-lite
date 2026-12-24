@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.449464
-+ Revised: 	2026/12/24 13:14:56.731491
++ Revised: 	2026/12/24 23:02:18.807963
 */
 
 //! Each column kind's storage and defaults: a column's fields in the database and back, and the
@@ -123,28 +123,25 @@ pub(super) fn round_source(kind: ColumnKind) -> Option<i64> {
 
 pub(super) fn column_from_row(row: &Row) -> rusqlite::Result<Column> {
     let code: String = row.get(2)?;
-    let kind = match code.as_str() {
-        "first_name" => ColumnKind::FirstName,
-        "surname" => ColumnKind::Surname,
-        "info" => ColumnKind::Info,
-        "test" => ColumnKind::Test { weight: row.get(3)?, max_score: row.get(4)?, bonus: row.get(7)? },
-        "group" => ColumnKind::Group {
+    let unknown = || {
+        let reason = format!("unknown column kind \"{code}\"");
+        rusqlite::Error::FromSqlConversionFailure(2, Type::Text, reason.into())
+    };
+    let kind = match ColumnType::from_code(&code).ok_or_else(unknown)? {
+        ColumnType::FirstName => ColumnKind::FirstName,
+        ColumnType::Surname => ColumnKind::Surname,
+        ColumnType::Info => ColumnKind::Info,
+        ColumnType::Test => ColumnKind::Test { weight: row.get(3)?, max_score: row.get(4)?, bonus: row.get(7)? },
+        ColumnType::Group => ColumnKind::Group {
             weight: row.get(3)?,
             max_score: row.get(4)?,
             bonus: row.get(7)?,
             parts_hidden: row.get(9)?,
         },
-        "part" => ColumnKind::Part { max_score: row.get(4)?, group: row.get(10)? },
-        "weighted" => ColumnKind::Weighted { max_score: row.get(4)? },
-        "average" => ColumnKind::Average { max_score: row.get(4)? },
-        "round" => ColumnKind::Round { source: row.get(5)?, decimals: row.get(6)?, up_from: row.get(11)? },
-        other => {
-            return Err(rusqlite::Error::FromSqlConversionFailure(
-                2,
-                Type::Text,
-                format!("unknown column kind \"{other}\"").into(),
-            ));
-        }
+        ColumnType::Part => ColumnKind::Part { max_score: row.get(4)?, group: row.get(10)? },
+        ColumnType::Weighted => ColumnKind::Weighted { max_score: row.get(4)? },
+        ColumnType::Average => ColumnKind::Average { max_score: row.get(4)? },
+        ColumnType::Round => ColumnKind::Round { source: row.get(5)?, decimals: row.get(6)?, up_from: row.get(11)? },
     };
     Ok(Column { id: row.get(0)?, title: row.get(1)?, kind, width: row.get(8)? })
 }

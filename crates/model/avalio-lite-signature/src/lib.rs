@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.751522
-+ Revised: 	2026/12/24 13:14:59.270156
++ Revised: 	2026/12/24 23:02:22.311342
 */
 
 //! Release signatures. Every asset is published with `<asset>.b3` (its BLAKE3 hash, one `b3sum`
@@ -67,7 +67,8 @@ pub fn parse_checksum(text: &str) -> Result<String, SigError> {
     Ok(hash.to_ascii_lowercase())
 }
 
-/// The `.b3` line `b3sum` writes: the hash, two spaces, the file's name.
+/// The `.b3` line `b3sum` writes: the hash, two spaces, the file's name; releases get theirs from `b3sum`.
+#[cfg(feature = "test-support")]
 pub fn checksum_line(blake3_hex: &str, asset: &str) -> String {
     format!(
         "{blake3_hex}  {asset}

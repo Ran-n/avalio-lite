@@ -20,7 +20,8 @@ export struct YearCell {
     // the exact final grade, before any resit
     grade: string,
     tone: Tone,
-    // some test of the evaluation isn't marked for anyone yet, so it doesn't count
+    // it can still change: some test isn't marked for anyone yet, so the evaluation doesn't count, or
+    // the tests' weights don't make 100 %
     provisional: bool,
     resit: string,
     resit-invalid: bool,
@@ -36,6 +37,8 @@ export struct YearRow {
     rounded: string,
     // whether the pupil passes the year
     standing: Tone,
+    // fails though its grade reads as a pass, held back by an evaluation that must be passed
+    fails-anyway: bool,
     provisional: bool,
 }
 

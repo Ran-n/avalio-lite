@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.446699
-+ Revised: 	2026/12/24 16:16:24.599495
++ Revised: 	2026/12/24 23:02:10.988290
 */
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater
@@ -13,9 +13,10 @@ use std::rc::Rc;
 
 use slint::ComponentHandle;
 
-use super::{Ports, open};
+use super::{Ports, instance, open};
 use avalio_lite_config::{ConfigStore, config_dir_override};
 use avalio_lite_logging::{self as logging, FileLogger};
+use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_texts::{self as i18n, AppMessage, Language, Message};
 use avalio_lite_ui_update::Updates;
 use avalio_lite_ui_workspace::SharedDialogs;
@@ -25,10 +26,10 @@ use avalio_lite_ui_workspace::{theme, view};
 
 /// The whole app with the native dialogs: see [`run_with`].
 pub fn run() -> ExitCode {
-    run_with(Rc::new(NativeDialogs))
+    run_with(Rc::new(NativeDialogs::default()))
 }
 
-/// `--version`: prints `avalio-lite X.Y.Z`. A release build is a windowed program with no console
+/// `--version`: prints `avalio lite X.Y.Z`. A release build is a windowed program with no console
 /// of its own, so with no output to write to (started from a terminal, not piped) it writes to the
 /// terminal it was started from.
 pub fn print_version() -> ExitCode {
@@ -67,13 +68,7 @@ fn log_panics() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         let location = info.location().map_or_else(|| "an unknown place".to_owned(), ToString::to_string);
-        let payload = info.payload();
-        let text = payload
-            .downcast_ref::<&str>()
-            .map(|text| (*text).to_owned())
-            .or_else(|| payload.downcast_ref::<String>().cloned())
-            .unwrap_or_else(|| "no message".to_owned());
-        log::error!("panicked at {location}: {text}");
+        log::error!("panicked at {location}: {}", logging::panic_text(info.payload()));
         log::logger().flush();
         default(info);
     }));
@@ -106,40 +101,44 @@ fn hide_until_painted() {}
 /// worker stop, the database closes, and only then a pending update is started.
 fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: Language) -> Result<(), String> {
     let store = ConfigStore::default_location().map_err(|error| i18n::error_message(i18n::current(), &error))?;
+    // before anything reads or writes the settings; held until the new version may start
+    let folder = store.path().parent().unwrap_or(store.path()).to_path_buf();
+    let Some(instance) = instance::first(&folder, &dialogs) else { return Ok(()) };
     let client = avalio_lite_licence::windows_client(config_dir_override().as_deref());
     let ports = Ports {
         dialogs,
         licence: client.clone(),
-        worker: Rc::new(ThreadWorker::default()),
+        worker: Rc::new(ThreadWorker::waiting_at_most(QUIT_WAIT)),
         updates: real_updates(),
         system_dark: theme::windows_prefers_dark(),
     };
     let session = open(store, logger, ports, system_language)?;
     hide_until_painted();
     let checks = avalio_lite_ui_licence::start_checks(&session.window, &client);
+    // stops when dropped, as this function ends
+    let _licence_lines = avalio_lite_ui_licence::keep_current(&session.window, &client);
     avalio_lite_ui_update::after_start(&session.window, &session.updater);
     // the first automatic check a minute after the window opens, then daily; stops with the window
     avalio_lite_ui_update::start(&session.window, &session.updater);
     if let Err(error) = &checks {
-        log::error!("the daily licence check couldn't be started: {error}");
-        view::show_error_text(
-            &session.window,
-            i18n::text(i18n::current(), &Message::App(AppMessage::BackgroundFailed)),
-        );
+        licence_checks_failed(&session.window, error);
     }
     let result = session.window.run();
-    // a licence request still under way ends within its 15 s limit
-    if let Ok(checks) = checks {
-        checks.stop();
-    }
+    // told to stop first, and waited for last, beside the rest
+    let quitting = std::time::Instant::now();
+    let checks = checks.ok().map(avalio_lite_ui_licence::stop_checks);
     // a download is cancelled and waited for (at most 5 s); a check is abandoned
     session.updater.quit();
     session.worker.join();
+    if let Some(checks) = checks {
+        checks.wait(QUIT_WAIT.saturating_sub(quitting.elapsed()));
+    }
     let restart = session.updater.restart();
     if let Some(program) = &restart {
         log::info!("the new version starts once the app has shut down: {}", program.display());
     }
     session.state.borrow_mut().shutdown();
+    drop(instance);
     // last, with the database closed: the new version opens it
     if let Some(program) = restart
         && let Err(error) = avalio_lite_update::install::relaunch(&program, &[])
@@ -148,6 +147,16 @@ fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: 
     }
     result.map_err(|error| error.to_string())
 }
+
+/// The daily licence check couldn't start: the window says so.
+fn licence_checks_failed(window: &AppWindow, error: &std::io::Error) {
+    log::error!("the daily licence check couldn't be started: {error}");
+    view::show_error_text(window, i18n::text(i18n::current(), &Message::App(AppMessage::BackgroundFailed)));
+}
+
+/// The longest quitting waits for a licence request under way, which may take 15 s with a server that
+/// doesn't answer; one cut short changes nothing that the next start doesn't ask again.
+const QUIT_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// The updater's ports in the real app: the two forges, the built-in keys, this build's target and
 /// where it runs from.
@@ -168,6 +177,7 @@ fn real_updates() -> Updates {
         build: avalio_lite_update::target::this_build(),
         exe,
         downloads: avalio_lite_update::install::download_folder(),
+        bridge: avalio_lite_update::install::bridge_folder(),
         limits: avalio_lite_update::download::Limits::default(),
         automatic: true,
         worker: Rc::new(ThreadWorker::default()),

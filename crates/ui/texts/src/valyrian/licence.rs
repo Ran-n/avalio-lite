@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:56.168988
-+ Revised: 	2026/12/24 13:15:13.633432
++ Revised: 	2026/12/24 23:02:53.983971
 */
 
 //! The licence texts in High Valyrian: the licence screen's notices, the sheet's warnings and the Settings
@@ -43,7 +43,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "avalio lite lisensa kessa bezōn ke ōvi. Ēs kessa ir dōdi per retpōst; ēs ir kōmo:
+    "avalio lite lisensa kessa bezōn ke ōvi. Epagon ēs ir breren.com/avalio-lite; ēs ir kōmo:
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }

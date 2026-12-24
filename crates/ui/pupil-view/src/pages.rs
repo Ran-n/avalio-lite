@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:17.247074
-+ Revised: 	2026/12/24 13:15:04.511643
++ Revised: 	2026/12/24 23:02:32.305312
 */
 
 //! What the pupil view's pages hold: the list of pupils with their numbers and pictures, and one
@@ -114,6 +114,7 @@ fn grade_item(grade: &Grade) -> GradeItem {
         bonus: grade.weight.is_some_and(|weight| weight.bonus),
         tone: to_ui_tone(grade.tone),
         provisional: grade.provisional,
+        fails_anyway: grade.fails_anyway,
     }
 }
 

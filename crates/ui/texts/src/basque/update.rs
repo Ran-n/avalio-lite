@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:48.719604
-+ Revised: 	2026/12/24 13:15:06.038013
++ Revised: 	2026/12/24 23:02:34.013739
 */
 
 //! The update texts in Basque: the Settings status lines, the banner and the note after an update.
@@ -37,6 +37,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} jada eskuragarri dago."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("avalio lite {version} instalatzen… Windowsek baimena eskatzen badu, onartu.")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("avalio lite {version}-ra eguneratu da."),
         UpdateMessage::NotRestarted => {
@@ -110,6 +113,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
                 if *denied { "ezin da bere karpetan idatzi" } else { "fitxategia erabilita dago edo ezin da aldatu" };
             return format!(
                 "avalio lite ezin izan da {path}-n ordezkatu: {reason}. Deskargatu bertsioaren orritik: {page}"
+            );
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "Oraindik ez dakigu avalio lite ordezkatu den hemen: {path}. Ireki berriro minutu batzuk barru; oraindik bertsio zaharra bada, deskargatu berria hemendik: {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {

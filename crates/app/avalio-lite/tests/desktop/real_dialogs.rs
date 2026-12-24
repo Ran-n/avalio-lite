@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.179649
-+ Revised: 	2026/12/24 13:14:51.351574
++ Revised: 	2026/12/24 23:02:11.739331
 */
 
 //! The app as users run it: the shipped exe, its real folder dialog and the real close button. It is the
@@ -34,6 +34,7 @@ fn the_real_dialogs_open_and_close() {
     let app = RealApp::start(&fixture.path("config"), fixture.root.path());
     app.click_browse_for_database();
     let dialog = app.folder_dialog().expect("the folder dialog opens");
+    assert!(app.owns(&dialog), "the dialog stays in front of the window, which waits for its answer");
     assert!(
         app.close_dialog(&dialog, DIALOG_CLOSE_WAIT),
         "closing it cancels it (still open after {DIALOG_CLOSE_WAIT:?})"

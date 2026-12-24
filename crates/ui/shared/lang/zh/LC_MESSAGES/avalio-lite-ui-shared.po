@@ -427,6 +427,9 @@ msgstr "{}%"
 msgid "provisional"
 msgstr "暂定"
 
+msgid "fails"
+msgstr "不及格"
+
 msgid "no class"
 msgstr "无班级"
 

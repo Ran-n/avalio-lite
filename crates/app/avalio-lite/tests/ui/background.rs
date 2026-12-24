@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.739681
-+ Revised: 	2026/12/24 15:02:36.998978
++ Revised: 	2026/12/24 23:02:13.328914
 */
 
 //! Background work that can't start or can't reach the window, and sheet rows that are gone.
@@ -72,6 +72,34 @@ fn a_daily_licence_answer_that_cannot_reach_the_window_changes_nothing() {
     // waits for the check under way, and so for its answer to be handed over (or not)
     checks.stop();
     assert!(licence(&ui).get_licensed(), "the screen is as it was");
+}
+
+/// A server that doesn't answer used to hold the app open for up to 30 s after it was closed.
+#[test]
+fn regression_quitting_does_not_wait_for_a_licence_check_that_hangs() {
+    let computer = FakeLicence::activated();
+    let client = computer.client_checking_every(std::time::Duration::from_millis(10));
+    let ui = Ui::with_database();
+    let checks = avalio_lite_ui_licence::start_checks(&ui.session.window, &client).unwrap();
+    // the fake server answers nobody while its mode is held
+    let hanging = computer.server.mode.lock().unwrap();
+    computer.advance(jiff::SignedDuration::from_hours(25));
+    let before = computer.server.calls.load(std::sync::atomic::Ordering::SeqCst);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while computer.server.calls.load(std::sync::atomic::Ordering::SeqCst) == before {
+        assert!(std::time::Instant::now() < deadline, "the daily check never ran");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let stopping = avalio_lite_ui_licence::stop_checks(checks);
+    assert!(!stopping.wait(std::time::Duration::from_millis(100)), "given up, with the check still under way");
+    drop(hanging);
+}
+
+#[test]
+fn quitting_with_no_licence_check_under_way_waits_for_nothing() {
+    let ui = Ui::with_database();
+    let checks = avalio_lite_ui_licence::start_checks(&ui.session.window, &ui.licence.client()).unwrap();
+    assert!(avalio_lite_ui_licence::stop_checks(checks).wait(std::time::Duration::from_secs(60)));
 }
 
 // ---------------------------------------------------------------------------------------------

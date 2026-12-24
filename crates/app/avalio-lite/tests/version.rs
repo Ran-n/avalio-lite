@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.228225
-+ Revised: 	2026/12/24 13:14:55.968441
++ Revised: 	2026/12/24 23:02:16.529755
 */
 
 //! The version lives in one place, `Cargo.toml`; everything that shows or ships it must follow.
@@ -34,9 +34,6 @@ fn the_lock_file_agrees_with_the_manifest() {
     assert_eq!(ours.unwrap()["version"].as_str(), Some(manifest_version().as_str()));
 }
 
-/// The AppId of the installer, which the app reads its uninstall record under.
-const APP_ID: &str = "{6F2B8A1E-3C4D-4E5F-9A7B-8C1D2E3F4A5B}";
-
 #[test]
 fn releases_take_the_version_from_the_manifest_only() {
     // the shared helper reads the version with cargo metadata and every asset name from the helper program
@@ -65,14 +62,20 @@ fn releases_take_the_version_from_the_manifest_only() {
 }
 
 #[test]
-fn the_installer_is_per_user_with_the_settings_it_needs() {
+fn the_installer_is_for_all_users_and_keeps_the_mode_of_an_earlier_one() {
     let installer = read("packaging/windows/avalio-lite.iss");
     let has_line = |line: &str| installer.lines().any(|candidate| candidate == line);
-    assert!(has_line("PrivilegesRequired=lowest"), "per user, without administrator rights");
+    assert!(has_line("PrivilegesRequired=admin"), "for all users unless told otherwise");
     // Inno ignores UsePreviousPrivileges unless the install-mode dialog is allowed; without both, a
-    // silent update of an all-users install left it behind and added a second, per-user copy
+    // silent update of a copy in the other mode leaves it behind and adds a second one
     assert!(has_line("PrivilegesRequiredOverridesAllowed=dialog"), "the mode can be asked, so it can be kept");
     assert!(has_line("UsePreviousPrivileges=yes"), "an earlier install is upgraded in its own mode and folder");
+    // a user's own folder or registry in a setup run by an administrator would be the administrator's
+    let script = installer.lines().filter(|line| !line.starts_with(';')).collect::<Vec<_>>().join("\n");
+    for own in ["{user", "{localappdata}", "HKCU", "HKEY_CURRENT_USER"] {
+        assert!(!script.contains(own), "{own} is one user's: use the auto forms and HKA");
+    }
+    assert!(has_line("UsePreviousGroup=no"), "the shortcut's folder is always today's");
     assert!(has_line("UninstallDisplayName=avalio lite"), "the uninstall entry keeps the plain name after an update");
     let desktop_task =
         installer.lines().find(|line| line.starts_with("Name: \"desktopicon\"")).expect("a desktop task");
@@ -92,31 +95,36 @@ fn the_workflow_refuses_a_tag_that_is_not_the_manifest_version() {
 }
 
 #[test]
-fn the_installer_app_id_is_the_one_the_app_reads() {
-    let installer = read("packaging/windows/avalio-lite.iss");
-    let app_id = installer
-        .lines()
-        .find_map(|line| line.strip_prefix("AppId="))
-        .expect("the installer sets an AppId")
-        .replace("{{", "{");
-    assert_eq!(app_id, APP_ID);
-    // the uninstall record the app looks for is this AppId under HKCU, with Inno's _is1 suffix
-    let record = format!("HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{app_id}_is1");
-    assert!(record.contains(APP_ID));
-    assert!(
-        read("packaging/windows/test-installer.ps1").contains(APP_ID),
-        "the installer test looks under the same AppId"
-    );
+fn the_installer_tests_look_under_the_app_id_the_app_reads() {
+    // the installer's own AppId is checked beside the app's (avalio-lite-update, the_entry_is_the_installers_app_id)
+    for script in ["test-installer.ps1", "test-upgrades.ps1"] {
+        let text = read(&format!("packaging/windows/{script}"));
+        assert!(text.contains(avalio_lite_update::registration::APP_ID), "{script}");
+    }
 }
 
 #[test]
-fn the_changelog_covers_the_current_version() {
+fn the_installer_speaks_the_apps_languages() {
+    let installer = read("packaging/windows/avalio-lite.iss");
+    for (name, file) in
+        [("en", "compiler:Default.isl"), ("gl", "Galician.isl"), ("es", "compiler:Languages\\Spanish.isl")]
+    {
+        assert!(installer.contains(&format!("Name: \"{name}\"; MessagesFile: \"{file}\"")), "{name}");
+    }
+    let galician = read("packaging/windows/Galician.isl");
+    assert!(galician.starts_with('\u{feff}'), "Inno Setup reads it as UTF-8 only with its mark");
+    assert!(galician.contains("MODIFIED copy") && galician.contains("Jordan Russell"), "its licence asks for both");
+}
+
+#[test]
+fn the_newest_release_in_the_changelog_is_the_current_version() {
     let changelog = read("CHANGELOG.md");
-    let version = manifest_version();
-    assert!(
-        changelog.contains(&format!("## [{version}]")) || changelog.contains("## [Unreleased]"),
-        "CHANGELOG.md has no section for {version} (or [Unreleased] before its first release)"
-    );
+    let newest = changelog
+        .lines()
+        .filter_map(|line| line.strip_prefix("## [")?.split_once(']'))
+        .map(|(version, _)| version)
+        .find(|version| *version != "Unreleased");
+    assert_eq!(newest, Some(manifest_version().as_str()), "a bump gives the version its section");
 }
 
 #[test]

@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 11:54:26.875243
-+ Revised: 	2026/12/24 15:34:53.274288
++ Revised: 	2026/12/24 23:02:57.011397
 #>
 
 # Proves that upgrading leaves exactly one working copy, for every way avalio-lite is installed:
@@ -18,8 +18,9 @@
 # its tag to trust the key the new files are signed with here.
 #
 # After each upgrade: the copy that was installed is at the new version, in its folder, and no other copy was
-# made; it has one uninstall record; every shortcut opens it; and the new version finds the old settings and
-# database. A portable copy can't be upgraded by a setup: there it must stay as it was, beside one install.
+# made; it stays in its own mode, for this user or for all, with one uninstall record; every shortcut opens
+# it; and the new version finds the old settings and database. A portable copy can't be upgraded by a setup:
+# there it must stay as it was, beside one install for all users, which is what a setup told nothing makes.
 # Relative paths are taken from the current folder. Windows PowerShell 5.1 compatible.
 
 param(
@@ -260,7 +261,7 @@ function Update-Old {
 function Test-Upgraded {
     param([string]$Mode, [string]$Path, [string]$Exe)
     $stays = $Mode -eq 'portable' -and $Path -eq 'installer'
-    $installed = if ($stays) { Join-Path $PerUserFolder 'avalio-lite.exe' } else { $Exe }
+    $installed = if ($stays) { Join-Path $AllUsersFolder 'avalio-lite.exe' } else { $Exe }
     $running = Wait-Until { Get-AppProcess | Where-Object { $_.Path -ieq $installed -and (Get-ExeVersion $installed) -eq $NewVersion } } 180
     Check ([bool]$running) "avalio-lite $NewVersion opened by itself from $installed (running: $((Get-AppProcess).Path -join ', '))"
 
@@ -271,7 +272,7 @@ function Test-Upgraded {
     Check ((Get-ExeVersion $installed) -eq $NewVersion) "$installed is $NewVersion (it is $(Get-ExeVersion $installed))"
     if ($stays) { Check ((Get-ExeVersion $Exe) -eq $OldVersion) 'the portable copy is as it was' }
 
-    $hive = switch ($Mode) { 'per-user' { 'HKCU' } 'all-users' { 'HKLM' } 'portable' { if ($stays) { 'HKCU' } } }
+    $hive = switch ($Mode) { 'per-user' { 'HKCU' } 'all-users' { 'HKLM' } 'portable' { if ($stays) { 'HKLM' } } }
     foreach ($candidate in 'HKCU', 'HKLM') {
         if ($candidate -eq $hive) {
             $right = Wait-Until { (Get-Record $candidate).DisplayVersion -eq $NewVersion } 60

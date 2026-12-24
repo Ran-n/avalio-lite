@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.079217
-+ Revised: 	2026/12/24 16:16:24.919573
++ Revised: 	2026/12/24 23:02:28.317786
 */
 
 //! Where the settings and the data are: the settings folder (`%APPDATA%\Breren\avalio-lite`, or the
@@ -33,8 +33,12 @@ impl ConfigStore {
 
 /// Folder suggested on the first-run screen.
 pub fn default_data_dir() -> PathBuf {
-    config_dir_override()
-        .unwrap_or_else(|| dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default().join(APP_DIR_NAME))
+    config_dir_override().unwrap_or_else(|| documents_dir().join(APP_DIR_NAME))
+}
+
+/// The user's documents, where file dialogs start; their home folder when Windows names none.
+pub fn documents_dir() -> PathBuf {
+    dirs::document_dir().or_else(dirs::home_dir).unwrap_or_default()
 }
 
 /// The `CONFIG_DIR_ENV` folder, when set to something non-empty: a scratch run keeps its settings and

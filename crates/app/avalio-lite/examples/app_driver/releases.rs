@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.692633
-+ Revised: 	2026/12/24 13:14:50.104687
++ Revised: 	2026/12/24 23:02:10.350493
 */
 
 //! The driver's forge: the release the `release` command sets, which the app's update checks find in
@@ -13,8 +13,9 @@ use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use avalio_lite_update::release::{Asset, CheckError, Release};
-use avalio_lite_update::source::{FixedRelease, ReleaseSource};
+use avalio_lite_update::source::ReleaseSource;
 use avalio_lite_update::target::{Form, asset_name, checksum_name, signature_name};
+use avalio_lite_update::test_support::fixed::FixedRelease;
 
 thread_local! {
     /// the fixture servers of the releases published so far, kept running

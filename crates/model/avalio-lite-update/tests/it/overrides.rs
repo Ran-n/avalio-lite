@@ -1,15 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.485219
-+ Revised: 	2026/12/24 13:15:02.070611
++ Revised: 	2026/12/24 23:02:27.807305
 */
 
 //! The debug-build overrides (`AVALIO_LITE_UPDATE_*`), read from the environment. Each case runs
 //! this test binary again with the variable set, so no test changes the environment of another.
 
+use avalio_lite_config::CONFIG_DIR_ENV;
 use avalio_lite_signature::test_support::release_key;
 use avalio_lite_signature::{self as signature, KEY_VARIABLE, trusted_keys};
-use avalio_lite_update::install::{DIR_VARIABLE, download_folder};
+use avalio_lite_update::install::{DIR_VARIABLE, bridge_folder, download_folder};
 use avalio_lite_update::release::NetworkError;
 use avalio_lite_update::source::{SOURCES_VARIABLE, configured};
 use avalio_lite_update::test_support::releases::Published;
@@ -100,5 +101,20 @@ fn a_debug_build_downloads_where_it_is_told() {
 fn child_downloads_to_the_given_folder() {
     if in_child() {
         assert_eq!(download_folder(), Path::new(FOLDER));
+    }
+}
+
+/// A scratch run used to clean the real app's downloads, and the old updater's real folder.
+#[test]
+fn regression_a_scratch_run_keeps_its_downloads_in_its_own_settings_folder() {
+    runs_with("child_keeps_to_its_settings_folder", CONFIG_DIR_ENV, FOLDER);
+}
+
+#[test]
+#[ignore = "run by regression_a_scratch_run_keeps_its_downloads_in_its_own_settings_folder, in a process of its own"]
+fn child_keeps_to_its_settings_folder() {
+    if in_child() {
+        assert_eq!(download_folder(), Path::new(FOLDER).join("updates"));
+        assert_eq!(bridge_folder(), Path::new(FOLDER).join("avalio-lite-update"));
     }
 }

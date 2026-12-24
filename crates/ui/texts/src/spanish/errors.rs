@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:44.058249
-+ Revised: 	2026/12/24 13:15:12.731789
++ Revised: 	2026/12/24 23:02:52.523204
 */
 
 //! The error texts in Spanish, grouped by what went wrong: the database, files and folders, the
@@ -42,6 +42,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource

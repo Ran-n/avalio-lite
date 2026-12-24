@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:58.865637
-+ Revised: 	2026/12/24 13:15:13.824091
++ Revised: 	2026/12/24 23:02:54.305354
 */
 
 //! The update texts in High Valyrian: the Settings status lines, the banner and the note after an update.
@@ -37,6 +37,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("avalio lite {version} ir ōvi."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("Insitat avalio lite {version}… Se Windows permīs ōdi, dōvi kessa.")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Nūvi ō avalio lite {version}."),
         UpdateMessage::NotRestarted => {
@@ -106,6 +109,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
         UpdateError::Replace { path, denied } => {
             let reason = if *denied { "eksa ōrdi nē pōte skriv" } else { "fayla ir ōdan ēsse ō nē pōte mōzi" };
             return format!("avalio lite nē pōte zirāni sōn ō {path}: {reason}. Elōdōn ēs ex release-pāj: {page}");
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "Nē sōnda ir kiḫ lo avalio lite ir zirāni ō {path}. Ōvi anōn ir minuti; se ir sōnda versīa sīr, elōdōn nūvi ō {page}"
+            );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {
             network_reason(*reason)

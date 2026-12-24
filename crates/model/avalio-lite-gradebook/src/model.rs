@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.337118
-+ Revised: 	2026/12/24 13:14:56.964942
++ Revised: 	2026/12/24 23:02:19.543157
 */
 
 //! The gradebook's data types: classes, pupils, the columns and their kinds, and a sheet's rows.
@@ -45,9 +45,19 @@ impl Pupil {
     }
 
     /// The name as lists show and sort it, surname first: "Pérez López, Ana", or just "Ana"
-    /// without a surname, which then sorts by the first name among the surnames.
+    /// without a surname.
     pub fn listed_name(&self) -> String {
         if self.surname.is_empty() { self.first_name.clone() } else { format!("{}, {}", self.surname, self.first_name) }
+    }
+
+    /// Where lists put the pupil: by surname, then by first name, so "Pérez, Bea" comes before "Pérez López,
+    /// Ana"; without a surname, by the first name among the surnames.
+    pub fn sort_key(&self) -> (String, String) {
+        if self.surname.is_empty() {
+            (name_sort_key(&self.first_name), String::new())
+        } else {
+            (name_sort_key(&self.surname), name_sort_key(&self.first_name))
+        }
     }
 }
 
@@ -157,6 +167,25 @@ impl ColumnKind {
 }
 
 impl ColumnType {
+    /// Every type, in the order the interface lists them.
+    pub const ALL: [Self; 9] = [
+        Self::FirstName,
+        Self::Surname,
+        Self::Info,
+        Self::Test,
+        Self::Group,
+        Self::Part,
+        Self::Weighted,
+        Self::Average,
+        Self::Round,
+    ];
+
+    /// The type stored as `code`; `None` for a code no version of the app has written.
+    pub fn from_code(code: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|column_type| column_type.code() == code)
+    }
+
+    /// The word a column's type is stored as.
     pub fn code(self) -> &'static str {
         match self {
             Self::FirstName => "first_name",

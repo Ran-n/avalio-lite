@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.654243
-+ Revised: 	2026/12/23 17:18:48.896147
++ Revised: 	2026/12/24 23:02:18.233848
 */
 
 //! The marks typed in a sheet, and a pupil's own rounding: storing one, and copying a pupil's. Reading a whole sheet is in `sheet`;
@@ -40,7 +40,9 @@ pub fn copy_row_marks(
 /// Stores what was typed in an info, test or part cell; an empty value clears the cell.
 /// Calculated columns can't be typed into, and only pupils of the column's class have cells.
 pub fn set_cell(connection: &Connection, column_id: i64, pupil_id: i64, value: &str) -> Result<()> {
-    if !matches!(column_kind(connection, column_id)?.as_deref(), Some("info" | "test" | "part")) {
+    let holds_cells =
+        matches!(column_type(connection, column_id)?, Some(ColumnType::Info | ColumnType::Test | ColumnType::Part));
+    if !holds_cells {
         return Err(AppError::NotEditable);
     }
     store(connection, column_id, pupil_id, value)
@@ -49,7 +51,7 @@ pub fn set_cell(connection: &Connection, column_id: i64, pupil_id: i64, value: &
 /// Gives one pupil their own place to round up from in a rounded column, typed as the column's is
 /// ("0.4"); an empty text puts them back to the column's.
 pub fn set_own_round_up_from(connection: &Connection, column_id: i64, pupil_id: i64, text: &str) -> Result<()> {
-    if column_kind(connection, column_id)?.as_deref() != Some("round") {
+    if column_type(connection, column_id)? != Some(ColumnType::Round) {
         return Err(AppError::NotEditable);
     }
     let value = if text.trim().is_empty() { String::new() } else { parse_round_up_from(text)?.to_string() };
@@ -58,10 +60,12 @@ pub fn set_own_round_up_from(connection: &Connection, column_id: i64, pupil_id: 
     Ok(())
 }
 
-fn column_kind(connection: &Connection, column_id: i64) -> Result<Option<String>> {
-    Ok(connection
+/// What type of column it is; `None` when there is no such column.
+fn column_type(connection: &Connection, column_id: i64) -> Result<Option<ColumnType>> {
+    let code: Option<String> = connection
         .query_row("SELECT kind FROM sheet_columns WHERE id = ?1", [column_id], |row| row.get(0))
-        .optional()?)
+        .optional()?;
+    Ok(code.and_then(|code| ColumnType::from_code(&code)))
 }
 
 /// Writes the cell, or clears it when `value` is empty.

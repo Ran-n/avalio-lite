@@ -1,7 +1,7 @@
 // The sidebar's navigation items.
 
 import { Theme } from "../theme.slint";
-import { FocusRing, KeyboardPress } from "focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "focus.slint";
 import { Icon, IconKind } from "icons.slint";
 
 export component NavItem inherits Rectangle {
@@ -14,6 +14,7 @@ export component NavItem inherits Rectangle {
     // a round picture before the label (a class's); in the folded sidebar it takes the short
     // label's place
     in property <image> picture;
+    in property <KeyboardArea> area: KeyboardArea.other;
     callback clicked();
 
     height: 38px;
@@ -73,7 +74,10 @@ export component NavItem inherits Rectangle {
         clicked => { root.clicked(); }
     }
     accessible-action-default => { root.clicked(); }
-    keys := KeyboardPress { pressed => { root.clicked(); } }
+    keys := KeyboardPress {
+        area: root.area;
+        pressed => { root.clicked(); }
+    }
     if keys.has-focus: FocusRing { border-radius: root.border-radius; }
 }
 

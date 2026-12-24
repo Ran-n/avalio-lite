@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.562793
-+ Revised: 	2026/12/24 13:15:01.597622
++ Revised: 	2026/12/24 23:02:27.167011
 */
 
 //! Checking the forges for a newer release: which sources are asked, failures and the daily schedule.
@@ -17,11 +17,12 @@ use avalio_lite_update::check::{
 use avalio_lite_update::download::{self, Fetch, Limits, Saving};
 use avalio_lite_update::release::{CheckError, NetworkError, Release};
 use avalio_lite_update::source::{
-    FixedRelease, Forge, GITHUB_LATEST, GITLAB_LATEST, Http, ReleaseSource, SharedSource, Transport, USER_AGENT,
+    Forge, GITHUB_LATEST, GITLAB_LATEST, Http, ReleaseSource, SharedSource, Transport, USER_AGENT,
 };
 use avalio_lite_update::target::{
     Build, Form, asset_name, bridge_asset_name, bridge_signature_name, checksum_name, signature_name,
 };
+use avalio_lite_update::test_support::fixed::FixedRelease;
 use avalio_lite_update::test_support::http;
 use avalio_lite_update::test_support::releases::{self, Published, TARGET};
 use jiff::{SignedDuration, Timestamp};
@@ -335,8 +336,8 @@ fn the_first_check_waits_a_minute_or_until_a_day_has_passed() {
     assert!(in_an_hour <= Duration::from_secs(3600) && in_an_hour > Duration::from_secs(3590), "{in_an_hour:?}");
     assert_eq!(
         first_check_in(Some(now + SignedDuration::from_hours(30 * 24)), now),
-        AFTER_SUCCESS,
-        "a clock set back waits one interval at most"
+        FIRST_CHECK_DELAY,
+        "a last check in the future was never made: the clock was wrong then or is now"
     );
 }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:30.688332
-+ Revised: 	2026/11/03 11:13:30.688332
++ Revised: 	2026/12/24 23:02:21.563354
 */
 
 //! The actions a shortcut can run, with their names in `config.toml`.
@@ -44,8 +44,9 @@ impl Action {
         }
     }
 
+    /// The action a `[shortcuts]` entry names, ignoring case as its keys do.
     pub fn from_config_name(name: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|action| action.config_name() == name)
+        Self::ALL.into_iter().find(|action| action.config_name().eq_ignore_ascii_case(name.trim()))
     }
 
     pub(super) fn index(self) -> usize {

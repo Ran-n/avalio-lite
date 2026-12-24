@@ -1,12 +1,12 @@
 import { Theme } from "theme.slint";
 import { ColumnItem, ColumnType, ColumnWidths, Gradebook } from "gradebook.slint";
-import { FocusRing, KeyboardPress } from "components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "components/focus.slint";
 import { ResizeEdge } from "components/resize-edge.slint";
 import { Tag } from "components/surfaces.slint";
 import { HeaderTouch } from "header-touch.slint";
 
 component Faint inherits Text {
-    color: Theme.faint;
+    color: Theme.muted;
     font-size: 12px;
     vertical-alignment: center;
 }
@@ -53,6 +53,7 @@ export component ColumnHeader inherits Rectangle {
         drag-cancelled => { root.drag-cancelled(); }
     }
     keys := KeyboardPress {
+        area: KeyboardArea.sheet;
         pressed => { Gradebook.open-column-panel(root.index); }
         other-key(event) => {
             if (event.modifiers.shift && (event.text == Key.RightArrow || event.text == Key.LeftArrow)) {

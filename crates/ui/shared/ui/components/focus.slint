@@ -2,9 +2,22 @@
 
 import { Theme } from "../theme.slint";
 
+// Which part of the window a control is in, for the parts that are drawn again as a whole
+export enum KeyboardArea { other, sheet, tabs, classes }
+
+// Which control has the keyboard. A control that is drawn again while it has it is gone without a word,
+// and the window then gets no keys at all: `area` still names its part, so whoever draws that part again
+// knows to give the keyboard back to the window.
+export global Keyboard {
+    in-out property <KeyboardArea> area;
+    // counts the times a field was left without another taking the keyboard: the window takes it then
+    in-out property <int> times-left;
+}
+
 // Makes a custom control reachable with Tab and pressable with Enter or Space, like a standard
 // button. It takes no space and ignores clicks, so the mouse keeps going to the control's TouchArea.
 export component KeyboardPress inherits FocusScope {
+    in property <KeyboardArea> area: KeyboardArea.other;
     callback pressed();
     // any other key, for a control that has more keys than Enter and Space; rejected unless handled
     callback other-key(KeyEvent) -> EventResult;
@@ -12,6 +25,13 @@ export component KeyboardPress inherits FocusScope {
     x: 0px;
     width: 0px;
     focus-on-click: false;
+    focus-gained => { Keyboard.area = root.area; }
+    focus-lost(reason) => {
+        // behind a question of Windows' own the control still has it
+        if (reason != FocusReason.window-activation) {
+            Keyboard.area = KeyboardArea.other;
+        }
+    }
     key-pressed(event) => {
         if (event.text == Key.Space || event.text == Key.Return) {
             root.pressed();
@@ -23,6 +43,18 @@ export component KeyboardPress inherits FocusScope {
 
 // Outline shown around a control while it has keyboard focus.
 export component FocusRing inherits Rectangle {
-    border-width: 2px;
+    // on a control filled with the accent the outline goes inside its edge, in the colour of its text
+    in property <bool> on-accent;
+
+    border-width: root.on-accent ? 0px : 2px;
     border-color: Theme.accent;
+    if root.on-accent: Rectangle {
+        x: 3px;
+        y: 3px;
+        width: parent.width - 6px;
+        height: parent.height - 6px;
+        border-radius: max(0px, root.border-radius - 3px);
+        border-width: 2px;
+        border-color: Theme.on-accent;
+    }
 }

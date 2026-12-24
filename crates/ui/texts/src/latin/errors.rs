@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.834531
-+ Revised: 	2026/12/24 17:55:12.278159
++ Revised: 	2026/12/24 23:02:47.456738
 */
 
 //! The error texts in Latin, grouped by what went wrong: the database, files and folders, the
@@ -40,6 +40,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -171,6 +172,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "Nomen vacuum esse non potest.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Iam classis «{name}» est."),
+        AppError::DuplicateColumnTitle(name) => format!("Iam columna «{name}» est."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» pondus validum non est. Numerum a 0 usque ad 1000 usurpa.")
         }

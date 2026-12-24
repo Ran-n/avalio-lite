@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.613950
-+ Revised: 	2026/12/24 13:14:50.024443
++ Revised: 	2026/12/24 23:02:10.240861
 */
 
 //! Runs the real app, in its real window, for the desktop tests (`tests/desktop/`), against a
@@ -170,6 +170,7 @@ fn dispatch(name: &str, command: &Value, session: &Session, dialogs: &FakeDialog
         "dialogs" => commands::dialogs(dialogs, command),
         "licence" => commands::licence(command),
         "release" => commands::release(command),
+        "old-copy" => commands::old_copy(window, command),
         "activate" => commands::activate(window, command),
         "type" => commands::type_text(command),
         "after-start" => {

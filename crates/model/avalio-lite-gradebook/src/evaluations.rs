@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.093509
-+ Revised: 	2026/12/23 19:51:50.747787
++ Revised: 	2026/12/24 23:02:19.388746
 */
 
 //! A class's evaluations (first, second, third...): listing, adding, naming and deleting them. Each
@@ -58,7 +58,7 @@ pub fn add_evaluation(connection: &Connection, class_id: i64) -> Result<i64> {
 
 /// Adds an evaluation at the end with only its name columns, for a copy to fill. Callers hold a
 /// transaction.
-pub fn insert_evaluation(connection: &Connection, class_id: i64, title: &str) -> Result<i64> {
+pub(crate) fn insert_evaluation(connection: &Connection, class_id: i64, title: &str) -> Result<i64> {
     connection.execute(
         "INSERT INTO evaluations (class_id, position, title)
          VALUES (?1, (SELECT COALESCE(MAX(position), 0) + 1 FROM evaluations WHERE class_id = ?1), ?2)",
@@ -102,7 +102,7 @@ pub fn copy_evaluations(
 
 /// Names an evaluation; an empty name puts it back to the one that follows its place.
 pub fn rename_evaluation(connection: &Connection, evaluation_id: i64, title: &str) -> Result<()> {
-    // runs of spaces become one, as in every other name
+    // runs of spaces become one: the name is short and shown on a tab
     let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
     update_one(connection, "UPDATE evaluations SET title = ?2 WHERE id = ?1", params![evaluation_id, title])?;
     log::info!("renamed evaluation {evaluation_id}");

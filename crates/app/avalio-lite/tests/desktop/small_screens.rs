@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.993460
-+ Revised: 	2026/12/24 13:14:51.573478
++ Revised: 	2026/12/24 23:02:12.009807
 */
 
 //! The smallest real-world screen (1366×768 at 125 %, taskbar out: 1092×582 logical, where the app
@@ -95,6 +95,35 @@ fn the_lock_screen_fits_a_small_screen() {
     let image = app.capture();
     for key in ["1", "5", "9", "0", "Letters", "Erase", "Unlock", "Forgot the PIN?"] {
         assert_on_screen(&image, app.located(key), key);
+    }
+    app.quit();
+}
+
+/// 1366×768 at 150 %, with the taskbar and title bar out.
+const SMALLEST: (u32, u32) = (910, 470);
+
+/// The lock and setup cards are taller than this window: they scroll, and their last buttons are reached.
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn the_lock_and_setup_cards_scroll_on_the_smallest_screen() {
+    let _turn = desktop_support::turn();
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    state.set_pin(PIN, PIN).unwrap();
+    state.shutdown();
+    relative_paths(&fixture);
+    let mut app = App::start(&config(&fixture), "en");
+    app.minimum(SMALLEST.0, SMALLEST.1);
+    app.resize(SMALLEST.0, SMALLEST.1);
+    app.theme(false);
+    app.scroll_main(-10);
+    let image = app.snapshot(&format!("lock-light-{}x{}", SMALLEST.0, SMALLEST.1));
+    assert_on_screen(&image, app.located("Forgot the PIN?"), "Forgot the PIN?");
+    app.click("Forgot the PIN?");
+    app.scroll_main(-10);
+    let image = app.capture();
+    for button in ["Create database", "Back to the lock screen"] {
+        assert_on_screen(&image, app.located(button), button);
     }
     app.quit();
 }

@@ -1,14 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.812932
-+ Revised: 	2026/12/10 11:32:00.996303
++ Revised: 	2026/12/24 23:02:29.421968
 */
 
 //! Moving files safely: copied, checked and only then removed, never over an existing one, and the path
-//! helpers the other platform crates share (`with_suffix`, `ensure_parent`). Which files move is decided in
+//! helpers the other platform crates share (`with_suffix`, `ensure_parent`); `instance` keeps two copies of the app off the same settings. Which files move is decided in
 //! the app state's `locations`. With the `test-support` feature (tests and the desktop test driver only):
 //! `personal`, the guard against personal data on screen, and `test_support`, the tests' file helpers.
 
+pub mod instance;
 #[cfg(feature = "test-support")]
 pub mod personal;
 #[cfg(feature = "test-support")]
@@ -71,6 +72,31 @@ pub fn same_location(first: &Path, second: &Path) -> bool {
         (Ok(first), Ok(second)) => first == second,
         _ => first == second,
     }
+}
+
+/// Writes `bytes` to a new `path` and waits until they are on the disk, so a power cut after it is moved
+/// into place can't leave an empty file there.
+pub fn write_flushed(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut file = fs::File::create(path)?;
+    std::io::Write::write_all(&mut file, bytes)?;
+    file.sync_all()
+}
+
+/// Lets a file be written to. A copy of a read-only file is read-only too on Windows.
+pub fn make_writable(path: &Path) -> std::io::Result<()> {
+    let mut permissions = fs::metadata(path)?.permissions();
+    if !permissions.readonly() {
+        return Ok(());
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        permissions.set_mode(permissions.mode() | 0o200);
+    }
+    #[cfg(not(unix))]
+    #[expect(clippy::permissions_set_readonly_false, reason = "it opens the file to everyone only on Unix")]
+    permissions.set_readonly(false);
+    fs::set_permissions(path, permissions)
 }
 
 /// Added to a file's name while it is being written, before it takes its place.

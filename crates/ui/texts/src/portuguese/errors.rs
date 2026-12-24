@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:25.613327
-+ Revised: 	2026/12/24 13:15:11.499222
++ Revised: 	2026/12/24 23:02:50.088887
 */
 
 //! The error texts in Portuguese, grouped by what went wrong: the database, files and folders, the
@@ -42,6 +42,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -174,6 +175,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "O nome não pode ficar vazio.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Já existe uma turma chamada «{name}»."),
+        AppError::DuplicateColumnTitle(name) => format!("Já existe uma coluna chamada «{name}»."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("«{value}» não é um peso válido. Usa um número de 0 a 1000.")
         }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.654639
-+ Revised: 	2026/12/24 13:15:01.644269
++ Revised: 	2026/12/24 23:02:27.289719
 */
 
 //! The download and its proof: size, progress, checksum and the signed hash.
@@ -42,8 +42,9 @@ fn fetch(
 fn a_good_download_verifies() {
     let published = Published::new("1.1.0", b"the new version", &release_key());
     let (got, folder) = fetch(&published, Limits::default(), &AtomicBool::new(false));
-    let Verified { file, blake3 } = got.unwrap();
-    assert_eq!(blake3, published.hash, "the hash the signature proved goes with the file");
+    let Verified { file, signature } = got.unwrap();
+    let kept = minisign::verify(&keys(), &signature, (&published.release.version, &published.name), &published.hashes);
+    assert_eq!(kept, Ok(()), "the signature goes with the file, for whoever checks it again");
     assert_eq!(fs::read(&file).unwrap(), b"the new version");
     assert!(file.file_name().unwrap().to_string_lossy().starts_with(PREFIX));
     assert_eq!(file.parent().unwrap(), folder.path());

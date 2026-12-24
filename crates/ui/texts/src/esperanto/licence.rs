@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:35.921337
-+ Revised: 	2026/12/24 13:15:08.329872
++ Revised: 	2026/12/24 23:02:38.492723
 */
 
 //! The licence texts in Esperanto: the licence screen's notices, the sheet's warnings and the Settings
@@ -47,7 +47,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "avalio lite bezonas licencan ŝlosilon por funkcii. Vi ricevis ĝin per retpoŝto; ĝi aspektas tiel:
+    "avalio lite bezonas licencan ŝlosilon por funkcii. Petu ĝin ĉe breren.com/avalio-lite; ĝi aspektas tiel:
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }

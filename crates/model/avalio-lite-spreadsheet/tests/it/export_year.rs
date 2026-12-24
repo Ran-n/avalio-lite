@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:23:36.516512
-+ Revised: 	2026/12/24 13:15:00.042337
++ Revised: 	2026/12/24 23:02:23.506213
 */
 
 //! The Final tab as a workbook: what its columns are, and the marks as numbers.
@@ -69,4 +69,31 @@ fn resits_that_count_go_out_even_while_the_tab_hides_them() {
     assert_eq!((&rows[0][3], &rows[0][6]), (&text("1st evaluation: Resit"), &text("Year exam")));
     assert_eq!((&rows[1][3], &rows[1][6]), (&Data::Float(6.0), &text("ill")), "one that isn't a mark stays text");
     assert_eq!(rows[1][7], Data::Float(5.6));
+}
+
+#[test]
+fn a_year_that_can_still_change_says_so_on_its_grade() {
+    let scratch = Scratch::new();
+    let (class, ..) = two_evaluations(&scratch);
+    assert!(!has_notes(&scratch, class), "both evaluations are marked");
+    evaluations::add_evaluation(&scratch.connection, class).unwrap();
+    assert!(has_notes(&scratch, class), "the third isn't");
+}
+
+#[test]
+fn a_pass_by_its_number_that_fails_the_year_says_why() {
+    let scratch = Scratch::new();
+    let (class, first, _) = two_evaluations(&scratch);
+    assert!(!has_notes(&scratch, class), "a 4.6 that rounds to 5 passes");
+    year::set_must_pass(&scratch.connection, first, true).unwrap();
+    assert!(has_notes(&scratch, class), "her 4 in the first holds her back");
+}
+
+/// Whether the exported year has a note on some cell.
+fn has_notes(scratch: &Scratch, class: i64) -> bool {
+    let path = scratch.path("year.xlsx");
+    export_year(&scratch.connection, class, Wording(Language::English), &path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    // the notes' own part of the workbook, named in its (uncompressed) list of files
+    bytes.windows(b"xl/comments1.xml".len()).any(|window| window == b"xl/comments1.xml")
 }

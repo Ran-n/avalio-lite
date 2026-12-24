@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:40.053711
-+ Revised: 	2026/12/24 13:15:12.364215
++ Revised: 	2026/12/24 23:02:51.986542
 */
 
 //! The texts about Excel exports and imports, in Russian.
@@ -17,6 +17,12 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Книга Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Веса контрольных в сумме дают {total} %, а не 100 %: итоговые оценки предварительные.")
+        }
+        SpreadsheetMessage::ExportHeldBack => {
+            "Не сдано: не сдано оценивание, которое нужно сдать обязательно.".to_owned()
+        }
+        SpreadsheetMessage::ExportYearProvisional => {
+            "Годовые оценки предварительные: они ещё могут измениться.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let verb = plural(*count, "будет заменена", "будут заменены", "будут заменены");

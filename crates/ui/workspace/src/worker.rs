@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.027873
-+ Revised: 	2026/12/24 13:15:15.203231
++ Revised: 	2026/12/24 23:02:56.439394
 */
 
 //! Work that mustn't hold up the window, such as going online: it runs on its own thread, and its
@@ -22,6 +22,7 @@ use std::time::{Duration, Instant};
 
 use slint::ComponentHandle;
 
+use avalio_lite_logging::panic_text;
 use avalio_lite_ui_shared::ui::AppWindow;
 
 /// A job's result, on its way back to the UI thread.
@@ -72,7 +73,7 @@ pub trait Worker {
 }
 
 /// How long shutdown waits for background work: longer than a licence request may take (15 s),
-/// far shorter than a download (up to 10 min). Work still running then is left to end with the
+/// far shorter than a download (up to 30 min). Work still running then is left to end with the
 /// process; none of it changes anything that a cut-off would leave half done (a cut download is
 /// removed at the next start, and the portable exe is only swapped on the UI thread).
 pub const JOIN_LIMIT: Duration = Duration::from_secs(20);
@@ -86,12 +87,7 @@ pub struct Panicked;
 impl Panicked {
     /// Logs the panic `payload` (its message, when it has one) and stands for it.
     fn logged(payload: &(dyn Any + Send)) -> Self {
-        let text = payload
-            .downcast_ref::<&str>()
-            .map(|text| (*text).to_owned())
-            .or_else(|| payload.downcast_ref::<String>().cloned())
-            .unwrap_or_else(|| "no message".to_owned());
-        log::error!("background work panicked: {text}");
+        log::error!("background work panicked: {}", panic_text(payload));
         Self
     }
 }
@@ -260,9 +256,11 @@ fn join_finished(running: Vec<JoinHandle<()>>) -> Vec<JoinHandle<()>> {
 }
 
 /// Runs each job at once, on the calling thread: for the headless UI tests.
+#[cfg(feature = "test-support")]
 #[derive(Default)]
 pub struct InlineWorker;
 
+#[cfg(feature = "test-support")]
 impl Worker for InlineWorker {
     fn start(&self, window: &AppWindow, job: Job, done: Done) -> std::io::Result<()> {
         done(window, job());

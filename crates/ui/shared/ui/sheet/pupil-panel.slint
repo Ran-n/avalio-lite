@@ -2,7 +2,7 @@ import { Theme } from "../theme.slint";
 import { Gradebook, PupilPanelItem } from "../gradebook.slint";
 import { ActionButton, ButtonKind, IconButton } from "../components/buttons.slint";
 import { Avatar } from "../components/avatar.slint";
-import { FocusRing, KeyboardPress } from "../components/focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "../components/focus.slint";
 
 // The start of a pupil's row: their avatar, which opens the pupil panel.
 export component PupilButton inherits Rectangle {
@@ -27,7 +27,10 @@ export component PupilButton inherits Rectangle {
         clicked => { root.clicked(); }
     }
     accessible-action-default => { root.clicked(); }
-    keys := KeyboardPress { pressed => { root.clicked(); } }
+    keys := KeyboardPress {
+        area: KeyboardArea.sheet;
+        pressed => { root.clicked(); }
+    }
     if keys.has-focus: FocusRing { border-radius: root.border-radius; }
 }
 

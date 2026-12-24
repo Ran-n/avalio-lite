@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:24.408344
-+ Revised: 	2026/12/24 13:15:07.198351
++ Revised: 	2026/12/24 23:02:36.009497
 */
 
 //! The licence texts in Chinese: the licence screen's notices, the sheet's warnings and the Settings
@@ -39,7 +39,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "avalio lite 需要许可证密钥才能运行。密钥已通过电子邮件发送给您，格式如下：
+    "avalio lite 需要许可证密钥才能运行。请在 breren.com/avalio-lite 申请，格式如下：
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }

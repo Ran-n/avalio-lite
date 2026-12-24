@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.543974
-+ Revised: 	2026/12/24 13:15:00.134670
++ Revised: 	2026/12/24 23:02:23.818753
 */
 
 //! Import of whole files: a sheet not at A1, a file with the wrong extension, a failure
 //! part-way, and ODS tables.
 
 use crate::support::Cell::{Empty, Number, Text};
-use crate::support::{Scratch, read, small_class, strings};
+use crate::support::{Scratch, full_class, read, small_class, strings};
 use avalio_lite_error::AppError;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils, sheet};
@@ -131,4 +131,53 @@ fn the_table_lists_headers_and_named_rows() {
     let table = read(&path).unwrap();
     assert_eq!(table.headers, ["Exam", ""]);
     assert_eq!(table.rows[0].values, [Some("1.5".to_owned()), Some("x".to_owned())]);
+}
+
+/// The note under an exported sheet whose weights don't add up joined the class as a pupil.
+#[test]
+fn regression_the_provisional_note_of_an_export_is_no_pupil() {
+    let scratch = Scratch::new();
+    let class = full_class(&scratch);
+    let lab = avalio_lite_gradebook::columns::list_columns(&scratch.connection, class).unwrap()[4].id;
+    avalio_lite_gradebook::columns::set_weight(&scratch.connection, lab, "30").unwrap();
+    let before = scratch.shown(class);
+    for language in avalio_lite_ui_texts::LANGUAGES {
+        scratch.export(class, language);
+        let summary = scratch.import(class, &scratch.path("export.xlsx"));
+        assert_eq!((summary.pupils, summary.new_pupils, summary.unnamed_rows), (3, 0, 0), "{language:?}");
+    }
+    assert_eq!(scratch.shown(class), before);
+}
+
+/// The reader built a grid out to the last cell: with one in Excel's last row, gigabytes of it.
+#[test]
+fn regression_a_stray_value_in_the_last_row_costs_nothing() {
+    let scratch = Scratch::new();
+    let path = scratch.path("stray.xlsx");
+    let mut workbook = rust_xlsxwriter::Workbook::new();
+    let tab = workbook.add_worksheet();
+    tab.write_string(0, 0, "First name").unwrap();
+    tab.write_string(1, 0, "Ana").unwrap();
+    tab.write_string(1_048_575, 16_383, "stray").unwrap();
+    workbook.save(&path).unwrap();
+    let table = read(&path).unwrap();
+    assert_eq!((table.rows.len(), table.unnamed_rows), (1, 1));
+}
+
+/// 85 % is stored as 0.85, which came in as a mark of 0.85.
+#[test]
+fn regression_a_percentage_is_the_number_it_shows() {
+    let scratch = Scratch::new();
+    let path = scratch.path("percent.xlsx");
+    let mut workbook = rust_xlsxwriter::Workbook::new();
+    let tab = workbook.add_worksheet();
+    tab.write_row(0, 0, ["First name", "Exam", "Lab", "Oral"]).unwrap();
+    tab.write_string(1, 0, "Ana").unwrap();
+    for (column, format) in [(1, "0%"), (2, "0.0%"), (3, "0.00")] {
+        let format = rust_xlsxwriter::Format::new().set_num_format(format);
+        tab.write_number_with_format(1, column, 0.855, &format).unwrap();
+    }
+    workbook.save(&path).unwrap();
+    let values = &read(&path).unwrap().rows[0].values;
+    assert_eq!(values.iter().map(|value| value.as_deref().unwrap()).collect::<Vec<_>>(), ["85.5", "85.5", "0.855"]);
 }

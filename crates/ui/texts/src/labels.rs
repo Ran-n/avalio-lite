@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.077103
-+ Revised: 	2026/12/24 13:15:10.666307
++ Revised: 	2026/12/24 23:02:46.695646
 */
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles and evaluations' names.
@@ -67,6 +67,14 @@ impl ExportTexts for Wording {
 
     fn weights_warning(&self, total: &str) -> String {
         text(self.0, &Message::Spreadsheet(SpreadsheetMessage::ExportWeightsWarning { total }))
+    }
+
+    fn held_back(&self) -> String {
+        text(self.0, &Message::Spreadsheet(SpreadsheetMessage::ExportHeldBack))
+    }
+
+    fn year_provisional(&self) -> String {
+        text(self.0, &Message::Spreadsheet(SpreadsheetMessage::ExportYearProvisional))
     }
 }
 

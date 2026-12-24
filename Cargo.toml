@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/24 15:02:35.893608
+#+ Revised: 	2026/12/24 23:02:09.836358
 # ------------------------------------------------------------------------------
 
 # The workspace: one crate per part of the app, grouped by layer under crates/<layer>/<name> (decision
@@ -97,14 +97,17 @@ self-replace = "1.5"
 semver = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-slint = "1.18"
+# the window's handle, which the native dialogs are owned by (crates/ui/workspace/src/dialogs.rs)
+slint = { version = "1.18", features = ["raw-window-handle-06"] }
 sys-locale = "0.3"
 # the temporary file an update downloads into, deleted unless it verifies (crates/model/avalio-lite-update/src/download.rs)
 tempfile = "3"
 thiserror = "2"
 toml = "1"
 # asks GitHub and GitLab for the latest release and downloads updates; already used by clavren-client
-ureq = "3"
+ureq = { version = "3", features = ["platform-verifier"] }
+# the same name typed in one piece (á) or as a letter and its accent; already in the tree
+unicode-normalization = "0.1"
 zeroize = "1"
 slint-build = "1.18"
 # embeds assets/logo.ico in the exe, for Explorer, the Start menu and the uninstall entry

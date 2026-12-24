@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.393346
-+ Revised: 	2026/12/24 16:16:24.748634
++ Revised: 	2026/12/24 23:02:20.952989
 */
 
 //! The licence check through Clavren, Breren's licence server: which server, product and token keys
@@ -98,10 +98,25 @@ pub fn notice_for_failure(failure: &Temporary) -> Notice {
     }
 }
 
-/// Whether the screen asks for a key: only while this computer has no activation. With one (an
-/// ended licence, a withdrawn product, too long offline) it offers to check again instead.
+/// Whether the screen asks for a key: when this computer has no activation, or one no check will bring
+/// back by itself (an ended licence, a withdrawn product), whose user may have been sent a new key.
 pub fn asks_for_key(status: &Outcome) -> bool {
-    matches!(notice_for(status), Some(Notice::AskForKey | Notice::Revoked))
+    !can_check_again(status) || matches!(notice_for(status), Some(Notice::Expired(_) | Notice::Withdrawn))
+}
+
+/// Whether the screen offers to check again: while this computer has an activation, which the server may
+/// confirm, or have extended.
+pub fn can_check_again(status: &Outcome) -> bool {
+    !matches!(notice_for(status), Some(Notice::AskForKey | Notice::Revoked))
+}
+
+/// Whether an answer to a request says nothing about this computer's licence itself: the server wasn't
+/// reached or asked to wait, or only the key just typed was refused.
+pub fn leaves_the_licence_as_it_was(answer: &Outcome) -> bool {
+    matches!(
+        answer,
+        Outcome::Unreachable | Outcome::RateLimited { .. } | Outcome::InvalidKey | Outcome::AlreadyActivatedElsewhere
+    )
 }
 
 /// The sheet warns this long before 30 days offline run out.

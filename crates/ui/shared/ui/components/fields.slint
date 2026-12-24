@@ -2,6 +2,7 @@
 
 import { Theme } from "../theme.slint";
 import { ActionButton } from "buttons.slint";
+import { Keyboard } from "focus.slint";
 
 // A single-line TextInput in a clipping box that slides its text sideways so the cursor stays in
 // view, 8px from either edge, while it has focus; losing focus shows the start of the text again,
@@ -38,6 +39,7 @@ export component ScrollingTextInput inherits Rectangle {
 
     public function leave() {
         input.clear-focus();
+        Keyboard.times-left += 1;
     }
 
     // the window the text slides behind
@@ -100,6 +102,17 @@ export component TextField inherits Rectangle {
     // value), so the field never stays out of step with what was kept.
     in property <bool> restores: false;
     in property <string> saved;
+    // what the field edits (a class's id), when it can become another's without the field being made
+    // again: what was typed for the first one goes, also while the field has the keyboard
+    in property <int> subject;
+    // Typing breaks the binding of `text`, so from then on a new saved value has to be put in by hand
+    changed subject => { root.show-saved(); }
+    changed saved => {
+        // not under the caret: what is typed is saved trimmed
+        if (!input.has-focus) {
+            root.show-saved();
+        }
+    }
     // Enter ends the editing: what every field edited in place does, also one that may be emptied
     // and so has nothing to restore
     in property <bool> leaves-on-enter: root.restores;
@@ -154,6 +167,12 @@ export component TextField inherits Rectangle {
             if (!self.has-focus) {
                 root.restore();
             }
+        }
+    }
+
+    function show-saved() {
+        if (root.restores && input.text != root.saved) {
+            input.text = root.saved;
         }
     }
 

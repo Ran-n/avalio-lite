@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 12:31:54.388040
-+ Revised: 	2026/12/24 15:02:36.633154
++ Revised: 	2026/12/24 23:02:11.113653
 */
 
 //! The layers of decision D15 (docs/design-decisions.md), read from the crates' real dependencies: a crate

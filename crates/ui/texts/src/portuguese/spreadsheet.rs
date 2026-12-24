@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:30.409968
-+ Revised: 	2026/12/24 13:15:11.732550
++ Revised: 	2026/12/24 23:02:50.876835
 */
 
 //! The texts about Excel exports and imports, in Portuguese.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Livro do Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Os pesos dos testes somam {total}%, não 100%: as classificações finais são provisórias.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "Reprova: não tem positiva numa avaliação que a exige.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "As classificações do ano são provisórias: ainda podem mudar.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.324440
-+ Revised: 	2026/12/24 13:14:51.082819
++ Revised: 	2026/12/24 23:02:11.290264
 */
 
 //! Helpers shared by the integration tests. Each test binary uses only some of them.
@@ -27,8 +27,9 @@ use avalio_lite_state::test_support::{Fixture, leaked_logger};
 use avalio_lite_ui_texts::Language;
 use avalio_lite_ui_workspace::dialogs::{Dialogs, FileKind};
 use avalio_lite_ui_workspace::worker::{Done, InlineWorker, Job, Payload, Worker};
-use avalio_lite_update::source::{FixedRelease, SharedSource};
+use avalio_lite_update::source::SharedSource;
 use avalio_lite_update::target::Build;
+use avalio_lite_update::test_support::fixed::FixedRelease;
 use clavren_client::Client;
 use releases::Running;
 
@@ -200,6 +201,13 @@ impl Ui {
         let fixture = std::mem::replace(&mut self.fixture, Fixture::new());
         drop(self);
         Self::open(fixture)
+    }
+
+    /// Like `restart`, as a release build that checks for updates by itself.
+    pub fn restart_checking(mut self) -> Self {
+        let fixture = std::mem::replace(&mut self.fixture, Fixture::new());
+        drop(self);
+        Self::open_checking(fixture)
     }
 
     /// Opens the app on a computer that was never activated.

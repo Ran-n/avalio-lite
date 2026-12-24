@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:34.528811
-+ Revised: 	2026/12/24 13:14:51.114833
++ Revised: 	2026/12/24 23:02:11.434937
 */
 
 //! The updater's ports for a test of the window, on releases published by the update crate's `test_support`.
@@ -36,6 +36,7 @@ pub fn updates_on(
     worker: avalio_lite_ui_workspace::worker::SharedWorker,
 ) -> Updates {
     let Running { build, exe, automatic } = running;
+    let bridge = downloads.join("bridge");
     Updates {
         sources,
         http: http(),
@@ -43,6 +44,7 @@ pub fn updates_on(
         build,
         exe,
         downloads,
+        bridge,
         limits: Limits::default(),
         automatic,
         worker,

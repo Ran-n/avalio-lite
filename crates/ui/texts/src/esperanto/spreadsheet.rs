@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:38.854056
-+ Revised: 	2026/12/24 13:15:08.487016
++ Revised: 	2026/12/24 23:02:38.827237
 */
 
 //! The texts about Excel exports and imports, in Esperanto.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Excel-laborlibro".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("La pezoj de la testoj sumiĝas al {total} %, ne 100 %: la finaj taksoj estas provizoraj.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "Ne trapasis: taksado, kiu devas esti trapasita, ne estas.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "La jaraj notoj estas provizoraj: ili ankoraŭ povas ŝanĝiĝi.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what = plural(*count, "noton aŭ komenton", "notojn aŭ komentojn");

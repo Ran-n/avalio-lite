@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.095449
-+ Revised: 	2026/12/24 13:14:57.157988
++ Revised: 	2026/12/24 23:02:20.362742
 */
 
 //! Classes and pupils: listing, names, deleting, sharing pupils between classes.
@@ -125,7 +125,7 @@ fn a_pupil_in_no_class_can_be_deleted_and_only_then() {
     assert_eq!(left, ["Ana", "Brais"]);
 
     pupils::delete_pupil_in_no_class(&connection, ana).unwrap();
-    assert!(pupils::pupils_named(&connection, "Ana").unwrap().is_empty());
+    assert!(!pupils::pupils_by_name(&connection).unwrap().contains_key("ana"));
     assert!(matches!(pupils::delete_pupil_in_no_class(&connection, ana), Err(AppError::NotEditable)), "already gone");
     assert_eq!(pupils::pupils_in_no_class(&connection).unwrap()[0].id, brais);
 }

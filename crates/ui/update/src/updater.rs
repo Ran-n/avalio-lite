@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/24 13:15:14.581071
++ Revised: 	2026/12/24 23:02:55.619203
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -41,23 +41,35 @@ pub struct Updates {
     /// the running program, read at start; replaced by an update
     pub exe: Option<PathBuf>,
     pub downloads: PathBuf,
+    /// where the updater of 0.6.0 to 0.10.0 left its files, cleaned up at start
+    pub bridge: PathBuf,
     pub limits: Limits,
     /// automatic checks; always off under the UI test driver
     pub automatic: bool,
-    /// runs the check and the download off the UI thread (at once, in the headless tests)
+    /// runs the check, the download and the install off the UI thread (at once, in the headless tests)
     pub worker: SharedWorker,
     /// puts the verified download in place of the program: `install::replace` in the app, a plain
     /// move of scratch files in the tests (never the test's own exe)
     pub replace: fn(&std::path::Path, &Verified) -> Result<(), UpdateError>,
 }
 
-/// A download under way.
+/// What an update under way is doing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Step {
+    /// Cancel and quitting stop it
+    Downloading,
+    /// the verified download is going in place: nothing stops it any more
+    Placing,
+}
+
+/// An update under way.
 pub(super) struct Running {
-    /// the version being downloaded
+    /// the version being downloaded or put in place
     pub(super) version: semver::Version,
+    pub(super) step: Step,
     /// set by Cancel or quit; the download stops at its next check
     pub(super) cancel: Arc<AtomicBool>,
-    /// set by the download's thread when it has ended
+    /// set by its thread when it has ended
     pub(super) finished: Arc<AtomicBool>,
 }
 
@@ -72,7 +84,7 @@ pub(super) struct Inner {
     pub(super) dismissed: Option<semver::Version>,
     /// whether a check is running
     pub(super) checking: bool,
-    /// the download under way, if any
+    /// the update under way, if any
     pub(super) download: Option<Running>,
     /// counts schedule changes, so a timer from before one does nothing
     pub(super) generation: u64,
@@ -86,6 +98,10 @@ pub(super) struct Inner {
     pub(super) updated: bool,
     /// the timer that looks for a database from a newer version (`schedule::look_for_newer_data`)
     pub(super) newer_data_watch: Option<slint::Timer>,
+    /// the version that reads such a database is still to be found: how many checks have ended without an
+    /// answer about it, and the timer for the next (`None`: nothing to find)
+    pub(super) newer_data_tries: Option<u32>,
+    pub(super) newer_data_retry: Option<slint::Timer>,
 }
 
 /// The updater as the window holds it: the state, the settings and the mutable part behind a cell.
@@ -121,14 +137,15 @@ impl Updater {
         self.inner.borrow().offer.clone()
     }
 
-    /// As the app quits: no more timers; a download is cancelled (its file deleted) and waited for
-    /// up to `QUIT_WAIT`, so the app never exits halfway through it. A check is abandoned: it only
-    /// reads.
+    /// As the app quits: no more timers; a download is cancelled (its file deleted), and it or the
+    /// install is waited for up to `QUIT_WAIT`, so the app never exits halfway through it. A check is
+    /// abandoned: it only reads.
     pub fn quit(&self) {
         let mut inner = self.inner.borrow_mut();
         inner.generation += 1;
         inner.timer = None;
         inner.newer_data_watch = None;
+        inner.newer_data_retry = None;
         if let Some(running) = &inner.download {
             running.cancel.store(true, Ordering::SeqCst);
             let deadline = Instant::now() + QUIT_WAIT;
@@ -136,14 +153,14 @@ impl Updater {
                 std::thread::sleep(Duration::from_millis(20));
             }
             if !running.finished.load(Ordering::SeqCst) {
-                log::warn!(target: "avalio_lite::update", "the cancelled download didn't end within {QUIT_WAIT:?}");
+                log::warn!("the update under way didn't end within {QUIT_WAIT:?}");
             }
         }
     }
 
     /// Keeps that the new version couldn't be started, for the next start to say.
     pub fn not_restarted(&self, reason: &str) {
-        log::error!(target: "avalio_lite::update", "the new version couldn't be started: {reason}");
+        log::error!("the new version couldn't be started: {reason}");
         if let Err(error) = self.state.borrow_mut().set_update_failed(Some(reason.to_owned())) {
             log::error!("couldn't keep that the update didn't restart ({reason}): {error}");
         }

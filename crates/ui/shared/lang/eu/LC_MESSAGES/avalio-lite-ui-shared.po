@@ -432,6 +432,9 @@ msgstr "{} %"
 msgid "provisional"
 msgstr "behin-behinekoa"
 
+msgid "fails"
+msgstr "gainditu gabe"
+
 msgid "no class"
 msgstr "klaserik gabe"
 

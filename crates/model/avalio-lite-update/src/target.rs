@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.346486
-+ Revised: 	2026/12/24 13:15:01.465055
++ Revised: 	2026/12/24 23:02:26.655749
 */
 
 //! Which release build this is, and what its files are called. The one place asset names are made:
@@ -29,7 +29,7 @@ pub const APP: &str = "avalio-lite";
 pub enum Form {
     /// one file that runs from wherever it is put
     Portable,
-    /// the installer (Inno Setup), per user, no elevation
+    /// the installer (Inno Setup), for all users or for one
     Setup,
 }
 

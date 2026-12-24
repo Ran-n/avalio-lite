@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.371587
-+ Revised: 	2026/12/24 17:55:07.562091
++ Revised: 	2026/12/24 18:12:14.578272
 -->
 
 Thank you for your interest in contributing.
@@ -64,7 +64,7 @@ One concern per PR — do not bundle unrelated changes.
 
 ## Backlog
 
-Planned work lives in [TODO.md](TODO.md), one self-contained item each, in priority order (first = next).
+Planned work lives in [TODO.md](TODO.md), one self-contained item each, in priority order (first = next); ideas nobody plans yet are in [BACKLOG.md](BACKLOG.md).
 
 ---
 

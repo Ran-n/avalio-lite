@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 02:54:47.030126
-+ Revised: 	2026/12/24 13:14:59.184667
++ Revised: 	2026/12/24 23:02:21.764041
 */
 
 //! The shortcut rules, their text form in config.toml, and how config entries are applied.
@@ -40,7 +40,7 @@ fn action_names_round_trip() {
     for action in Action::ALL {
         assert_eq!(Action::from_config_name(action.config_name()), Some(action));
     }
-    assert_eq!(Action::from_config_name("Lock"), None, "names are exact");
+    assert_eq!(Action::from_config_name("Lok"), None);
 }
 
 #[test]
@@ -108,6 +108,7 @@ fn clashing_overrides_both_revert() {
 #[test]
 fn the_sidebar_shortcut_reads_from_config_and_defaults_to_ctrl_b() {
     assert_eq!(Action::from_config_name("toggle-sidebar"), Some(Action::ToggleSidebar));
+    assert_eq!(Action::from_config_name(" Toggle-Sidebar"), Some(Action::ToggleSidebar), "as the keys ignore case");
     assert_eq!(Shortcuts::defaults().combo(Action::ToggleSidebar), combo("Ctrl+B"));
     let (shortcuts, problems) = Shortcuts::from_config(&overrides(&[("toggle-sidebar", "Ctrl+Shift+B")]));
     assert_eq!(shortcuts.combo(Action::ToggleSidebar), combo("Ctrl+Shift+B"));

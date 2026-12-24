@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.087064
-+ Revised: 	2026/12/24 17:55:10.748778
++ Revised: 	2026/12/24 23:02:41.713320
 */
 
 //! The texts about Excel exports and imports, in Galician.
@@ -16,6 +16,10 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::SpreadsheetFileType => "Libro de Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Os pesos das probas suman {total} %, non 100 %: as notas finais son provisionais.")
+        }
+        SpreadsheetMessage::ExportHeldBack => "Suspende: ten suspensa unha avaliación que hai que aprobar.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => {
+            "As notas do curso son provisionais: aínda poden cambiar.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {

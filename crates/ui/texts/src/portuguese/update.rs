@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:32.016929
-+ Revised: 	2026/12/24 13:15:11.776187
++ Revised: 	2026/12/24 23:02:51.061845
 */
 
 //! The update texts in Portuguese: the Settings status lines, the banner and the note after an update.
@@ -37,6 +37,9 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::CheckFailed { reasons } => check_failed(reasons),
         UpdateMessage::Offer { version } => format!("O avalio lite {version} já está disponível."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
+        UpdateMessage::Installing { version } => {
+            format!("A instalar o avalio lite {version}… Se o Windows pedir autorização, aceita.")
+        }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Atualizado para o avalio lite {version}."),
         UpdateMessage::NotRestarted => {
@@ -113,6 +116,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
             };
             return format!(
                 "O avalio lite não se conseguiu substituir em {path}: {reason}. Transfere-o a partir da página da versão: {page}"
+            );
+        }
+        UpdateError::ReplaceUnknown { path } => {
+            return format!(
+                "Ainda não se sabe se o avalio lite foi substituído em {path}. Abre-o de novo dentro de alguns minutos; se ainda for a versão antiga, transfere a nova de {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {

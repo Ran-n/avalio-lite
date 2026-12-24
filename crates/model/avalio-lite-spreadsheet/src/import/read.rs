@@ -1,16 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.470617
-+ Revised: 	2026/12/24 13:14:59.914930
++ Revised: 	2026/12/24 23:02:23.334823
 */
 
 //! Reading the workbook's first tab into text cells, as the sheet would show them: the headers
 //! of its first row, the names' columns among them, and one row per pupil below.
 
+use std::collections::BTreeMap;
+use std::io::{Read, Seek};
 use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 
-use calamine::{Data, Range, Reader, open_workbook_auto};
+use calamine::{Data, Reader, Sheets, Style, open_workbook_auto};
 
 use super::cell::cell_text;
 use super::{ImportRow, ImportTable, NameHeaders};
@@ -32,13 +34,11 @@ fn read_first_tab(path: &Path, names: &NameHeaders) -> Result<ImportTable> {
     let mut workbook = open_workbook_auto(path).map_err(|error| read_error(error.to_string()))?;
     let no_pupils = || AppError::NoPupilsInFile(path.to_path_buf());
     let first = workbook.sheet_names().into_iter().next().ok_or_else(no_pupils)?;
-    let range = workbook.worksheet_range(&first).map_err(|error| read_error(error.to_string()))?;
-    // the range starts at the first cell holding anything, which needn't be A1: the headers are
-    // its first row and the names' fallback column its first column
-    let (first_row, first_column) = range.start().ok_or_else(no_pupils)?;
-    let (last_row, last_column) = range.end().ok_or_else(no_pupils)?;
-    let span = Span { first_row, first_column, last_row, last_column };
-    let mut grid = Grid { range: &range, error_cells: 0 };
+    let cells = read_cells(&mut workbook, &first).map_err(read_error)?;
+    // the headers are the first row holding anything, which needn't be row 1, and the names' fallback
+    // column the first column that does
+    let span = Span::of(&cells).ok_or_else(no_pupils)?;
+    let mut grid = Grid { cells: &cells, error_cells: 0 };
     let (found, header_columns, headers) = read_headers(&mut grid, span, names);
     let (rows, unnamed_rows) = read_pupils(&mut grid, span, found, &header_columns);
     if rows.is_empty() {
@@ -48,18 +48,62 @@ fn read_first_tab(path: &Path, names: &NameHeaders) -> Result<ImportTable> {
     Ok(ImportTable { header_columns, headers, rows, error_cells: grid.error_cells, unnamed_rows })
 }
 
-/// The cells of the first tab, from its first row and column to its last.
+/// A tab's cells that hold something, by row and column.
+type Cells = BTreeMap<(u32, u32), Data>;
+
+/// The cells of the tab called `name`. An .xlsx is read cell by cell: a whole grid out to a stray value in
+/// Excel's last row would take gigabytes. A percentage is the number it shows, 85 for 85 %, not the 0.85
+/// stored, which would pass for a mark; the other formats don't say which cells are one.
+fn read_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> std::result::Result<Cells, String> {
+    let mut cells = Cells::new();
+    if let Sheets::Xlsx(workbook) = workbook {
+        let mut reader = workbook.worksheet_cells_reader(name).map_err(|error| error.to_string())?;
+        let percentages: Vec<bool> = reader.styles().iter().map(shows_percentages).collect();
+        while let Some((cell, style)) = reader.next_cell_with_style_id().map_err(|error| error.to_string())? {
+            let data = match Data::from(cell.get_value().clone()) {
+                Data::Float(share) if percentages.get(style) == Some(&true) => Data::Float(share * 100.0),
+                data => data,
+            };
+            cells.insert(cell.get_position(), data);
+        }
+    } else {
+        let range = workbook.worksheet_range(name).map_err(|error| error.to_string())?;
+        let (top, left) = range.start().unwrap_or_default();
+        let absolute = |(row, column): (usize, usize)| (top + row as u32, left + column as u32);
+        cells.extend(range.used_cells().map(|(row, column, data)| (absolute((row, column)), data.clone())));
+    }
+    cells.retain(|_, data| *data != Data::Empty);
+    Ok(cells)
+}
+
+fn shows_percentages(style: &Style) -> bool {
+    /// Excel's own `0%` and `0.00%`
+    const BUILT_IN: [u32; 2] = [9, 10];
+    style.number_format.as_ref().is_some_and(|format| {
+        format.format_code.contains('%') || format.format_id.is_some_and(|id| BUILT_IN.contains(&id))
+    })
+}
+
+/// The cells of the first tab, from its first row and column to its last column.
 #[derive(Debug, Clone, Copy)]
 struct Span {
     first_row: u32,
     first_column: u32,
-    last_row: u32,
     last_column: u32,
+}
+
+impl Span {
+    /// `None` for a tab with nothing in it.
+    fn of(cells: &Cells) -> Option<Self> {
+        let ((first_row, _), _) = cells.first_key_value()?;
+        let columns = || cells.keys().map(|(_, column)| *column);
+        Some(Self { first_row: *first_row, first_column: columns().min()?, last_column: columns().max()? })
+    }
 }
 
 /// The tab's cells as text, counting the error cells read as empty.
 struct Grid<'a> {
-    range: &'a Range<Data>,
+    cells: &'a Cells,
     /// cells holding an Excel error (`#DIV/0!`, `#N/A`), read as empty
     error_cells: usize,
 }
@@ -67,7 +111,7 @@ struct Grid<'a> {
 impl Grid<'_> {
     /// The cell's text, or `None` when it is empty or an error.
     fn text(&mut self, row: u32, column: u32) -> Option<String> {
-        let data = self.range.get_value((row, column)).unwrap_or(&Data::Empty);
+        let data = self.cells.get(&(row, column))?;
         if matches!(data, Data::Error(_)) {
             self.error_cells += 1;
         }
@@ -92,7 +136,12 @@ fn read_headers(grid: &mut Grid, span: Span, names: &NameHeaders) -> (NameColumn
 fn read_pupils(grid: &mut Grid, span: Span, found: NameColumns, header_columns: &[u32]) -> (Vec<ImportRow>, usize) {
     let mut rows = Vec::new();
     let mut unnamed_rows = 0;
-    for row in span.first_row + 1..=span.last_row {
+    let mut filled: Vec<u32> = grid.cells.keys().map(|(row, _)| *row).filter(|row| *row > span.first_row).collect();
+    filled.dedup();
+    for row in filled {
+        if is_weights_note(&grid.text(row, span.first_column).unwrap_or_default()) {
+            continue;
+        }
         match read_row(grid, row, found, header_columns) {
             RowRead::Pupil(pupil) => rows.push(pupil),
             RowRead::Unnamed => unnamed_rows += 1,
@@ -102,12 +151,18 @@ fn read_pupils(grid: &mut Grid, span: Span, found: NameColumns, header_columns: 
     (rows, unnamed_rows)
 }
 
+/// Whether a row is the note this app's export puts under the marks while the weights don't add up to
+/// 100 %, in any language and from any version: no name has a percentage in it.
+fn is_weights_note(first_cell: &str) -> bool {
+    first_cell.contains("100") && first_cell.contains('%')
+}
+
 /// What a row under the headers holds.
 enum RowRead {
     Pupil(ImportRow),
     /// no first name, but something else in the row: counted, so the report can say it was skipped
     Unnamed,
-    /// nothing in it at all
+    /// nothing but errors in it
     Blank,
 }
 
@@ -146,15 +201,19 @@ struct NameColumns {
 
 impl NameColumns {
     fn find(first_row: &[String], names: &NameHeaders) -> Self {
-        let headed = |labels: &[&str]| {
-            let keys: Vec<String> = labels.iter().map(|label| name_match_key(label)).collect();
-            first_row.iter().position(|header| keys.contains(&name_match_key(header))).map(|index| index as u32)
+        let keys: Vec<String> = first_row.iter().map(|header| name_match_key(header)).collect();
+        let headed = |label: &str| {
+            let label = name_match_key(label);
+            keys.iter().position(|key| *key == label).map(|index| index as u32)
         };
-        let surname = headed(names.surname);
-        let first_name = headed(names.first_name)
-            .filter(|column| Some(*column) != surname)
-            .unwrap_or(if surname == Some(0) { 1 } else { 0 });
-        Self { first_name, surname }
+        // both headers of one language first: "Nom" is the first name in Catalan and the surname in French
+        let pair = |(first_name, surname): (&&str, &&str)| headed(first_name).zip(headed(surname));
+        if let Some((first_name, surname)) = names.first_name.iter().zip(names.surname).find_map(pair) {
+            return Self { first_name, surname: Some(surname) };
+        }
+        let first_name = names.first_name.iter().find_map(|label| headed(label));
+        let surname = names.surname.iter().find_map(|label| headed(label)).filter(|column| Some(*column) != first_name);
+        Self { first_name: first_name.unwrap_or(if surname == Some(0) { 1 } else { 0 }), surname }
     }
 
     /// The columns found among headers read from column `first` on, as columns of the sheet.

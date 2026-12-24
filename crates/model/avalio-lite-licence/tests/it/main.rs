@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.257330
-+ Revised: 	2026/12/24 15:02:38.821151
++ Revised: 	2026/12/24 23:02:21.112089
 */
 
 //! The licence logic: what the licence screen says for each answer of the Clavren client, when it
@@ -13,8 +13,8 @@ use std::time::{Duration, Instant};
 
 use avalio_lite_licence::test_support::{FakeLicence, Mode, days, local_day};
 use avalio_lite_licence::{
-    Notice, Reminder, SERVER, SUPPORT_EMAIL, Standing, TOKEN_KEYS, asks_for_key, notice_for, notice_for_failure,
-    reminder, standing,
+    Notice, Reminder, SERVER, SUPPORT_EMAIL, Standing, TOKEN_KEYS, asks_for_key, can_check_again,
+    leaves_the_licence_as_it_was, notice_for, notice_for_failure, reminder, standing,
 };
 use avalio_lite_ui_texts::{LANGUAGES, Language, licence_notice, licence_reminder};
 use clavren_client::store::StoreError;
@@ -100,12 +100,33 @@ fn a_check_that_could_not_decide_has_its_notice() {
 }
 
 #[test]
-fn the_screen_asks_for_a_key_only_without_an_activation() {
-    assert!(asks_for_key(&Outcome::NeedsActivation));
-    assert!(asks_for_key(&Outcome::Revoked), "a revoked activation is cleared, so a new key can go in");
-    for outcome in [Outcome::NeedsCheck, Outcome::Expired { at: None }, Outcome::ProductUnavailable, licensed()] {
-        assert!(!asks_for_key(&outcome), "{outcome:?}");
+fn the_screen_asks_for_a_key_offers_to_check_again_or_both() {
+    let cases = [
+        (Outcome::NeedsActivation, (true, false)),
+        // a revoked activation is cleared, so only a new key can go in
+        (Outcome::Revoked, (true, false)),
+        // the licence may have been extended, or a new key sent
+        (Outcome::Expired { at: None }, (true, true)),
+        (Outcome::ProductUnavailable, (true, true)),
+        (Outcome::NeedsCheck, (false, true)),
+    ];
+    for (outcome, expected) in cases {
+        assert_eq!((asks_for_key(&outcome), can_check_again(&outcome)), expected, "{outcome:?}");
     }
+}
+
+#[test]
+fn only_answers_about_this_computers_licence_can_lock_it() {
+    let others = [
+        Outcome::Unreachable,
+        Outcome::RateLimited { retry_after: Duration::from_secs(60) },
+        Outcome::InvalidKey,
+        Outcome::AlreadyActivatedElsewhere,
+    ];
+    assert!(others.iter().all(leaves_the_licence_as_it_was));
+    let final_ones =
+        [Outcome::Revoked, Outcome::Expired { at: None }, Outcome::ProductUnavailable, Outcome::NeedsCheck];
+    assert!(!final_ones.iter().any(leaves_the_licence_as_it_was));
 }
 
 #[test]

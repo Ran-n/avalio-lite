@@ -247,6 +247,7 @@ export component SheetTitle inherits VerticalLayout {
             font-weight: 600;
             restores: true;
             saved: Gradebook.class-name;
+            subject: Gradebook.current-class-id;
             restored => { Gradebook.field-restored(); }
             edited(text) => { Gradebook.rename-class(text); }
         }

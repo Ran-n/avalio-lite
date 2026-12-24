@@ -431,6 +431,9 @@ msgstr "{} %"
 msgid "provisional"
 msgstr "provisoire"
 
+msgid "fails"
+msgstr "échoue"
+
 msgid "no class"
 msgstr "aucune classe"
 

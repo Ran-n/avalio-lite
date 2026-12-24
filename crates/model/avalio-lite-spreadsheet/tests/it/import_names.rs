@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.644063
-+ Revised: 	2026/12/24 13:15:00.177479
++ Revised: 	2026/12/24 23:02:23.965170
 */
 
 //! Import of the name columns: surnames, first names and the name columns anywhere in the sheet.
@@ -221,4 +221,23 @@ fn a_false_cell_becomes_the_text_false() {
     let path =
         scratch.workbook("x.xlsx", &[vec![Text("Pupil"), Text("Repeats")], vec![Text("Ana"), Cell::Bool(false)]]);
     assert_eq!(read(&path).unwrap().rows[0].values, [Some("FALSE".to_owned())]);
+}
+
+/// "Nom" heads the first names in Catalan and the surnames in French, so a Catalan export came back with its
+/// names swapped.
+#[test]
+fn regression_a_header_two_languages_share_is_told_by_its_pair() {
+    let scratch = Scratch::new();
+    for (headers, names) in [
+        (["Nom", "Cognoms"], ["Ana", "Pérez"]),
+        (["Cognoms", "Nom"], ["Pérez", "Ana"]),
+        (["Prénom", "Nom"], ["Ana", "Pérez"]),
+        (["Nom", "Prénom"], ["Pérez", "Ana"]),
+    ] {
+        let path = scratch.workbook("names.xlsx", &[headers.map(Text).to_vec(), names.map(Text).to_vec()]);
+        let row = &read(&path).unwrap().rows[0];
+        assert_eq!((row.first_name.as_str(), row.surname.as_str()), ("Ana", "Pérez"), "{headers:?}");
+    }
+    let alone = scratch.workbook("alone.xlsx", &[vec![Text("Nom"), Text("Exam")], vec![Text("Ana"), Number(5.0)]]);
+    assert_eq!(read(&alone).unwrap().rows[0].first_name, "Ana", "on its own it heads the names");
 }

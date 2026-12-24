@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 12:17:33.982538
-+ Revised: 	2026/12/24 15:02:37.921271
++ Revised: 	2026/12/24 23:02:16.864386
 */
 
 //! The app's real worker and its daily licence check: work runs on its own thread, and its result
@@ -25,8 +25,8 @@ use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_shared::ui::Licence;
 use avalio_lite_ui_texts::Language;
 use avalio_lite_ui_workspace::worker::{self, Ending, Panicked, SharedWorker, ThreadWorker, Worker};
-use avalio_lite_update::source::FixedRelease;
 use avalio_lite_update::target::Build;
+use avalio_lite_update::test_support::fixed::FixedRelease;
 use clavren_client::Client;
 use common::FakeDialogs;
 use common::{event_loop::run_for, event_loop::run_until};

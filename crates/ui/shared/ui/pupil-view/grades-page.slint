@@ -17,7 +17,8 @@ component GradeRow inherits Rectangle {
     // one readable item for the whole row; the texts below are drawn only
     accessible-role: AccessibleRole.text;
     accessible-label: root.grade.title + ": " + (root.grade.text == "" ? @tr("no mark yet") : root.mark)
-        + (root.grade.provisional && root.grade.text != "" ? " (" + @tr("provisional") + ")" : "");
+        + (root.grade.provisional && root.grade.text != "" ? " (" + @tr("provisional") + ")"
+            : root.grade.fails-anyway ? " (" + @tr("fails") + ")" : "");
     if !root.first: Rectangle {
         y: 0px;
         height: 1px;
@@ -58,7 +59,7 @@ component GradeRow inherits Rectangle {
                     : root.grade.tone == Tone.pass ? Theme.pass-soft
                     : Theme.fail-soft;
                 pill := Text {
-                    text: (root.grade.provisional && root.grade.text != "" ? "! " : "") + root.mark;
+                    text: (root.grade.provisional && root.grade.text != "" ? "! " : root.grade.fails-anyway ? "✗ " : "") + root.mark;
                     accessible-role: AccessibleRole.none;
                     width: parent.width;
                     height: parent.height;

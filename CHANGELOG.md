@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 17:55:07.464181
++ Revised: 	2026/12/24 21:28:08.526764
 -->
 
 # Changelog
@@ -12,8 +12,20 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### Added
+
+- **Check for updates now** on the PIN, licence and first-run screens, which also offers a skipped version
+- **Check again** on the licence screen
+- The installer in Galician, Catalan, German, Spanish, French, Italian, Portuguese and Russian, besides English
+
 ### Changed
 
+- The installer installs for all users by default, and *only for me* is the second choice
+- The bar at the top says **Installing…** while a new version goes in place, and the window keeps responding
+- The updater trusts the certificates Windows trusts, so it works on school networks that inspect HTTPS
+- Tests share one way to know the first evaluation of a class, private functions are private, and the test-only ones are left out of the app. Nothing in it changes
+- Opening the app while it is open brings its window to the front: two copies running at once could point the settings back at a database one of them had moved
+- Columns of one evaluation can no longer be given the same title, which an import and a rounded column couldn't tell apart
 - The license is now PBL v2.1; earlier releases stay under v2.0
 - Upgrades from old releases can be tested before a release, in every way of installing and upgrading, on GitHub's machines (`gh workflow run upgrades.yml`; see the development guide, which names the old releases that fail it for bugs fixed since). Nothing changes in the app
 - The licence check uses Clavren's client 0.7 and the later move to `jiff`, and `chrono`, which is unmaintained (RUSTSEC-2026-0543), is no longer a direct dependency; Slint still brings it in
@@ -25,6 +37,44 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- The class title shows the open class after a rename; it kept the renamed one's name over the next class, and typing there renamed the wrong class
+- Keyboard shortcuts, locking included, keep working after a side panel closes, a tab is opened by keyboard, a pupil is removed or Enter leaves a field
+- Typing a pupil's name with their panel open no longer moves the keyboard to the panel
+- An evaluation can be deleted with the keyboard
+- The focus outline shows on filled buttons and on switches that are on
+- Windows' questions and file pickers no longer go behind the app's window
+- The bar about an old copy fits the smallest window
+- The first-run, PIN and licence screens scroll on small screens, where their last buttons were cut off
+- Some texts of the light theme, and the dark theme's column tags, had too little contrast
+- A PIN typed in Settings no longer stays there after leaving the page
+- A pupil who fails because of an evaluation that must be passed is marked with a ✗ and in words, not only by colour, and with a note in the exported year
+- The Final tab and the pupil's page show an evaluation's grade as provisional while its test weights don't add up to 100 %
+- Typing on the Final tab no longer works out every class again on each key
+- The tab of the open evaluation is always in view, however many there are
+- The **Rounds** list of a rounded column has a name for screen readers
+- An update that was offered is offered again at the next start, not a day later
+- A last update check dated in the future no longer stops the automatic ones
+- The search for the version a newer database needs is tried again until it gets an answer
+- A licence check that fails no longer locks a licensed app
+- An ended or cancelled licence leaves the field to type a new key
+- Licence warnings and dates are refreshed every hour, instead of staying as they were at the start
+- Quitting waits at most 5 s for the licence server, instead of up to 15
+- The licence screen, the README and the user guide say where to ask for a licence key; it doesn't come by email
+- A sheet exported in Catalan can be imported again: its **Nom** header, French for surname, swapped the names
+- An evaluation is passed or failed after a resit by its own rounding, as on its sheet: a pass at 4.6, rounded to 5, became a fail after a better resit of 4.8
+- A resit just under half of a maximum other than 10 no longer passes
+- Pupils are numbered by surname and then first name, so Pérez, Bea comes before Pérez López, Ana
+- Names typed with any accent as a separate mark (ș, ă, č, å, ễ) match and sort as the same name typed normally
+- Shortcut names in the settings file are read whatever their capitals, as their keys are
+- The log no longer holds the name of a pupil an import found twice in the class
+- The copy of a database left by an interrupted PIN change is no longer deleted after a new database is created beside it: it is put back, or kept under a name of its own
+- Another program's database is refused as not being avalio lite's, whatever version number it carries
+- A backup file marked read-only can be restored and added from
+- Two pupils of the same name in a backup are both added as new when there is one of that name here; one of them was joined to that pupil by the order they were read in
+- The exported year says on its **Final grade** header that the grades can still change, as the screen does
+- Importing a sheet exported while its weights didn't add up to 100 % no longer adds the note under the marks as a pupil
+- A cell shown as a percentage in an .xlsx file is imported as the number it shows, 85 for 85 %, instead of 0.85
+- A stray value in a workbook's last rows no longer makes an import use gigabytes of memory
 - The user guide names the settings, messages and files as the app does, and the development guide's commands and paths match the crates
 - Wrong or odd wording in ten languages, among them Galician, German, Portuguese and Basque; notes have one name in each language; French no longer breaks a line before its punctuation; the German shortcuts say **Strg**
 - With `AVALIO_LITE_CONFIG_DIR` set, the licence is kept in that folder too, as the development guide says, so trying the app or running its tests no longer touches the real one
@@ -33,6 +83,11 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Two copies of the app open at once no longer overwrite each other's licence
 - One very long note no longer stops a class from being exported to Excel: a text over Excel's limit of 32,767 characters is cut in the file, and the message says how many were cut and where the first one is
 - **Skip this version** on the first-run screen no longer shows an error, and the skip is kept once a database is chosen
+
+### Security
+
+- The step of an update that runs as administrator replaces only avalio lite itself, and only with a newer version whose signature it checks
+- The release script checks which workflow, tag and commit built each file before signing it
 
 ## [0.17.0] - 2026-12-24
 

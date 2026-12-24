@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.096257
-+ Revised: 	2026/12/24 13:15:00.777688
++ Revised: 	2026/12/24 23:02:24.674516
 */
 
 //! The database file: a missing, unreadable or foreign file, and copies kept by an update.
@@ -23,7 +23,32 @@ fn a_new_database_keeps_the_previous_copy_of_one_that_went_missing() {
     std::fs::write(&previous, b"the only good copy").unwrap();
     let mut state = fixture.state();
     state.create_database(&fixture.path("data"), &fixture.path("logs")).unwrap();
-    assert!(previous.exists());
+    // neither a PIN set in the new one nor the next start's clean-up takes it
+    state.set_pin("1234", "1234").unwrap();
+    state.remove_pin("1234").unwrap();
+    state.shutdown();
+    assert!(matches!(fixture.state().start(), Startup::Ready));
+    let kept: Vec<Vec<u8>> = fs::read_dir(fixture.path("data"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.to_string_lossy().contains(".kept-"))
+        .map(|path| fs::read(path).unwrap())
+        .collect();
+    assert_eq!(kept, [b"the only good copy"]);
+    assert!(!previous.exists());
+}
+
+/// Asked to make a database where an interrupted change left the old one set aside, the app opens the old one.
+#[test]
+fn choosing_the_folder_of_a_database_set_aside_opens_it() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    state.shutdown();
+    fs::rename(fixture.database(), format!("{}.previous", fixture.database().display())).unwrap();
+    let mut state = fixture.state();
+    state.create_database(&fixture.path("data"), &fixture.path("logs")).unwrap();
+    assert_eq!(pupil_count(&state), 1);
 }
 
 /// The same for a database without a PIN: the copies go as soon as it opens at start.

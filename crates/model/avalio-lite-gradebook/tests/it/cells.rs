@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.002818
-+ Revised: 	2026/12/24 13:14:57.115575
++ Revised: 	2026/12/24 23:02:20.194257
 */
 
 //! Cells: typed values, calculated columns, and the sheets of each class.
@@ -99,4 +99,13 @@ fn regression_a_cell_for_a_pupil_outside_the_class_is_refused() {
     cells::set_cell(&connection, test, outsider, "7").unwrap();
     cells::set_cell(&connection, test, outsider, "8").unwrap();
     assert_eq!(marks(&sheet::load_sheet(&connection, a).unwrap(), 0), ["8"]);
+}
+
+#[test]
+fn every_column_type_is_read_back_from_its_stored_word() {
+    use avalio_lite_gradebook::model::ColumnType;
+    for column_type in ColumnType::ALL {
+        assert_eq!(ColumnType::from_code(column_type.code()), Some(column_type));
+    }
+    assert_eq!(ColumnType::from_code("Test"), None, "the words are the app's own, never typed");
 }

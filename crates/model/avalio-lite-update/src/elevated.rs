@@ -1,38 +1,48 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:03:30.230376
-+ Revised: 	2026/12/21 00:42:25.570456
++ Revised: 	2026/12/24 23:02:25.264036
 */
 
 //! What needs administrator rights, for a copy installed for all users (`C:\Program Files\...`),
 //! whose folder this user can't write to: putting an update in place, and running an old copy's
 //! uninstaller. Windows asks first (UAC). The update is put in place by this program itself, run
-//! again with `REPLACE_ARGUMENT`: it checks the download against the hash the app verified, swaps
-//! it in, and brings the all-users uninstall entry to the new version.
+//! again with `REPLACE_ARGUMENT`. Any program can start it so, and the user then sees avalio lite's
+//! own name in Windows' question, so the helper trusts nothing it is given: it replaces only itself,
+//! and only with a newer version signed by a release key.
 
-use std::io;
-use std::path::Path;
+use std::fs;
+use std::io::{self, Read};
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
+use ed25519_dalek::VerifyingKey;
+
+use avalio_lite_signature::minisign::{self, Parsed};
+use avalio_lite_signature::{CONTEXT, trusted_keys};
+use avalio_lite_storage::with_suffix;
 use avalio_lite_windows::elevation::{ERROR_CANCELLED, run_as_administrator};
 
-use super::download::Verified;
+use super::download::{PREFIX, Verified};
 use super::install::replace_checked;
 use super::registration::{self, Record};
+use super::source::PROOF_LIMIT;
+use super::target::{Build, current_version, this_build};
 use super::windows::UninstallEntry;
 
 /// The first argument that makes the program the helper with administrator rights:
-/// `--replace-installed <exe> <download> <blake3>`.
+/// `--replace-installed <download>`, with the download's signature in `<download>.minisig`.
 pub const REPLACE_ARGUMENT: &str = "--replace-installed";
 
 /// How long the app waits for the helper, Windows' question included.
 const HELPER_WAIT: Duration = Duration::from_secs(5 * 60);
 
 /// The helper's exit codes: done; nothing replaced; replaced, but the uninstall entry wasn't updated.
+/// Never 2, which programs give for arguments they can't read.
 pub const DONE: u8 = 0;
 pub const FAILED: u8 = 1;
-pub const ENTRY_NOT_UPDATED: u8 = 2;
+pub const ENTRY_NOT_UPDATED: u8 = 3;
 
 /// Starts `file` with `parameters` and administrator rights. With `wait`, waits for it and gives
 /// its exit code; Windows' question answered no is `PermissionDenied`.
@@ -41,13 +51,24 @@ fn run_elevated(file: &Path, parameters: &str, wait: Option<Duration>) -> io::Re
 }
 
 /// Puts the `verified` download in place of `exe` through the helper with administrator rights, which
-/// is told the hash the release's signature proved: one read from the file now would vouch for whatever
-/// the file has become.
+/// checks the signature written beside it for itself. `TimedOut` when the helper hasn't ended in
+/// `HELPER_WAIT`: it may still be at work, so its files stay.
 pub fn replace_elevated(exe: &Path, verified: &Verified) -> io::Result<()> {
-    let Verified { file: new, blake3: hash } = verified;
-    let parameters = format!("{REPLACE_ARGUMENT} \"{}\" \"{}\" {hash}", exe.display(), new.display());
-    log::info!(target: "avalio_lite::update", "{} can't be written to; asking for administrator rights", exe.display());
-    helper_outcome(run_elevated(exe, &parameters, Some(HELPER_WAIT))?)
+    let signature = signature_beside(&verified.file);
+    fs::write(&signature, &verified.signature)?;
+    let parameters = format!("{REPLACE_ARGUMENT} \"{}\"", verified.file.display());
+    log::info!("{} can't be written to; asking for administrator rights", exe.display());
+    let outcome = run_elevated(exe, &parameters, Some(HELPER_WAIT)).and_then(helper_outcome);
+    let unfinished = outcome.as_ref().is_err_and(|error| error.kind() == io::ErrorKind::TimedOut);
+    if !unfinished && let Err(error) = fs::remove_file(&signature) {
+        log::warn!("couldn't remove {}: {error}", signature.display());
+    }
+    outcome
+}
+
+/// Where the helper looks for a download's signature.
+fn signature_beside(download: &Path) -> PathBuf {
+    with_suffix(download, ".minisig")
 }
 
 /// What starting a program with administrator rights failing means: the user saying no to
@@ -61,7 +82,7 @@ pub fn helper_outcome(code: Option<u32>) -> io::Result<()> {
     match code.map(u8::try_from) {
         Some(Ok(DONE)) => Ok(()),
         Some(Ok(ENTRY_NOT_UPDATED)) => {
-            log::warn!(target: "avalio_lite::update", "replaced, but the all-users uninstall entry wasn't updated");
+            log::warn!("replaced, but the all-users uninstall entry wasn't updated");
             Ok(())
         }
         Some(_) => Err(io::Error::other(format!(
@@ -74,36 +95,117 @@ pub fn helper_outcome(code: Option<u32>) -> io::Result<()> {
 
 /// The helper as `main` runs it, from its arguments after `REPLACE_ARGUMENT`.
 pub fn run_replace_helper(arguments: &[String]) -> ExitCode {
-    ExitCode::from(replace_helper(arguments))
+    ExitCode::from(Trusted::this_program().map_or(FAILED, |trusted| replace_helper(&trusted, arguments)))
+}
+
+/// What the helper goes by, none of it from its arguments: the program it is, and the keys built in.
+pub struct Trusted {
+    /// the program to replace: the helper itself
+    pub exe: PathBuf,
+    pub build: Build,
+    /// only a newer version than this one goes in
+    pub current: semver::Version,
+    pub keys: Vec<VerifyingKey>,
+}
+
+impl Trusted {
+    fn this_program() -> io::Result<Self> {
+        let keys = trusted_keys().map_err(io::Error::other)?;
+        Ok(Self { exe: std::env::current_exe()?, build: this_build(), current: current_version(), keys })
+    }
 }
 
 /// The helper's work: `DONE`, `FAILED` or `ENTRY_NOT_UPDATED`. It has no window and no log: what
 /// went wrong is its exit code, which the app logs.
-pub fn replace_helper(arguments: &[String]) -> u8 {
-    let [exe, new, hash] = arguments else { return FAILED };
-    let exe = Path::new(exe);
-    if replace_checked(exe, Path::new(new), hash).is_err() {
-        return FAILED;
+pub fn replace_helper(trusted: &Trusted, arguments: &[String]) -> u8 {
+    let [download] = arguments else { return FAILED };
+    let Ok(version) = replace_signed(trusted, Path::new(download)) else { return FAILED };
+    if update_all_users_entry(&trusted.exe, &version).is_ok() { DONE } else { ENTRY_NOT_UPDATED }
+}
+
+/// Puts `download` in place of the trusted program and returns its version, once everything about it
+/// holds: a plain file named as a download, a signature beside it by a trusted key, whose statement
+/// names this build's file and a newer version, and the copy made beside the program (where only
+/// administrators write) matching both the signed hash and the signature.
+pub fn replace_signed(trusted: &Trusted, download: &Path) -> io::Result<semver::Version> {
+    refuse_unless_plain_download(download)?;
+    let signature = read_signature(&signature_beside(download))?;
+    let statement = Statement::read(&signature.trusted_comment).ok_or_else(|| refused("no release statement"))?;
+    if statement.version <= trusted.current {
+        return Err(refused("not a newer version"));
     }
-    if update_all_users_entry(exe).is_ok() { DONE } else { ENTRY_NOT_UPDATED }
+    if trusted.build.asset_name(&statement.version).as_deref() != Some(statement.file.as_str()) {
+        return Err(refused("not this build's file"));
+    }
+    let key = minisign::accept(&trusted.keys, &signature, &signature.trusted_comment).map_err(io::Error::other)?;
+    replace_checked(&trusted.exe, download, |copy| {
+        if copy.blake3 != statement.blake3 {
+            return Err(refused("not the signed file"));
+        }
+        minisign::check_file(&key, &signature, &copy.blake2b).map_err(io::Error::other)
+    })?;
+    Ok(statement.version)
 }
 
-/// The version a program's `--version` printed: its last word (`avalio-lite 0.13.1`).
-pub fn version_in(printed: &str) -> Option<semver::Version> {
-    printed.split_whitespace().last().and_then(|word| semver::Version::parse(word).ok())
+fn refused(why: &str) -> io::Error {
+    io::Error::other(format!("refused: {why}"))
 }
 
-/// Brings the all-users uninstall entry to the version now at `exe`, read from its `--version`.
-fn update_all_users_entry(exe: &Path) -> io::Result<()> {
-    let output = std::process::Command::new(exe).arg("--version").output()?;
-    let printed = String::from_utf8_lossy(&output.stdout);
-    let version = version_in(&printed).ok_or_else(|| io::Error::other(format!("no version in {printed:?}")))?;
+/// Refuses a download that isn't a file of the updater's name, directly in a real folder: a link could
+/// have an administrator read or copy something else.
+fn refuse_unless_plain_download(download: &Path) -> io::Result<()> {
+    let named = download.file_name().is_some_and(|name| name.to_string_lossy().starts_with(PREFIX));
+    let folder = download.parent().ok_or_else(|| refused("no folder"))?;
+    if named && plain(download)?.is_file() && plain(folder)?.is_dir() {
+        Ok(())
+    } else {
+        Err(refused("not a download of the updater"))
+    }
+}
+
+/// What is at `path` itself, refused when it is a link of any kind (a reparse point).
+fn plain(path: &Path) -> io::Result<fs::Metadata> {
+    use std::os::windows::fs::MetadataExt;
+    const REPARSE_POINT: u32 = 0x400;
+    let metadata = fs::symlink_metadata(path)?;
+    if metadata.file_attributes() & REPARSE_POINT == 0 { Ok(metadata) } else { Err(refused("a link")) }
+}
+
+fn read_signature(path: &Path) -> io::Result<Parsed> {
+    plain(path)?;
+    let mut text = String::new();
+    fs::File::open(path)?.take(PROOF_LIMIT).read_to_string(&mut text)?;
+    minisign::parse(&text).map_err(io::Error::other)
+}
+
+/// What a release file's signature states (`minisign::trusted_comment`).
+struct Statement {
+    version: semver::Version,
+    file: String,
+    blake3: String,
+}
+
+impl Statement {
+    /// `None` when `comment` isn't exactly a statement as the release tool writes it.
+    fn read(comment: &str) -> Option<Self> {
+        let rest = comment.strip_prefix(CONTEXT)?.strip_prefix(" version:")?;
+        let (version, rest) = rest.split_once(" file:")?;
+        let (file, blake3) = rest.split_once(" blake3:")?;
+        let version = semver::Version::parse(version).ok()?;
+        let same = minisign::trusted_comment(&version, file, blake3) == comment;
+        same.then(|| Self { version, file: file.to_owned(), blake3: blake3.to_owned() })
+    }
+}
+
+/// Brings the all-users uninstall entry to `version`, now at `exe`. The version is the signed one: the
+/// new program is never run with administrator rights to ask it.
+fn update_all_users_entry(exe: &Path, version: &semver::Version) -> io::Result<()> {
     let folder = exe.parent().ok_or_else(|| io::Error::other("the program has no folder"))?;
     let mut entry = UninstallEntry::all_users();
     if entry.text("InstallLocation").is_none() {
         return Ok(());
     }
-    registration::bring_up_to_date(&mut entry, folder, &version).map(drop)
+    registration::bring_up_to_date(&mut entry, folder, version).map(drop)
 }
 
 /// Starts `uninstaller` (an old all-users copy's) with administrator rights, silently but with its

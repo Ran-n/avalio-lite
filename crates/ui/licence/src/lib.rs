@@ -1,19 +1,25 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/24 13:15:04.273031
++ Revised: 	2026/12/24 23:02:31.942143
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
 //! key or checking again on the worker, so the window never waits for the network, the Settings
 //! card, the sheet's warnings, and the daily check while the app runs.
 
+use std::cell::Cell;
 use std::sync::Arc;
+use std::sync::mpsc::{self, Receiver};
+use std::time::Duration;
 
 use clavren_client::{Background, Client, Outcome};
 use slint::{ComponentHandle, SharedString};
 
-use avalio_lite_licence::{Notice, asks_for_key, notice_for, notice_for_failure, reminder, standing};
+use avalio_lite_licence::{
+    Notice, Reminder, asks_for_key, can_check_again, leaves_the_licence_as_it_was, notice_for, notice_for_failure,
+    reminder, standing,
+};
 use avalio_lite_ui_shared::ui::{AppWindow, Licence};
 use avalio_lite_ui_texts::{self as i18n, AppMessage, LicenceMessage, Message};
 use avalio_lite_ui_workspace::worker::{self, Ending, SharedWorker};
@@ -55,7 +61,9 @@ pub fn wire(window: &AppWindow, client: &Arc<Client>, worker: &SharedWorker) {
     }));
 }
 
-/// Shows the app for a valid licence, or the licence screen saying what is wrong.
+/// Shows the app for a valid licence, or the licence screen saying what is wrong. A request that failed,
+/// or whose answer isn't about this computer's licence, never locks an app whose saved licence holds: it
+/// is only reported.
 pub fn show(window: &AppWindow, client: &Client, answer: &Answer) {
     let licence = window.global::<Licence>();
     licence.set_busy(false);
@@ -63,6 +71,15 @@ pub fn show(window: &AppWindow, client: &Client, answer: &Answer) {
         Ok(outcome) => notice_for(outcome),
         Err(notice) => Some(notice.clone()),
     };
+    let status = client.status();
+    if let Some(notice) = &notice
+        && status.is_licensed()
+        && answer.as_ref().map_or(true, leaves_the_licence_as_it_was)
+    {
+        show(window, client, &Ok(status));
+        view::show_error_text(window, i18n::licence_notice(i18n::current(), notice));
+        return;
+    }
     match (answer, notice) {
         (Ok(outcome), None) => {
             licence.set_key(SharedString::new());
@@ -78,7 +95,8 @@ pub fn show(window: &AppWindow, client: &Client, answer: &Answer) {
             let notice = notice.unwrap_or(Notice::Unreachable);
             log::info!("licence screen: {notice:?}");
             licence.set_notice(i18n::licence_notice(i18n::current(), &notice).into());
-            licence.set_asks_for_key(asks_for_key(&client.status()));
+            licence.set_asks_for_key(asks_for_key(&status));
+            licence.set_can_check_again(can_check_again(&status));
             licence.set_licensed(false);
         }
     }
@@ -96,6 +114,72 @@ pub fn start_checks(window: &AppWindow, client: &Arc<Client>) -> std::io::Result
             log::info!("a licence check arrived after the window closed: {error}");
         }
     })
+}
+
+/// Tells the daily check to stop, without waiting: a request under way may take 15 s with a server that
+/// doesn't answer.
+pub fn stop_checks(checks: Background) -> Stopping {
+    let (done, stopped) = mpsc::channel();
+    let spawned = std::thread::Builder::new().name("licence-checks-stop".to_owned()).spawn(move || {
+        checks.stop();
+        // nobody listens any more once the wait has given up
+        let _ = done.send(());
+    });
+    if let Err(error) = spawned {
+        // the checks were dropped with the thread that didn't start, which stops them too
+        log::warn!("the licence checks were stopped without a thread for it: {error}");
+    }
+    Stopping { stopped }
+}
+
+/// The daily check on its way to a stop.
+pub struct Stopping {
+    stopped: Receiver<()>,
+}
+
+impl Stopping {
+    /// Waits for it, at most `limit`; past it, the check ends with the app. Whether it had stopped.
+    pub fn wait(self, limit: Duration) -> bool {
+        let stopped = !matches!(self.stopped.recv_timeout(limit), Err(mpsc::RecvTimeoutError::Timeout));
+        if !stopped {
+            log::warn!("a licence check is still under way as the app quits; it ends with the app");
+        }
+        stopped
+    }
+}
+
+/// How often the licence's lines are worked out again while the app runs: an app left open for weeks
+/// has to give its warnings too, and nobody needs a day to the minute.
+pub const REFRESH: Duration = Duration::from_secs(60 * 60);
+
+/// Keeps the Settings card and the sheet's warning right while the app stays open, from the saved state
+/// (offline); the timer stops when dropped. A warning is said when it begins, not again every hour.
+pub fn keep_current(window: &AppWindow, client: &Arc<Client>) -> slint::Timer {
+    let (weak, client) = (window.as_weak(), client.clone());
+    // the start already said this one
+    let said = Cell::new(reminder(&client.status(), jiff::Timestamp::now()));
+    let timer = slint::Timer::default();
+    timer.start(slint::TimerMode::Repeated, REFRESH, move || {
+        if let Some(window) = avalio_lite_ui_workspace::alive(&weak) {
+            refresh(&window, &client, &said);
+        }
+    });
+    timer
+}
+
+/// One look at the saved licence: locks an app whose licence ran out meanwhile. The licence screen itself
+/// stays as it is: its notice is the last answer, and a key may be half typed.
+fn refresh(window: &AppWindow, client: &Client, said: &Cell<Option<Reminder>>) {
+    if !window.global::<Licence>().get_licensed() {
+        return;
+    }
+    let status = client.status();
+    let now = reminder(&status, jiff::Timestamp::now());
+    if status.is_licensed() && now == said.replace(now) {
+        show_card(window, &status);
+    } else {
+        show(window, client, &Ok(status));
+    }
 }
 
 /// Settings → Licence → Check now: a definitive answer applies as anywhere else; one that can't
@@ -117,6 +201,14 @@ fn checked_now(window: &AppWindow, client: &Client, answer: &Answer) {
 
 /// The Settings card's lines and the sheet's warning for a valid licence.
 fn show_standing(window: &AppWindow, outcome: &Outcome) {
+    show_card(window, outcome);
+    if let Some(reminder) = reminder(outcome, jiff::Timestamp::now()) {
+        view::show_status(window, i18n::licence_reminder(i18n::current(), reminder));
+    }
+}
+
+/// The Settings card's lines for a valid licence.
+fn show_card(window: &AppWindow, outcome: &Outcome) {
     let licence = window.global::<Licence>();
     let language = i18n::current();
     if let Some(standing) = standing(outcome) {
@@ -132,9 +224,6 @@ fn show_standing(window: &AppWindow, outcome: &Outcome) {
         licence.set_offline_until(
             i18n::text(language, &Message::Licence(LicenceMessage::OfflineUntil { date: &offline })).into(),
         );
-    }
-    if let Some(reminder) = reminder(outcome, jiff::Timestamp::now()) {
-        view::show_status(window, i18n::licence_reminder(language, reminder));
     }
 }
 

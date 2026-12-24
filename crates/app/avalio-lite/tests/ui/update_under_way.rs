@@ -1,16 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.255451
-+ Revised: 	2026/12/24 13:14:55.563610
++ Revised: 	2026/12/24 23:02:15.470884
 */
 
 //! Update and restart while the download is still under way: Cancel, quit and a second click.
 //! The worker holds the download's result back, as if its thread hadn't ended yet.
 
-use crate::driver::click;
-use crate::screens::{automatic_check, release, update};
+use crate::driver::{click, english, shows};
+use crate::screens::{automatic_check, error_on_screen, next_version, release, update};
 use crate::update_restart::{downloads_left, offered};
 use avalio_lite_ui_shared::ui::UpdateBanner;
+use avalio_lite_ui_texts::{Message, UpdateMessage};
 use avalio_lite_update::release::{CheckError, NetworkError};
 use std::fs;
 
@@ -40,6 +41,46 @@ fn cancelling_a_verified_download_replaces_nothing_and_deletes_it() {
     assert_eq!(ui.session.updater.restart(), None);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "it can be tried again");
     assert!(ui.session.window.get_error_message().is_empty(), "a Cancel is no error");
+}
+
+/// An all-users copy waits for the answer to Windows' question here: the window must stay alive, and
+/// there is nothing left to cancel.
+#[test]
+fn a_version_going_in_place_shows_so_and_cannot_be_cancelled() {
+    let (ui, exe, _published) = offered(b"the new version", |_| {});
+    ui.worker.holding.set(true);
+    click(&ui, "Update and restart");
+    // the download's result comes back; the install's is held in turn
+    for (done, payload) in ui.worker.take_held() {
+        done(&ui.session.window, payload);
+    }
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Installing);
+    let version = next_version();
+    assert_eq!(
+        update(&ui).get_banner_text(),
+        english(&Message::Update(UpdateMessage::Installing { version: &version }))
+    );
+    assert!(!shows(&ui, "Hide") && !shows(&ui, "Cancel the update") && !shows(&ui, "Update and restart"));
+    update(&ui).invoke_cancel();
+    update(&ui).invoke_install();
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Installing);
+    assert!(!update(&ui).get_available() && !update(&ui).get_downloading(), "and none in Settings either");
+    ui.worker.release(&ui.session.window);
+    assert_eq!(fs::read(&exe).unwrap(), b"the new version");
+    assert_eq!(ui.session.updater.restart(), Some(exe));
+}
+
+#[test]
+fn an_install_that_cannot_be_started_says_so_and_deletes_the_download() {
+    let (ui, exe, _published) = offered(b"the new version", |_| {});
+    ui.worker.holding.set(true);
+    click(&ui, "Update and restart");
+    ui.worker.refusing.set(true);
+    ui.worker.release(&ui.session.window);
+    assert!(error_on_screen(&ui).contains("the download broke off"));
+    assert_eq!(fs::read(&exe).unwrap(), b"old version");
+    assert!(downloads_left(&ui).is_empty());
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "it can be tried again");
 }
 
 /// The cancelled download's late result was taken for the new one's, as both have the same version:

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:27.974688
-+ Revised: 	2026/12/24 13:15:14.472287
++ Revised: 	2026/12/24 23:02:55.343731
 */
 
 //! A copy installed for all users that an update left behind: the installers of 0.11.0 to 0.13.0
@@ -15,6 +15,7 @@ use avalio_lite_ui_shared::ui::{AppWindow, Update};
 use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
 use avalio_lite_ui_workspace::{view, with_window};
 use avalio_lite_update::registration::OldCopy;
+use avalio_lite_update::target::current_version;
 
 use super::updater::Updater;
 use super::view::show;
@@ -25,9 +26,10 @@ use super::view::show;
 pub fn find(updater: &Updater, exe_folder: &std::path::Path) {
     use avalio_lite_update::windows::UninstallEntry;
     let own = UninstallEntry::default();
-    let found = avalio_lite_update::registration::old_all_users_copy(&own, &UninstallEntry::all_users(), exe_folder);
+    let here = (exe_folder, &current_version());
+    let found = avalio_lite_update::registration::old_all_users_copy(&own, &UninstallEntry::all_users(), here);
     if let Some(old) = &found {
-        log::warn!(target: "avalio_lite::update", "an old all-users copy is still in {}", old.location.display());
+        log::warn!("an old all-users copy is still in {}", old.location.display());
     }
     updater.note_old_copy(found);
 }
@@ -39,11 +41,11 @@ pub fn wire(window: &AppWindow, updater: &Updater) {
         let Some(old) = shared.inner.borrow().old_copy.clone() else { return };
         match remove(&old) {
             Ok(()) => {
-                log::info!(target: "avalio_lite::update", "started the uninstaller of {}", old.location.display());
+                log::info!("started the uninstaller of {}", old.location.display());
                 shared.note_old_copy(None);
             }
             Err(error) => {
-                log::warn!(target: "avalio_lite::update", "couldn't remove {}: {error}", old.location.display());
+                log::warn!("couldn't remove {}: {error}", old.location.display());
                 let reason = error.to_string();
                 let message = Message::Update(UpdateMessage::OldCopyNotRemoved { reason: &reason });
                 view::show_error_text(window, i18n::text(i18n::current(), &message));

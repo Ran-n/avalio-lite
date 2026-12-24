@@ -1,14 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.464308
-+ Revised: 	2026/12/24 13:15:14.430628
++ Revised: 	2026/12/24 23:02:55.053076
 */
 
 //! Update and restart: the download on its own thread, the verified file put in place of the
-//! program, the window closed as every quit closes it, and the new version started. A failure at
+//! program on another (Windows may ask for permission, and the window must not freeze behind the
+//! question), the window closed as every quit closes it, and the new version started. A failure at
 //! any step is shown, and nothing is replaced after a Cancel or quit.
 
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -23,10 +25,10 @@ use avalio_lite_update::download::{self, Fetch, Progress, Saving, Verified};
 use avalio_lite_update::release::UpdateError;
 use avalio_lite_update::target::current_version;
 
-use super::updater::{Running, Updater};
+use super::updater::{Running, Step, Updater};
 use super::view::show;
 
-/// A download about to start: the offer, the exe it replaces, and the flag a Cancel or quit sets.
+/// An update about to start: the offer, the exe it replaces, and the flag a Cancel or quit sets.
 struct Placing {
     offer: Offer,
     exe: PathBuf,
@@ -41,7 +43,7 @@ pub(super) fn install(window: &AppWindow, updater: &Updater) {
         return;
     }
     let Some(exe) = updater.updates.exe.clone() else {
-        log::error!(target: "avalio_lite::update", "this copy can't tell where it runs from, so it can't replace itself");
+        log::error!("this copy can't tell where it runs from, so it can't replace itself");
         let error = UpdateError::Replace { path: "avalio-lite.exe".to_owned(), denied: false };
         show_failure(window, &offer, &error);
         return;
@@ -51,12 +53,13 @@ pub(super) fn install(window: &AppWindow, updater: &Updater) {
     let finished = Arc::new(AtomicBool::new(false));
     let running = Running {
         version: placing.offer.version().clone(),
+        step: Step::Downloading,
         cancel: placing.cancel.clone(),
         finished: finished.clone(),
     };
     updater.inner.borrow_mut().download = Some(running);
     show(window, updater);
-    log::info!(target: "avalio_lite::update", "downloading avalio-lite {}", placing.offer.version());
+    log::info!("downloading avalio-lite {}", placing.offer.version());
     start_download(window, updater, placing, finished);
 }
 
@@ -77,7 +80,7 @@ fn start_download(window: &AppWindow, updater: &Updater, placing: Placing, finis
     let (offer, shared) = (placing.offer.clone(), updater.clone());
     let done = move |window: &AppWindow, fetched: Result<Result<Verified, UpdateError>, Panicked>| {
         let fetched = fetched.unwrap_or(Err(UpdateError::BrokeOff));
-        downloaded(window, &shared, &placing, fetched);
+        downloaded(window, &shared, placing, fetched);
     };
     let on = Background {
         worker: updater.updates.worker.as_ref(),
@@ -85,7 +88,7 @@ fn start_download(window: &AppWindow, updater: &Updater, placing: Placing, finis
     };
     let started = worker::run_named(on, window, job, done);
     if let Err(error) = started {
-        log::error!(target: "avalio_lite::update", "the download couldn't be started: {error}");
+        log::error!("the download couldn't be started: {error}");
         updater.inner.borrow_mut().download = None;
         show(window, updater);
         show_failure(window, &offer, &UpdateError::BrokeOff);
@@ -109,14 +112,70 @@ fn progress_reporter(window: &AppWindow, version: String) -> impl FnMut(Progress
             }
         });
         if let Err(error) = sent {
-            log::debug!(target: "avalio_lite::update", "progress not shown: {error}");
+            log::debug!("progress not shown: {error}");
         }
     }
 }
 
-/// A finished download: the download is no longer under way, then the verified file replaces the
-/// program and the app restarts, or the failure is shown.
-fn downloaded(window: &AppWindow, updater: &Updater, placing: &Placing, fetched: Result<Verified, UpdateError>) {
+/// A finished download: the verified file goes in place of the program, unless a Cancel or quit came
+/// during the hash check: then it is removed and nothing is replaced.
+fn downloaded(window: &AppWindow, updater: &Updater, placing: Placing, fetched: Result<Verified, UpdateError>) {
+    match fetched {
+        Ok(verified) if placing.cancel.load(Ordering::SeqCst) => {
+            remove(&verified);
+            ended(window, updater, &placing, Err(UpdateError::Cancelled));
+        }
+        Ok(verified) => place(window, updater, placing, verified),
+        Err(error) => ended(window, updater, &placing, Err(error)),
+    }
+}
+
+/// Replaces the program with the verified download on a thread of its own
+/// (`avalio-lite-update-install`): a copy installed for all users waits for the answer to Windows'
+/// question there. What came of it comes back to `ended`.
+fn place(window: &AppWindow, updater: &Updater, placing: Placing, verified: Verified) {
+    log::info!("avalio-lite {} downloaded and verified", placing.offer.version());
+    let finished = Arc::new(AtomicBool::new(false));
+    updater.inner.borrow_mut().download = Some(Running {
+        version: placing.offer.version().clone(),
+        step: Step::Placing,
+        cancel: placing.cancel.clone(),
+        finished: finished.clone(),
+    });
+    show(window, updater);
+    let (replace, exe, file) = (updater.updates.replace, placing.exe.clone(), verified.clone());
+    let job = move || {
+        let replaced = replace(&exe, &file);
+        finished.store(true, Ordering::SeqCst);
+        replaced
+    };
+    let placing = Rc::new(placing);
+    let (shared, after) = (updater.clone(), placing.clone());
+    let done = move |window: &AppWindow, replaced: Result<Result<(), UpdateError>, Panicked>| {
+        ended(window, &shared, &after, replaced.unwrap_or(Err(UpdateError::BrokeOff)));
+    };
+    let on = Background {
+        worker: updater.updates.worker.as_ref(),
+        // the updater's `quit` waits for it itself
+        thread: Named { name: "avalio-lite-update-install", at_quit: AtQuit::Abandon },
+    };
+    if let Err(error) = worker::run_named(on, window, job, done) {
+        log::error!("the install couldn't be started: {error}");
+        remove(&verified);
+        ended(window, updater, &placing, Err(UpdateError::BrokeOff));
+    }
+}
+
+/// Removes a download that won't be installed.
+fn remove(verified: &Verified) {
+    if let Err(error) = std::fs::remove_file(&verified.file) {
+        log::warn!("couldn't remove the download: {error}");
+    }
+}
+
+/// The update ended: it is no longer under way, and the app restarts as the new version, or the failure
+/// is shown.
+fn ended(window: &AppWindow, updater: &Updater, placing: &Placing, outcome: Result<(), UpdateError>) {
     let offer = &placing.offer;
     // told apart by its own flag, not its version: Cancel then Update again downloads the same one,
     // and the cancelled download's late result must not end the new one
@@ -125,38 +184,24 @@ fn downloaded(window: &AppWindow, updater: &Updater, placing: &Placing, fetched:
     if still_ours {
         updater.inner.borrow_mut().download = None;
     }
-    let placed = fetched.and_then(|verified| place(updater, placing, &verified));
-    match placed {
+    match outcome {
         Ok(()) => close_for_restart(window, updater, placing),
         Err(UpdateError::Cancelled) => {
-            log::info!(target: "avalio_lite::update", "the download was cancelled; nothing was installed");
+            log::info!("the download was cancelled; nothing was installed");
             show(window, updater);
         }
         Err(error) => {
-            log::error!(target: "avalio_lite::update", "the update to {} failed: {error}", offer.version());
+            log::error!("the update to {} failed: {error}", offer.version());
             show(window, updater);
             show_failure(window, offer, &error);
         }
     }
 }
 
-/// Replaces the program with the verified download. A Cancel or quit during the hash check must not
-/// replace it: then the file is removed and nothing is replaced.
-fn place(updater: &Updater, placing: &Placing, verified: &Verified) -> Result<(), UpdateError> {
-    if placing.cancel.load(Ordering::SeqCst) {
-        if let Err(error) = std::fs::remove_file(&verified.file) {
-            log::warn!(target: "avalio_lite::update", "couldn't remove the cancelled download: {error}");
-        }
-        return Err(UpdateError::Cancelled);
-    }
-    log::info!(target: "avalio_lite::update", "avalio-lite {} downloaded and verified", placing.offer.version());
-    (updater.updates.replace)(&placing.exe, verified)
-}
-
 /// The new version is in place: notes this version, sets the program to start after the quit, and
 /// closes the window as its close button does, so the normal quit path runs.
 fn close_for_restart(window: &AppWindow, updater: &Updater, placing: &Placing) {
-    log::info!(target: "avalio_lite::update", "avalio-lite {} is installed; restarting", placing.offer.version());
+    log::info!("avalio-lite {} is installed; restarting", placing.offer.version());
     // the start that set up the database couldn't note its version (no settings were saved
     // yet), so a copy updated in its first session would take the new version for a first
     // run and never say "Updated to"; noting it here covers that

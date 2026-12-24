@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.047841
-+ Revised: 	2026/12/23 19:51:49.513171
++ Revised: 	2026/12/24 23:02:18.966782
 */
 
 //! Grade calculation: the number, the text and the tone of every cell in a row, and a class's summary. Pure
@@ -9,6 +9,7 @@
 //! weights add up in `weights`, the number behind each cell in `marks`.
 
 mod marks;
+mod measure;
 mod numbers;
 mod weights;
 mod year;
@@ -17,6 +18,7 @@ use super::model::{Column, ColumnKind};
 use marks::row_numbers;
 
 pub use marks::own_round_up_from;
+pub use measure::{Measure, Rounding};
 pub use numbers::{DISPLAY_DECIMALS, format_number, parse_number, round_from, round_to};
 use weights::counts_in_the_hundred;
 pub use weights::{
@@ -28,7 +30,7 @@ pub use year::{
 };
 
 /// A mark passes at half of its scale (5 out of 10).
-pub const PASS_FRACTION: f64 = 0.5;
+const PASS_FRACTION: f64 = 0.5;
 
 /// Whether a numeric cell is a pass or a fail; `Neutral` for text and empty cells.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,12 +66,18 @@ pub enum Standing {
     Failing,
 }
 
-/// The column a pupil passes or fails by: the first rounding of the class's first final grade when
-/// there is one (a 4.5 rounded up from 0.6 is a 4, so it fails), otherwise that final grade as it
-/// shows. Its index and the final grade's maximum; `None` without a final grade column.
-fn judged_column(columns: &[Column]) -> Option<(usize, f64)> {
+/// How one row's final grade tells a pass from a fail: by the first rounding of the class's first final
+/// grade when there is one (a 4.5 rounded up from 0.6 is a 4, so it fails), from the pupil's own place
+/// when they have one, otherwise by that final grade as it shows. `None` without a final grade column.
+pub(crate) fn final_measure(columns: &[Column], values: &[String]) -> Option<Measure> {
     let (index, max_score) = final_grade(columns)?;
-    Some((rounding_of(columns, index).unwrap_or(index), max_score))
+    let rounding = rounding_of(columns, index).and_then(|rounded| match columns[rounded].kind {
+        ColumnKind::Round { decimals, up_from, .. } => {
+            Some(Rounding { decimals, up_from: own_round_up_from(&values[rounded]).unwrap_or(up_from) })
+        }
+        _ => None,
+    });
+    Some(Measure { max_score, rounding })
 }
 
 /// The class's first final grade column, its index and maximum.
@@ -81,12 +89,12 @@ fn final_grade(columns: &[Column]) -> Option<(usize, f64)> {
 }
 
 /// What the class's first final grade is out of; `None` without a final grade column.
-pub fn final_max_score(columns: &[Column]) -> Option<f64> {
+pub(crate) fn final_max_score(columns: &[Column]) -> Option<f64> {
     final_grade(columns).map(|(_, max_score)| max_score)
 }
 
 /// One row's exact final grade, before any rounding, as a share of its maximum.
-pub fn final_share(columns: &[Column], values: &[String]) -> Option<f64> {
+pub(crate) fn final_share(columns: &[Column], values: &[String]) -> Option<f64> {
     let (index, max_score) = final_grade(columns)?;
     row_numbers(columns, values)[index].map(|grade| grade / max_score)
 }
@@ -94,7 +102,7 @@ pub fn final_share(columns: &[Column], values: &[String]) -> Option<f64> {
 /// Whether every normal test and group that weighs something has a mark in some row, so nobody's
 /// final grade is still low only because a test hasn't been marked for anyone. False with no such
 /// test.
-pub fn is_marked(columns: &[Column], rows: &[&[String]]) -> bool {
+pub(crate) fn is_marked(columns: &[Column], rows: &[&[String]]) -> bool {
     let numbers: Vec<Vec<Option<f64>>> = rows.iter().map(|values| row_numbers(columns, values)).collect();
     let mut counted = columns.iter().enumerate().filter(|(_, column)| counts_in_the_hundred(column)).peekable();
     counted.peek().is_some() && counted.all(|(index, _)| numbers.iter().any(|row| row[index].is_some()))
@@ -108,16 +116,14 @@ fn rounding_of(columns: &[Column], index: usize) -> Option<usize> {
 
 /// Whether the class has a grade to tell who passes by: a final grade column.
 pub fn judges_standing(columns: &[Column]) -> bool {
-    judged_column(columns).is_some()
+    final_grade(columns).is_some()
 }
 
-/// Whether one row passes, by `judged_column`; `None` when the class has no final grade column or
+/// Whether one row passes, by `final_measure`; `None` when the class has no final grade column or
 /// the pupil has no grade yet.
 pub fn standing(columns: &[Column], values: &[String]) -> Option<Standing> {
-    let (index, max_score) = judged_column(columns)?;
-    // as the cell shows it, so the count and the pill always agree
-    let grade = shown_number(columns[index].kind, row_numbers(columns, values)[index])?;
-    Some(if passes(grade, max_score) { Standing::Passing } else { Standing::Failing })
+    let share = final_share(columns, values)?;
+    final_measure(columns, values).map(|measure| measure.standing(share))
 }
 
 /// Whether the class rounds its final grade, so that someone could pass thanks to it.
@@ -128,24 +134,28 @@ pub fn rounds_final_grade(columns: &[Column]) -> bool {
 /// Whether one row passes only thanks to the rounding: the final grade, as it shows, fails, and its
 /// rounding passes (a rose pill beside a green one).
 pub fn passes_by_rounding(columns: &[Column], values: &[String]) -> bool {
-    let Some((index, max_score)) = final_grade(columns) else { return false };
-    let before = shown_number(columns[index].kind, row_numbers(columns, values)[index]);
-    before.is_some_and(|grade| !passes(grade, max_score)) && standing(columns, values) == Some(Standing::Passing)
+    let judged = final_share(columns, values).zip(final_measure(columns, values));
+    judged.is_some_and(|(share, measure)| rounded_into_a_pass(share, measure))
+}
+
+fn rounded_into_a_pass(share: f64, measure: Measure) -> bool {
+    let shown = Measure { rounding: None, ..measure };
+    shown.standing(share) == Standing::Failing && measure.standing(share) == Standing::Passing
 }
 
 /// `None` when the class has no final grade column or nobody has a final grade yet.
 pub fn grade_summary(columns: &[Column], rows: &[Vec<String>]) -> Option<GradeSummary> {
-    let (index, _) = final_grade(columns)?;
-    let grades: Vec<f64> = rows.iter().filter_map(|values| row_numbers(columns, values)[index]).collect();
+    let grades: Vec<(f64, Measure)> =
+        rows.iter().filter_map(|values| final_share(columns, values).zip(final_measure(columns, values))).collect();
     if grades.is_empty() {
         return None;
     }
-    let passing = rows.iter().filter(|values| standing(columns, values) == Some(Standing::Passing)).count();
+    let passing = grades.iter().filter(|(share, measure)| measure.standing(*share) == Standing::Passing).count();
     Some(GradeSummary {
-        average: grades.iter().sum::<f64>() / grades.len() as f64,
+        average: grades.iter().map(|(share, measure)| share * measure.max_score).sum::<f64>() / grades.len() as f64,
         passing,
         failing: grades.len() - passing,
-        by_rounding: rows.iter().filter(|values| passes_by_rounding(columns, values)).count(),
+        by_rounding: grades.iter().filter(|(share, measure)| rounded_into_a_pass(*share, *measure)).count(),
     })
 }
 

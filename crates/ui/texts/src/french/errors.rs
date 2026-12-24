@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:45.117095
-+ Revised: 	2026/12/24 17:55:09.509449
++ Revised: 	2026/12/24 23:02:39.650741
 */
 
 //! The error texts in French, grouped by what went wrong: the database, files and folders, the fields
@@ -42,6 +42,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -179,6 +180,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "Un nom ne peut pas être vide.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Il existe déjà une classe nommée « {name} »."),
+        AppError::DuplicateColumnTitle(name) => format!("Il existe déjà une colonne nommée « {name} »."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("« {value} » n'est pas un poids valide. Utilise un nombre de 0 à 1000.")
         }

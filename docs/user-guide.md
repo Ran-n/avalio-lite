@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/24 17:55:16.188696
++ Revised: 	2026/12/24 21:28:08.566697
 -->
 
 # avalio lite user guide
@@ -15,7 +15,7 @@ Everything the app does, screen by screen. To download and install it, see the [
 ## Getting started
 
 1. **Choose your folders.** On first launch the app asks where to keep the database and the logs (both default to `Documents\avalio-lite`; see [Your data](#your-data)). The window opens centred on the screen you started it from, sized to fit; on small screens it opens maximised.
-2. **Enter your licence key.** Type the `BRN-…` key you received by email and press **Activate** (see [Licence](#licence)).
+2. **Enter your licence key.** Type your `BRN-…` key and press **Activate** (see [Licence](#licence) for how to get one).
 3. **Add a class.** The app opens on the **Home** page: type a name in the **New class** card and press Enter (or use **+ New class** in the sidebar). The class's sheet opens.
 4. **Add pupils.** In the last row of the sheet, type a first name, press Enter, type the surname and press Enter again.
 5. **Add columns.** Use **+ Add column**, for example two tests and a final grade, then click a header to set its weight and maximum.
@@ -33,11 +33,11 @@ The app opens on **Home**, and **Home** at the top of the sidebar brings you bac
 - **Classes** are listed on the left, under **Home**. Type a name in **+ New class** and press Enter. Two classes can't have the same name, capitals and spaces aside. Deleting the last class goes back to Home.
 - **Pupils** are the rows of a class's sheet. Each has a **first name** and a **surname**, in two columns of their own. To add one, type the first name in the last row (or click **+ Add pupil**), press Enter to go to the surname, and press Enter again (or click the **✓** at the start of the row, shown once a name is typed): the pupil is added and the first-name field is ready for the next one. The surname may be left empty; the first name can't. Pupils from before surnames existed that were typed surname first, as in "Pérez López, Ana", are split into the two columns when you update (also in older backups you restore or add from); the others keep their whole name as the first name, to fix by hand. A pupil can be in several classes (**⋯ → Add from another class**, which lists pupils as "Surname, First name", sorted by surname). Renaming a pupil renames them everywhere. Removing them from one class (the × at the start of their row) deletes only their marks in that class.
 - Under the class name you see the number of pupils, the class average of the final grade, and how many pass and fail.
-- Classes, and lists of pupils to pick from, are sorted alphabetically, ignoring accents and case (Álvaro goes with the A's; Ñ comes after N). The rows of a sheet stay in the order the pupils were added. A pupil's **number** is their place in the class by surname, so it changes when someone before them joins or leaves.
+- Classes, and lists of pupils to pick from, are sorted alphabetically, ignoring accents and case (Álvaro goes with the A's; Ñ comes after N) and extra spaces; pupils by surname, then by first name, so Pérez, Bea comes before Pérez López, Ana. The rows of a sheet stay in the order the pupils were added. A pupil's **number** is their place in the class by surname, so it changes when someone before them joins or leaves.
 
 ### Columns
 
-Add columns with **+ Add column**. Click a column's header to open its settings on the right: title, weight, maximum, bonus, rounding, move left / right, and delete. In a small window the settings scroll (the bottom fades out while more are below), and Move and Delete stay in view. Esc closes the panel. ‹ and › at the top of the panel (or Alt+← and Alt+→) open the settings of the column to the left or right, and Ctrl+← and Ctrl+→ move the column while its panel is open. The header shows the title and small tags such as `50%` and `/10`. **⋯ → Hide weights & scales** hides those tags, and the app remembers the choice.
+Add columns with **+ Add column**. Click a column's header to open its settings on the right: title, weight, maximum, bonus, rounding, move left / right, and delete. In a small window the settings scroll (the bottom fades out while more are below), and Move and Delete stay in view. Esc closes the panel. ‹ and › at the top of the panel (or Alt+← and Alt+→) open the settings of the column to the left or right, and Ctrl+← and Ctrl+→ move the column while its panel is open. Two columns of an evaluation can't have the same title, capitals and spaces aside, so that an import and a rounded column can tell them apart. The header shows the title and small tags such as `50%` and `/10`. **⋯ → Hide weights & scales** hides those tags, and the app remembers the choice.
 
 Drag a column's header to move it: a line shows where it will land, and it moves when you let go (a click without dragging still opens its settings). The panel's Move buttons and Ctrl+← / Ctrl+→ still move it one place. Dragging near the edge of the sheet scrolls it, so a column can go to a place off screen.
 
@@ -45,19 +45,19 @@ The **First name** and **Surname** columns move and resize like any other, but c
 
 Drag the right edge of a column's header to change its width (double-click the edge to reset it, or Shift+← / Shift+→ on a focused header); the name columns too. Each evaluation keeps its own column order and widths, also in a duplicate or a backup.
 
-**Evaluations.** A class can have as many evaluations as your year does: they are the tabs over the sheet, *1st evaluation* to begin with. **+ Evaluation** adds the next one with the same pupils and the same columns as the last (tests, weights, maximums, roundings), and no marks, so you can start marking straight away. From then on each is its own: a test added or a weight changed in one leaves the others as they are. Pupils are the class's, so adding or removing one does it in every evaluation. Click the open tab again to give the evaluation a name of its own (leave it empty to go back to its number) or to delete it, which asks first. Each class opens on the evaluation you left it on. Exporting, importing and showing a pupil their grades work on the open one; on the **Final** tab, exporting saves the year, and a pupil is shown what each evaluation counts and their year's grade.
+**Evaluations.** A class can have as many evaluations as your year does: they are the tabs over the sheet, *1st evaluation* to begin with. **+ Evaluation** adds the next one with the same pupils and the same columns as the last (tests, weights, maximums, roundings), and no marks, so you can start marking straight away. From then on each is its own: a test added or a weight changed in one leaves the others as they are. Pupils are the class's, so adding or removing one does it in every evaluation. Click the open tab again to give the evaluation a name of its own (leave it empty to go back to its number) or to delete it, which asks first. Each class opens on the evaluation you left it on. Exporting, importing and showing a pupil their grades work on the open one; on the **Final** tab, exporting saves the year (its **Final grade** header has a note while the grades can still change), and a pupil is shown what each evaluation counts and their year's grade.
 
 **The year's grade.** From the second evaluation on, a **Final** tab closes the row. It shows one column per evaluation with its final grade as it is, before rounding, then the year's **Final grade** (their mean) and that grade **Rounded**. The names can be edited there too; pupils, columns and marks are added on the evaluations.
 
 - **It counts what is finished.** An evaluation counts once every test in it that weighs something has a mark for at least one pupil. Until all of them count, and the pupil has a grade in each, the year's grade is the mean so far, in grey with a "!".
 - **How the year is graded** opens on the right when you click the open **Final** tab again, or any header of marks. All of it is per class:
   - **Weights.** All evaluations count the same until you type a %. One left empty takes an equal share of what the others leave: with 40 for the first of three, the other two count 30 each. If the weights don't add up to 100 %, or leave nothing for an evaluation without one, a warning shows and the year's grades turn grey.
-  - **Must be passed.** Failing that evaluation fails the year, whatever the mean. An evaluation is passed as on its own sheet, where a rounding of its final grade decides.
+  - **Must be passed.** Failing that evaluation fails the year, whatever the mean. An evaluation is passed as on its own sheet, where a rounding of its final grade decides, and so is what it counts after a resit: with a rounding to whole marks, a resit that leaves it at 4.8 passes.
   - **Out of**, **Decimals** and **Round up from** set the year's maximum and its rounding, as in a rounded column.
 - **Resits and year exam.** Turn them on in the same panel and each evaluation gets a **Resit** column, out of that evaluation's maximum, and the year a **Year exam** column, out of the year's. You choose what counts, for both alike:
   - **After a fail:** the new mark (as it starts), the higher, the average, or the higher up to a bare pass.
   - **After a pass, to raise the grade:** the higher (as it starts), the new mark, or the average.
-  - A pupil who failed the year because of an evaluation that must be passed passes only by passing the year exam (or that evaluation's resit).
+  - A pupil who failed the year because of an evaluation that must be passed passes only by passing the year exam (or that evaluation's resit). The exam's own mark has to reach half of the maximum for that: it isn't rounded up. A ✗ beside a grade means the pupil fails although the number is a pass, because of such an evaluation.
   - Turning the columns off only hides them: what is typed still counts.
 
 The counts under the class name, the filters and the class's card on **Home** go by the year once some evaluation counts towards it.
@@ -123,7 +123,7 @@ Without a PIN nothing is asked, so a pupil could open someone else's grades (the
 ### Excel
 
 - **⋯ → Export to Excel…** saves the sheet as an .xlsx file in the sheet's column order, First name and Surname included, with the marks as numbers and a second tab listing each column's settings. When the two name columns come first, they stay in view as you scroll sideways. An Excel cell holds at most 32,767 characters: a longer note is cut in the file and ends in "…", and the message after the export says how many were cut and where the first one is. Your data in the app stays whole.
-- **⋯ → Import from Excel…** adds the pupils of a workbook (.xlsx, .xls or .ods) and fills in the marks under columns with the same titles. It finds the names by their headers anywhere in the first row: **First name** and **Surname**, or the same headers in any of the app's languages (**Nome** and **Apelidos** in Galician). With neither header, the first column holds the whole name (and with only a surname header, the first column is the first name, or the second when the surname is in the first); a name written surname first there, as in "Pérez López, Ana", is split at its comma. The headers are the first row that has anything in it, so a blank row or column before the table doesn't matter. Pupils are matched by their full name, so a file with one name column still finds Ana Pérez. Rows with marks or a surname but no first name are skipped, and the report says how many. It asks before replacing marks that are already there.
+- **⋯ → Import from Excel…** adds the pupils of a workbook (.xlsx, .xls or .ods) and fills in the marks under columns with the same titles. It finds the names by their headers anywhere in the first row: **First name** and **Surname**, or the same headers in any of the app's languages (**Nome** and **Apelidos** in Galician). With neither header, the first column holds the whole name (and with only a surname header, the first column is the first name, or the second when the surname is in the first); a name written surname first there, as in "Pérez López, Ana", is split at its comma. The headers are the first row that has anything in it, so a blank row or column before the table doesn't matter. Pupils are matched by their full name, so a file with one name column still finds Ana Pérez. Rows with marks or a surname but no first name are skipped, and the report says how many. A cell shown as a percentage in an .xlsx file is read as the number it shows, 85 for 85 %. It asks before replacing marks that are already there.
 
 To back up all classes at once, use a [backup](#backups) instead.
 
@@ -167,7 +167,7 @@ On first launch the app asks where to keep:
 
 Both default to `Documents\avalio-lite`, and a folder must be given in full, with its drive. Either can be moved later from **Settings**: the app copies the file, checks the copy, switches to it, and only then deletes the original (if another program keeps the original from being deleted, the app says where it is, to delete by hand).
 
-The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting or changing the PIN deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`) are deleted the next time the database opens. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
+The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting or changing the PIN deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`) are deleted the next time the database opens. If the database itself is gone and only `.previous` is left, the app puts it back; one it can't put back is kept as `.kept-` and the date when you create a new database there. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
 
 Only two files are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.dat` (see [Licence](#licence)) and `config.toml`, which holds those two locations (0.10.0 and earlier kept `config.toml` in `%APPDATA%\avalio-lite`; the first start of a newer version moves it). If `config.toml` can't be read, the app keeps it as `config.toml.bad`, asks for the locations again, and writes a new one. If a database file is empty, cut short or not an avalio-lite database, the app reports it and never sets up a new database over it. Uninstalling never deletes your database or logs.
 
@@ -176,7 +176,7 @@ Only two files are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.da
 **Settings → Backup → Export everything…** saves the whole database to one `.avalio` file while the app stays open. The file is encrypted with your PIN if you have set one.
 
 - **Restore from a backup…** replaces everything in the app with the backup. It asks first, and keeps your current PIN.
-- **Add classes from a backup…** copies a backup's classes, pupils and marks into the app without changing what's already there. A backup pupil joins the pupil here with the same full name (first name and surname) when there is exactly one; with none, or several, a new pupil is made, so two people are never merged by guess.
+- **Add classes from a backup…** copies a backup's classes, pupils and marks into the app without changing what's already there. A backup pupil joins the pupil here with the same full name (first name and surname) when there is exactly one; with none, or with several of that name here or in the backup, a new pupil is made, so two people are never merged by guess.
 
 A backup is an `.avalio` file or a copy of an `avalio-lite.db` made while the app was closed. The database the app is using right now isn't one, and choosing it is refused: its latest changes may not be in the file yet.
 
@@ -200,9 +200,9 @@ While the app is open, the PIN is kept in memory only while the database is unlo
 
 ## Licence
 
-avalio lite needs a licence key, which looks like `BRN-XXXX-XXXX-XXXX-XXXX` and comes by email. The app checks it with Clavren, Breren's licence server, at `clavren.breren.com`. Only the key and a code for this computer are sent; your marks never leave your computer.
+avalio lite needs a licence key, which looks like `BRN-XXXX-XXXX-XXXX-XXXX`. Ask for one at [breren.com/avalio-lite](https://breren.com/avalio-lite/), under **Get a licence key**: you get a private page, to keep, where the key shows once your request is approved. No email is sent. The app checks it with Clavren, Breren's licence server, at `clavren.breren.com`. Only the key and a code for this computer are sent; your marks never leave your computer.
 
-- **Activating:** after choosing your folders (and typing your PIN, if the database has one), the app shows **Enter your licence key**. Type the key (capitals, spaces and dashes don't matter) and press **Activate** or Enter. This needs the internet.
+- **Activating:** after choosing your folders (and typing your PIN, if the database has one), the app shows **Enter your licence key**. Type the key (capitals, spaces and dashes don't matter) and press **Activate** or Enter. This needs the internet. When a licence has ended or was cancelled, type the new key on the same screen.
 - **Offline:** once activated, the app opens straight away, with or without internet, for up to 30 days after its last check.
 - **Daily check:** while the computer is online, the app confirms the licence in the background once a day, at start or while it runs, without slowing anything down. If the licence was cancelled or has ended, the licence screen takes the sheet's place (everything you typed is already saved); if it was extended, it goes away again by itself.
 - **Warnings on the sheet:** five days before the 30 days offline run out, the sheet says *Connect to the internet by …*; two weeks before a licence for a set period ends, it says *Your licence ends on …* and who to write to.
@@ -214,7 +214,7 @@ What the licence screen can say:
 
 | Message | What it means | What to do |
 |---|---|---|
-| That key isn't valid for avalio lite | The key is mistyped, unknown, or for another product | Check it against the email |
+| That key isn't valid for avalio lite | The key is mistyped, unknown, or for another product | Check it against the private page where you got it |
 | This key is already in use on another computer | The key is active on another computer or Windows account | Write to support.avalio.lite@breren.com to move it |
 | This licence has been cancelled | The licence was revoked | Write to support.avalio.lite@breren.com |
 | Your licence ended on … | A licence for a set period has run out | Write to support.avalio.lite@breren.com to renew it, then press **Check again** |
@@ -234,7 +234,8 @@ What the licence screen can say:
 - If the check or the download fails, the app says why in plain words (for example *Couldn't check for updates: GitHub: the request timed out; GitLab: the server answered 503.*) and stays as it was; a download that failed or didn't verify is deleted, never run. Try again later, or download the new version by hand from the release page the message names. A check that runs by itself and fails only changes the line in Settings; it tries again an hour later.
 - **An old copy for all users:** if avalio lite was once installed *for all users*, the updates of 0.11.0 to 0.13.0 put a second copy beside it instead of upgrading it, and the old one's icons kept opening the old version. The newer copy finds the old one when it starts and says where it is; **Remove the old copy** runs its uninstaller (Windows asks for administrator rights first). Your classes and marks stay as they are.
 - **A database from a newer version:** if the app says a database was made by a newer version (on the PIN screen, for example), it looks for that version at once, even with the automatic check off or the version skipped, and the bar at the top offers **Update and restart**. You don't need to get past the PIN screen to update.
-- Installed and portable copies update the same way. A copy installed *for all users* (in `C:\Program Files`) needs administrator rights to be replaced: Windows asks for them when you press **Update and restart**. A portable copy needs a folder it can write to; on a read-only USB stick, download the new version by hand.
+- The PIN, licence and first-run screens have **Check for updates now**, which also offers a version you skipped.
+- Installed and portable copies update the same way. A copy installed *for all users* (in `C:\Program Files`), the installer's default, needs administrator rights to be replaced: Windows asks for them when you press **Update and restart**. If you say no, the app stays open and the update stays on offer. A portable copy needs a folder it can write to; on a read-only USB stick, download the new version by hand.
 - A copy you built yourself from the source code doesn't update itself: Settings says so, and you update it with `git pull` and a new build.
 
 ## About
@@ -247,6 +248,7 @@ What the licence screen can say:
 |---|---|
 | The lock screen asks for a PIN you can't remember | Your marks can't be recovered, by anyone. Press **Forgot the PIN?** to open or create another database; the locked file stays exactly as it is. |
 | *The database isn't at … any more.* (at start-up) | The app never recreates a missing database by itself. Press **Open an existing database…** to point it at the file where it is now, or start a new one yourself. |
+| The app doesn't open a second time | Only one copy runs at once, so that two can't write over each other's settings: opening it again brings its window to the front. If it says *avalio lite is already open, but its window couldn't be found*, end it in Windows' Task Manager and open it again. |
 | *Too many wrong PINs. Try again in 30 s.* | Wait the time shown, then type the PIN again. After five wrong PINs, each further try waits 30 seconds. |
 | *This key is already in use on another computer.* | A key works on one computer at a time. Write to support.avalio.lite@breren.com to move it here. |
 | *Connect to the internet so avalio lite can confirm your licence.* | The app has gone 30 days without a check, or the computer's clock was set back. Connect to the internet and press **Check again**. |

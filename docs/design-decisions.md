@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/24 17:55:15.883369
++ Revised: 	2026/12/24 21:28:10.939056
 -->
 
 # Design decisions
@@ -186,7 +186,16 @@ update themselves the same way, whatever they are written in; this is that stand
   moved aside, and the old one goes back if the swap fails, so a full disk never leaves no program
   (`self_replace::self_replace` moves the program away first; only its delete-after-exit is used).
   An installed copy brings its uninstall entry to the new version at the next
-  start. Old download files are cleaned up after 40 minutes.
+  start. Old download files are cleaned up after 40 minutes. An all-users copy runs itself again as
+  administrator to do the swap. Any program can start that helper, so it trusts nothing it is passed:
+  it checks the signature itself and replaces only its own exe, with a newer version. One that doesn't
+  answer in time is reported as unknown, not as failed. Updating installed copies through their setup
+  instead is item 85 in `TODO.md`.
+- **When to look again:** an offer isn't recorded as a finished check, so the next start looks again; a
+  check dated in the future counts as none; the version a newer database needs is looked for again after
+  60 s, doubling up to an hour.
+- **Certificates:** Windows' own store, so the app works on a school's network that inspects HTTPS. The
+  release signature is still what makes a download trusted.
 
 Release builds ignore every test override (`AVALIO_LITE_UPDATE_SOURCES`, `AVALIO_LITE_UPDATE_KEY`,
 `AVALIO_LITE_UPDATE_DIR`, a run-time `AVALIO_LITE_RELEASE_TARGET`); debug builds read them, so the
@@ -508,7 +517,20 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 - **Weights that don't add up make the year provisional**, as tests' weights do in an evaluation, rather than being scaled to 100 % unnoticed. The mean so far does divide by the weights of what is finished, since the missing ones are only not there yet.
 - **One pair of rules for resits and the year exam** (after a fail, after a pass), per class: both answer the same question, which mark counts when there are two.
 - **A pupil held back by an evaluation that must be passed** has to pass the exam itself, not the mean of both, since their mean may be a pass already.
+- **One rule tells a pass from a fail** (`compute::Measure`): what a grade is out of and the rounding that decides. An evaluation's sheet, what it counts after a resit and the year all use it, so the same grade can't pass in one and fail in another.
 - **The Final tab is tab 0** (`FINAL_TAB`), beside the evaluations' ids, which start at 1. So what is open stays one number, in the window and in `open_evaluations`.
 - The pupils stay in the sheet's own rows, and the marks go in rows of the tab's own (`YearSheet`), in the same order. Renaming a pupil, their panel and removing them are the same code on every tab.
+
+**Status:** Done
+
+## D20. One running app per settings folder
+
+**Context:** every running copy keeps the settings in memory and saves the whole file, the database's path included. With two open, one moved the database and the other, saving its open class, pointed the settings back at the old file; later marks went to one or the other.
+
+**Decision:** the first copy holds a lock on `avalio-lite.lock` in the settings folder until its database is closed (`storage::instance`), and writes its process number beside it. A second start brings that process's window to the front and ends (`app::instance`). One that finds the lock taken and no window waits 8 s, since a closing copy may still be stopping a download, and then says so.
+
+- **A lock, not a mark:** the system frees it however the app ends, so a crash never leaves the app shut out.
+- **Per settings folder,** so a scratch run (`AVALIO_LITE_CONFIG_DIR`) opens beside the real app.
+- **Where locks don't work** (some network folders) the app logs it and runs without the guard: a teacher locked out of their marks is worse.
 
 **Status:** Done

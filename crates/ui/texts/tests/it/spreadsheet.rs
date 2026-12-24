@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.903872
-+ Revised: 	2026/12/24 17:55:15.614353
++ Revised: 	2026/12/24 23:02:54.730652
 */
 
 //! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
@@ -20,6 +20,8 @@ pub fn every_spreadsheet_message() -> Vec<Message<'static>> {
         SpreadsheetMessage::ExportCutCells { count: 2, first: "Ana, boom" },
         SpreadsheetMessage::SpreadsheetFileType,
         SpreadsheetMessage::ExportWeightsWarning { total: "boom" },
+        SpreadsheetMessage::ExportYearProvisional,
+        SpreadsheetMessage::ExportHeldBack,
         SpreadsheetMessage::ConfirmImportOverwrite { count: 2, class: "1A" },
         SpreadsheetMessage::ConfirmImportOverwrite { count: 1, class: "1A" },
         SpreadsheetMessage::ImportDone { pupils: 2, new_pupils: 1, marks: 3, class: "1A" },
@@ -37,6 +39,8 @@ pub fn every_spreadsheet_message() -> Vec<Message<'static>> {
             | SpreadsheetMessage::ExportCutCells { .. }
             | SpreadsheetMessage::SpreadsheetFileType
             | SpreadsheetMessage::ExportWeightsWarning { .. }
+            | SpreadsheetMessage::ExportYearProvisional
+            | SpreadsheetMessage::ExportHeldBack
             | SpreadsheetMessage::ConfirmImportOverwrite { .. }
             | SpreadsheetMessage::ImportDone { .. }
             | SpreadsheetMessage::ImportLeftOut { .. }

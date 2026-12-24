@@ -1,7 +1,7 @@
 // Buttons: text, icon and icon-with-text buttons, and the on/off toggle.
 
 import { Theme } from "../theme.slint";
-import { FocusRing, KeyboardPress } from "focus.slint";
+import { FocusRing, KeyboardArea, KeyboardPress } from "focus.slint";
 import { Icon, IconKind } from "icons.slint";
 
 export enum ButtonKind { primary, secondary, ghost, danger }
@@ -113,7 +113,7 @@ export component ActionButton inherits Rectangle {
         enabled: root.enabled;
         pressed => { root.clicked(); }
     }
-    if keys.has-focus: FocusRing { border-radius: root.border-radius; }
+    if keys.has-focus: FocusRing { border-radius: root.border-radius; on-accent: root.kind == ButtonKind.primary; }
 
     public function focus-button() {
         keys.focus();
@@ -126,6 +126,7 @@ export component IconButton inherits Rectangle {
     in property <string> tooltip;
     in property <bool> enabled: true;
     in property <bool> destructive;
+    in property <KeyboardArea> area: KeyboardArea.other;
     callback clicked();
 
     width: 24px;
@@ -156,6 +157,7 @@ export component IconButton inherits Rectangle {
         }
     }
     keys := KeyboardPress {
+        area: root.area;
         enabled: root.enabled;
         pressed => { root.clicked(); }
     }
@@ -200,7 +202,7 @@ export component Toggle inherits Rectangle {
     width: 40px;
     height: 22px;
     border-radius: 11px;
-    background: root.checked ? Theme.accent : Theme.line-strong;
+    background: root.checked ? Theme.accent : Theme.toggle-off;
     accessible-role: checkbox;
     accessible-checkable: true;
     accessible-checked: root.checked;
@@ -211,7 +213,7 @@ export component Toggle inherits Rectangle {
         width: 16px;
         height: 16px;
         border-radius: 8px;
-        background: #ffffff;
+        background: root.checked ? Theme.on-accent : Theme.toggle-knob;
         animate x { duration: 120ms; easing: ease-out; }
     }
     TouchArea {
@@ -220,5 +222,5 @@ export component Toggle inherits Rectangle {
     }
     accessible-action-default => { root.toggled(!root.checked); }
     keys := KeyboardPress { pressed => { root.toggled(!root.checked); } }
-    if keys.has-focus: FocusRing { border-radius: root.border-radius; }
+    if keys.has-focus: FocusRing { border-radius: root.border-radius; on-accent: root.checked; }
 }

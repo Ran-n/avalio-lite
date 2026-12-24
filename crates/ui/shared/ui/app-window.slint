@@ -10,6 +10,7 @@ import { ShortcutAction, ShortcutItem, Shortcuts } from "shortcuts.slint";
 import { Backup } from "backup.slint";
 import { Update, UpdateBanner } from "update.slint";
 import { UpdateBar } from "update-bar.slint";
+import { Keyboard, KeyboardArea } from "components/focus.slint";
 import { LanguageOption, Languages } from "languages.slint";
 import { About, AboutLink } from "about.slint";
 import { GradeItem, PinAsked, PupilCard, PupilView, PupilViewStage } from "pupil-view.slint";
@@ -17,7 +18,7 @@ import { PupilGradesPage } from "pupil-view/grades-page.slint";
 import { PupilMenuPage } from "pupil-view/menu-page.slint";
 
 export { SetupNotice, Section, AddablePupil, CellItem, ClassItem, ColumnItem, ColumnType, ColumnWidths, DuplicateContents, Gradebook, RowItem, Tone, Theme }
-export { LanguageOption, Languages }
+export { LanguageOption, Languages, Keyboard, KeyboardArea }
 export { YearCell, YearColumn, YearRow, YearSettingsItem, YearSheet, YearWeights }
 export { ShortcutAction, ShortcutItem, Shortcuts, Backup, Licence, Update, UpdateBanner, About, AboutLink, GradeItem, PinAsked, PupilCard, PupilPanelItem, PupilView, PupilViewStage }
 
@@ -76,7 +77,7 @@ export component AppWindow inherits Window {
     // characters (简), so Chinese gets Microsoft YaHei UI, which has Latin letters too
     default-font-family: root.language-code == "zh" ? "Microsoft YaHei UI" : "Segoe UI";
     default-font-size: 15px;
-    // the minimum size; src/app/placement.rs lowers it on a screen too small for it (and keeps
+    // the minimum size; crates/app/avalio-lite/src/app/placement.rs lowers it on a screen too small for it (and keeps
     // these numbers and the preferred size in its constants)
     in property <length> fit-min-width: 1000px;
     in property <length> fit-min-height: 600px;
@@ -111,6 +112,10 @@ export component AppWindow inherits Window {
         Gradebook.focused-cell = "";
         if (root.section != Section.settings) {
             Shortcuts.recording = -1;
+            // whoever opens Settings next doesn't find the PIN filled in
+            root.pin-current = "";
+            root.pin-new = "";
+            root.pin-repeat = "";
             if (Backup.pin-needed) {
                 Backup.pin-cancelled();
             }
@@ -155,6 +160,8 @@ export component AppWindow inherits Window {
             root.error-message = "";
             root.status-message = "";
             root.section = Section.sheet;
+            // the panel or field that has the keyboard may go with the class that is left
+            shortcuts.focus();
             Gradebook.select-adjacent-class(action == ShortcutAction.next-class ? 1 : -1);
         }
     }
@@ -174,6 +181,10 @@ export component AppWindow inherits Window {
             shortcuts.focus();
         }
     }
+
+    // Enter in a name or a last mark leaves the field: without this the next shortcut went nowhere
+    property <int> times-left: Keyboard.times-left;
+    changed times-left => { root.take-keyboard(); }
 
     shortcuts := FocusScope {
         capture-key-pressed(event) => {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.375284
-+ Revised: 	2026/12/21 00:42:18.940966
++ Revised: 	2026/12/24 23:02:19.663256
 */
 
 //! How names are cleaned, matched and sorted: the same name in any alphabet, ignoring case and the
@@ -9,6 +9,8 @@
 //! whole name written surname first split at its comma.
 
 use avalio_lite_error::{AppError, Result};
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 
 pub fn clean_name(text: &str) -> Result<String> {
     let name = text.trim();
@@ -46,81 +48,33 @@ pub fn clean_surname(text: &str) -> String {
 
 /// Names (and titles) are the same name ignoring case, spaces at either end and how many there are
 /// between words, in any alphabet: "ÁLVARO " is "álvaro". Accents still count: "Alvaro" is someone else.
+/// An accent typed as a mark of its own (a + U+0301, as some spreadsheets store it) is the same letter as
+/// "á" (Unicode's composed form).
 pub fn name_match_key(name: &str) -> String {
-    let mut key = String::with_capacity(name.len());
-    let words = name.split_whitespace().collect::<Vec<_>>().join(" ");
-    for character in words.chars().flat_map(char::to_lowercase) {
-        // an accent typed as a mark of its own (a + U+0301, as some spreadsheets store it) is
-        // joined to its letter, so it matches the same name typed as "á"
-        match key.pop() {
-            Some(base) => match composed(base, character) {
-                Some(joined) => key.push(joined),
-                None => key.extend([base, character]),
-            },
-            None => key.push(character),
-        }
-    }
-    key
+    single_spaced(name).chars().flat_map(char::to_lowercase).nfc().collect()
 }
 
-/// The one letter a lower-case letter and a combining accent make, for the accents Galician, Spanish,
-/// Portuguese, French and Russian names use.
-fn composed(base: char, mark: char) -> Option<char> {
-    const BASES: &str = "aeiouy";
-    let row = match mark {
-        '\u{301}' => "áéíóúý",
-        '\u{300}' => "àèìòù ",
-        '\u{302}' => "âêîôû ",
-        '\u{308}' if base == 'е' => return Some('ё'),
-        '\u{308}' => "äëïöüÿ",
-        '\u{306}' => return (base == 'и').then_some('й'),
-        '\u{303}' => {
-            return match base {
-                'a' => Some('ã'),
-                'o' => Some('õ'),
-                'n' => Some('ñ'),
-                _ => None,
-            };
-        }
-        '\u{327}' => return (base == 'c').then_some('ç'),
-        _ => return None,
-    };
-    let index = BASES.chars().position(|candidate| candidate == base)?;
-    row.chars().nth(index).filter(|joined| *joined != ' ')
-}
-
-/// The order names are listed in: ignoring case and accents, so "Álvaro" sorts with the A's
-/// rather than after Z, with ñ as its own letter after n, as Galician and Spanish sort it.
+/// The order names are listed in: ignoring case, accents and extra spaces, so "Álvaro" sorts with the A's
+/// rather than after Z, with ñ as its own letter after n, as Galician and Spanish sort it, and й after и,
+/// as Russian does.
 pub fn name_sort_key(name: &str) -> String {
-    const COMBINING_MARKS: std::ops::RangeInclusive<char> = '\u{300}'..='\u{36F}';
-    const COMBINING_TILDE: char = '\u{303}';
-    const AFTER_N: char = '\u{7F}';
+    const TILDE: char = '\u{303}';
+    const BREVE: char = '\u{306}';
+    /// sorts after every letter
+    const AFTER: char = char::MAX;
     let mut key = String::with_capacity(name.len());
-    for character in name.trim().chars().flat_map(char::to_lowercase) {
-        let base = match character {
-            'á' | 'à' | 'â' | 'ä' | 'ã' | 'å' => 'a',
-            'é' | 'è' | 'ê' | 'ë' => 'e',
-            'í' | 'ì' | 'î' | 'ï' => 'i',
-            'ó' | 'ò' | 'ô' | 'ö' | 'õ' => 'o',
-            'ú' | 'ù' | 'û' | 'ü' => 'u',
-            'ý' | 'ÿ' => 'y',
-            'ç' => 'c',
-            'ñ' => {
-                key.extend(['n', AFTER_N]);
-                continue;
-            }
-            // an accent typed as a mark of its own (a + U+0301) is dropped, but n + tilde is ñ
-            mark if COMBINING_MARKS.contains(&mark) => {
-                if mark == COMBINING_TILDE && key.ends_with('n') {
-                    key.push(AFTER_N);
-                }
-                continue;
-            }
-            other => other,
-        };
-        key.push(base);
+    for character in single_spaced(name).chars().flat_map(char::to_lowercase).nfd() {
+        match (character, key.chars().last()) {
+            (TILDE, Some('n')) | (BREVE, Some('и')) => key.push(AFTER),
+            (mark, _) if is_combining_mark(mark) => {}
+            (letter, _) => key.push(letter),
+        }
     }
     key
+}
+
+fn single_spaced(name: &str) -> String {
+    name.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]

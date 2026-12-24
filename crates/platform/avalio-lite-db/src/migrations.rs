@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.660497
-+ Revised: 	2026/12/23 19:52:18.445309
++ Revised: 	2026/12/24 23:02:28.757481
 */
 
 //! Brings a database up to the current schema, one numbered file of `migrations/` after another, all in one
@@ -78,13 +78,13 @@ pub fn migrate_to(connection: &mut Connection, target: usize) -> Result<()> {
 
 /// Runs `sql` as migration `version` through the same checks as the real ones, without recording
 /// it; for the tests of the migration runner itself.
-#[doc(hidden)]
+#[cfg(feature = "test-support")]
 pub fn apply_unrecorded(connection: &mut Connection, version: usize, sql: &str) -> Result<()> {
     with_foreign_keys_off(connection, |connection| apply_together(connection, &[(version, sql)], Record::Nothing))
 }
 
 /// Runs `pending` as the real migrations run; for the tests of the migration runner itself.
-#[doc(hidden)]
+#[cfg(feature = "test-support")]
 pub fn apply_recorded(connection: &mut Connection, pending: &[(usize, &str)]) -> Result<()> {
     apply(connection, pending)
 }
@@ -115,6 +115,7 @@ fn with_foreign_keys_off(connection: &mut Connection, task: impl FnOnce(&mut Con
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Record {
     Version,
+    #[cfg(feature = "test-support")]
     Nothing,
 }
 

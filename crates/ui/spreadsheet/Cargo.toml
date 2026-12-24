@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:56:58.613822
-#+ Revised: 	2026/12/24 13:15:05.016190
+#+ Revised: 	2026/12/24 23:02:32.683584
 # ------------------------------------------------------------------------------
 
 [package]
@@ -17,11 +17,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+avalio-lite-config.workspace = true
 avalio-lite-gradebook.workspace = true
 avalio-lite-spreadsheet.workspace = true
 avalio-lite-ui-shared.workspace = true
 avalio-lite-ui-texts.workspace = true
 avalio-lite-ui-workspace.workspace = true
-dirs.workspace = true
 log.workspace = true
 slint.workspace = true

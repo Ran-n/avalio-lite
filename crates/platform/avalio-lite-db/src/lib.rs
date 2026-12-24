@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.812550
-+ Revised: 	2026/12/10 11:31:58.625186
++ Revised: 	2026/12/24 23:02:28.610317
 */
 
 //! The database file. SQLite through SQLCipher: without a key it is a plain SQLite file;
@@ -147,12 +147,23 @@ pub fn verify(path: &Path, key: Option<&str>) -> Result<()> {
     Ok(())
 }
 
-/// The schema version stored in a database file, read without changing it: 0 for a file that
-/// was never an avalio-lite database (an empty one, say), since every migration raises it.
+/// The schema version stored in a database file, read without changing it: 0 for a file that was never
+/// an avalio-lite database, be it empty or another program's. Other programs number their schemas in the
+/// same place, so the number counts only with the tables every version has had.
 pub fn stored_version(path: &Path, key: Option<&str>) -> Result<usize> {
     let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     apply_key(&connection, key)?;
-    migrations::schema_version(&connection)
+    if has_own_tables(&connection)? { migrations::schema_version(&connection) } else { Ok(0) }
+}
+
+fn has_own_tables(connection: &Connection) -> Result<bool> {
+    const EVER_SINCE: [&str; 2] = ["classes", "pupils"];
+    let found: i64 = connection.query_row(
+        "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN (?1, ?2)",
+        EVER_SINCE,
+        |row| row.get(0),
+    )?;
+    Ok(usize::try_from(found) == Ok(EVER_SINCE.len()))
 }
 
 pub fn close(connection: Connection) -> Result<()> {

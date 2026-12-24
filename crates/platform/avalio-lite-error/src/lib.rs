@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.190729
-+ Revised: 	2026/12/24 13:15:02.352466
++ Revised: 	2026/12/24 23:02:29.076406
 */
 
 //! The app's one error type, `AppError`: what failed, with the details a person needs. How an error reads
-//! in each language is in the app's `i18n/errors.rs`. A platform crate, so every crate can use it: it names
+//! in each language is in the texts crate's `errors`. A platform crate, so every crate can use it: it names
 //! no model or UI type (the shortcut errors are the shortcuts code's `ShortcutChangeError`).
 
 use std::io;
@@ -89,6 +89,9 @@ pub enum AppError {
     #[error("there is already a class called \"{0}\"")]
     DuplicateClassName(String),
 
+    #[error("the evaluation already has a column called \"{0}\"")]
+    DuplicateColumnTitle(String),
+
     #[error("\"{value}\" is not a valid {field:?}")]
     InvalidNumber { field: NumberField, value: String },
 
@@ -128,11 +131,31 @@ pub enum AppError {
     #[error("the file has a pupil's name more than once")]
     DuplicatePupilInFile(String),
 
-    #[error("the class has more than one pupil named {0:?}, so the file doesn't say whose row it is")]
+    /// the name is left out of this text as above
+    #[error("the class has more than one pupil of the same name, so the file doesn't say whose row it is")]
     AmbiguousPupilInFile(String),
 }
 
 /// Builds a `map_err` adapter that tags an I/O error with the path it happened on.
 pub fn io_at(path: &Path) -> impl FnOnce(io::Error) -> AppError + '_ {
     move |source| AppError::Io { path: path.to_path_buf(), source }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::AppError;
+
+    /// The log is a plain text file, also beside an encrypted database.
+    #[test]
+    fn regression_no_error_puts_a_pupils_name_in_the_log() {
+        let name = || "Uxía Fernández".to_owned();
+        let named = [
+            AppError::DuplicatePupilInFile(name()),
+            AppError::AmbiguousPupilInFile(name()),
+            AppError::PictureRead { path: "Uxía Fernández.jpg".into(), reason: "it is too large".to_owned() },
+        ];
+        for error in named {
+            assert!(!error.to_string().contains("Uxía"), "{error}");
+        }
+    }
 }

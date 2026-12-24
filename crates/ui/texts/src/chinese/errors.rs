@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:21.470739
-+ Revised: 	2026/12/24 13:15:07.043601
++ Revised: 	2026/12/24 23:02:35.772618
 */
 
 //! The error texts in Chinese, grouped by what went wrong: the database, files and folders, the
@@ -41,6 +41,7 @@ pub(crate) fn error(error: &AppError) -> String {
         | AppError::AmbiguousPupilInFile(_) => files(error),
         AppError::EmptyName
         | AppError::DuplicateClassName(_)
+        | AppError::DuplicateColumnTitle(_)
         | AppError::InvalidNumber { .. }
         | AppError::NotEditable
         | AppError::InvalidRoundSource
@@ -151,6 +152,7 @@ fn fields(error: &AppError) -> String {
     match error {
         AppError::EmptyName => "名称不能为空。".to_owned(),
         AppError::DuplicateClassName(name) => format!("已经有一个名为“{name}”的班级。"),
+        AppError::DuplicateColumnTitle(name) => format!("已经有一个名为“{name}”的列。"),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {
             format!("“{value}”不是有效的权重。请输入 0 到 1000 之间的数字。")
         }

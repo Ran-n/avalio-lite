@@ -2,12 +2,14 @@ import { Theme } from "theme.slint";
 import { ActionButton, ButtonKind } from "components/buttons.slint";
 import { FolderField } from "components/fields.slint";
 import { BrandMark } from "components/icons.slint";
+import { ScreenCard } from "components/screen-card.slint";
 import { MessageBanner } from "components/surfaces.slint";
+import { UpdateLink } from "update-link.slint";
 
 // left-locked: the user left the lock screen ("Forgot the PIN?"); the locked file stays as it is
 export enum SetupNotice { first-run, database-missing, config-unreadable, database-unusable, left-locked }
 
-export component SetupPage inherits Rectangle {
+export component SetupPage inherits ScreenCard {
     in property <SetupNotice> notice;
     in property <string> notice-detail;
     in property <string> error-message;
@@ -19,79 +21,62 @@ export component SetupPage inherits Rectangle {
     callback open-existing-database();
     callback back-to-lock();
 
-    background: Theme.canvas;
-    HorizontalLayout {
-        alignment: center;
-        VerticalLayout {
-            alignment: center;
-            Rectangle {
-                width: 560px;
-                background: Theme.surface;
-                border-radius: Theme.radius-l;
-                border-width: 1px;
-                border-color: Theme.line;
-                drop-shadow-blur: 40px;
-                drop-shadow-offset-y: 16px;
-                drop-shadow-color: Theme.shadow;
-                VerticalLayout {
-                    padding: 32px;
-                    spacing: 18px;
-                    BrandMark { }
-                    Text {
-                        text: root.notice == SetupNotice.first-run ? @tr("Where should your marks be kept?") : @tr("Find your data");
-                        font-size: Theme.text-xl;
-                        font-weight: 600;
-                        wrap: word-wrap;
-                        color: Theme.text;
-                    }
-                    Text {
-                        text: root.notice == SetupNotice.first-run ? @tr("Everything goes in one database file in the folder you choose. You can move it later in Settings.")
-                            : root.notice == SetupNotice.database-missing ? @tr("The database isn't at {} any more. Open it from where it is now, or start a new one.", root.notice-detail)
-                            : root.notice == SetupNotice.config-unreadable ? @tr("The settings file couldn't be read ({}). Choose your folders again.", root.notice-detail)
-                            : root.notice == SetupNotice.left-locked ? @tr("The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder.", root.notice-detail)
-                            : @tr("The database couldn't be opened ({}). Open another one, or start a new one.", root.notice-detail);
-                        wrap: word-wrap;
-                        color: Theme.muted;
-                    }
-                    MessageBanner {
-                        message: root.error-message;
-                        is-error: true;
-                    }
-                    FolderField {
-                        label: @tr("Database folder");
-                        value <=> root.database-folder;
-                        browse => { root.browse-database-folder(); }
-                    }
-                    FolderField {
-                        label: @tr("Log folder");
-                        value <=> root.log-folder;
-                        browse => { root.browse-log-folder(); }
-                    }
-                    FlexboxLayout {
-                        spacing: 8px;
-                        padding-top: 6px;
-                        alignment: space-between;
-                        ActionButton {
-                            text: @tr("Open an existing database…");
-                            kind: ButtonKind.ghost;
-                            clicked => { root.open-existing-database(); }
-                        }
-                        ActionButton {
-                            text: @tr("Create database");
-                            kind: ButtonKind.primary;
-                            clicked => { root.create-database(); }
-                        }
-                    }
-                    if root.notice == SetupNotice.left-locked: HorizontalLayout {
-                        ActionButton {
-                            text: @tr("Back to the lock screen");
-                            kind: ButtonKind.ghost;
-                            clicked => { root.back-to-lock(); }
-                        }
-                        Rectangle { horizontal-stretch: 1; }
-                    }
-                }
-            }
+    card-width: 560px;
+    BrandMark { }
+    Text {
+        text: root.notice == SetupNotice.first-run ? @tr("Where should your marks be kept?") : @tr("Find your data");
+        font-size: Theme.text-xl;
+        font-weight: 600;
+        wrap: word-wrap;
+        color: Theme.text;
+    }
+    Text {
+        text: root.notice == SetupNotice.first-run ? @tr("Everything goes in one database file in the folder you choose. You can move it later in Settings.")
+            : root.notice == SetupNotice.database-missing ? @tr("The database isn't at {} any more. Open it from where it is now, or start a new one.", root.notice-detail)
+            : root.notice == SetupNotice.config-unreadable ? @tr("The settings file couldn't be read ({}). Choose your folders again.", root.notice-detail)
+            : root.notice == SetupNotice.left-locked ? @tr("The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder.", root.notice-detail)
+            : @tr("The database couldn't be opened ({}). Open another one, or start a new one.", root.notice-detail);
+        wrap: word-wrap;
+        color: Theme.muted;
+    }
+    MessageBanner {
+        message: root.error-message;
+        is-error: true;
+    }
+    FolderField {
+        label: @tr("Database folder");
+        value <=> root.database-folder;
+        browse => { root.browse-database-folder(); }
+    }
+    FolderField {
+        label: @tr("Log folder");
+        value <=> root.log-folder;
+        browse => { root.browse-log-folder(); }
+    }
+    FlexboxLayout {
+        spacing: 8px;
+        padding-top: 6px;
+        alignment: space-between;
+        ActionButton {
+            text: @tr("Open an existing database…");
+            kind: ButtonKind.ghost;
+            clicked => { root.open-existing-database(); }
         }
+        ActionButton {
+            text: @tr("Create database");
+            kind: ButtonKind.primary;
+            clicked => { root.create-database(); }
+        }
+    }
+    if root.notice == SetupNotice.left-locked: HorizontalLayout {
+        ActionButton {
+            text: @tr("Back to the lock screen");
+            kind: ButtonKind.ghost;
+            clicked => { root.back-to-lock(); }
+        }
+        Rectangle { horizontal-stretch: 1; }
+    }
+    UpdateLink {
+        alignment-in-row: start;
     }
 }

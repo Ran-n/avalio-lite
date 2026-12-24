@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.268631
-+ Revised: 	2026/12/23 19:52:20.590050
++ Revised: 	2026/12/24 23:02:28.940892
 */
 
 //! Opening and creating a database: the schema, WAL and foreign keys, a locked or unreadable file,
@@ -187,4 +187,21 @@ fn a_new_database_or_a_scratch_copy_keeps_no_copy() {
         .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
     assert!(names.iter().all(|name| !name.contains(db::BEFORE_UPDATE_SUFFIX)), "{names:?}");
+}
+
+/// Other programs number their schemas in the same place, so the number alone let their files in.
+#[test]
+fn regression_another_programs_database_has_no_version_of_ours() {
+    let dir = tempfile::tempdir().unwrap();
+    for version in [1, 19, 400] {
+        let path = dir.path().join(format!("{version}.db"));
+        let connection = rusqlite::Connection::open(&path).unwrap();
+        connection.execute_batch(&format!("CREATE TABLE songs (id INTEGER); PRAGMA user_version = {version}")).unwrap();
+        drop(connection);
+        assert_eq!(avalio_lite_db::stored_version(&path, None).unwrap(), 0, "{version}");
+    }
+    let own = dir.path().join("own.db");
+    drop(avalio_lite_db::open(&own, None).unwrap());
+    let latest = avalio_lite_db::migrations::latest_version();
+    assert_eq!(avalio_lite_db::stored_version(&own, None).unwrap(), latest);
 }

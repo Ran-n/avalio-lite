@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/24 13:15:03.711414
++ Revised: 	2026/12/24 23:02:30.500671
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
-//! an action on the open database and showing its result or its failure). The rules are in the parent.
+//! an action on the open database and showing its result or its failure). The rules are in
+//! `avalio-lite-gradebook`.
 
 mod cells;
 mod classes;
@@ -28,7 +29,7 @@ use slint::ComponentHandle;
 
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_state::AppState;
-use avalio_lite_ui_shared::ui::{AppWindow, Gradebook};
+use avalio_lite_ui_shared::ui::{AppWindow, Gradebook, Keyboard, KeyboardArea};
 use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 use avalio_lite_ui_workspace::report_failure;
 use avalio_lite_ui_workspace::{SharedDialogs, SharedState, view as window_view, with_window};
@@ -141,6 +142,17 @@ pub fn show_database(window: &AppWindow, state: &SharedState) -> bool {
         view::show_new_database(window, connection, remembered, &opened)?;
         Ok(Refresh::Nothing)
     })
+}
+
+/// Asks `question` before something is deleted. A yes also notes that the control with the keyboard may be
+/// what goes: a question of Windows' own takes the keyboard from the window, so the field that had it no
+/// longer says so.
+fn confirmed(window: &AppWindow, dialogs: &SharedDialogs, question: &str) -> bool {
+    let yes = dialogs.confirm(question);
+    if yes {
+        window.global::<Keyboard>().set_area(KeyboardArea::Sheet);
+    }
+    yes
 }
 
 /// Runs one database action, redraws what it changed, and shows or clears the error banner of the

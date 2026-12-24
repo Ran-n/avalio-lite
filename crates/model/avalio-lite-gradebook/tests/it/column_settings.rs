@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.272220
-+ Revised: 	2026/12/24 17:55:07.923775
++ Revised: 	2026/12/24 23:02:20.505160
 */
 
 //! Column settings: the defaults for each kind, bonus tests and validation.
@@ -310,4 +310,20 @@ fn a_setting_is_refused_on_a_column_it_does_not_belong_to() {
         }
     }
     assert_eq!(columns::list_columns(&connection, class_id).unwrap(), before);
+}
+
+#[test]
+fn a_column_cant_take_another_columns_title() {
+    let (_dir, connection, class_id) = class_with_new_columns();
+    let listed = mark_columns(&connection, class_id);
+    for taken in ["Test 1", " tEST  1 "] {
+        let renamed = columns::rename_column(&connection, listed[1].id, taken);
+        assert!(matches!(renamed, Err(AppError::DuplicateColumnTitle(_))), "{taken:?}");
+    }
+    columns::rename_column(&connection, listed[0].id, "test 1").unwrap();
+    // the other evaluations have titles of their own
+    let next = avalio_lite_gradebook::evaluations::add_evaluation(&connection, class_id).unwrap();
+    let copy = mark_columns(&connection, next)[1].id;
+    columns::rename_column(&connection, copy, "Final test").unwrap();
+    columns::rename_column(&connection, listed[1].id, "Final test").unwrap();
 }

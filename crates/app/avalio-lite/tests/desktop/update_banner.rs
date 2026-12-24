@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.216880
-+ Revised: 	2026/12/24 13:14:51.619265
++ Revised: 	2026/12/24 23:02:12.198302
 */
 
 //! The update banner and the Settings updates card: the card's look in English and Galician, a check
@@ -206,6 +206,22 @@ fn a_build_from_source_shows_no_update_controls() {
     assert_on_screen(&image, app.located_text(source), "the source build's line");
     for control in ["Check for updates now", "Update and restart"] {
         assert!(app.locate(control).is_empty(), "{control} shows on a build from source");
+    }
+    app.quit();
+}
+
+/// The bar's longest sentence, with a folder in it, pushed its × out of the smallest window.
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn the_old_copy_bar_in_galician() {
+    let _turn = desktop_support::turn();
+    let fixture = with_sample_class();
+    let mut app = App::start(&config(&fixture), "gl");
+    app.send(json!({"cmd": "old-copy", "location": "C:\\Program Files\\avalio lite"}));
+    let image = galician_look(&mut app, "old-copy-bar");
+    for english in ["Remove the old copy", "Hide"] {
+        let label = crate::common::galician(english);
+        assert_on_screen(&image, app.located(&label), &label);
     }
     app.quit();
 }

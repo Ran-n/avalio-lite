@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.960717
-+ Revised: 	2026/12/21 00:42:26.086262
++ Revised: 	2026/12/24 23:02:27.022765
 */
 
 //! What updating needs from Windows: the installer's uninstall entries, this user's under `HKCU`
@@ -12,8 +12,8 @@ use avalio_lite_windows::registry::{self, Hive, RegistryValue};
 
 use super::registration::{Record, Value, uninstall_key};
 
-/// An uninstall entry: by default this user's installation (`HKCU`, the installer installs per
-/// user).
+/// An uninstall entry: by default the one of an installation for this user alone (`HKCU`); one for all
+/// users is `all_users`.
 pub struct UninstallEntry {
     hive: Hive,
     key: String,
@@ -41,7 +41,7 @@ impl UninstallEntry {
     /// can't be read.
     fn logged<T>(&self, name: &str, read: impl FnOnce(Hive, &str, &str) -> std::io::Result<Option<T>>) -> Option<T> {
         read(self.hive, &self.key, name).unwrap_or_else(|error| {
-            log::warn!(target: "avalio_lite::update", "couldn't read {name} of {}: {error}", self.key);
+            log::warn!("couldn't read {name} of {}: {error}", self.key);
             None
         })
     }

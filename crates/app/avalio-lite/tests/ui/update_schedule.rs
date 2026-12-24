@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.334497
-+ Revised: 	2026/12/24 13:14:55.514416
++ Revised: 	2026/12/24 23:02:15.207733
 */
 
 //! The automatic update checks: when the timers fire, what plans them again and what drops them.
@@ -28,7 +28,7 @@ fn started() -> Ui {
 
 /// Moves Slint's mock clock on by `time` and fires the timers due by then: the testing backend's own
 /// `mock_elapsed_time`, which is only in builds from Slint's repository.
-fn pass(time: Duration) {
+pub(crate) fn pass(time: Duration) {
     let now = CURRENT_ANIMATION_DRIVER.with(|driver| {
         let now = driver.current_tick() + time;
         driver.update_animations(now);
@@ -72,6 +72,23 @@ fn a_recent_check_puts_the_first_one_off() {
     start(&ui.session.window, &ui.session.updater);
     pass(FIRST_CHECK_DELAY * 2);
     assert_eq!(ui.releases.calls(), 0);
+}
+
+/// The check that found the version was noted as the day's, so the banner came back only a day later.
+#[test]
+fn regression_a_version_on_offer_is_offered_again_at_the_next_start() {
+    let ui = started();
+    ui.session.state.borrow_mut().set_last_check(jiff::Timestamp::now()).unwrap();
+    ui.releases.set(Ok(release(&next_version())));
+    update(&ui).invoke_check_now();
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    ui.session.updater.quit();
+
+    let ui = ui.restart_checking();
+    start(&ui.session.window, &ui.session.updater);
+    ui.releases.set(Ok(release(&next_version())));
+    pass(FIRST_CHECK_DELAY + MOMENT);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "a minute after the start, not a day");
 }
 
 #[test]

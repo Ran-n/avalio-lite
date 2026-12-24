@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:56:58.839270
-#+ Revised: 	2026/12/24 13:15:14.746725
+#+ Revised: 	2026/12/24 23:02:55.987019
 # ------------------------------------------------------------------------------
 
 [package]
@@ -16,11 +16,16 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# the worker that runs each job at once, for the headless UI tests
+test-support = []
+
 [dependencies]
 avalio-lite-backup.workspace = true
 avalio-lite-config.workspace = true
 avalio-lite-error.workspace = true
 avalio-lite-gradebook.workspace = true
+avalio-lite-logging.workspace = true
 avalio-lite-state.workspace = true
 avalio-lite-ui-shared.workspace = true
 avalio-lite-ui-texts.workspace = true

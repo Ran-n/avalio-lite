@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.851540
-+ Revised: 	2026/12/24 13:15:03.808209
++ Revised: 	2026/12/24 23:02:30.743462
 */
 
 //! The pupil panel: one pupil's picture, name and number in the open class. Opened from the start of
@@ -13,7 +13,7 @@ use rusqlite::Connection;
 use slint::{ComponentHandle, Model, SharedString};
 
 use super::view::Refresh;
-use super::{SharedState, panel, run};
+use super::{SharedState, confirmed, panel, run};
 use avalio_lite_error::Result;
 use avalio_lite_gradebook::{pictures, pupils};
 use avalio_lite_ui_shared::ui::{AppWindow, Gradebook, PupilPanelItem};
@@ -59,7 +59,7 @@ fn wire_remove_picture(window: &AppWindow, state: &SharedState, dialogs: &Shared
         let name: SharedString =
             shown(window).filter(|pupil| pupil.id == pupil_id).map(|pupil| pupil.full_name).unwrap_or_default();
         let question = Message::Sheet(SheetMessage::ConfirmRemovePicture { name: &name });
-        if !dialogs.confirm(&i18n::text(i18n::current(), &question)) {
+        if !confirmed(window, &dialogs, &i18n::text(i18n::current(), &question)) {
             return;
         }
         run(window, &shared, "remove picture", |connection| {
@@ -74,27 +74,38 @@ fn shown(window: &AppWindow) -> Option<PupilPanelItem> {
     window.global::<Gradebook>().get_panel_pupil().row_data(0)
 }
 
-/// Opens the panel on the pupil, or closes it when they aren't in the open class. The one-item model
-/// is replaced each time, so the panel is made anew for another pupil.
+/// Opens the panel on the pupil, or closes it when they aren't in the open class. The one-item model is
+/// replaced for another pupil, so the panel is made anew and takes the keyboard; for the same one it is only
+/// updated, so a name being typed in the sheet keeps the keyboard.
 fn show(window: &AppWindow, connection: &Connection, pupil_id: i32) -> Result<()> {
     let listed = pupils::class_list(connection, current_class_id(window))?;
     let found = listed.iter().zip(1..).find(|(pupil, _)| ui_id(pupil.id) == pupil_id);
-    let items = match found {
-        Some((pupil, number)) => vec![PupilPanelItem {
-            id: pupil_id,
-            full_name: pupil.full_name().into(),
-            initials: initials(pupil).into(),
-            number,
-            avatar: pupil_avatar(connection, pupil.id, Size::Panel)?,
-        }],
-        None => Vec::new(),
+    let Some((pupil, number)) = found else {
+        close(window);
+        return Ok(());
     };
-    window.global::<Gradebook>().set_panel_pupil(model(items));
+    let item = PupilPanelItem {
+        id: pupil_id,
+        full_name: pupil.full_name().into(),
+        initials: initials(pupil).into(),
+        number,
+        avatar: pupil_avatar(connection, pupil.id, Size::Panel)?,
+    };
+    if shown(window).is_some_and(|open| open.id == pupil_id) {
+        window.global::<Gradebook>().get_panel_pupil().set_row_data(0, item);
+    } else {
+        window.global::<Gradebook>().set_panel_pupil(model(vec![item]));
+    }
     Ok(())
 }
 
+/// Closes the panel. The keyboard was in it, so the window takes it, or no shortcut would work.
 pub fn close(window: &AppWindow) {
+    let was_open = shown(window).is_some();
     window.global::<Gradebook>().set_panel_pupil(model(Vec::new()));
+    if was_open {
+        window.invoke_take_keyboard();
+    }
 }
 
 /// After the sheet or a name changed: the same pupil, with their name, number and picture as they

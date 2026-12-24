@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.667334
-+ Revised: 	2026/12/24 13:14:58.986453
++ Revised: 	2026/12/24 23:02:21.435806
 */
 
 //! What one pupil is shown of a class: their own marks and grades, and nothing else. Info columns
@@ -36,6 +36,8 @@ pub struct Grade {
     pub tone: Tone,
     /// A final grade while the tests' weights don't add up to 100 %.
     pub provisional: bool,
+    /// Fails though the number reads as a pass, held back by an evaluation that must be passed.
+    pub fails_anyway: bool,
 }
 
 /// The marks and grades of `pupil_id`, in sheet order; `None` when they aren't in the class.
@@ -54,6 +56,7 @@ pub fn pupil_grades(sheet: &Sheet, pupil_id: i64) -> Option<Vec<Grade>> {
             weight: weight(column),
             tone: cell.tone,
             provisional: !complete && depends_on_weights(&sheet.columns, column),
+            fails_anyway: false,
         })
         .collect();
     Some(grades)
@@ -73,7 +76,8 @@ pub fn pupil_year(year: &ClassYear, pupil_id: i64, titles: impl ColumnTitles) ->
             max_score: evaluation.max_score,
             weight: Some(Weight { percent: round_to(evaluation.weight, 1), bonus: false }),
             tone: tone(row.year.standings[index]),
-            provisional: !evaluation.finished,
+            provisional: evaluation.provisional,
+            fails_anyway: false,
         }
     });
     let rules = &year.settings.rules;
@@ -85,6 +89,7 @@ pub fn pupil_year(year: &ClassYear, pupil_id: i64, titles: impl ColumnTitles) ->
         weight: None,
         tone: tone(row.year.standing),
         provisional: row.year.provisional,
+        fails_anyway: row.fails_despite_grade(rules.max_score),
     };
     let decimals = usize::from(rules.decimals);
     let finals = [

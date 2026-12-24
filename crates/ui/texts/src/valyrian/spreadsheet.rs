@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:58.202150
-+ Revised: 	2026/12/24 13:15:13.779473
++ Revised: 	2026/12/24 23:02:54.142971
 */
 
 //! The texts about Excel exports and imports, in High Valyrian.
@@ -17,6 +17,8 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Tēstai pēsa sūmi {total} %, nē 100 %: fīnal taksai ir tēmpōr.")
         }
+        SpreadsheetMessage::ExportHeldBack => "Nē trapasagon: evaluāsi ke trapasagon bēvilza nē ir.".to_owned(),
+        SpreadsheetMessage::ExportYearProvisional => "Notai hen jēdar ir tēmpōr: ōmi kepa dāvi.".to_owned(),
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what = plural(*count, "notan ja anōtan", "notai ja anōtai");
             format!("Importi dāvi {count} {what} ke ir tōr ēsse {class}. Jaqi?")

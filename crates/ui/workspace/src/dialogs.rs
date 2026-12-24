@@ -1,17 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.081050
-+ Revised: 	2026/12/24 13:15:14.871747
++ Revised: 	2026/12/24 23:02:56.122365
 */
 
 //! The questions and file pickers Windows shows, and opening a link, behind the `Dialogs` trait, so tests
-//! answer in their place. What each question says is in `i18n`.
+//! answer in their place. What each question says is in `avalio-lite-ui-texts`.
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
 use avalio_lite_backup as backup;
+use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_texts::{self as i18n, DataMessage, Language, Message, SheetMessage, SpreadsheetMessage};
 use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
+use slint::ComponentHandle;
 
 /// The kinds of file the app opens and saves, each with its own filter in the file dialogs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +63,9 @@ impl FileKind {
 /// The questions the app asks through the operating system. Behind a trait so tests can answer
 /// them without a native dialog opening.
 pub trait Dialogs {
+    /// Every later dialog belongs to `window`: it stays in front of it, and the window takes no clicks or
+    /// keys until it is answered. Nothing to do for dialogs that open no window.
+    fn belong_to(&self, _window: &AppWindow) {}
     /// Folder picker, opened at `start` when it exists. `None` means the user cancelled.
     fn pick_folder(&self, start: &Path) -> Option<PathBuf>;
     /// Open dialog for a file of `kind`. `None` means the user cancelled.
@@ -76,19 +82,47 @@ pub trait Dialogs {
 }
 
 /// The Windows dialogs, through `rfd`.
-pub struct NativeDialogs;
+#[derive(Default)]
+pub struct NativeDialogs {
+    /// The window they belong to, once there is one.
+    owner: RefCell<Option<slint::Weak<AppWindow>>>,
+}
+
+impl NativeDialogs {
+    /// `dialog` put in front of the app's window by `set_parent`, or as it is while there is none.
+    fn owned<D>(&self, dialog: D, set_parent: fn(D, &slint::WindowHandle) -> D) -> D {
+        let owner = self.owner.borrow().as_ref().and_then(slint::Weak::upgrade);
+        match owner {
+            Some(window) => set_parent(dialog, &window.window().window_handle()),
+            None => dialog,
+        }
+    }
+
+    fn owned_file_dialog(&self, dialog: FileDialog) -> FileDialog {
+        self.owned(dialog, |dialog, window| dialog.set_parent(window))
+    }
+
+    fn owned_message(&self, dialog: MessageDialog) -> MessageDialog {
+        self.owned(dialog, |dialog, window| dialog.set_parent(window))
+    }
+}
 
 impl Dialogs for NativeDialogs {
+    fn belong_to(&self, window: &AppWindow) {
+        *self.owner.borrow_mut() = Some(window.as_weak());
+    }
+
     fn pick_folder(&self, start: &Path) -> Option<PathBuf> {
-        opened_at(FileDialog::new(), start).pick_folder()
+        self.owned_file_dialog(opened_at(FileDialog::new(), start)).pick_folder()
     }
 
     fn pick_file(&self, kind: FileKind) -> Option<PathBuf> {
-        filtered(kind, kind.open_extensions()).pick_file()
+        self.owned_file_dialog(filtered(kind, kind.open_extensions())).pick_file()
     }
 
     fn save_file(&self, kind: FileKind, start: &Path, file_name: &str) -> Option<PathBuf> {
-        opened_at(filtered(kind, kind.save_extensions()), start).set_file_name(file_name).save_file()
+        let dialog = opened_at(filtered(kind, kind.save_extensions()), start).set_file_name(file_name);
+        self.owned_file_dialog(dialog).save_file()
     }
 
     /// The question is in the app's language; the Yes and No buttons are Windows' own, in Windows'
@@ -96,11 +130,12 @@ impl Dialogs for NativeDialogs {
     /// English Windows asks in Galician and answers "Yes"/"No"). A dialog of the app's own would
     /// fix that, at the cost of the system's look and its screen-reader support.
     fn confirm(&self, question: &str) -> bool {
-        message_box(MessageLevel::Warning, question, MessageButtons::YesNo).show() == MessageDialogResult::Yes
+        let dialog = message_box(MessageLevel::Warning, question, MessageButtons::YesNo);
+        self.owned_message(dialog).show() == MessageDialogResult::Yes
     }
 
     fn show_fatal(&self, message: &str) {
-        message_box(MessageLevel::Error, message, MessageButtons::Ok).show();
+        self.owned_message(message_box(MessageLevel::Error, message, MessageButtons::Ok)).show();
     }
 
     fn open_link(&self, url: &str) -> Result<(), String> {
@@ -137,7 +172,7 @@ mod tests {
         // a file that isn't there: Windows answers with an error code and shows nothing
         let missing = std::env::temp_dir().join("avalio-lite-no-such-folder").join("nothing.avalio-lite-test");
         assert!(!missing.exists());
-        let refused = NativeDialogs.open_link(&missing.display().to_string()).unwrap_err();
+        let refused = NativeDialogs::default().open_link(&missing.display().to_string()).unwrap_err();
         assert!(refused.starts_with("ShellExecuteW failed ("), "{refused}");
     }
 

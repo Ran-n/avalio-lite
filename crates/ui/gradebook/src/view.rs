@@ -1,37 +1,35 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/24 13:15:04.008016
++ Revised: 	2026/12/24 23:02:31.156877
 */
 
-//! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
-//! column headers are in `headers`, the weight total in `totals`; converting to the window's types is in
-//! `items`.
+//! Draws the open class: the sheet's rows and what an action must redraw (`Refresh`). The list of classes is
+//! in `class_list`, the column headers in `headers`, the weight total in `totals`, the Final tab in `year`;
+//! converting to the window's types is in `items`.
 
+mod class_list;
 mod headers;
 mod totals;
 mod year;
 
 use avalio_lite_ui_workspace::avatars::{self, Size, class_avatar, class_avatars, class_initials, initials};
-use avalio_lite_ui_workspace::sheet::{FINAL_TAB, current_class_id, current_evaluation_id, number, ui_id};
-use std::collections::BTreeMap;
+use avalio_lite_ui_workspace::sheet::{FINAL_TAB, current_class_id, current_evaluation_id, ui_id};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rusqlite::Connection;
-use slint::{ComponentHandle, Model, SharedString};
+use slint::{ComponentHandle, Model, ModelRc, SharedString};
 
-use super::items::{cell_items, column_items, evaluation_item, round_sources, row_item, short_class_name};
+use super::items::{cell_items, column_items, evaluation_item, round_sources, row_item};
 use super::{filter, panel, pupil_panel, saved};
 use avalio_lite_config::SheetFilter;
 use avalio_lite_error::{AppError, Result};
-use avalio_lite_gradebook::compute::{
-    DISPLAY_DECIMALS, GradeSummary, Standing, grade_summary, judges_standing, passes_by_rounding, round_to,
-    rounds_final_grade, standing,
-};
-use avalio_lite_gradebook::model::{ClassSummary, Column, SheetRow};
-use avalio_lite_gradebook::year::load_year;
+use avalio_lite_gradebook::compute::{Standing, judges_standing, passes_by_rounding, rounds_final_grade, standing};
+use avalio_lite_gradebook::model::{Column, SheetRow};
 use avalio_lite_gradebook::{classes, evaluations, pupils, sheet};
-use avalio_lite_ui_shared::ui::{AddablePupil, AppWindow, ClassItem, Gradebook, RowItem};
+use avalio_lite_ui_shared::ui::{AddablePupil, AppWindow, Gradebook, Keyboard, KeyboardArea, RowItem};
 use avalio_lite_ui_workspace::view::model;
+use class_list::{show_class_list, show_class_name};
 use headers::{refresh_headers, refresh_widths};
 use totals::{show_summary, show_weight_total};
 
@@ -82,10 +80,7 @@ pub fn apply(window: &AppWindow, connection: &Connection, refresh: Refresh, open
             show_class_list(window, connection)?;
             show_tab(window, connection, current_class_id(window), evaluation_id)
         }
-        Refresh::Year => {
-            show_class_list(window, connection)?;
-            year::refresh(window, connection)
-        }
+        Refresh::Year => year::refresh(window, connection),
         Refresh::EvaluationNames => show_evaluations(window, connection, current_class_id(window)),
         Refresh::Classes => show_class_list(window, connection).map(|_| ()),
         Refresh::All { select } => show_all(window, connection, select, opened),
@@ -133,6 +128,7 @@ fn show_all(window: &AppWindow, connection: &Connection, select: Option<i64>, op
             panel::close(window);
             pupil_panel::close(window);
             forget_open(window);
+            keep_the_keyboard(window, KeyboardArea::Sheet);
             Ok(())
         }
     }
@@ -160,57 +156,13 @@ fn show_tab(window: &AppWindow, connection: &Connection, class_id: i64, tab: i64
 
 /// The tabs of the class's evaluations.
 fn show_evaluations(window: &AppWindow, connection: &Connection, class_id: i64) -> Result<()> {
-    let items = evaluations::list_evaluations(connection, class_id)?.iter().map(evaluation_item).collect();
-    window.global::<Gradebook>().set_evaluations(model(items));
+    let items: Vec<_> = evaluations::list_evaluations(connection, class_id)?.iter().map(evaluation_item).collect();
+    let gradebook = window.global::<Gradebook>();
+    if !update_same(&gradebook.get_evaluations(), &items, |evaluation| evaluation.id) {
+        gradebook.set_evaluations(model(items));
+        keep_the_keyboard(window, KeyboardArea::Tabs);
+    }
     Ok(())
-}
-
-fn show_class_list(window: &AppWindow, connection: &Connection) -> Result<Vec<ClassSummary>> {
-    let class_list = classes::list_classes(connection)?;
-    let items = class_list.iter().map(|class| class_item(connection, class)).collect::<Result<Vec<ClassItem>>>()?;
-    window.global::<Gradebook>().set_classes(model(items));
-    Ok(class_list)
-}
-
-/// One class as the sidebar and the home page show it, with its average and pass / fail counts.
-fn class_item(connection: &Connection, class: &ClassSummary) -> Result<ClassItem> {
-    let summary = latest_summary(connection, class.id)?;
-    let count = |count: usize| i32::try_from(count).unwrap_or(i32::MAX);
-    Ok(ClassItem {
-        picture: class_avatar(connection, class.id, Size::Card)?,
-        initials: class_initials(&class.name).into(),
-        id: ui_id(class.id),
-        name: class.name.as_str().into(),
-        short_name: short_class_name(&class.name).into(),
-        pupil_count: i32::try_from(class.pupil_count).unwrap_or(i32::MAX),
-        has_summary: summary.is_some(),
-        average: summary
-            .as_ref()
-            .map(|summary| number(round_to(summary.average, DISPLAY_DECIMALS)))
-            .unwrap_or_default()
-            .into(),
-        passing: summary.as_ref().map_or(0, |summary| count(summary.passing)),
-        failing: summary.as_ref().map_or(0, |summary| count(summary.failing)),
-    })
-}
-
-/// The figures of the class's year so far once it has several evaluations, else (or while none of them
-/// counts yet) those of its newest one that has final grades.
-fn latest_summary(connection: &Connection, class_id: i64) -> Result<Option<GradeSummary>> {
-    let listed = evaluations::list_evaluations(connection, class_id)?;
-    if listed.len() > 1
-        && let Some(summary) = load_year(connection, class_id)?.summary()
-    {
-        return Ok(Some(summary));
-    }
-    for evaluation in listed.iter().rev() {
-        let loaded = sheet::load_sheet(connection, evaluation.id)?;
-        let values: Vec<Vec<String>> = loaded.rows.into_iter().map(|row| row.values).collect();
-        if let Some(summary) = grade_summary(&loaded.columns, &values) {
-            return Ok(Some(summary));
-        }
-    }
-    Ok(None)
 }
 
 fn show_sheet(window: &AppWindow, connection: &Connection, evaluation_id: i64) -> Result<()> {
@@ -229,7 +181,7 @@ fn show_sheet(window: &AppWindow, connection: &Connection, evaluation_id: i64) -
         row_item(row, &loaded.columns, avatar)
     });
     gradebook.set_rows(model(rows.collect()));
-    keep_the_keyboard(window);
+    keep_the_keyboard(window, KeyboardArea::Sheet);
     show_round_sources(window, &loaded.columns);
     show_weight_total(window, &loaded.columns);
     show_summary(window, &loaded);
@@ -240,7 +192,7 @@ fn show_sheet(window: &AppWindow, connection: &Connection, evaluation_id: i64) -
 /// What every tab of a class shows around its sheet: its name, picture and tabs, with `tab` open, and
 /// the pupils who could join it.
 fn show_class(window: &AppWindow, connection: &Connection, class_id: i64, tab: i64) -> Result<()> {
-    let no_class: Vec<i64> = pupils::pupils_in_no_class(connection)?.into_iter().map(|pupil| pupil.id).collect();
+    let no_class: HashSet<i64> = pupils::pupils_in_no_class(connection)?.into_iter().map(|pupil| pupil.id).collect();
     let addable: Vec<AddablePupil> = pupils::pupils_not_in_class(connection, class_id)?
         .into_iter()
         .map(|pupil| AddablePupil { no_class: no_class.contains(&pupil.id), name: pupil.listed_name().into() })
@@ -261,58 +213,37 @@ fn show_class(window: &AppWindow, connection: &Connection, class_id: i64, tab: i
     Ok(())
 }
 
-/// New rows take away the cell that was being typed in, and the focus with it. Without a focus the
-/// window gets no keys at all, so the window takes it back and the shortcuts go on working.
-fn keep_the_keyboard(window: &AppWindow) {
-    let gradebook = window.global::<Gradebook>();
-    if !gradebook.get_focused_cell().is_empty() {
+/// Drawing `area` anew takes away the cell being typed in or the button just pressed there, and the focus
+/// with it. Without a focus the window gets no keys at all, so the window takes it back and the shortcuts
+/// go on working.
+fn keep_the_keyboard(window: &AppWindow, area: KeyboardArea) {
+    let (gradebook, keyboard) = (window.global::<Gradebook>(), window.global::<Keyboard>());
+    let typing = area == KeyboardArea::Sheet && !gradebook.get_focused_cell().is_empty();
+    if typing || keyboard.get_area() == area {
         gradebook.set_focused_cell(SharedString::new());
+        keyboard.set_area(KeyboardArea::Other);
         window.invoke_take_keyboard();
     }
 }
 
-/// The typed-in name field already shows the new name; this updates what the rest of the window
-/// knows it by. (Typing broke the field's binding, so this never moves its caret.)
-fn show_class_name(window: &AppWindow, connection: &Connection) -> Result<()> {
-    let name = classes::class_name(connection, current_class_id(window))?;
-    show_renamed_class(window, connection, &name)?;
-    window.global::<Gradebook>().set_class_initials(class_initials(&name).into());
-    window.global::<Gradebook>().set_class_name(name.into());
-    Ok(())
+/// Puts `wanted` in a model that shows the same things in the same order (by `id`), touching only what
+/// differs, so the control with the keyboard stays. False when they aren't the same: the caller then
+/// shows a new model.
+fn update_same<T: Clone + PartialEq + 'static>(shown: &ModelRc<T>, wanted: &[T], id: fn(&T) -> i32) -> bool {
+    if !shown.iter().map(|item| id(&item)).eq(wanted.iter().map(id)) {
+        return false;
+    }
+    update(shown, wanted.iter().cloned());
+    true
 }
 
-/// The open class under its new `name` in the class list, which is in the order of the names. A name
-/// changes no figures, so every item keeps its own: this runs on each key typed in the name.
-fn show_renamed_class(window: &AppWindow, connection: &Connection, name: &str) -> Result<()> {
-    let gradebook = window.global::<Gradebook>();
-    let renamed = gradebook.get_current_class_id();
-    let shown = gradebook.get_classes();
-    let order: Vec<i32> = classes::list_classes(connection)?.iter().map(|class| ui_id(class.id)).collect();
-    let named = |item: ClassItem| {
-        if item.id != renamed {
-            return item;
-        }
-        ClassItem {
-            name: name.into(),
-            short_name: short_class_name(name).into(),
-            initials: class_initials(name).into(),
-            ..item
-        }
-    };
-    let items: Vec<ClassItem> =
-        order.iter().filter_map(|id| shown.iter().find(|item| item.id == *id)).map(named).collect();
-    if items.len() != order.len() {
-        // a class the list doesn't show yet
-        return show_class_list(window, connection).map(|_| ());
-    }
-    if shown.iter().map(|item| item.id).eq(order) {
-        for (index, item) in items.into_iter().enumerate().filter(|(_, item)| item.id == renamed) {
+/// Puts `wanted` in a model of the same length, touching only what differs.
+fn update<T: PartialEq>(shown: &impl Model<Data = T>, wanted: impl Iterator<Item = T>) {
+    for (index, item) in wanted.enumerate() {
+        if shown.row_data(index).as_ref() != Some(&item) {
             shown.set_row_data(index, item);
         }
-    } else {
-        gradebook.set_classes(model(items));
     }
-    Ok(())
 }
 
 /// The typed-in field already shows the new name; this updates the row's names (as stored, so
@@ -369,19 +300,15 @@ fn refresh_rows(window: &AppWindow, connection: &Connection, only: Option<usize>
     let gradebook = window.global::<Gradebook>();
     let rows = gradebook.get_rows();
     let all_shown = !gradebook.get_rows_filtered();
-    let find = |pupil_id: i32| loaded.rows.iter().find(|row| row.pupil.id == i64::from(pupil_id));
-    let stale = rows.iter().any(|item| find(item.pupil_id).is_none());
+    let by_pupil: HashMap<i32, &SheetRow> = loaded.rows.iter().map(|row| (ui_id(row.pupil.id), row)).collect();
+    let stale = rows.iter().any(|item| !by_pupil.contains_key(&item.pupil_id));
     if stale || (all_shown && rows.row_count() != loaded.rows.len()) {
         return show_sheet(window, connection, current_evaluation_id(window));
     }
     for index in (0..rows.row_count()).filter(|index| only.is_none_or(|row| row == *index)) {
         let Some(item) = rows.row_data(index) else { continue };
-        let Some(row) = find(item.pupil_id) else { continue };
-        for (column, cell) in cell_items(row, &loaded.columns).into_iter().enumerate() {
-            if item.cells.row_data(column).as_ref() != Some(&cell) {
-                item.cells.set_row_data(column, cell);
-            }
-        }
+        let Some(row) = by_pupil.get(&item.pupil_id) else { continue };
+        update(&item.cells, cell_items(row, &loaded.columns).into_iter());
     }
     show_weight_total(window, &loaded.columns);
     show_summary(window, &loaded);
