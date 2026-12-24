@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.790097
-+ Revised: 	2026/12/24 13:14:50.179902
++ Revised: 	2026/12/24 15:02:36.453102
 */
 
 //! The driver's start: its options from the command line, and the session the window runs on (a
@@ -54,7 +54,9 @@ impl Options {
         let language = args.next().and_then(|code| Language::from_code(&code)).unwrap_or(Language::English);
         let licence = match args.next().as_deref() {
             Some("unlicensed") => FakeLicence::new(),
-            Some("offline-soon") => FakeLicence::at(chrono::Utc::now() - chrono::TimeDelta::days(26)).activate(),
+            Some("offline-soon") => {
+                FakeLicence::at(jiff::Timestamp::now() - avalio_lite_licence::test_support::days(26)).activate()
+            }
             _ => FakeLicence::activated(),
         };
         let build = match args.next().as_deref() {

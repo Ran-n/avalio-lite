@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 13:29:07.005014
++ Revised: 	2026/12/24 15:02:35.771912
 -->
 
 # Changelog
@@ -14,6 +14,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
+- The licence check uses Clavren's client 0.7 and the later move to `jiff`, and `chrono`, which is unmaintained (RUSTSEC-2026-0543), is no longer a direct dependency; Slint still brings it in
 - The release tools are their own crates under `crates/tools/`, and a test checks the layer rules from the crates' dependencies (D15). Nothing changes in the app
 - The window's wiring is split into one crate per feature under `crates/ui/`, over one crate that compiles the window and a shared window kit (D15). Nothing changes in the app
 - The gradebook, backup, update and other rules are now their own crates under `crates/model/`, and the texts written in Rust one under `crates/ui/texts/` (D15). Nothing changes in the app
@@ -22,6 +23,9 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- The licence works with a wrong computer clock: a clock set ahead no longer locks the app, and one set back gains no extra days offline
+- The page of a public Wi-Fi or a proxy, answering in the licence server's place, no longer removes the saved licence
+- Two copies of the app open at once no longer overwrite each other's licence
 - One very long note no longer stops a class from being exported to Excel: a text over Excel's limit of 32,767 characters is cut in the file, and the message says how many were cut and where the first one is
 - **Skip this version** on the first-run screen no longer shows an error, and the skip is kept once a database is chosen
 

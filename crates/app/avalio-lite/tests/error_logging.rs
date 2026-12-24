@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.102653
-+ Revised: 	2026/12/24 13:14:52.047868
++ Revised: 	2026/12/24 15:02:36.839250
 */
 
 //! Error paths must reach the log at the right level, not just the screen. The app's own logger
@@ -259,7 +259,7 @@ fn a_licence_that_cannot_be_saved_is_an_error_and_the_key_never_reaches_the_log(
 fn a_check_that_cannot_reach_the_server_is_a_warning() {
     let log = logged(|| {
         let computer = FakeLicence::activated();
-        computer.advance(chrono::TimeDelta::days(31));
+        computer.advance(avalio_lite_licence::test_support::days(31));
         computer.server.set_mode(Mode::Offline);
         let fixture = Fixture::new();
         fixture.set_up().shutdown();

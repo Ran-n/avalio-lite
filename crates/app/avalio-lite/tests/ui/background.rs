@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.739681
-+ Revised: 	2026/12/24 13:14:52.728971
++ Revised: 	2026/12/24 15:02:36.998978
 */
 
 //! Background work that can't start or can't reach the window, and sheet rows that are gone.
@@ -63,7 +63,7 @@ fn a_daily_licence_answer_that_cannot_reach_the_window_changes_nothing() {
     let checks = avalio_lite_ui_licence::start_checks(&ui.session.window, &client).unwrap();
     let before = licence_calls(&ui);
     ui.licence.server.set_mode(Mode::Refuse("licence_revoked", 403));
-    ui.licence.advance(chrono::TimeDelta::hours(25));
+    ui.licence.advance(jiff::SignedDuration::from_hours(25));
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     while licence_calls(&ui) == before {
         assert!(std::time::Instant::now() < deadline, "the daily check never ran");

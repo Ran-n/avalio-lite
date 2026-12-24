@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/24 13:15:15.346361
++ Revised: 	2026/12/24 15:02:39.103062
 -->
 
 # Developing avalio-lite
@@ -57,6 +57,13 @@ To update later: `git pull`, then `cargo build --release` again.
 ## Working on it
 
 Run `bash scripts/ci.sh` from Git Bash before every push. It runs the checks CI runs, with the same flags: `check` (Windows) is Clippy with warnings as errors over every crate and the real-input tests named, `cargo fmt --check`, and the default test suite; `audit` is `cargo audit` on the dependencies, and installs cargo-audit 0.22.2 when it is missing. Run one of them alone with `bash scripts/ci.sh check` or `bash scripts/ci.sh audit`. GitHub runs the same script (`.github/workflows/ci.yml`) for pull requests, not on every push; by hand, `gh workflow run ci.yml --ref <branch>`. The first run after a clean checkout is slow because nothing is built yet. `scripts/release-check.ps1` adds the coverage gates and the desktop tests.
+
+`cargo audit` passes with seven "unmaintained" warnings (as of 0.17.0) and no known vulnerability; a warning not listed here is new and needs a look. `cargo tree -i <crate> --target all` shows what brings one in.
+
+- `chrono`: through Slint itself (`i-slint-core` 1.18.1), so it goes when Slint drops it. Our own crates and Clavren's client use `jiff`.
+- `pin-utils`: through Slint's build tools and macros (`spin_on`), so it goes when Slint drops it.
+- `ttf-parser`, `zbus_names`, `zvariant`, `zvariant_derive`: through Slint's window backend for Linux (window borders and screen readers). They aren't in the Windows app.
+- `bincode`: only named in `Cargo.lock`, as an optional part of `typed-index-collections`; no build uses it.
 
 ```powershell
 cargo run                  # debug build, keeps a console for log output

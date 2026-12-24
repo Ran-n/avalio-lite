@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.393346
-+ Revised: 	2026/12/24 13:14:58.663764
++ Revised: 	2026/12/24 15:02:38.429273
 */
 
 //! The licence check through Clavren, Breren's licence server: which server, product and token keys
@@ -65,11 +65,17 @@ pub enum Notice {
 pub fn notice_for(outcome: &Outcome) -> Option<Notice> {
     Some(match outcome {
         Outcome::Licensed { .. } => return None,
-        Outcome::NeedsActivation => Notice::AskForKey,
+        // the app neither takes licence applications nor sells licences, so the last four never come
+        // about here; a key is what would get out of them
+        Outcome::NeedsActivation
+        | Outcome::ApplicationPending
+        | Outcome::ApplicationRejected { .. }
+        | Outcome::PurchasePending
+        | Outcome::PurchaseEnded => Notice::AskForKey,
         Outcome::InvalidKey => Notice::InvalidKey,
         Outcome::AlreadyActivatedElsewhere => Notice::InUseElsewhere,
         Outcome::Revoked => Notice::Revoked,
-        Outcome::Expired { at } => Notice::Expired(at.map(|at| local_day(timestamp_of(at)))),
+        Outcome::Expired { at } => Notice::Expired(at.map(local_day)),
         Outcome::ProductUnavailable => Notice::Withdrawn,
         Outcome::NeedsCheck => Notice::NeedsInternet,
         Outcome::RateLimited { retry_after } => Notice::Wait { minutes: whole_minutes(*retry_after) },
@@ -89,7 +95,7 @@ pub fn notice_for_failure(failure: &Temporary) -> Notice {
 /// Whether the screen asks for a key: only while this computer has no activation. With one (an
 /// ended licence, a withdrawn product, too long offline) it offers to check again instead.
 pub fn asks_for_key(status: &Outcome) -> bool {
-    matches!(status, Outcome::NeedsActivation | Outcome::Revoked)
+    matches!(notice_for(status), Some(Notice::AskForKey | Notice::Revoked))
 }
 
 /// The sheet warns this long before 30 days offline run out.
@@ -110,15 +116,14 @@ pub enum Reminder {
 /// The warning to show at `now`, if any. An ending licence wins over going offline, since
 /// connecting can't fix it.
 pub fn reminder(outcome: &Outcome, now: Timestamp) -> Option<Reminder> {
-    let Outcome::Licensed { licence_expires_at, offline_until } = outcome else { return None };
-    if let Some(end) = licence_expires_at.map(timestamp_of)
+    let Outcome::Licensed { licence_expires_at, offline_until, .. } = outcome else { return None };
+    if let Some(end) = *licence_expires_at
         && end > now
         && end.duration_since(now) < ENDING_WARNING
     {
         return Some(Reminder::EndsOn(local_day(end)));
     }
-    let offline_until = timestamp_of(*offline_until);
-    (offline_until.duration_since(now) < CONNECT_WARNING).then(|| Reminder::ConnectBy(local_day(offline_until)))
+    (offline_until.duration_since(now) < CONNECT_WARNING).then(|| Reminder::ConnectBy(local_day(*offline_until)))
 }
 
 /// What the Settings card says about a valid licence.
@@ -130,11 +135,8 @@ pub struct Standing {
 }
 
 pub fn standing(outcome: &Outcome) -> Option<Standing> {
-    let Outcome::Licensed { licence_expires_at, offline_until } = outcome else { return None };
-    Some(Standing {
-        ends_on: licence_expires_at.map(|end| local_day(timestamp_of(end))),
-        offline_until: local_day(timestamp_of(*offline_until)),
-    })
+    let Outcome::Licensed { licence_expires_at, offline_until, .. } = outcome else { return None };
+    Some(Standing { ends_on: licence_expires_at.map(local_day), offline_until: local_day(*offline_until) })
 }
 
 /// Minutes to wait, rounded up and never zero: "try again in 0 min" would be wrong.
@@ -145,14 +147,4 @@ fn whole_minutes(wait: Duration) -> u64 {
 /// The day `at` falls on in this computer's time zone.
 fn local_day(at: Timestamp) -> Date {
     at.to_zoned_datetime(TimeZone::system()).date()
-}
-
-/// The licence client still hands out chrono times (TODO 73): this is the one place that turns
-/// them into jiff's. A time past jiff's range (year 9999) is held at its end.
-fn timestamp_of(at: chrono::DateTime<chrono::Utc>) -> Timestamp {
-    Timestamp::new(at.timestamp(), at.timestamp_subsec_nanos().cast_signed()).unwrap_or(if at.timestamp() < 0 {
-        Timestamp::MIN
-    } else {
-        Timestamp::MAX
-    })
 }

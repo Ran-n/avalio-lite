@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 12:31:54.388040
-+ Revised: 	2026/12/24 13:29:07.727320
++ Revised: 	2026/12/24 15:02:36.633154
 */
 
 //! The layers of decision D15 (docs/design-decisions.md), read from the crates' real dependencies: a crate
@@ -98,6 +98,14 @@ fn violations(metadata: &Value) -> Vec<String> {
 
 #[test]
 fn every_crate_depends_only_on_allowed_layers() {
+    let metadata = workspace_metadata();
+    assert!(members(&metadata).len() > 10, "the workspace's crates are listed");
+    let found = violations(&metadata);
+    assert!(found.is_empty(), "D15 in docs/design-decisions.md doesn't allow:\n{}", found.join("\n"));
+}
+
+/// What `cargo metadata` says of the workspace's own crates.
+fn workspace_metadata() -> Value {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned());
     let output = std::process::Command::new(cargo)
         .args(["metadata", "--format-version", "1", "--no-deps", "--locked"])
@@ -105,10 +113,7 @@ fn every_crate_depends_only_on_allowed_layers() {
         .output()
         .expect("cargo metadata runs");
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
-    let metadata: Value = serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON");
-    assert!(members(&metadata).len() > 10, "the workspace's crates are listed");
-    let found = violations(&metadata);
-    assert!(found.is_empty(), "D15 in docs/design-decisions.md doesn't allow:\n{}", found.join("\n"));
+    serde_json::from_slice(&output.stdout).expect("cargo metadata answers JSON")
 }
 
 /// A made-up crate: its name, its folder under `crates/`, and what it uses (each name with its kind).
@@ -171,26 +176,17 @@ fn a_test_may_use_any_crate() {
     assert_eq!(violations(&metadata), Vec::<String>::new());
 }
 
-/// chrono is unmaintained (RUSTSEC-2026-0543): the app works in jiff, and only the licence module
-/// turns the licence client's chrono times into jiff's, until Clavren moves too (TODO 73). Checked in
-/// every crate's `src/` (comments left out); tests build the licence client's times in chrono.
+/// chrono is unmaintained (RUSTSEC-2026-0543), so dates and times are jiff's, in the tests too. Slint
+/// still brings chrono in for itself.
 #[test]
-fn only_the_licence_module_names_chrono() {
-    let found: Vec<String> = workspace_rust_files()
-        .iter()
-        .filter(|(path, _)| path.contains("/src/") && !path.starts_with("crates/model/avalio-lite-licence/"))
-        .flat_map(|(path, text)| {
-            text.lines()
-                .enumerate()
-                .filter(|(_, line)| !line.trim_start().starts_with("//") && line.contains("chrono"))
-                .map(move |(index, line)| format!("{path}:{}: {}", index + 1, line.trim()))
-        })
-        .collect();
-    assert!(
-        found.is_empty(),
-        "dates and times are jiff's; chrono stays at the licence client's edge:\n{}",
-        found.join("\n")
-    );
+fn no_crate_of_ours_depends_on_chrono() {
+    let metadata = workspace_metadata();
+    let packages = metadata["packages"].as_array().expect("a package list");
+    let uses_chrono = |package: &&Value| {
+        package["dependencies"].as_array().into_iter().flatten().any(|dependency| dependency["name"] == "chrono")
+    };
+    let found: Vec<&Value> = packages.iter().filter(uses_chrono).map(|package| &package["name"]).collect();
+    assert!(found.is_empty(), "these crates depend on chrono: {found:?}");
 }
 
 #[test]

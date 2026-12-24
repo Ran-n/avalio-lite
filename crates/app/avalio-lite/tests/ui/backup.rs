@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.825633
-+ Revised: 	2026/12/24 13:14:52.783820
++ Revised: 	2026/12/24 15:02:37.176792
 */
 
 //! Settings › backup: saving a backup and where the next one goes.
@@ -35,10 +35,7 @@ fn export_everything_saves_a_backup_and_says_where() {
     let requests = ui.dialogs.save_requests.borrow();
     let (kind, _, name) = &requests[0];
     assert_eq!(*kind, FileKind::Backup);
-    assert_eq!(
-        *name,
-        backup::default_file_name(avalio_lite_licence::test_support::jiff_date(chrono::Local::now().date_naive()))
-    );
+    assert_eq!(*name, backup::default_file_name(jiff::ZonedDateTime::now().date()));
 }
 
 #[test]

@@ -50,8 +50,8 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [cfb](https://crates.io/crates/cfb/0.16.0) | 0.16.0 | MIT |
 | [cfg-if](https://crates.io/crates/cfg-if/1.0.5) | 1.0.5 | MIT OR Apache-2.0 |
 | [chrono](https://crates.io/crates/chrono/0.4.46) | 0.4.46 | MIT OR Apache-2.0 |
-| clavren-client | 0.2.0 | see its licence file |
-| clavren-protocol | 0.2.0 | see its licence file |
+| clavren-client | 0.7.0 | see its licence file |
+| clavren-protocol | 0.7.0 | see its licence file |
 | [clipboard-win](https://crates.io/crates/clipboard-win/5.5.0) | 5.5.0 | BSL-1.0 |
 | [clru](https://crates.io/crates/clru/0.6.3) | 0.6.3 | MIT |
 | [cmov](https://crates.io/crates/cmov/0.5.4) | 0.5.4 | Apache-2.0 OR MIT |
@@ -242,9 +242,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [ring](https://crates.io/crates/ring/0.17.14) | 0.17.14 | Apache-2.0 AND ISC |
 | [rowan](https://crates.io/crates/rowan/0.17.0) | 0.17.0 | MIT OR Apache-2.0 |
 | [roxmltree](https://crates.io/crates/roxmltree/0.21.3) | 0.21.3 | MIT OR Apache-2.0 |
-| [rpassword](https://crates.io/crates/rpassword/7.5.5) | 7.5.5 | Apache-2.0 |
 | [rspolib](https://crates.io/crates/rspolib/0.1.2) | 0.1.2 | MIT |
-| [rtoolbox](https://crates.io/crates/rtoolbox/0.0.6) | 0.0.6 | Apache-2.0 |
 | [rusqlite](https://crates.io/crates/rusqlite/0.42.0) | 0.42.0 | MIT |
 | [rust_xlsxwriter](https://crates.io/crates/rust_xlsxwriter/0.102.0) | 0.102.0 | MIT OR Apache-2.0 |
 | [rustc-hash](https://crates.io/crates/rustc-hash/1.1.0) | 1.1.0 | Apache-2.0/MIT |

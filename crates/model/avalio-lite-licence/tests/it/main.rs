@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.257330
-+ Revised: 	2026/12/24 13:14:58.746010
++ Revised: 	2026/12/24 15:02:38.821151
 */
 
 //! The licence logic: what the licence screen says for each answer of the Clavren client, when it
@@ -11,18 +11,22 @@
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use avalio_lite_licence::test_support::{FakeLicence, Mode, chrono_local_day, jiff_time};
+use avalio_lite_licence::test_support::{FakeLicence, Mode, days, local_day};
 use avalio_lite_licence::{
     Notice, Reminder, SERVER, SUPPORT_EMAIL, Standing, TOKEN_KEYS, asks_for_key, notice_for, notice_for_failure,
     reminder, standing,
 };
 use avalio_lite_ui_texts::{LANGUAGES, Language, licence_notice, licence_reminder};
-use chrono::{DateTime, TimeDelta, TimeZone, Utc};
 use clavren_client::store::StoreError;
 use clavren_client::{Background, Outcome, Temporary, trusted_keys};
+use jiff::{SignedDuration, Timestamp};
 
 fn licensed() -> Outcome {
-    Outcome::Licensed { licence_expires_at: None, offline_until: DateTime::from_timestamp(1_800_000_000, 0).unwrap() }
+    Outcome::Licensed {
+        licence_expires_at: None,
+        offline_until: Timestamp::from_second(1_800_000_000).unwrap(),
+        test: false,
+    }
 }
 
 #[test]
@@ -42,6 +46,10 @@ fn every_refusal_has_its_notice() {
         (Outcome::NeedsCheck, Notice::NeedsInternet),
         (Outcome::RateLimited { retry_after: Duration::from_secs(120) }, Notice::Wait { minutes: 2 }),
         (Outcome::Unreachable, Notice::Unreachable),
+        (Outcome::ApplicationPending, Notice::AskForKey),
+        (Outcome::ApplicationRejected { reason: None }, Notice::AskForKey),
+        (Outcome::PurchasePending, Notice::AskForKey),
+        (Outcome::PurchaseEnded, Notice::AskForKey),
     ];
     for (outcome, notice) in cases {
         assert_eq!(notice_for(&outcome), Some(notice), "{outcome:?}");
@@ -50,7 +58,7 @@ fn every_refusal_has_its_notice() {
 
 #[test]
 fn a_licence_ending_past_the_year_9999_still_names_a_day() {
-    let Some(Notice::Expired(Some(day))) = notice_for(&Outcome::Expired { at: Some(DateTime::<Utc>::MAX_UTC) }) else {
+    let Some(Notice::Expired(Some(day))) = notice_for(&Outcome::Expired { at: Some(Timestamp::MAX) }) else {
         panic!("an ended licence")
     };
     assert!(day.year() >= 9999, "held at the end of the range: {day}");
@@ -69,8 +77,8 @@ fn last_of_june(language: Language) -> &'static str {
 
 #[test]
 fn an_ended_licence_names_its_local_day() {
-    let at = Utc.with_ymd_and_hms(2027, 6, 30, 12, 0, 0).unwrap();
-    assert_eq!(notice_for(&Outcome::Expired { at: Some(at) }), Some(Notice::Expired(Some(chrono_local_day(at)))));
+    let at: Timestamp = "2027-06-30T12:00:00Z".parse().unwrap();
+    assert_eq!(notice_for(&Outcome::Expired { at: Some(at) }), Some(Notice::Expired(Some(local_day(at)))));
 }
 
 #[test]
@@ -164,71 +172,63 @@ fn every_notice_is_worded_in_every_language() {
 // ---------------------------------------------------------------------------------------------
 // While the app runs: the sheet's warnings, the Settings card, the daily check
 
-fn licensed_until(offline_days: i64, licence_days: Option<i64>, now: DateTime<Utc>) -> Outcome {
+fn licensed_until(offline_days: i64, licence_days: Option<i64>, now: Timestamp) -> Outcome {
     Outcome::Licensed {
-        licence_expires_at: licence_days.map(|days| now + TimeDelta::days(days)),
-        offline_until: now + TimeDelta::days(offline_days),
+        licence_expires_at: licence_days.map(|count| now + days(count)),
+        offline_until: now + days(offline_days),
+        test: false,
     }
-}
-
-fn day_of(at: DateTime<Utc>) -> jiff::civil::Date {
-    chrono_local_day(at)
-}
-
-/// The warning at `now`, asked with the app's own time type.
-fn reminder_at(outcome: &Outcome, now: DateTime<Utc>) -> Option<Reminder> {
-    reminder(outcome, jiff_time(now))
 }
 
 #[test]
 fn the_connect_warning_starts_five_days_before_the_token_runs_out() {
-    let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder_at(&licensed_until(6, None, now), now), None);
-    assert_eq!(reminder_at(&licensed_until(5, None, now), now), None);
+    let now: Timestamp = "2027-03-01T09:00:00Z".parse().unwrap();
+    assert_eq!(reminder(&licensed_until(6, None, now), now), None);
+    assert_eq!(reminder(&licensed_until(5, None, now), now), None);
     let close = licensed_until(4, None, now);
-    assert_eq!(reminder_at(&close, now), Some(Reminder::ConnectBy(day_of(now + TimeDelta::days(4)))));
+    assert_eq!(reminder(&close, now), Some(Reminder::ConnectBy(local_day(now + days(4)))));
 }
 
 #[test]
 fn the_ending_warning_starts_fourteen_days_before_the_licence_ends() {
-    let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder_at(&licensed_until(30, Some(15), now), now), None);
-    assert_eq!(reminder_at(&licensed_until(30, Some(14), now), now), None);
+    let now: Timestamp = "2027-03-01T09:00:00Z".parse().unwrap();
+    assert_eq!(reminder(&licensed_until(30, Some(15), now), now), None);
+    assert_eq!(reminder(&licensed_until(30, Some(14), now), now), None);
     let ending = licensed_until(13, Some(13), now);
-    assert_eq!(reminder_at(&ending, now), Some(Reminder::EndsOn(day_of(now + TimeDelta::days(13)))));
+    assert_eq!(reminder(&ending, now), Some(Reminder::EndsOn(local_day(now + days(13)))));
 }
 
 #[test]
 fn a_licence_already_ended_is_not_announced_as_ending() {
-    let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder_at(&licensed_until(30, Some(-1), now), now), None);
-    assert_eq!(reminder_at(&licensed_until(30, Some(0), now), now), None, "the moment it ends");
+    let now: Timestamp = "2027-03-01T09:00:00Z".parse().unwrap();
+    assert_eq!(reminder(&licensed_until(30, Some(-1), now), now), None);
+    assert_eq!(reminder(&licensed_until(30, Some(0), now), now), None, "the moment it ends");
     let close = licensed_until(4, Some(-1), now);
-    assert_eq!(reminder_at(&close, now), Some(Reminder::ConnectBy(day_of(now + TimeDelta::days(4)))));
+    assert_eq!(reminder(&close, now), Some(Reminder::ConnectBy(local_day(now + days(4)))));
 }
 
 #[test]
 fn an_ending_licence_wins_over_going_offline() {
-    let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
+    let now: Timestamp = "2027-03-01T09:00:00Z".parse().unwrap();
     let both = licensed_until(3, Some(3), now);
-    assert_eq!(reminder_at(&both, now), Some(Reminder::EndsOn(day_of(now + TimeDelta::days(3)))));
+    assert_eq!(reminder(&both, now), Some(Reminder::EndsOn(local_day(now + days(3)))));
 }
 
 #[test]
 fn a_permanent_licence_never_warns_of_its_end_and_refusals_warn_of_nothing() {
-    let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
-    assert_eq!(reminder_at(&licensed_until(20, None, now), now), None);
-    assert_eq!(reminder_at(&Outcome::Revoked, now), None);
-    assert_eq!(reminder_at(&Outcome::NeedsCheck, now), None);
+    let now: Timestamp = "2027-03-01T09:00:00Z".parse().unwrap();
+    assert_eq!(reminder(&licensed_until(20, None, now), now), None);
+    assert_eq!(reminder(&Outcome::Revoked, now), None);
+    assert_eq!(reminder(&Outcome::NeedsCheck, now), None);
 }
 
 #[test]
 fn the_card_shows_how_long_the_licence_lasts() {
-    let now = Utc.with_ymd_and_hms(2027, 3, 1, 9, 0, 0).unwrap();
+    let now: Timestamp = "2027-03-01T09:00:00Z".parse().unwrap();
     let permanent = standing(&licensed_until(30, None, now)).unwrap();
-    assert_eq!(permanent, Standing { ends_on: None, offline_until: day_of(now + TimeDelta::days(30)) });
+    assert_eq!(permanent, Standing { ends_on: None, offline_until: local_day(now + days(30)) });
     let term = standing(&licensed_until(30, Some(90), now)).unwrap();
-    assert_eq!(term.ends_on, Some(day_of(now + TimeDelta::days(90))));
+    assert_eq!(term.ends_on, Some(local_day(now + days(90))));
     assert_eq!(standing(&Outcome::NeedsActivation), None);
 }
 
@@ -253,7 +253,7 @@ fn a_daily_check_that_cannot_reach_the_server_reports_nothing() {
     let (sender, received) = mpsc::channel();
     let checks = Background::spawn(client, move |outcome| sender.send(outcome).unwrap()).unwrap();
     computer.server.set_mode(Mode::Offline);
-    computer.advance(TimeDelta::hours(25));
+    computer.advance(SignedDuration::from_hours(25));
     assert!(received.recv_timeout(Duration::from_millis(500)).is_err(), "nothing changes while the token holds");
     assert!(computer.server.calls.load(std::sync::atomic::Ordering::SeqCst) > 1, "it did try");
     checks.stop();
@@ -267,10 +267,10 @@ fn the_daily_check_reports_a_revocation_once_and_stops_promptly() {
     let checks = Background::spawn(client, move |outcome| sender.send(outcome).unwrap()).unwrap();
 
     computer.server.set_mode(Mode::Refuse("licence_revoked", 403));
-    computer.advance(TimeDelta::hours(25));
+    computer.advance(SignedDuration::from_hours(25));
     let reported = received.recv_timeout(Duration::from_secs(5)).expect("the revocation is reported");
     assert_eq!(reported, Outcome::Revoked);
-    computer.advance(TimeDelta::hours(25));
+    computer.advance(SignedDuration::from_hours(25));
     assert!(received.recv_timeout(Duration::from_millis(300)).is_err(), "reported once");
     checks.stop();
 

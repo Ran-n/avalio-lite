@@ -483,7 +483,6 @@ dependencies = [
  "avalio-lite-windows",
  "base64",
  "calamine",
- "chrono",
  "clavren-client",
  "dirs",
  "ed25519-dalek",
@@ -592,7 +591,6 @@ version = "0.17.0"
 dependencies = [
  "avalio-lite-licence",
  "avalio-lite-ui-texts",
- "chrono",
  "clavren-client",
  "clavren-protocol",
  "ed25519-dalek",
@@ -1307,7 +1305,6 @@ dependencies = [
  "iana-time-zone",
  "js-sys",
  "num-traits",
- "serde",
  "wasm-bindgen",
  "windows-link 0.2.1",
 ]
@@ -1325,17 +1322,17 @@ dependencies = [
 
 [[package]]
 name = "clavren-client"
-version = "0.2.0"
-source = "git+https://github.com/Ran-n/clavren?tag=v0.2.0#6649781f931c16dc129138cffcb7de584e62ce56"
+version = "0.7.0"
+source = "git+https://github.com/Ran-n/clavren?rev=3b59cbe218a112540a783ac44a01b1b9b04b9953#3b59cbe218a112540a783ac44a01b1b9b04b9953"
 dependencies = [
- "chrono",
  "clavren-protocol",
  "ed25519-dalek",
  "getrandom 0.4.4",
- "log",
+ "jiff",
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "tracing",
  "ureq",
  "uuid",
  "windows-sys 0.61.2",
@@ -1344,13 +1341,13 @@ dependencies = [
 
 [[package]]
 name = "clavren-protocol"
-version = "0.2.0"
-source = "git+https://github.com/Ran-n/clavren?tag=v0.2.0#6649781f931c16dc129138cffcb7de584e62ce56"
+version = "0.7.0"
+source = "git+https://github.com/Ran-n/clavren?rev=3b59cbe218a112540a783ac44a01b1b9b04b9953#3b59cbe218a112540a783ac44a01b1b9b04b9953"
 dependencies = [
  "base64",
  "blake3",
- "chrono",
  "ed25519-dalek",
+ "jiff",
  "serde",
  "serde_json",
  "thiserror 2.0.21",

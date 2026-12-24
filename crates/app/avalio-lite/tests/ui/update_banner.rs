@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.279437
-+ Revised: 	2026/12/24 13:14:55.294601
++ Revised: 	2026/12/24 15:02:37.721017
 */
 
 //! The update banner and Settings › Updates: what each check result shows.
@@ -22,8 +22,8 @@ use avalio_lite_update::release::{CheckError, NetworkError, Release};
 /// Checks that `line` is what `expected` says for the time of the check just made: this minute, or
 /// the one before when the clock moved on meanwhile.
 fn assert_checked_just_now(line: &str, expected: impl Fn(&str) -> String) {
-    let now = chrono::Local::now();
-    let times = [now, now - chrono::Duration::minutes(1)].map(|time| time.format("%H:%M").to_string());
+    let now = jiff::ZonedDateTime::now();
+    let times = [now.clone(), now - jiff::SignedDuration::from_mins(1)].map(|time| time.strftime("%H:%M").to_string());
     assert!(times.iter().any(|time| line == expected(time)), "{line:?} isn't {:?}", expected(&times[0]));
 }
 

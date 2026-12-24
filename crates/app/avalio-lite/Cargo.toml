@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/24 13:29:07.604483
+#+ Revised: 	2026/12/24 15:02:36.274254
 # ------------------------------------------------------------------------------
 
 [package]
@@ -63,7 +63,6 @@ avalio-lite-shortcuts.workspace = true
 avalio-lite-spreadsheet.workspace = true
 base64.workspace = true
 calamine.workspace = true
-chrono.workspace = true
 dirs.workspace = true
 ed25519-dalek.workspace = true
 i-slint-core.workspace = true

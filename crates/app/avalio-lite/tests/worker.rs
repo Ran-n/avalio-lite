@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 12:17:33.982538
-+ Revised: 	2026/12/24 13:14:56.067951
++ Revised: 	2026/12/24 15:02:37.921271
 */
 
 //! The app's real worker and its daily licence check: work runs on its own thread, and its result
@@ -27,10 +27,10 @@ use avalio_lite_ui_texts::Language;
 use avalio_lite_ui_workspace::worker::{self, Ending, Panicked, SharedWorker, ThreadWorker, Worker};
 use avalio_lite_update::source::FixedRelease;
 use avalio_lite_update::target::Build;
-use chrono::TimeDelta;
 use clavren_client::Client;
 use common::FakeDialogs;
 use common::{event_loop::run_for, event_loop::run_until};
+use jiff::SignedDuration;
 use slint::ComponentHandle;
 
 /// The app on `fixture`'s database, its background work on `worker` and its licence from `client`.
@@ -162,7 +162,7 @@ fn a_revocation_found_by_the_daily_check_reaches_the_window() {
     assert!(session.window.global::<Licence>().get_licensed());
     let checks = avalio_lite_ui_licence::start_checks(&session.window, &client).unwrap();
     computer.server.set_mode(Mode::Refuse("licence_revoked", 403));
-    computer.advance(TimeDelta::hours(25));
+    computer.advance(SignedDuration::from_hours(25));
     let window = session.window.as_weak();
     run_until("the revocation showing", move || !window.unwrap().global::<Licence>().get_licensed());
     checks.stop();

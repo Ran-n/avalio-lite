@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.113846
-+ Revised: 	2026/12/24 13:14:54.137481
++ Revised: 	2026/12/24 15:02:37.564811
 */
 
 //! The licence screen: the first activation, key errors, and the licence page at start.
@@ -158,7 +158,7 @@ fn a_revoked_licence_at_start_asks_for_a_new_key() {
 #[test]
 fn thirty_days_offline_offers_to_check_again_and_a_check_opens_the_sheet() {
     let computer = FakeLicence::activated();
-    computer.advance(chrono::TimeDelta::days(31));
+    computer.advance(avalio_lite_licence::test_support::days(31));
     let ui = with_licence(computer);
     assert!(shows_text(&ui, &licence_text(&Notice::NeedsInternet)));
     assert!(!shows(&ui, "Licence key"), "this computer has its activation; it needs a check, not a key");

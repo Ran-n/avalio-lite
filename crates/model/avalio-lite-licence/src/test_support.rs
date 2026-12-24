@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.164721
-+ Revised: 	2026/12/24 13:29:08.022132
++ Revised: 	2026/12/24 15:02:38.623467
 */
 
 //! A Clavren licence server in memory, for the tests and the desktop test driver: it answers the
@@ -11,7 +11,6 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use chrono::{DateTime, Datelike, Utc};
 use clavren_client::clock::{Clock, ManualClock};
 use clavren_client::store::{MemoryStore, SecretStore, StoreError};
 use clavren_client::transport::{Answer, Transport};
@@ -20,6 +19,7 @@ use clavren_protocol::check::{check_message, device_hash};
 use clavren_protocol::encoding;
 use clavren_protocol::token::{self, Claims, TrustedKeys};
 use ed25519_dalek::{Signature, SigningKey, VerifyingKey};
+use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -44,7 +44,7 @@ pub struct FakeClavren {
     pub clock: Arc<ManualClock>,
     pub mode: Mutex<Mode>,
     pub calls: AtomicUsize,
-    pub licence_expires_at: Mutex<Option<DateTime<Utc>>>,
+    pub licence_expires_at: Mutex<Option<Timestamp>>,
     signing: SigningKey,
     device: Mutex<Option<[u8; 32]>>,
     nonces: Mutex<Vec<(Uuid, [u8; 32])>>,
@@ -74,16 +74,17 @@ impl FakeClavren {
     fn token(&self, device: &[u8; 32]) -> Value {
         let now = self.clock.now();
         let licence_end = *self.licence_expires_at.lock().unwrap();
-        let end = licence_end.map_or(now + chrono::Duration::days(30), |at| at.min(now + chrono::Duration::days(30)));
+        let end = licence_end.map_or(now + days(30), |at| at.min(now + days(30)));
         let claims = Claims {
             iss: "https://licences.example.com".into(),
             aud: PRODUCT.into(),
             sub: Uuid::from_u128(1),
             act: Uuid::from_u128(2),
             dev: device_hash(device),
-            lic_exp: licence_end.map(|at| at.timestamp()),
-            iat: now.timestamp(),
-            exp: end.timestamp(),
+            lic_exp: licence_end.map(|at| at.as_second()),
+            test: false,
+            iat: now.as_second(),
+            exp: end.as_second(),
             jti: Uuid::from_u128(3),
         };
         json!({
@@ -101,6 +102,10 @@ fn answer(status: u16, body: Value) -> Answer {
 }
 
 impl Transport for FakeClavren {
+    fn page_url(&self, path: &str) -> String {
+        format!("https://licences.example.com{path}")
+    }
+
     fn post(&self, path: &str, body: &Value) -> Result<Answer, String> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let now = self.clock.now();
@@ -169,11 +174,11 @@ impl Default for FakeLicence {
 impl FakeLicence {
     /// A computer that was never activated, its clock at a fixed time.
     pub fn new() -> Self {
-        Self::at(DateTime::from_timestamp(1_800_000_000, 0).unwrap())
+        Self::at(Timestamp::from_second(1_800_000_000).unwrap())
     }
 
     /// A computer that was never activated, its clock at `start`.
-    pub fn at(start: DateTime<Utc>) -> Self {
+    pub fn at(start: Timestamp) -> Self {
         let clock = Arc::new(ManualClock::new(start));
         Self { server: FakeClavren::new(clock.clone()), clock, store: Arc::new(MemoryStore::default()) }
     }
@@ -190,12 +195,12 @@ impl FakeLicence {
     }
 
     /// Moves this computer's clock on, e.g. past the 30 days a token lasts offline.
-    pub fn advance(&self, by: chrono::TimeDelta) {
+    pub fn advance(&self, by: SignedDuration) {
         self.clock.set(self.clock.now() + by);
     }
 
     /// From now on, the licence ends at `at` (`None`: permanent).
-    pub fn ends_at(&self, at: Option<DateTime<Utc>>) {
+    pub fn ends_at(&self, at: Option<Timestamp>) {
         *self.server.licence_expires_at.lock().unwrap() = at;
     }
 
@@ -232,18 +237,13 @@ impl FakeLicence {
     }
 }
 
-/// The licence client and the fake server still work in chrono (TODO 73); the app works in jiff.
-/// These turn one into the other, and `chrono_local_day` is the oracle: the day chrono's own
-/// reading of the computer's zone gives, which the app's jiff days must match.
-pub fn jiff_time(at: DateTime<Utc>) -> jiff::Timestamp {
-    jiff::Timestamp::new(at.timestamp(), at.timestamp_subsec_nanos().cast_signed()).expect("a time within jiff's range")
+/// That many days of 24 hours.
+pub fn days(count: i64) -> SignedDuration {
+    SignedDuration::from_hours(24 * count)
 }
 
-pub fn jiff_date(day: chrono::NaiveDate) -> jiff::civil::Date {
-    let part = |value: u32| i8::try_from(value).expect("a month or a day");
-    jiff::civil::date(i16::try_from(day.year()).expect("a four-digit year"), part(day.month()), part(day.day()))
-}
-
-pub fn chrono_local_day(at: DateTime<Utc>) -> jiff::civil::Date {
-    jiff_date(at.with_timezone(&chrono::Local).date_naive())
+/// The day `at` falls on here, worked out apart from the app's code: its days must match.
+pub fn local_day(at: Timestamp) -> jiff::civil::Date {
+    let zone = jiff::tz::TimeZone::try_system().expect("the computer's time zone");
+    zone.to_datetime(at).date()
 }

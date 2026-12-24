@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/24 13:29:07.233910
+#+ Revised: 	2026/12/24 15:02:35.893608
 # ------------------------------------------------------------------------------
 
 # The workspace: one crate per part of the app, grouped by layer under crates/<layer>/<name> (decision
@@ -71,11 +71,8 @@ blake2 = "0.11"
 blake3 = "1.8"
 # reads the workbooks the sheet imports (.xlsx, .xls, .ods); pure Rust
 calamine = "0.39"
-# only where the licence client hands out its times (crates/model/avalio-lite-licence/src/lib.rs, timestamp_of) and where the tests build
-# them; goes once Clavren moves to jiff (TODO 73)
-chrono = "0.4"
-# the licence check against Clavren; a git tag so a fresh clone builds without the Clavren checkout next to it
-clavren-client = { git = "https://github.com/Ran-n/clavren", tag = "v0.2.0" }
+# the licence check against Clavren; a fixed commit so a fresh clone builds without the Clavren checkout next to it
+clavren-client = { git = "https://github.com/Ran-n/clavren", rev = "3b59cbe218a112540a783ac44a01b1b9b04b9953" }
 dirs = "7"
 ed25519-dalek = "3.0.0"
 # random bytes for a throwaway test key (avalio-lite-sign keygen)
@@ -114,7 +111,7 @@ slint-build = "1.18"
 winresource = "0.1"
 # signs licence tokens for the fake Clavren server the tests run against (crates/model/avalio-lite-licence/src/test_support.rs),
 # with ed25519-dalek from the dependencies
-clavren-protocol = { git = "https://github.com/Ran-n/clavren", tag = "v0.2.0" }
+clavren-protocol = { git = "https://github.com/Ran-n/clavren", rev = "3b59cbe218a112540a783ac44a01b1b9b04b9953" }
 uuid = { version = "1", features = ["v4"] }
 # Slint's headless backend for the UI tests; pinned to the exact Slint version it belongs to.
 i-slint-backend-testing = "=1.18.1"

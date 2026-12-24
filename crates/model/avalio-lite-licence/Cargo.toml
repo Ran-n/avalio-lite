@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:26:14.620078
-#+ Revised: 	2026/12/24 13:14:58.622905
+#+ Revised: 	2026/12/24 15:02:38.200447
 # ------------------------------------------------------------------------------
 
 [package]
@@ -21,7 +21,6 @@ workspace = true
 test-support = ["dep:clavren-protocol", "dep:ed25519-dalek", "dep:serde_json", "dep:uuid"]
 
 [dependencies]
-chrono.workspace = true
 clavren-client.workspace = true
 clavren-protocol = { workspace = true, optional = true }
 ed25519-dalek = { workspace = true, optional = true }
