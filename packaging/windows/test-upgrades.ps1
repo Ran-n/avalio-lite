@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 11:54:26.875243
-+ Revised: 	2026/12/24 12:10:51.756346
++ Revised: 	2026/12/24 15:19:54.364238
 #>
 
 # Proves that upgrading leaves exactly one working copy, for every way avalio-lite is installed:
@@ -83,6 +83,8 @@ function Find-File {
 function Invoke-Setup {
     param([string]$Setup, [string]$Arguments)
     $process = Start-Process -FilePath $Setup -ArgumentList $Arguments -PassThru
+    # without the handle, Windows PowerShell gives no exit code once the process has ended
+    [void]$process.Handle
     if (-not $process.WaitForExit(300000)) { $process.Kill(); throw "$Setup did not finish within 5 minutes" }
     if ($process.ExitCode -ne 0) { throw "$Setup exited with code $($process.ExitCode)" }
 }
@@ -135,7 +137,8 @@ function Get-Shortcut {
     foreach ($folder in $ShortcutFolders) {
         Get-ChildItem -LiteralPath $folder -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
             $target = [string]$shell.CreateShortcut($_.FullName).TargetPath
-            if ((Split-Path -Leaf $target) -ieq 'avalio-lite.exe') { [pscustomobject]@{ Path = $_.FullName; Target = $target } }
+            # Windows' own shortcuts (File Explorer, Run) have no target
+            if ($target -and (Split-Path -Leaf $target) -ieq 'avalio-lite.exe') { [pscustomobject]@{ Path = $_.FullName; Target = $target } }
         }
     }
 }

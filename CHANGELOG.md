@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 15:02:35.771912
++ Revised: 	2026/12/24 15:23:30.952834
 -->
 
 # Changelog
@@ -14,6 +14,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
+- Upgrades from old releases can be tested before a release, in every way of installing and upgrading, on GitHub's machines (`gh workflow run upgrades.yml`; see the development guide). Nothing changes in the app
 - The licence check uses Clavren's client 0.7 and the later move to `jiff`, and `chrono`, which is unmaintained (RUSTSEC-2026-0543), is no longer a direct dependency; Slint still brings it in
 - The release tools are their own crates under `crates/tools/`, and a test checks the layer rules from the crates' dependencies (D15). Nothing changes in the app
 - The window's wiring is split into one crate per feature under `crates/ui/`, over one crate that compiles the window and a shared window kit (D15). Nothing changes in the app
