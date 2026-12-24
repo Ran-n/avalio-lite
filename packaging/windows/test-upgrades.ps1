@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 11:54:26.875243
-+ Revised: 	2026/12/24 15:19:54.364238
++ Revised: 	2026/12/24 15:34:53.274288
 #>
 
 # Proves that upgrading leaves exactly one working copy, for every way avalio-lite is installed:
@@ -149,14 +149,9 @@ function Get-Record {
 }
 
 function Get-ExeVersion {
-    # The last word of `avalio-lite.exe --version` ("avalio lite 0.17.0", "avalio-lite 0.9.1").
+    # The version in the exe's properties, which every release has; 0.9.1 doesn't know --version and opens.
     param([string]$Exe)
-    if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) { return $null }
-    $output = Join-Path $env:TEMP 'avalio-lite-version.txt'
-    $process = Start-Process -FilePath $Exe -ArgumentList '--version' -PassThru -RedirectStandardOutput $output
-    if (-not $process.WaitForExit(30000)) { $process.Kill(); return $null }
-    $text = [string](Get-Content -LiteralPath $output -Raw)
-    return ($text.Trim() -split '\s+')[-1]
+    if (Test-Path -LiteralPath $Exe -PathType Leaf) { return (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion.Trim() }
 }
 
 function Remove-Everything {
