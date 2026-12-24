@@ -190,6 +190,15 @@ Next to each exe is `<file>.b3`, one line with the BLAKE3 hash, two spaces and t
 
 `test-installer.ps1` tests the setup silently, in a scratch folder under the build directory. It installs, checks the install (the uninstall record's name and version, the two shortcuts, `avalio-lite.exe --version`), installs again over itself, uninstalls, and checks that nothing is left. It refuses to run while a real avalio-lite installation exists on the machine, because the test uses the same uninstall record and shortcuts. CI runs it on every release build. Run it locally only on a machine without a real installation.
 
+```powershell
+.\scripts\release-check.ps1 -Upgrades
+gh workflow run upgrades.yml -R Ran-n/avalio-lite -f new=0.17.0 [-f last=0.16.1] [-f modes=all-users] [-f paths=installer]
+```
+
+`test-upgrades.ps1` checks that an upgrade leaves one working copy. It covers 12 cases: a per-user install, an all-users install and a portable copy, each at 0.9.1 (the oldest release the bridge still updates) and at the last release, upgraded by the new setup run as the 0.9 updater runs it, and by the old version's own updater (the test clicks its button). After each one it checks the copies and their versions, the uninstall record, every shortcut, and that the new version opens the old database. A setup can't upgrade a portable copy, so there the portable copy must stay as it was, beside one new install.
+
+It deletes the app's settings and data, so it refuses to run anywhere but on a throwaway machine. `.github/workflows/upgrades.yml` runs it on GitHub's Windows machines, which are new for each run and have administrator rights; Windows Sandbox would need a Windows feature turned on and a restart. The new files are signed with a key made for the run. The old versions trust it because `build-old-updater.ps1` builds them from their tags for the test. Without inputs the workflow builds the checkout, whose version must be newer than the last release; `new` takes a published release instead.
+
 ### Signing keys
 
 - **The signing key** signs every release. It lives in `~/.release-keys/avalio-lite-release-signing.key.gpg`, encrypted to the maintainer's GPG key (the fingerprint on the `GPG` line of `CONTRIBUTORS`), so `scripts/release.ps1` signs without asking for anything: `gpg --batch -q --pinentry-mode error -d <file> | avalio-lite-sign sign - <assets>`. A copy is in the maintainer's KeePass (`avalio-lite release key`), as its recovery copy. Another maintainer without the `.gpg` file pipes the key from their password manager instead: `keepassxc-cli show -s -a Password <db> "<entry>" | avalio-lite-sign sign - <assets>`. Never decrypt the key to disk, and never delete the `.gpg` file.

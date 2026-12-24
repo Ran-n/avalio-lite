@@ -1,0 +1,198 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 11:54:26.961454
+#+ Revised: 	2026/12/24 12:10:50.524643
+# ------------------------------------------------------------------------------
+
+# Upgrades old releases in every install mode and checks that one working copy is left
+# (packaging/windows/test-upgrades.ps1), on hosted Windows machines: the test installs for all users and
+# deletes the app's settings, so it never runs on a computer someone uses. Started by hand, or by
+# scripts/release-check.ps1 -Upgrades:
+#   gh workflow run upgrades.yml -R Ran-n/avalio-lite                   this checkout's version, built here
+#   gh workflow run upgrades.yml -R Ran-n/avalio-lite -f new=0.17.0     a release, as published
+# The new files are signed with a key made for the run, which only the old versions built here trust.
+
+name: upgrades
+
+on:
+  workflow_dispatch:
+    inputs:
+      new:
+        description: "Release to upgrade to (x.y.z); empty: this checkout, whose version must be newer than the last release"
+        default: ""
+      last:
+        description: "The recent release to upgrade from (x.y.z); empty: the newest one before the new version"
+        default: ""
+      modes:
+        description: "Install modes, with commas between them"
+        default: "per-user,all-users,portable"
+      paths:
+        description: "Upgrade paths, with commas between them"
+        default: "installer,updater"
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  new:
+    name: the new version
+    runs-on: windows-2022
+    timeout-minutes: 90
+    outputs:
+      new: ${{ steps.versions.outputs.new }}
+      last: ${{ steps.versions.outputs.last }}
+      key: ${{ steps.sign.outputs.key }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use a short target folder
+        shell: pwsh
+        # as in ci.yml: OpenSSL's build is too deep for the 260-character path limit under the checkout
+        run: Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_DIR=$env:RUNNER_TEMP\target"
+
+      - name: Choose the versions
+        id: versions
+        shell: pwsh
+        env:
+          NEW: ${{ inputs.new }}
+          LAST: ${{ inputs.last }}
+        run: |
+          . .\scripts\release-common.ps1
+          $new = if ($env:NEW) { $env:NEW } else { Get-AppVersion }
+          $releases = gh release list --limit 100 --exclude-drafts --json tagName --jq '.[].tagName' |
+            ForEach-Object { [version]$_.TrimStart('v') }
+          if ($LASTEXITCODE -ne 0) { throw 'the releases could not be listed' }
+          if (-not $env:NEW -and $releases -contains [version]$new) {
+            throw "$new is released already: bump the version first, or give a release with -f new=$new"
+          }
+          $last = $env:LAST
+          if (-not $last) { $last = $releases | Where-Object { $_ -lt [version]$new } | Sort-Object | Select-Object -Last 1 }
+          Write-Host "upgrading to $new from 0.9.1 and $last"
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "new=$new", "last=$last"
+
+      - name: Download the release
+        if: inputs.new != ''
+        shell: pwsh
+        env:
+          NEW: ${{ inputs.new }}
+        run: |
+          gh release download "v$env:NEW" --dir new --pattern '*.exe' --pattern '*.b3'
+          if ($LASTEXITCODE -ne 0) { throw "release $env:NEW could not be downloaded" }
+
+      - name: Build this checkout
+        if: inputs.new == ''
+        shell: pwsh
+        env:
+          AVALIO_LITE_RELEASE_TARGET: windows-x86_64
+        run: |
+          . .\scripts\use-perl.ps1
+          . .\scripts\release-common.ps1
+          cargo build --release --locked
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed with exit code $LASTEXITCODE" }
+          choco install innosetup --version 6.7.1 --no-progress -y
+          if ($LASTEXITCODE -ne 0) { throw "choco install innosetup failed with exit code $LASTEXITCODE" }
+          $exe = Join-Path $env:CARGO_TARGET_DIR 'release\avalio-lite.exe'
+          New-Item -ItemType Directory -Force new | Out-Null
+          Copy-Item -LiteralPath $exe -Destination (Join-Path new (Get-AssetName -Form portable)) -ErrorAction Stop
+          .\packaging\windows\build-installer.ps1 -Binary $exe -OutputDirectory new
+          foreach ($form in 'portable', 'setup') {
+            Copy-Item -LiteralPath (Join-Path new (Get-AssetName -Form $form)) -Destination (Join-Path new (Get-AssetName -Form $form -Bridge)) -ErrorAction Stop
+          }
+          cargo install b3sum --version 1.8.5 --locked
+          if ($LASTEXITCODE -ne 0) { throw 'b3sum could not be installed' }
+          Get-ChildItem new -Filter *.exe | ForEach-Object {
+            $sum = (& b3sum --no-names $_.FullName) -join ''
+            [System.IO.File]::WriteAllText("$($_.FullName).b3", "$sum  $($_.Name)`n")
+          }
+
+      - name: Sign with a key made for this run
+        id: sign
+        shell: pwsh
+        env:
+          # a debug build of the signing tool signs for this version instead of the checkout's
+          AVALIO_LITE_VERSION: ${{ steps.versions.outputs.new }}
+        run: |
+          . .\scripts\use-perl.ps1
+          $secret = Join-Path $env:RUNNER_TEMP 'test.key'
+          $public = cargo run --quiet --locked --bin avalio-lite-sign -- keygen $secret
+          if ($LASTEXITCODE -ne 0) { throw 'no test key was made' }
+          cargo run --quiet --locked --bin avalio-lite-sign -- sign $secret @((Get-ChildItem new -Filter *.exe).FullName)
+          if ($LASTEXITCODE -ne 0) { throw 'signing failed' }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "key=$(@($public)[0])"
+          Get-ChildItem new | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new
+          path: new/*
+          retention-days: 1
+          if-no-files-found: error
+
+  upgrade:
+    name: from ${{ matrix.old == 'last' && needs.new.outputs.last || matrix.old }}
+    needs: new
+    runs-on: windows-2022
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # 0.9.1 is the oldest release that the bridge files still update
+        old: ["0.9.1", "last"]
+    env:
+      OLD: ${{ matrix.old == 'last' && needs.new.outputs.last || matrix.old }}
+      NEW: ${{ needs.new.outputs.new }}
+      KEY: ${{ needs.new.outputs.key }}
+      MODES: ${{ inputs.modes }}
+      PATHS: ${{ inputs.paths }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: contains(inputs.paths, 'updater')
+        with:
+          persist-credentials: false
+          ref: v${{ matrix.old == 'last' && needs.new.outputs.last || matrix.old }}
+          path: old-source
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: new
+          path: new
+
+      - name: Download the old release
+        shell: pwsh
+        run: |
+          gh release download "v$env:OLD" --dir old --pattern '*.exe'
+          if ($LASTEXITCODE -ne 0) { throw "release $env:OLD could not be downloaded" }
+
+      - name: Build the old version with the test key
+        if: contains(inputs.paths, 'updater')
+        shell: pwsh
+        run: |
+          $env:CARGO_TARGET_DIR = "$env:RUNNER_TEMP\target"
+          # out of this checkout, whose workspace and Cargo settings would apply to it
+          $source = Join-Path $env:RUNNER_TEMP 'old-source'
+          Move-Item -LiteralPath old-source -Destination $source -ErrorAction Stop
+          .\packaging\windows\build-old-updater.ps1 -Source $source -Version $env:OLD -UpdateKey $env:KEY -Output updater.exe
+
+      - name: Upgrade in every mode
+        # Windows PowerShell, as the other installer scripts run on the maintainer's computer
+        shell: powershell
+        run: |
+          $updater = @{}
+          if (Test-Path updater.exe) { $updater = @{ UpdaterExe = 'updater.exe'; UpdateKey = $env:KEY } }
+          .\packaging\windows\test-upgrades.ps1 -OldVersion $env:OLD -OldFiles old -NewVersion $env:NEW -NewFiles new `
+            -Modes ($env:MODES -split ',') -Paths ($env:PATHS -split ',') @updater
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Show the app's log
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path $env:USERPROFILE -Filter 'avalio-lite.log*' -Recurse -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content -LiteralPath $_.FullName -Tail 80 }
