@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 02:06:15.597765
++ Revised: 	2026/12/24 08:45:55.412884
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- The development guide says what the real mouse and keyboard tests need from the computer (an unlocked screen, nothing else coming to the front), and how to look at a draft release's files before signing them. Nothing in the app changes
 
 ## [0.17.0] - 2026-12-24
 
