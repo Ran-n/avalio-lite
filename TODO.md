@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **6** | **0** |
+| **5** | **0** |
 
 Next item number: 85
 
@@ -23,7 +23,6 @@ Next item number: 85
 - [77. Move the model layer into its own crates](#77-move-the-model-layer-into-its-own-crates)
 - [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
-- [82. Cache pupil and class pictures instead of decoding them on every redraw](#82-cache-pupil-and-class-pictures-instead-of-decoding-them-on-every-redraw)
 
 ## Adding an item
 
@@ -336,41 +335,6 @@ as today, and `tests/architecture.rs` checks every crate's dependencies against 
 ### Done when
 - [ ] Both exes build with their old names, and the release check signs with them.
 - [ ] The architecture test fails on the made-up wrong-way dependency and passes on the real tree.
-
----
-
-## 82. Cache pupil and class pictures instead of decoding them on every redraw
-
-**Why:** `crates/app/avalio-lite/src/gradebook/ui/view.rs` decodes and resizes every picture each time it redraws. `show_sheet` (a filter click, a column moved, groups folded) runs `class_avatars(.., Size::Row)` over every pupil's 256 px JPEG, up to 200 pupils. `show_class_list` → `class_item` reloads every class's whole sheet and decodes every class picture; it runs on every keystroke in the class name. Found in the 0.16.0 full sweep; the delay was not measured.
-**Goal:** filtering, moving columns and renaming a class feel instant on a 200-pupil class with pictures.
-
-### Behaviour
-- A picture is decoded once per pupil (or class) and size, then reused until it changes.
-- Setting, changing or removing a picture, restoring a backup, switching or locking the database all drop the affected cached pictures, so no stale or foreign picture can show.
-- Renaming a class updates only that class's item in the class list, not every class.
-
-### Out of scope
-- How pictures are stored (table `pupil_pictures` / `class_pictures`, D13) and their 256 px size.
-
-### Implementation
-1. `src/gradebook/ui/avatars.rs`: a cache keyed by (pupil or class id, `Size`) holding the `slint::Image`, owned by the window's state, with `forget(id)` and `clear()`.
-2. `src/gradebook/ui/view.rs`: `show_sheet`, `class_item` and `show_class_name` read through the cache.
-3. Clear or forget in each place a picture or the database changes: the picture handlers in `src/gradebook/ui/`, `restore_backup` (`src/state/backups.rs`), database switch and lock (`src/state.rs`).
-4. `show_class_name`: update the one renamed `ClassItem` in the model instead of `show_class_list`.
-
-### Tests
-- Unit: a second `show_sheet` decodes nothing (count decodes through a test hook); a changed picture is decoded again.
-- Integration (`tests/gradebook/`): after a restore or a database switch, the rows show the new database's pictures.
-- Desktop: the existing picture baselines are unchanged.
-- Measure `show_sheet` on 200 pupils with pictures before and after; note both numbers in the commit body.
-
-### Docs
-- `docs/development.md`: where pictures are cached and what clears them. Changelog: "Changed: the sheet and the class list no longer decode every picture again on each redraw, so filtering and renaming are faster in large classes."
-
-### Done when
-- [ ] Decoding happens once per picture and size, proved by the test hook.
-- [ ] Restore, switch and lock never show a stale picture (tests).
-- [ ] Before/after timings recorded.
 
 ---
 

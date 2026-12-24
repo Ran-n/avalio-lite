@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/23 19:51:52.025767
++ Revised: 	2026/12/24 12:10:30.372344
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The
@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use rusqlite::Connection;
 use slint::{ComponentHandle, Model, SharedString};
 
-use super::avatars::{Size, class_avatar, class_avatars, class_initials, initials};
+use super::avatars::{self, Size, class_avatar, class_avatars, class_initials, initials};
 use super::items::{cell_items, column_items, evaluation_item, number, round_sources, row_item, short_class_name};
 use super::{filter, panel, pupil_panel, saved};
 use crate::gradebook::compute::{
@@ -105,6 +105,7 @@ pub fn show_new_database(
     opened: &OpenEvaluations,
 ) -> Result<()> {
     saved::forget_saved(window);
+    avatars::forget_all();
     // the panels belong to a column or pupil of the previous database; the same row id there is another
     panel::close(window);
     pupil_panel::close(window);
@@ -289,10 +290,44 @@ fn keep_the_keyboard(window: &AppWindow) {
 /// The typed-in name field already shows the new name; this updates what the rest of the window
 /// knows it by. (Typing broke the field's binding, so this never moves its caret.)
 fn show_class_name(window: &AppWindow, connection: &Connection) -> Result<()> {
-    show_class_list(window, connection)?;
     let name = classes::class_name(connection, current_class_id(window))?;
+    show_renamed_class(window, connection, &name)?;
     window.global::<Gradebook>().set_class_initials(class_initials(&name).into());
     window.global::<Gradebook>().set_class_name(name.into());
+    Ok(())
+}
+
+/// The open class under its new `name` in the class list, which is in the order of the names. A name
+/// changes no figures, so every item keeps its own: this runs on each key typed in the name.
+fn show_renamed_class(window: &AppWindow, connection: &Connection, name: &str) -> Result<()> {
+    let gradebook = window.global::<Gradebook>();
+    let renamed = gradebook.get_current_class_id();
+    let shown = gradebook.get_classes();
+    let order: Vec<i32> = classes::list_classes(connection)?.iter().map(|class| ui_id(class.id)).collect();
+    let named = |item: ClassItem| {
+        if item.id != renamed {
+            return item;
+        }
+        ClassItem {
+            name: name.into(),
+            short_name: short_class_name(name).into(),
+            initials: class_initials(name).into(),
+            ..item
+        }
+    };
+    let items: Vec<ClassItem> =
+        order.iter().filter_map(|id| shown.iter().find(|item| item.id == *id)).map(named).collect();
+    if items.len() != order.len() {
+        // a class the list doesn't show yet
+        return show_class_list(window, connection).map(|_| ());
+    }
+    if shown.iter().map(|item| item.id).eq(order) {
+        for (index, item) in items.into_iter().enumerate().filter(|(_, item)| item.id == renamed) {
+            shown.set_row_data(index, item);
+        }
+    } else {
+        gradebook.set_classes(model(items));
+    }
     Ok(())
 }
 

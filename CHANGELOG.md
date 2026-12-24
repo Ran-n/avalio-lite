@@ -15,6 +15,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Changed
 
 - The development guide says what the real mouse and keyboard tests need from the computer (an unlocked screen, nothing else coming to the front), and how to look at a draft release's files before signing them. Nothing in the app changes
+- The sheet and the class list no longer decode every picture again on each redraw, and renaming a class no longer works out every class's figures again on each key, so filtering, moving columns and renaming are faster in large classes with pictures
 
 ### Fixed
 

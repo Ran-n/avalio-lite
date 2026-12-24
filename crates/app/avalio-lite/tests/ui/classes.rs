@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.989644
-+ Revised: 	2026/12/10 11:31:56.256524
++ Revised: 	2026/12/24 12:10:45.154275
 */
 
 //! The class list: creating, renaming, deleting and duplicating classes.
@@ -67,6 +67,22 @@ fn the_class_is_renamed_in_place() {
     type_into(&ui, "Class name", "1A bis");
     assert_eq!(count(&ui, "SELECT COUNT(*) FROM classes WHERE name = '1A bis'"), 1);
     assert!(shows(&ui, "1A bis"), "the sidebar follows");
+}
+
+/// A rename changes the class's own item only, which moves to where its new name goes.
+#[test]
+fn a_renamed_class_keeps_its_figures_and_takes_its_place_in_the_list() {
+    let ui = with_second_class();
+    let listed = |ui: &Ui| -> Vec<(String, String, i32)> {
+        let classes = gradebook(ui).get_classes();
+        classes.iter().map(|class| (class.name.into(), class.initials.into(), class.pupil_count)).collect()
+    };
+    let item = |name: &str, initials: &str| (name.to_owned(), initials.to_owned(), 1);
+    gradebook(&ui).invoke_rename_class("1C".into());
+    assert_eq!(listed(&ui), [item("1C", "1C"), item("2B", "2B")], "in place");
+    gradebook(&ui).invoke_rename_class("3º A".into());
+    assert_eq!(listed(&ui), [item("2B", "2B"), item("3º A", "3A")], "after the other");
+    assert_eq!(gradebook(&ui).get_class_name(), "3º A", "still the open one");
 }
 
 #[test]

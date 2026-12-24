@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.253612
-+ Revised: 	2026/12/10 11:31:50.690999
++ Revised: 	2026/12/24 12:10:39.108944
 */
 
 //! Wires the PIN to the window: the lock screen, forgetting the PIN, and setting, changing or removing it in
@@ -40,6 +40,7 @@ pub fn wire(window: &AppWindow, state: &SharedState, limiter: &Rc<RefCell<Attemp
 pub fn show_locked(window: &AppWindow) {
     // a pupil's grades aren't there to come back to once the app is unlocked
     pupil_view::ui::end(window);
+    gradebook::ui::avatars::forget_all();
     // a backup waiting for its PIN is dropped, so nothing of it stays open behind the lock
     window.global::<Backup>().invoke_pin_cancelled();
     window.set_unlock_pin(SharedString::new());
