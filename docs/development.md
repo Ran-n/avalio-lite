@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/24 15:02:39.103062
++ Revised: 	2026/12/24 16:09:30.214535
 -->
 
 # Developing avalio-lite
@@ -223,7 +223,7 @@ Next to each exe is `<file>.b3`, one line with the BLAKE3 hash, two spaces and t
 gh workflow run upgrades.yml -R Ran-n/avalio-lite -f new=0.17.0 [-f last=0.16.1] [-f modes=all-users] [-f paths=installer]
 ```
 
-`test-upgrades.ps1` checks that an upgrade leaves one working copy. It covers 12 cases: a per-user install, an all-users install and a portable copy, each at 0.9.1 (the oldest release the bridge still updates) and at the last release, upgraded by the new setup run as the 0.9 updater runs it, and by the old version's own updater (the test clicks its button). After each one it checks the copies and their versions, the uninstall record, every shortcut, and that the new version opens the old database. A setup can't upgrade a portable copy, so there the portable copy must stay as it was, beside one new install.
+`test-upgrades.ps1` checks that an upgrade leaves one working copy. It covers 12 cases: a per-user install, an all-users install and a portable copy, each at 0.9.1 (the oldest release the bridge still updates) and at the last release, upgraded by the new setup run as the 0.9 updater runs it, and by the old version's own updater (the test clicks its button). After each one it checks the copies and their versions, the uninstall record, every shortcut, and that the new version opens the old database. A setup can't upgrade a portable copy, so there the portable copy must stay as it was, beside one new install. Two old releases fail it for bugs of their own: 0.13.0 (`new=0.13.0`) puts a second copy beside an all-users one, and 0.13.0's own updater leaves the all-users uninstall record at the old version (`new=0.13.1`); 0.13.1 fixed both.
 
 It deletes the app's settings and data, so it refuses to run anywhere but on a throwaway machine. `.github/workflows/upgrades.yml` runs it on GitHub's Windows machines, which are new for each run and have administrator rights; Windows Sandbox would need a Windows feature turned on and a restart. The new files are signed with a key made for the run. The old versions trust it because `build-old-updater.ps1` builds them from their tags for the test. Without inputs the workflow builds the checkout, whose version must be newer than the last release; `new` takes a published release instead.
 
