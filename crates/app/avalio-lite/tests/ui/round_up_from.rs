@@ -26,7 +26,7 @@ fn rounding_four_and_a_half() -> Ui {
     ui
 }
 
-fn rounded_item(ui: &Ui) -> avalio_lite::ui::ColumnItem {
+fn rounded_item(ui: &Ui) -> avalio_lite_ui_shared::ui::ColumnItem {
     gradebook(ui).get_columns().row_data(FIRST_MARK + 2).unwrap()
 }
 

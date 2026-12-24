@@ -26,3 +26,13 @@ avalio-lite-spreadsheet.workspace = true
 avalio-lite-update.workspace = true
 jiff.workspace = true
 rusqlite.workspace = true
+
+[dev-dependencies]
+avalio-lite-signature.workspace = true
+proptest.workspace = true
+serde.workspace = true
+toml.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

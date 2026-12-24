@@ -9,9 +9,9 @@
 //! its normal size, so a restart returns to it.
 
 use super::fit::{PREFERRED_HEIGHT, PREFERRED_WIDTH};
-use crate::ui::AppWindow;
-use crate::window::SharedState;
 use avalio_lite_config::WindowPlace;
+use avalio_lite_ui_shared::ui::AppWindow;
+use avalio_lite_ui_workspace::SharedState;
 
 /// How the window was shown as the app closed.
 #[derive(Debug, Clone, Copy, PartialEq)]

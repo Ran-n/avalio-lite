@@ -8,10 +8,10 @@
 
 use crate::driver::{PIN, choose_language, click, find, gradebook, key, press_enter, shows, shows_text, type_into};
 use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded};
-use avalio_lite::ui::Theme;
-use avalio_lite::window::theme::{apply_preference, dark_from, windows_prefers_dark};
 use avalio_lite_config::ThemeChoice;
+use avalio_lite_ui_shared::ui::Theme;
 use avalio_lite_ui_texts::{Language, LanguageDetails};
+use avalio_lite_ui_workspace::theme::{apply_preference, dark_from, windows_prefers_dark};
 use slint::ComponentHandle;
 use slint::platform::Key;
 use std::fs;
@@ -147,7 +147,8 @@ fn the_picker_lists_every_language_by_its_own_name_and_each_switches_the_app() {
     let ui = seeded();
     open_settings(&ui);
     assert!(!shows(&ui, "Español"), "the list stays shut until asked for");
-    let picker = i_slint_backend_testing::ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker");
+    let picker =
+        avalio_lite_ui_shared::testing::ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker");
     crate::driver::click_element(&picker.into_iter().next().unwrap());
     for language in avalio_lite_ui_texts::LANGUAGES {
         assert!(shows(&ui, language.native_name()), "{} is offered", language.native_name());

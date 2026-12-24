@@ -11,11 +11,11 @@ use crate::common::Ui;
 use crate::driver::{click, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{saved_preferences, seeded, with_second_class};
 use crate::screens::FIRST_MARK;
-use avalio_lite::ui::{RowFilter, Tone};
 use avalio_lite_config::SheetFilter;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::{RowFilter, Tone};
 use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 

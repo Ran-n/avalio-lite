@@ -8,10 +8,10 @@
 
 use crate::common::Ui;
 use crate::common::controls;
-use avalio_lite::ui::Gradebook;
 use avalio_lite_error::AppError;
+use avalio_lite_ui_shared::testing::ElementHandle;
+use avalio_lite_ui_shared::ui::Gradebook;
 use avalio_lite_ui_texts::{self as i18n, Language, Message};
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 

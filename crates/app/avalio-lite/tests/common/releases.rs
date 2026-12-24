@@ -8,8 +8,8 @@
 
 use std::path::PathBuf;
 
-use avalio_lite::update::ui::Updates;
 use avalio_lite_signature::test_support::release_key;
+use avalio_lite_ui_update::Updates;
 use avalio_lite_update::download::Limits;
 use avalio_lite_update::source::SharedSource;
 use avalio_lite_update::target::Build;
@@ -18,7 +18,7 @@ use avalio_lite_update::test_support::releases::{http, replace_scratch};
 /// The updater's ports for a test: `sources`, the tests' key, a release build for `TARGET` unless
 /// `running` says otherwise, its scratch exe, downloads into `downloads`, the work done at once.
 pub fn updates(sources: Vec<SharedSource>, running: Running, downloads: PathBuf) -> Updates {
-    updates_on(sources, running, downloads, std::rc::Rc::new(avalio_lite::window::worker::InlineWorker))
+    updates_on(sources, running, downloads, std::rc::Rc::new(avalio_lite_ui_workspace::worker::InlineWorker))
 }
 
 /// Which build the app under test is, the exe it would replace, and whether it checks by itself.
@@ -33,7 +33,7 @@ pub fn updates_on(
     sources: Vec<SharedSource>,
     running: Running,
     downloads: PathBuf,
-    worker: avalio_lite::window::worker::SharedWorker,
+    worker: avalio_lite_ui_workspace::worker::SharedWorker,
 ) -> Updates {
     let Running { build, exe, automatic } = running;
     Updates {

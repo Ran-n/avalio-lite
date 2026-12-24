@@ -10,8 +10,8 @@ use crate::driver::{click, click_element, click_menu_option, english, find, grad
 use crate::fixtures::{cell_text, header, saved_preferences, seeded};
 use crate::screens::{FIRST_MARK, column_titles, four_columns, panel_is_closed, with_modifier};
 use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_ui_shared::testing::ElementHandle;
 use avalio_lite_ui_texts::{Message, SheetMessage};
-use i_slint_backend_testing::ElementHandle;
 use slint::Model;
 use slint::platform::Key;
 

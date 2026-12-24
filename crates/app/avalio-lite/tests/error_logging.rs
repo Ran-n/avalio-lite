@@ -13,12 +13,12 @@ use std::fs;
 use std::sync::Mutex;
 
 use avalio_lite::app;
-use avalio_lite::ui::{Gradebook, Licence};
 use avalio_lite_licence::{test_support::FakeLicence, test_support::KEY, test_support::Mode};
 use avalio_lite_logging::LOG_FILE_NAME;
 use avalio_lite_logging::{self as logging, FileLogger};
 use avalio_lite_state::Startup;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::{Gradebook, Licence};
 use avalio_lite_ui_texts::Language;
 use common::Ui;
 use slint::ComponentHandle;
@@ -81,7 +81,7 @@ fn a_failed_sheet_action_is_a_warning_naming_the_action() {
         let ui = Ui::with_database();
         ui.session.window.global::<Gradebook>().invoke_create_class("".into());
     });
-    assert!(has_line(&log, "WARN", "avalio_lite::gradebook::ui", "create class failed"), "{log}");
+    assert!(has_line(&log, "WARN", "avalio_lite_ui_gradebook", "create class failed"), "{log}");
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn a_failed_unlock_other_than_a_wrong_pin_is_an_error() {
         ui.session.window.invoke_unlock("2468".into());
         assert!(!ui.session.window.get_unlock_error().is_empty(), "the lock screen says so too");
     });
-    assert!(has_line(&log, "ERROR", "avalio_lite::lock::ui", "unlocking failed"), "{log}");
+    assert!(has_line(&log, "ERROR", "avalio_lite_ui_lock", "unlocking failed"), "{log}");
 }
 
 /// A wrong PIN, and a try that has to wait, are the user's doing and no error of the app's.
@@ -135,7 +135,7 @@ fn the_pupil_view_is_logged_without_names() {
     state.shutdown();
     let log = logged(|| {
         let ui = Ui::open(fixture);
-        let view = ui.session.window.global::<avalio_lite::ui::PupilView>();
+        let view = ui.session.window.global::<avalio_lite_ui_shared::ui::PupilView>();
         view.invoke_open();
         view.invoke_show_pupil(1);
         view.invoke_back_to_list();
@@ -145,7 +145,7 @@ fn the_pupil_view_is_logged_without_names() {
     for (level, text) in
         [("INFO", "pupil view opened"), ("WARN", "no longer in the class"), ("INFO", "pupil view closed")]
     {
-        assert!(has_line(&log, level, "avalio_lite::pupil_view::ui", text), "{text}: {log}");
+        assert!(has_line(&log, level, "avalio_lite_ui_pupil_view", text), "{text}: {log}");
     }
     assert!(!log.contains("Pérez") && !log.contains("Uxía"), "{log}");
 }
@@ -162,7 +162,7 @@ fn a_locked_database_that_is_gone_is_an_error() {
         ui.session.window.invoke_unlock("2468".into());
         assert!(ui.session.window.get_setup_required());
     });
-    assert!(has_line(&log, "ERROR", "avalio_lite::lock::ui", "the locked database is gone"), "{log}");
+    assert!(has_line(&log, "ERROR", "avalio_lite_ui_lock", "the locked database is gone"), "{log}");
 }
 
 #[test]
@@ -173,7 +173,7 @@ fn a_refused_pin_change_is_a_warning() {
         ui.session.window.set_pin_repeat("12".into());
         ui.session.window.invoke_set_pin();
     });
-    assert!(has_line(&log, "WARN", "avalio_lite::lock::ui", "PIN change failed"), "{log}");
+    assert!(has_line(&log, "WARN", "avalio_lite_ui_lock", "PIN change failed"), "{log}");
 }
 
 #[test]
@@ -251,7 +251,7 @@ fn a_licence_that_cannot_be_saved_is_an_error_and_the_key_never_reaches_the_log(
         let ui = Ui::open_licensed(fixture, Language::English, computer, client);
         ui.session.window.global::<Licence>().invoke_activate(KEY.into());
     });
-    assert!(has_line(&log, "ERROR", "avalio_lite::licence::ui", "the licence couldn't be saved"), "{log}");
+    assert!(has_line(&log, "ERROR", "avalio_lite_ui_licence", "the licence couldn't be saved"), "{log}");
     assert!(!log.contains(KEY) && !log.contains("BRN-"), "{log}");
 }
 
@@ -267,6 +267,6 @@ fn a_check_that_cannot_reach_the_server_is_a_warning() {
         let ui = Ui::open_licensed(fixture, Language::English, computer, client);
         ui.session.window.global::<Licence>().invoke_check_again();
     });
-    assert!(has_line(&log, "WARN", "avalio_lite::licence::ui", "the licence check couldn't decide"), "{log}");
-    assert!(has_line(&log, "INFO", "avalio_lite::licence::ui", "licence screen: Unreachable"), "{log}");
+    assert!(has_line(&log, "WARN", "avalio_lite_ui_licence", "the licence check couldn't decide"), "{log}");
+    assert!(has_line(&log, "INFO", "avalio_lite_ui_licence", "licence screen: Unreachable"), "{log}");
 }

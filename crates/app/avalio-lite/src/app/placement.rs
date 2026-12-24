@@ -23,7 +23,7 @@ pub use fit::{
 pub use remember::{Shown, remember, remembered, shown};
 pub use work_area::{PRIMARY_SCREEN, work_area, work_area_at, work_area_of};
 
-use crate::ui::AppWindow;
+use avalio_lite_ui_shared::ui::AppWindow;
 
 /// Places the window before it is shown: where it was (`saved`) when that is on a screen, else as
 /// on a first start. When the screen can't be read, Slint's defaults stay.

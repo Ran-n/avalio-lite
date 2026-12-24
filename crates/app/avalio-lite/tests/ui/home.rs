@@ -10,10 +10,10 @@
 use crate::common::Ui;
 use crate::driver::{click, gradebook, press_enter, shows, shows_text, type_into, type_text};
 use crate::fixtures::seeded;
-use avalio_lite::ui::Section;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{cells, classes, columns, pupils};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::Section;
 use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 

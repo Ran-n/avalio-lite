@@ -29,7 +29,7 @@ fn the_app_starts_on_the_saved_database_and_quits_cleanly() {
     // SAFETY: the only test in this process, and it sets the variable before starting any thread.
     unsafe { std::env::set_var(CONFIG_DIR_ENV, fixture.path("config")) };
     assert_eq!(config::default_data_dir(), fixture.path("config"), "a scratch run suggests the scratch folder");
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    avalio_lite_ui_shared::testing::init_integration_test_with_system_time();
     // closing the window is what ends the event loop in normal use
     let quit = slint::Timer::default();
     quit.start(slint::TimerMode::SingleShot, Duration::from_millis(300), || slint::quit_event_loop().unwrap());

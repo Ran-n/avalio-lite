@@ -4,10 +4,7 @@
 + Revised: 	2026/12/10 09:11:28.157649
 */
 
-//! Compiles the Slint UI with its bundled translations, gives the Windows exe its icon, and keeps
-//! OpenSSL's missing debug file out of the linker's output.
-
-use slint_build::{CompilerConfiguration, DefaultTranslationContext};
+//! Gives the Windows exe its icon, and keeps OpenSSL's missing debug file out of the linker's output.
 
 /// The repository's assets/ folder holds it (AVALIO_LITE_REPO is set in .cargo/config.toml).
 const ICON: &str = concat!(env!("AVALIO_LITE_REPO"), "/assets/logo.ico");
@@ -16,22 +13,8 @@ const ICON: &str = concat!(env!("AVALIO_LITE_REPO"), "/assets/logo.ico");
 const MISSING_PDB_WARNING: &str = "4099";
 
 fn main() {
-    compile_ui();
     embed_icon();
     ignore_missing_openssl_pdb();
-}
-
-fn compile_ui() {
-    // Translations live in lang/<code>/LC_MESSAGES/avalio-lite.po and are bundled into the exe.
-    // No per-component context, so each English string is translated once wherever it appears.
-    // Debug builds (tests, coverage) keep element ids, which the UI tests find elements by.
-    let debug = std::env::var("PROFILE").is_ok_and(|profile| profile == "debug");
-    let config = CompilerConfiguration::new()
-        .with_style("fluent".into())
-        .with_bundled_translations("lang")
-        .with_default_translation_context(DefaultTranslationContext::None)
-        .with_debug_info(debug);
-    slint_build::compile_with_config("ui/app-window.slint", config).expect("Slint UI failed to compile");
 }
 
 /// The exe's own icon, shown by Explorer, the Start menu and the uninstall entry. A build without

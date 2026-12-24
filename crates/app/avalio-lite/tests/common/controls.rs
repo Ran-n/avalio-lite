@@ -7,7 +7,7 @@
 //! Finding the app's controls by their accessible labels, as a screen reader names them. Shared by
 //! the headless UI tests and the desktop test driver (`examples/app_driver/`).
 
-use i_slint_backend_testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
+use avalio_lite_ui_shared::testing::{AccessibleRole, ElementHandle, ElementQuery, ElementRoot};
 
 /// Controls labelled `label`, in the order they appear. The plain text inside a control carries
 /// the same label, so text elements are skipped; the search also visits some controls more than

@@ -173,7 +173,7 @@ fn dispatch(name: &str, command: &Value, session: &Session, dialogs: &FakeDialog
         "activate" => commands::activate(window, command),
         "type" => commands::type_text(command),
         "after-start" => {
-            avalio_lite::update::ui::after_start(window, &session.updater);
+            avalio_lite_ui_update::after_start(window, &session.updater);
             Ok(json!({}))
         }
         "state" => state::reply(session, dialogs),

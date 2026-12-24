@@ -13,10 +13,10 @@ use crate::screens::{
     break_saving_the_settings, error_on_screen, import_file, import_through_the_menu, licence, licence_calls,
     open_licence_settings, with_a_worker_that_cannot_start,
 };
-use avalio_lite::ui::ColumnType as UiColumnType;
 use avalio_lite_error::AppError;
 use avalio_lite_licence::{test_support::FakeLicence, test_support::Mode};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::ColumnType as UiColumnType;
 use avalio_lite_ui_texts::{AppMessage, Language, Message, SpreadsheetMessage};
 use slint::{Model, SharedString};
 
@@ -43,7 +43,7 @@ fn a_licence_check_that_cannot_be_started_ends_the_wait_and_says_so() {
 
 #[test]
 fn a_background_result_that_cannot_reach_the_window_is_dropped() {
-    use avalio_lite::window::worker::{self, ThreadWorker, Worker};
+    use avalio_lite_ui_workspace::worker::{self, ThreadWorker, Worker};
     let ui = Ui::with_database();
     let worker = ThreadWorker::default();
     let reached = std::rc::Rc::new(std::cell::Cell::new(false));
@@ -60,7 +60,7 @@ fn a_daily_licence_answer_that_cannot_reach_the_window_changes_nothing() {
     let fixture = Fixture::new();
     fixture.set_up().shutdown();
     let ui = Ui::open_licensed(fixture, Language::English, computer, client.clone());
-    let checks = avalio_lite::licence::ui::start_checks(&ui.session.window, &client).unwrap();
+    let checks = avalio_lite_ui_licence::start_checks(&ui.session.window, &client).unwrap();
     let before = licence_calls(&ui);
     ui.licence.server.set_mode(Mode::Refuse("licence_revoked", 403));
     ui.licence.advance(chrono::TimeDelta::hours(25));

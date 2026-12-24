@@ -1,0 +1,37 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:56:58.437967
+#+ Revised: 	2026/12/24 12:56:58.437967
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-ui-shared"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the window: every Slint file compiled once, its translations and the types made from them"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Slint's headless backend for the tests that open the window; internal to Slint, so one pinned version for all
+test-support = ["dep:i-slint-backend-testing"]
+
+[dependencies]
+i-slint-backend-testing = { workspace = true, optional = true }
+slint.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true
+
+[dev-dependencies]
+avalio-lite-ui-shared = { workspace = true, features = ["test-support"] }
+avalio-lite-ui-texts.workspace = true
+tempfile.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

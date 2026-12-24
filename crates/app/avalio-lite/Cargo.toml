@@ -20,64 +20,69 @@ default-run = "avalio-lite"
 workspace = true
 
 [dependencies]
-avalio-lite-backup.workspace = true
 avalio-lite-config.workspace = true
-avalio-lite-db.workspace = true
 avalio-lite-error.workspace = true
-avalio-lite-gradebook.workspace = true
 avalio-lite-licence.workspace = true
 avalio-lite-lock.workspace = true
 avalio-lite-logging.workspace = true
-avalio-lite-pupil-view.workspace = true
-avalio-lite-shortcuts.workspace = true
 avalio-lite-signature.workspace = true
-avalio-lite-spreadsheet.workspace = true
 avalio-lite-state.workspace = true
+avalio-lite-ui-about.workspace = true
+avalio-lite-ui-backup.workspace = true
+avalio-lite-ui-gradebook.workspace = true
+avalio-lite-ui-licence.workspace = true
+avalio-lite-ui-lock.workspace = true
+avalio-lite-ui-pupil-view.workspace = true
+avalio-lite-ui-shared.workspace = true
+avalio-lite-ui-shortcuts.workspace = true
+avalio-lite-ui-spreadsheet.workspace = true
 avalio-lite-ui-texts.workspace = true
+avalio-lite-ui-update.workspace = true
+avalio-lite-ui-workspace.workspace = true
 avalio-lite-update.workspace = true
 avalio-lite-windows.workspace = true
 blake3.workspace = true
 clavren-client.workspace = true
-dirs.workspace = true
 ed25519-dalek.workspace = true
 getrandom.workspace = true
-image.workspace = true
-jiff.workspace = true
 log.workspace = true
-rfd.workspace = true
 rpassword.workspace = true
 rusqlite.workspace = true
-semver.workspace = true
 slint.workspace = true
-tempfile.workspace = true
 zeroize.workspace = true
 
 [build-dependencies]
-slint-build.workspace = true
 winresource.workspace = true
 
 [dev-dependencies]
 # the crates' own test helpers: scratch databases and folders, the fake licence server, published releases,
-# the personal-data guard (also for examples/app_driver)
+# the headless window, the personal-data guard (also for examples/app_driver)
 avalio-lite-db = { workspace = true, features = ["test-support"] }
 avalio-lite-gradebook = { workspace = true, features = ["test-support"] }
 avalio-lite-licence = { workspace = true, features = ["test-support"] }
 avalio-lite-signature = { workspace = true, features = ["test-support"] }
 avalio-lite-state = { workspace = true, features = ["test-support"] }
 avalio-lite-storage = { workspace = true, features = ["test-support"] }
+avalio-lite-ui-shared = { workspace = true, features = ["test-support"] }
 avalio-lite-update = { workspace = true, features = ["test-support"] }
+avalio-lite-backup.workspace = true
+avalio-lite-shortcuts.workspace = true
+avalio-lite-spreadsheet.workspace = true
 base64.workspace = true
 calamine.workspace = true
 chrono.workspace = true
-i-slint-backend-testing.workspace = true
+dirs.workspace = true
 i-slint-core.workspace = true
 ico.workspace = true
+image.workspace = true
+jiff.workspace = true
 minisign-verify.workspace = true
 png.workspace = true
 proptest.workspace = true
 rust_xlsxwriter.workspace = true
-serde.workspace = true
+semver.workspace = true
 serde_json.workspace = true
+tempfile.workspace = true
 # reads the manifests (tests/version.rs) and the settings files the tests write
 toml.workspace = true
 resvg.workspace = true

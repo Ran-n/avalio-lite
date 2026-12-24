@@ -7,7 +7,7 @@
 //! The Final tab: the evaluations side by side with the year's grade, how it is graded, resits and the
 //! year exam, and what the rest of the window does while it is open.
 
-use avalio_lite::ui::{PupilView, RowFilter, Tone, YearRow, YearSheet, YearWeights};
+use avalio_lite_ui_shared::ui::{PupilView, RowFilter, Tone, YearRow, YearSheet, YearWeights};
 use slint::{ComponentHandle, Model};
 
 use crate::common::Ui;

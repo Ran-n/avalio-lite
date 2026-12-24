@@ -10,16 +10,16 @@ use crate::common::Ui;
 use crate::driver::{click, count, english, error_text, gradebook, press_enter, shows_text, type_into, with_control};
 use crate::fixtures::{encrypted, seeded, unlock};
 use crate::screens::{backup_file, open_backup_settings};
-use avalio_lite::window::dialogs::FileKind;
 use avalio_lite_error::AppError;
 use avalio_lite_gradebook::{classes, pupils};
 use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_texts::{DataMessage, Message};
+use avalio_lite_ui_workspace::dialogs::FileKind;
 use slint::{ComponentHandle, Model};
 use std::fs;
 
-fn backup_global(ui: &Ui) -> avalio_lite::ui::Backup<'_> {
-    ui.session.window.global::<avalio_lite::ui::Backup>()
+fn backup_global(ui: &Ui) -> avalio_lite_ui_shared::ui::Backup<'_> {
+    ui.session.window.global::<avalio_lite_ui_shared::ui::Backup>()
 }
 
 fn restore_copy(ui: &Ui) -> std::path::PathBuf {

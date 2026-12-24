@@ -1,0 +1,29 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:56:58.727395
+#+ Revised: 	2026/12/24 12:56:58.727395
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-ui-update"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the update bar and the Updates card"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-db.workspace = true
+avalio-lite-ui-shared.workspace = true
+avalio-lite-ui-texts.workspace = true
+avalio-lite-ui-workspace.workspace = true
+avalio-lite-update.workspace = true
+ed25519-dalek.workspace = true
+jiff.workspace = true
+log.workspace = true
+semver.workspace = true
+slint.workspace = true

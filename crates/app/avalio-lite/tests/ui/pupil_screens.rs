@@ -10,10 +10,10 @@
 use crate::common::Ui;
 use crate::driver::{PIN, click};
 use crate::fixtures::type_pin_on_keypad;
-use avalio_lite::ui::{GradeItem, PupilView, PupilViewStage};
 use avalio_lite_gradebook::test_support::sample_class;
 use avalio_lite_state::test_support::Fixture;
-use i_slint_backend_testing::ElementQuery;
+use avalio_lite_ui_shared::testing::ElementQuery;
+use avalio_lite_ui_shared::ui::{GradeItem, PupilView, PupilViewStage};
 use slint::{ComponentHandle, Model};
 
 pub(crate) fn pupil_view(ui: &Ui) -> PupilView<'_> {

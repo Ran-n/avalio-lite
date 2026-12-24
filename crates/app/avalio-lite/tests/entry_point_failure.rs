@@ -25,7 +25,7 @@ fn a_window_that_cannot_run_shows_the_fatal_error_and_fails() {
     fixture.without_update_checks();
     // SAFETY: the only test in this process, and it sets the variable before starting any thread.
     unsafe { std::env::set_var(CONFIG_DIR_ENV, fixture.path("config")) };
-    i_slint_backend_testing::init_no_event_loop();
+    avalio_lite_ui_shared::testing::init_no_event_loop();
 
     let dialogs = Rc::new(FakeDialogs::default());
     let exit = app::run_with(dialogs.clone());

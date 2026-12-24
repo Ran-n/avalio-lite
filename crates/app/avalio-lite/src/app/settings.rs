@@ -6,18 +6,20 @@
 
 //! The Settings screen: language, theme, moving the data, switching database.
 
+use super::screens::AppScreens;
+use avalio_lite_ui_workspace::screens::Screens;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use slint::SharedString;
 
-use crate::ui::AppWindow;
-use crate::window::dialogs::FileKind;
-use crate::window::report_failure;
-use crate::window::{SharedDialogs, SharedState, language, theme, view, with_window, with_window1};
 use avalio_lite_error::Result;
 use avalio_lite_state::Opened;
+use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_texts::{self as i18n, DataMessage, Language, Message};
+use avalio_lite_ui_workspace::dialogs::FileKind;
+use avalio_lite_ui_workspace::report_failure;
+use avalio_lite_ui_workspace::{SharedDialogs, SharedState, language, theme, view, with_window, with_window1};
 
 /// Rewords, in the language just chosen, texts the Rust side built in the old one and still shows
 /// (the update bar, the licence card); passed in by `app`, which owns those parts.
@@ -93,9 +95,9 @@ fn wire_language(window: &AppWindow, state: &SharedState, reword: Reword) {
         }
         language::apply(window, language);
         view::clear_messages(window);
-        crate::shortcuts::ui::show(window, &shared);
+        avalio_lite_ui_shortcuts::show(window, &shared);
         // numbers in the sheet carry the language's decimal separator, so redraw it
-        crate::gradebook::ui::redraw(window, &shared);
+        avalio_lite_ui_gradebook::redraw(window, &shared);
         reword(window);
     }));
 
@@ -135,10 +137,10 @@ pub(super) fn after_database_opened(window: &AppWindow, state: &SharedState, act
     after_data_change(window, state, action, result.map(|_| ()));
     match opened {
         Some(Opened::Ready) => {
-            crate::lock::ui::show_unprotected(window);
-            crate::gradebook::ui::show_database(window, state);
+            avalio_lite_ui_lock::show_unprotected(window);
+            AppScreens::new(state).show_database(window);
         }
-        Some(Opened::Locked) => crate::lock::ui::show_locked(window),
+        Some(Opened::Locked) => AppScreens::new(state).show_locked(window),
         None => {}
     }
 }

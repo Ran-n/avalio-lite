@@ -13,8 +13,8 @@ use crate::pupil_screens::{
     assert_nothing_on_screen_has, grades, open, open_for, pupil_view, sample, sample_with_pin, shown_name, stage,
     unlock_with,
 };
-use avalio_lite::ui::{PinAsked, PupilView, PupilViewStage};
 use avalio_lite_config::PupilViewPin;
+use avalio_lite_ui_shared::ui::{PinAsked, PupilView, PupilViewStage};
 
 #[test]
 fn opening_the_list_and_going_back_to_it_never_ask() {

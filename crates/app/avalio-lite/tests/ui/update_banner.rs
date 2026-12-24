@@ -13,9 +13,9 @@ use crate::screens::{
     automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, release,
     seeded_with, update, with_a_worker_that_cannot_start,
 };
-use avalio_lite::ui::{Update, UpdateBanner};
 use avalio_lite_licence::test_support::FakeLicence;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::{Update, UpdateBanner};
 use avalio_lite_ui_texts::{self as i18n, Language, Message, UpdateMessage};
 use avalio_lite_update::release::{CheckError, NetworkError, Release};
 

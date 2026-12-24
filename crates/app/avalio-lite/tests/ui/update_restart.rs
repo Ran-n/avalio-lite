@@ -12,9 +12,9 @@ use crate::fixtures::{saved_preferences, seeded};
 use crate::screens::{
     automatic_check, break_saving_the_settings, error_on_screen, next_version, open_update_settings, release, update,
 };
-use avalio_lite::ui::UpdateBanner;
 use avalio_lite_signature::{self as signature, SigError};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::UpdateBanner;
 use avalio_lite_ui_texts::{Message, UpdateMessage};
 use avalio_lite_update::release::UpdateError;
 use avalio_lite_update::test_support::releases::Published;
@@ -159,7 +159,7 @@ fn settings_offers_the_same_update_and_restart() {
 fn after_an_update_the_banner_says_so_until_its_close_button() {
     let ui = seeded();
     ui.session.state.borrow_mut().note_version("0.0.1").unwrap();
-    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::after_start(&ui.session.window, &ui.session.updater);
     let version = avalio_lite_update::target::current_version().to_string();
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Updated, "at the top of the window, not on a page");
     assert_eq!(update(&ui).get_banner_text(), english(&Message::Update(UpdateMessage::Updated { version: &version })));
@@ -168,7 +168,7 @@ fn after_an_update_the_banner_says_so_until_its_close_button() {
     click(&ui, "Hide");
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "× closes it");
     let ui = ui.restart();
-    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::after_start(&ui.session.window, &ui.session.updater);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "said once");
 }
 
@@ -176,7 +176,7 @@ fn after_an_update_the_banner_says_so_until_its_close_button() {
 fn a_newer_version_on_offer_goes_before_the_updated_banner_and_its_close_button_uncovers_it() {
     let ui = seeded();
     ui.session.state.borrow_mut().note_version("0.0.1").unwrap();
-    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::after_start(&ui.session.window, &ui.session.updater);
     ui.releases.set(Ok(release(&next_version())));
     automatic_check(&ui);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
@@ -192,7 +192,7 @@ fn a_restart_that_failed_is_said_at_the_next_start() {
     ui.session.updater.not_restarted("the program couldn't be started");
     assert!(saved_preferences(&ui.fixture).update_failed.is_some());
     let ui = ui.restart();
-    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::after_start(&ui.session.window, &ui.session.updater);
     assert_eq!(error_on_screen(&ui), english(&Message::Update(UpdateMessage::NotRestarted)));
     assert_eq!(saved_preferences(&ui.fixture).update_failed, None, "said once");
 }
@@ -205,7 +205,7 @@ fn after_start_says_what_happened_even_when_it_cannot_note_it() {
     state.shutdown();
     let ui = Ui::open(fixture);
     break_saving_the_settings(&ui);
-    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::after_start(&ui.session.window, &ui.session.updater);
     assert_eq!(error_on_screen(&ui), english(&Message::Update(UpdateMessage::NotRestarted)));
 }
 
@@ -222,7 +222,7 @@ fn after_start_removes_old_downloads() {
         .unwrap()
         .set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(3600))
         .unwrap();
-    avalio_lite::update::ui::after_start(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::after_start(&ui.session.window, &ui.session.updater);
     assert!(!old.exists());
 }
 

@@ -80,7 +80,7 @@ fn shift_arrows_select_and_scroll_the_same_way() {
 #[test]
 fn a_long_note_in_a_text_cell_scrolls() {
     let ui = seeded();
-    gradebook(&ui).invoke_add_column(avalio_lite::ui::ColumnType::Info);
+    gradebook(&ui).invoke_add_column(avalio_lite_ui_shared::ui::ColumnType::Info);
     type_into(&ui, "Ana, Notes", LONG_NAME);
     assert!(shows_its_end(&ui, "Ana, Notes", 0));
     key(&ui, Key::Home);
@@ -95,7 +95,7 @@ fn a_long_note_in_a_text_cell_scrolls() {
 #[test]
 fn regression_the_cursor_shows_again_when_the_window_is_active_again() {
     let ui = seeded();
-    gradebook(&ui).invoke_add_column(avalio_lite::ui::ColumnType::Info);
+    gradebook(&ui).invoke_add_column(avalio_lite_ui_shared::ui::ColumnType::Info);
     type_into(&ui, "Ana, Notes", LONG_NAME);
     assert!(shows_its_end(&ui, "Ana, Notes", 0));
     // `changed` handlers run once the event loop gets round to them, as it does between real events

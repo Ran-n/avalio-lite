@@ -16,13 +16,13 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use avalio_lite::app::{self, Ports, Session};
-use avalio_lite::ui::{AppWindow, Update, UpdateBanner};
-use avalio_lite::update::ui::automatic_check;
-use avalio_lite::window::worker::{SharedWorker, ThreadWorker};
 use avalio_lite_licence::test_support::FakeLicence;
 use avalio_lite_signature::test_support::release_key;
 use avalio_lite_state::test_support::{Fixture, leaked_logger};
+use avalio_lite_ui_shared::ui::{AppWindow, Update, UpdateBanner};
 use avalio_lite_ui_texts::{self as i18n, Language, Message, UpdateMessage};
+use avalio_lite_ui_update::automatic_check;
+use avalio_lite_ui_workspace::worker::{SharedWorker, ThreadWorker};
 use avalio_lite_update::test_support::releases::{Published, TARGET};
 use avalio_lite_update::test_support::{http::Served, http::file};
 use common::FakeDialogs;
@@ -155,7 +155,7 @@ fn quitting_waits_for_the_cancelled_download_to_delete_its_file() {
 
 #[test]
 fn a_download_on_its_own_thread_reports_cancels_and_ends_with_the_app() {
-    i_slint_backend_testing::init_integration_test_with_system_time();
+    avalio_lite_ui_shared::testing::init_integration_test_with_system_time();
     a_download_under_way_shows_its_progress_and_cancels();
     updating_again_after_cancel_downloads_afresh_and_can_be_cancelled_too();
     quitting_waits_for_the_cancelled_download_to_delete_its_file();

@@ -13,9 +13,9 @@ use crate::pupil_screens::{
     assert_nothing_on_screen_has, open, pupil_view, sample, sample_photo, sample_with_pin, shown_name, stage,
 };
 use crate::screens::error_on_screen;
-use avalio_lite::ui::PupilViewStage;
 use avalio_lite_gradebook::{classes, pupils};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::PupilViewStage;
 use slint::platform::Key;
 use slint::{ComponentHandle, Model};
 

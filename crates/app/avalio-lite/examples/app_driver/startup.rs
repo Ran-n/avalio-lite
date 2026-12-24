@@ -14,11 +14,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use avalio_lite::app::{self, Ports, placement};
-use avalio_lite::ui::{AppWindow, Section};
-use avalio_lite::window::worker::{InlineWorker, ThreadWorker};
 use avalio_lite_config::ConfigStore;
 use avalio_lite_logging as logging;
+use avalio_lite_ui_shared::ui::{AppWindow, Section};
 use avalio_lite_ui_texts::Language;
+use avalio_lite_ui_workspace::worker::{InlineWorker, ThreadWorker};
 use avalio_lite_update::source::SharedSource;
 use avalio_lite_update::target::Build;
 use slint::ComponentHandle;

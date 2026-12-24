@@ -14,8 +14,8 @@ use crate::screens::with_modifier;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::testing::ElementHandle;
 use avalio_lite_ui_texts::{Language, Wording};
-use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 use slint::platform::Key;
 

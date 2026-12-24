@@ -13,10 +13,10 @@ use crate::pupil_screens::{
     assert_nothing_on_screen_has, everything_on_screen, grades, open_for, pupil_view, sample, sample_fixture,
     shown_name, stage,
 };
-use avalio_lite::ui::{PupilViewStage, Tone};
 use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_ui_shared::testing::{AccessibleRole, ElementQuery};
+use avalio_lite_ui_shared::ui::{PupilViewStage, Tone};
 use avalio_lite_ui_texts::Language;
-use i_slint_backend_testing::{AccessibleRole, ElementQuery};
 
 #[test]
 fn a_pupil_sees_their_own_grades() {
@@ -128,7 +128,7 @@ fn the_grades_are_read_afresh_each_time() {
     assert!(shows_text(&ui, "Exam: no mark yet"));
     click(&ui, "Back to the list");
     click(&ui, "Back to the sheet");
-    avalio_lite::ui::Gradebook::invoke_cell_edited(&gradebook(&ui), 0, 2, "7".into());
+    avalio_lite_ui_shared::ui::Gradebook::invoke_cell_edited(&gradebook(&ui), 0, 2, "7".into());
     open_for(&ui, "Ana");
     assert!(shows_text(&ui, "Exam: 7 / 10"), "{:?}", everything_on_screen(&ui));
 }

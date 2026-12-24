@@ -22,11 +22,11 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use slint::ComponentHandle;
 
 use avalio_lite::app::{self, Ports, Session};
-use avalio_lite::window::dialogs::{Dialogs, FileKind};
-use avalio_lite::window::worker::{Done, InlineWorker, Job, Payload, Worker};
 use avalio_lite_licence::test_support::FakeLicence;
 use avalio_lite_state::test_support::{Fixture, leaked_logger};
 use avalio_lite_ui_texts::Language;
+use avalio_lite_ui_workspace::dialogs::{Dialogs, FileKind};
+use avalio_lite_ui_workspace::worker::{Done, InlineWorker, Job, Payload, Worker};
 use avalio_lite_update::source::{FixedRelease, SharedSource};
 use avalio_lite_update::target::Build;
 use clavren_client::Client;
@@ -35,7 +35,8 @@ use releases::Running;
 /// The Galician translation of a UI string, from the bundled `.po` file, so a test measures
 /// whatever wording ships.
 pub fn galician(msgid: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("lang/gl/LC_MESSAGES/avalio-lite.po");
+    let path =
+        Path::new(env!("AVALIO_LITE_REPO")).join("crates/ui/shared/lang/gl/LC_MESSAGES/avalio-lite-ui-shared.po");
     let source = std::fs::read_to_string(path).unwrap();
     let wanted = format!("msgid {msgid:?}");
     let mut lines = source.lines().map(str::trim_end);
@@ -138,7 +139,7 @@ impl TestWorker {
     }
 
     /// Hands the results held back to `window`, in order, and holds no more.
-    pub fn release(&self, window: &avalio_lite::ui::AppWindow) {
+    pub fn release(&self, window: &avalio_lite_ui_shared::ui::AppWindow) {
         self.holding.set(false);
         for (done, payload) in self.take_held() {
             done(window, payload);
@@ -147,7 +148,7 @@ impl TestWorker {
 }
 
 impl Worker for TestWorker {
-    fn start(&self, window: &avalio_lite::ui::AppWindow, job: Job, done: Done) -> std::io::Result<()> {
+    fn start(&self, window: &avalio_lite_ui_shared::ui::AppWindow, job: Job, done: Done) -> std::io::Result<()> {
         if self.refusing.get() {
             return Err(std::io::Error::other("no more threads"));
         }
@@ -275,7 +276,7 @@ impl Ui {
         let turn = UI_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         HEADLESS.with(|ready| {
             if !*ready.borrow() {
-                i_slint_backend_testing::init_no_event_loop();
+                avalio_lite_ui_shared::testing::init_no_event_loop();
                 *ready.borrow_mut() = true;
             }
         });
@@ -302,7 +303,7 @@ impl Ui {
         running: Running,
     ) -> Self {
         let ui = Self::open_full_on_home(fixture, system_language, licence, running);
-        ui.session.window.set_section(avalio_lite::ui::Section::Sheet);
+        ui.session.window.set_section(avalio_lite_ui_shared::ui::Section::Sheet);
         ui
     }
 

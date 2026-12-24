@@ -15,9 +15,9 @@ use crate::fixtures::{
     encrypted, encrypted_fixture, name_fields, open_pin_settings, open_settings, saved_preferences, seeded, unlock,
     with_keys, with_second_class, with_shortcut_config,
 };
-use avalio_lite::ui::{Section, Theme};
 use avalio_lite_config::ThemeChoice;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::{Section, Theme};
 use slint::platform::Key;
 use slint::{ComponentHandle, Model};
 
@@ -105,31 +105,31 @@ fn settings_lists_the_shortcuts_in_the_current_language() {
     let ui = seeded();
     open_settings(&ui);
     assert!(shows_text(&ui, "Keyboard shortcuts"));
-    let items = ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_items();
+    let items = ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_items();
     assert_eq!(items.row_count(), 7);
     let theme = items.row_data(1).unwrap();
     assert_eq!(theme.label, "Switch between light and dark");
     assert_eq!(theme.keys.iter().collect::<Vec<_>>(), ["Ctrl", "Shift", "D"]);
     choose_language(&ui, "Galego");
-    let theme = ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_items().row_data(1).unwrap();
+    let theme = ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_items().row_data(1).unwrap();
     assert_eq!(theme.label, "Cambiar entre claro e escuro");
     assert_eq!(theme.keys.iter().collect::<Vec<_>>(), ["Ctrl", "Maiús", "D"]);
     assert!(shows_text(&ui, "Atallos de teclado"));
 }
 
-fn shortcut_row(ui: &Ui, row: usize) -> avalio_lite::ui::ShortcutItem {
-    ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_items().row_data(row).unwrap()
+fn shortcut_row(ui: &Ui, row: usize) -> avalio_lite_ui_shared::ui::ShortcutItem {
+    ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_items().row_data(row).unwrap()
 }
 
 fn recording(ui: &Ui) -> i32 {
-    ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_recording()
+    ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_recording()
 }
 
 #[test]
 fn a_shortcut_is_changed_by_pressing_change_and_the_new_keys() {
     let ui = seeded();
     open_settings(&ui);
-    assert!(ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_all_default());
+    assert!(ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_all_default());
     press_row(&ui, 0, "Change");
     assert_eq!(recording(&ui), 0, "the Lock row records");
     assert!(shows_text(&ui, "Press the new keys…"));
@@ -139,7 +139,10 @@ fn a_shortcut_is_changed_by_pressing_change_and_the_new_keys() {
     assert!(!shortcut_row(&ui, 0).is_default);
     assert_eq!(ui.session.window.get_status_message(), "Lock is now Ctrl+K.");
     assert_eq!(saved_shortcut(&ui, "lock"), Some("Ctrl+K".to_owned()), "saved at once");
-    assert!(!ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_all_default(), "Reset all is enabled");
+    assert!(
+        !ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_all_default(),
+        "Reset all is enabled"
+    );
 }
 
 fn saved_shortcut(ui: &Ui, name: &str) -> Option<String> {
@@ -203,16 +206,25 @@ fn reset_and_reset_all_bring_back_the_defaults() {
     click(&ui, "Reset all");
     assert_eq!(ui.session.window.get_status_message(), "All keyboard shortcuts are back to their defaults.");
     assert!(ui.fixture.store().load().unwrap().unwrap().shortcuts.is_empty());
-    assert!(ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_all_default(), "Reset all is greyed again");
+    assert!(
+        ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_all_default(),
+        "Reset all is greyed again"
+    );
     assert_eq!(rows_with(&ui, "Reset"), 0);
 }
 
 #[test]
 fn a_recording_for_a_row_that_does_not_exist_changes_nothing() {
     let ui = seeded();
-    ui.session.window.global::<avalio_lite::ui::Shortcuts>().invoke_record(99, "k".into(), true, false, false);
-    ui.session.window.global::<avalio_lite::ui::Shortcuts>().invoke_reset(-1);
-    assert!(ui.session.window.global::<avalio_lite::ui::Shortcuts>().get_all_default());
+    ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().invoke_record(
+        99,
+        "k".into(),
+        true,
+        false,
+        false,
+    );
+    ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().invoke_reset(-1);
+    assert!(ui.session.window.global::<avalio_lite_ui_shared::ui::Shortcuts>().get_all_default());
     assert!(ui.fixture.store().load().unwrap().unwrap().shortcuts.is_empty());
 }
 

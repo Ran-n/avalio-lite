@@ -14,14 +14,14 @@ use std::rc::Rc;
 use slint::ComponentHandle;
 
 use super::{Ports, open};
-use crate::update::ui::Updates;
-use crate::window::SharedDialogs;
-use crate::window::dialogs::NativeDialogs;
-use crate::window::worker::ThreadWorker;
-use crate::window::{theme, view};
 use avalio_lite_config::ConfigStore;
 use avalio_lite_logging::{self as logging, FileLogger};
 use avalio_lite_ui_texts::{self as i18n, AppMessage, Language, Message};
+use avalio_lite_ui_update::Updates;
+use avalio_lite_ui_workspace::SharedDialogs;
+use avalio_lite_ui_workspace::dialogs::NativeDialogs;
+use avalio_lite_ui_workspace::worker::ThreadWorker;
+use avalio_lite_ui_workspace::{theme, view};
 
 /// The whole app with the native dialogs: see [`run_with`].
 pub fn run() -> ExitCode {
@@ -116,10 +116,10 @@ fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: 
     };
     let session = open(store, logger, ports, system_language)?;
     hide_until_painted();
-    let checks = crate::licence::ui::start_checks(&session.window, &client);
-    crate::update::ui::after_start(&session.window, &session.updater);
+    let checks = avalio_lite_ui_licence::start_checks(&session.window, &client);
+    avalio_lite_ui_update::after_start(&session.window, &session.updater);
     // the first automatic check a minute after the window opens, then daily; stops with the window
-    crate::update::ui::start(&session.window, &session.updater);
+    avalio_lite_ui_update::start(&session.window, &session.updater);
     if let Err(error) = &checks {
         log::error!("the daily licence check couldn't be started: {error}");
         view::show_error_text(

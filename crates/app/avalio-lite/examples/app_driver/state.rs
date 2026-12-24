@@ -10,8 +10,10 @@
 //! the sheet's pupils and their cells.
 
 use avalio_lite::app::Session;
-use avalio_lite::ui::{AppWindow, Gradebook, Licence, PupilView, PupilViewStage, Theme, Tone, Update, UpdateBanner};
 use avalio_lite_storage::personal::{first_naming, user_names};
+use avalio_lite_ui_shared::ui::{
+    AppWindow, Gradebook, Licence, PupilView, PupilViewStage, Theme, Tone, Update, UpdateBanner,
+};
 use i_slint_core::window::WindowInner;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Model};

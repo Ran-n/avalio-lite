@@ -85,7 +85,7 @@ fn the_breren_logo_is_the_original_with_a_dark_twin_of_the_same_shape() {
     for light in ["#33302e", "#4a4542", "#635d59", "#6b4423"] {
         assert!(!BREREN_DARK.contains(light), "no light-background colour {light} in the dark file");
     }
-    let card = include_str!("../ui/settings/about-card.slint");
+    let card = include_str!(concat!(env!("AVALIO_LITE_REPO"), "/crates/ui/shared/ui/settings/about-card.slint"));
     assert!(card.contains("breren-logo-dark.svg") && card.contains("breren-logo.svg"), "picked per theme");
     assert!(!card.contains("breren-square"), "never the simplified mark");
 }

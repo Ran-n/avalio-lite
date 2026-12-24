@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **0** |
+| **3** | **0** |
 
 Next item number: 85
 
@@ -20,7 +20,6 @@ Next item number: 85
 
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
-- [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
 
 ## Adding an item
@@ -177,67 +176,6 @@ that repo. The user chose this order on 2026-12-09.
 ### Done when
 - [ ] `cargo audit` shows no RUSTSEC-2026-0543, and `cargo tree -i chrono` is empty.
 - [ ] The full test suite and the golden files pass unchanged.
-
----
-
-## 78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates
-
-**Why:** D15: every `.slint` file compiles once, in `ui/shared`; each feature's wiring is a Rust-only crate the build
-keeps apart from the others. After item 77.
-**Goal:** `crates/ui/shared` (package `avalio-lite-ui-shared`), `crates/ui/texts` (`avalio-lite-ui-texts`),
-`crates/ui/workspace` (`avalio-lite-ui-workspace`) and
-`crates/ui/{about,backup,gradebook,licence,lock,pupil-view,shortcuts,spreadsheet,update}` (`avalio-lite-ui-<name>`)
-exist, and the app looks and behaves exactly as before. Each folder is exactly `crates/ui/<name>`, so the
-workspace's `members = ["crates/*/*"]` finds it.
-
-### Behaviour
-- `avalio-lite-ui-shared`: the only `build.rs` with `slint-build` (from the app crate's `build.rs`, minus the icon
-  and the linker note, which stay with the exe); every `ui/**/*.slint`; and
-  `pub mod ui { slint::include_modules!(); }`, so every UI crate uses the same generated `AppWindow`.
-- `avalio-lite-ui-texts`: `src/i18n/` (the Rust-side texts, about 11,000 lines), with no Slint dependency, so it
-  builds alongside `ui-shared` and a text fix doesn't rerun `slint-build` (the user's choice, for build speed).
-  It depends on the model crates (it names column kinds, shortcut actions, update errors) and the platform crates.
-- Translations: Slint's bundled domain is the compiling crate's name, so `lang/<code>/LC_MESSAGES/avalio-lite.po`
-  becomes `crates/ui/shared/lang/<code>/LC_MESSAGES/avalio-lite-ui-shared.po` (rename each
-  file and its header's `Project-Id-Version`); every language still shows translated after the move.
-- `avalio-lite-ui-workspace`: `src/window/` (dialogs, language, theme, view, worker).
-- Each feature crate: its `src/<feature>/ui.rs` and `ui/` folder; it depends on its model crate,
-  `ui-workspace`, `ui-shared`, `ui-texts` and the platform crates, never on another feature crate. Where one feature's UI calls
-  another's today (grep `crate::<other>::ui`), the call moves to the app crate (it wires features together), or
-  the shared part moves to `ui-workspace`.
-- `i-slint-backend-testing` is pinned exactly (`=1.18.1`, today's Slint) behind a `test-support` feature of
-  `ui-shared`; the UI tests turn it on.
-
-### Out of scope
-- The release tools (item 79). Changing any `.slint` file's content.
-
-### Implementation
-1. Create `avalio-lite-ui-shared` with the `.slint` files, `lang/` and the build script; point the app crate's
-   `crate::ui` users at it. Check with `cargo tree -p avalio-lite-ui-shared` that it depends on no model crate.
-2. Create `avalio-lite-ui-texts` from `src/i18n/`; point the `crate::i18n` users at it.
-3. Create `avalio-lite-ui-workspace` from `src/window/`.
-4. Create the feature crates one at a time, smallest first (about, licence, lock, pupil-view, shortcuts, backup,
-   spreadsheet, update, gradebook).
-5. Move the UI tests: `tests/ui/` and `tests/i18n/` go to the crate they test (`tests/it/main.rs`), with the
-   headless backend from `test-support`. The desktop tests (`tests/desktop*`, `tests/window_lifetime.rs`,
-   `tests/placement.rs`) stay with the app crate: they run the exe.
-6. Update the release-check and CI steps that name `lang/` or `ui/` paths, and the `.po` check in
-   `scripts/` (grep `LC_MESSAGES`).
-7. `metadata -c`/`-m`/`-v` as above.
-
-### Tests
-- All UI and desktop tests pass with no change to their assertions; the rendered baselines match pixel for pixel.
-- New: `every_language_shows_translated_after_the_move` (start the headless window in each language and check one
-  known label is not English), proving the renamed `.po` domain is found.
-- `cargo tree -p avalio-lite-ui-gradebook` (each feature crate) shows no other `avalio-lite-ui-<feature>`.
-
-### Docs
-- `docs/design-decisions.md` D1: status `Superseded by D15`. `docs/development.md`: source map, where translations live.
-- Changelog: "Changed: the window's wiring is split into one crate per feature (D15)."
-
-### Done when
-- [ ] Every UI crate builds alone (`cargo build -p <crate>`); no feature crate depends on another.
-- [ ] Full suite, desktop tests, clippy and release check pass; baselines unchanged.
 
 ---
 

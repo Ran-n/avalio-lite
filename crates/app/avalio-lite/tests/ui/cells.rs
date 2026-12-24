@@ -12,10 +12,10 @@ use crate::driver::{
 };
 use crate::fixtures::{cell_text, name_fields, seeded};
 use crate::screens::FIRST_MARK;
-use avalio_lite::ui::Tone;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::Tone;
 use avalio_lite_ui_texts::{Language, Wording};
 use slint::Model;
 
@@ -163,7 +163,7 @@ fn enter_in_an_out_of_range_cell_still_moves_down_and_keeps_it_red() {
 #[test]
 fn enter_in_a_text_column_moves_down_too() {
     let ui = seeded();
-    gradebook(&ui).invoke_add_column(avalio_lite::ui::ColumnType::Info);
+    gradebook(&ui).invoke_add_column(avalio_lite_ui_shared::ui::ColumnType::Info);
     type_into(&ui, "Ana, Notes", "Glasses");
     press_enter(&ui);
     type_text(&ui, "Left early");

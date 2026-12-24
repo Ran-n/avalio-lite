@@ -14,9 +14,9 @@ use std::cell::Cell;
 use std::fs;
 use std::rc::Rc;
 
-use avalio_lite::window::with_window;
 use avalio_lite_logging::LOG_FILE_NAME;
 use avalio_lite_logging::{self as logging, LOG_LEVEL_ENV};
+use avalio_lite_ui_workspace::with_window;
 use common::Ui;
 
 #[test]
@@ -42,5 +42,5 @@ fn a_callback_after_the_window_closed_is_logged_at_debug() {
 
     assert!(!ran.get(), "does nothing once the window is gone");
     let log = fs::read_to_string(dir.path().join(LOG_FILE_NAME)).unwrap();
-    assert!(log.contains("[DEBUG   ] avalio_lite::window: callback after the window closed"), "{log}");
+    assert!(log.contains("[DEBUG   ] avalio_lite_ui_workspace: callback after the window closed"), "{log}");
 }

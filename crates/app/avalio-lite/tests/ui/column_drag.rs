@@ -16,8 +16,8 @@ use crate::screens::{
     with_modifier,
 };
 use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_ui_shared::testing::ElementHandle;
 use avalio_lite_ui_texts::{Message, SheetMessage};
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model};
 

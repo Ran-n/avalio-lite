@@ -9,8 +9,8 @@
 use crate::driver::{click, english, shows, shows_text};
 use crate::fixtures::{open_settings, scroll_settings_to, scroll_settings_until, seeded};
 use crate::screens::error_on_screen;
-use avalio_lite::about::{self, Link, REPOSITORY, WEBSITE};
-use avalio_lite::ui::{About, AboutLink};
+use avalio_lite_ui_about::{Link, REPOSITORY, WEBSITE};
+use avalio_lite_ui_shared::ui::{About, AboutLink};
 use avalio_lite_ui_texts::{AppMessage, Message, UpdateMessage};
 use slint::ComponentHandle;
 
@@ -48,7 +48,7 @@ fn every_about_link_opens_its_page() {
     for (label, link) in links {
         scroll_settings_to(&ui, label);
         click(&ui, label);
-        assert_eq!(ui.dialogs.links.borrow().last(), Some(&about::ui::link(link).address()), "{label}");
+        assert_eq!(ui.dialogs.links.borrow().last(), Some(&avalio_lite_ui_about::link(link).address()), "{label}");
     }
     assert_eq!(ui.dialogs.links.borrow().len(), Link::ALL.len(), "one page each");
     assert_eq!(ui.session.window.get_error_message(), "");
@@ -74,7 +74,7 @@ fn about_links_lead_only_to_web_pages_and_mail() {
         AboutLink::Issues,
         AboutLink::Support,
     ];
-    assert_eq!(clicked.map(about::ui::link), Link::ALL);
+    assert_eq!(clicked.map(avalio_lite_ui_about::link), Link::ALL);
     for file in ["LICENSE", "CHANGELOG.md", "THIRD-PARTY-LICENSES.md"] {
         let path = std::path::Path::new(env!("AVALIO_LITE_REPO")).join(file);
         assert!(path.is_file(), "the About section links to {file}, which must be in the repository");

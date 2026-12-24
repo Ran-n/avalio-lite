@@ -10,8 +10,8 @@ use crate::common::Ui;
 use crate::driver::{click, click_element, find, gradebook, key};
 use crate::fixtures::{seeded, with_second_class};
 use crate::screens::{FIRST_MARK, drag_edge, panel_is_closed, stored_column_width, width_edges, with_modifier};
-use avalio_lite::ui::ColumnWidths;
-use i_slint_backend_testing::ElementHandle;
+use avalio_lite_ui_shared::testing::ElementHandle;
+use avalio_lite_ui_shared::ui::ColumnWidths;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model};
 

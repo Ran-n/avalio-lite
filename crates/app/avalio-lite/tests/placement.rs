@@ -19,7 +19,7 @@ use common::Ui;
 /// constants (what it fits on the screen); a change to one alone would place the window wrong.
 #[test]
 fn the_window_sizes_match_the_slint_window() {
-    let slint = include_str!("../ui/app-window.slint");
+    let slint = include_str!(concat!(env!("AVALIO_LITE_REPO"), "/crates/ui/shared/ui/app-window.slint"));
     let declared = |property: &str| -> f32 {
         let line = slint
             .lines()

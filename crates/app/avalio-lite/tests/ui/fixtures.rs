@@ -14,8 +14,8 @@ use avalio_lite_config::Preferences;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils};
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::testing::ElementHandle;
 use avalio_lite_ui_texts::{Language, Wording};
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, Model, SharedString};
 
@@ -78,7 +78,7 @@ pub(crate) fn cell_text(ui: &Ui, row: usize, column: usize) -> String {
 pub(crate) fn header(ui: &Ui, title: &str) -> ElementHandle {
     let found: Vec<ElementHandle> = elements(ui, title)
         .into_iter()
-        .filter(|element| element.accessible_role() == Some(i_slint_backend_testing::AccessibleRole::Button))
+        .filter(|element| element.accessible_role() == Some(avalio_lite_ui_shared::testing::AccessibleRole::Button))
         .collect();
     assert_eq!(found.len(), 1, "expected one header {title:?}");
     found.into_iter().next().unwrap()
@@ -89,7 +89,7 @@ pub(crate) fn header(ui: &Ui, title: &str) -> ElementHandle {
 pub(crate) fn name_fields(ui: &Ui, label: &str) -> Vec<ElementHandle> {
     elements(ui, label)
         .into_iter()
-        .filter(|element| element.accessible_role() != Some(i_slint_backend_testing::AccessibleRole::Button))
+        .filter(|element| element.accessible_role() != Some(avalio_lite_ui_shared::testing::AccessibleRole::Button))
         .collect()
 }
 

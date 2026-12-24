@@ -9,9 +9,9 @@
 use crate::common::Ui;
 use crate::driver::{PIN, click, gradebook, key, press_enter, shows, shows_text, type_text};
 use crate::fixtures::{saved_preferences, seeded, unlock, with_keys};
-use avalio_lite::ui::Theme;
 use avalio_lite_gradebook::classes;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::Theme;
 use slint::platform::Key;
 use slint::{ComponentHandle, Model};
 use std::fs;

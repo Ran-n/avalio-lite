@@ -49,7 +49,18 @@ avalio-lite-signature = { path = "crates/model/avalio-lite-signature" }
 avalio-lite-spreadsheet = { path = "crates/model/avalio-lite-spreadsheet" }
 avalio-lite-state = { path = "crates/model/avalio-lite-state" }
 avalio-lite-storage = { path = "crates/platform/avalio-lite-storage" }
+avalio-lite-ui-about = { path = "crates/ui/about" }
+avalio-lite-ui-backup = { path = "crates/ui/backup" }
+avalio-lite-ui-gradebook = { path = "crates/ui/gradebook" }
+avalio-lite-ui-licence = { path = "crates/ui/licence" }
+avalio-lite-ui-lock = { path = "crates/ui/lock" }
+avalio-lite-ui-pupil-view = { path = "crates/ui/pupil-view" }
+avalio-lite-ui-shared = { path = "crates/ui/shared" }
+avalio-lite-ui-shortcuts = { path = "crates/ui/shortcuts" }
+avalio-lite-ui-spreadsheet = { path = "crates/ui/spreadsheet" }
 avalio-lite-ui-texts = { path = "crates/ui/texts" }
+avalio-lite-ui-update = { path = "crates/ui/update" }
+avalio-lite-ui-workspace = { path = "crates/ui/workspace" }
 avalio-lite-update = { path = "crates/model/avalio-lite-update" }
 avalio-lite-windows = { path = "crates/platform/avalio-lite-windows" }
 # release signatures (src/update/signature/): BLAKE3 file hashes and key IDs, BLAKE2b-512 (what

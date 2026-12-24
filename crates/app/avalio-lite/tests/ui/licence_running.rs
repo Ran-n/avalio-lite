@@ -18,7 +18,7 @@ use clavren_client::clock::Clock;
 
 /// What the daily check would hand the window.
 fn deliver(ui: &Ui, outcome: Outcome) {
-    avalio_lite::licence::ui::show(&ui.session.window, &ui.licence.client(), &Ok(outcome));
+    avalio_lite_ui_licence::show(&ui.session.window, &ui.licence.client(), &Ok(outcome));
 }
 
 fn valid() -> Outcome {

@@ -34,7 +34,6 @@ mod fixtures;
 mod group_blocks;
 mod groups;
 mod home;
-mod key_events;
 mod language;
 mod layout;
 mod licence_running;

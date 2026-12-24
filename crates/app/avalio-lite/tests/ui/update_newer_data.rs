@@ -12,9 +12,9 @@ use crate::common::Ui;
 use crate::driver::click;
 use crate::fixtures::seeded;
 use crate::screens::{automatic_check, next_version, release, update};
-use avalio_lite::ui::UpdateBanner;
 use avalio_lite_db::migrations;
 use avalio_lite_error::AppError;
+use avalio_lite_ui_shared::ui::UpdateBanner;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// The flag is one per process: these tests take turns with it.
@@ -47,7 +47,7 @@ fn regression_newer_data_offers_the_new_version_even_when_it_was_skipped() {
     let _turn = flag_turn();
     let (ui, version) = with_a_skipped_version();
     meet_newer_data();
-    avalio_lite::update::ui::look_for_newer_data(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::look_for_newer_data(&ui.session.window, &ui.session.updater);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "Update and restart, on whatever screen");
     assert!(update(&ui).get_banner_text().contains(&version));
 }
@@ -59,7 +59,7 @@ fn without_newer_data_nothing_is_checked() {
     let before = ui.releases.calls();
     // the flag is taken: a second look does nothing either
     while migrations::take_newer_schema_seen() {}
-    avalio_lite::update::ui::look_for_newer_data(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::look_for_newer_data(&ui.session.window, &ui.session.updater);
     assert_eq!(ui.releases.calls(), before);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
 }

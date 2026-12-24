@@ -9,7 +9,7 @@
 use crate::driver::{click, gradebook, shows, with_control};
 use crate::fixtures::{with_keys, with_second_class};
 use crate::pupil_screens::{grades, open_for, sample_with_pin, shown_name, stage, unlock_with};
-use avalio_lite::ui::{PupilViewStage, Theme};
+use avalio_lite_ui_shared::ui::{PupilViewStage, Theme};
 use slint::ComponentHandle;
 use slint::platform::Key;
 

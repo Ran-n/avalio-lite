@@ -1,0 +1,27 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:56:58.189962
+#+ Revised: 	2026/12/24 12:56:58.189962
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-ui-licence"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the licence screen"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-licence.workspace = true
+avalio-lite-ui-shared.workspace = true
+avalio-lite-ui-texts.workspace = true
+avalio-lite-ui-workspace.workspace = true
+clavren-client.workspace = true
+jiff.workspace = true
+log.workspace = true
+slint.workspace = true

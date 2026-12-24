@@ -462,13 +462,23 @@ dependencies = [
  "avalio-lite-licence",
  "avalio-lite-lock",
  "avalio-lite-logging",
- "avalio-lite-pupil-view",
  "avalio-lite-shortcuts",
  "avalio-lite-signature",
  "avalio-lite-spreadsheet",
  "avalio-lite-state",
  "avalio-lite-storage",
+ "avalio-lite-ui-about",
+ "avalio-lite-ui-backup",
+ "avalio-lite-ui-gradebook",
+ "avalio-lite-ui-licence",
+ "avalio-lite-ui-lock",
+ "avalio-lite-ui-pupil-view",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-shortcuts",
+ "avalio-lite-ui-spreadsheet",
  "avalio-lite-ui-texts",
+ "avalio-lite-ui-update",
+ "avalio-lite-ui-workspace",
  "avalio-lite-update",
  "avalio-lite-windows",
  "base64",
@@ -479,7 +489,6 @@ dependencies = [
  "dirs",
  "ed25519-dalek",
  "getrandom 0.4.4",
- "i-slint-backend-testing",
  "i-slint-core",
  "ico",
  "image",
@@ -489,15 +498,12 @@ dependencies = [
  "png",
  "proptest",
  "resvg",
- "rfd",
  "rpassword",
  "rusqlite",
  "rust_xlsxwriter",
  "semver",
- "serde",
  "serde_json",
  "slint",
- "slint-build",
  "tempfile",
  "toml",
  "windows-sys 0.61.2",
@@ -699,6 +705,132 @@ dependencies = [
 ]
 
 [[package]]
+name = "avalio-lite-ui-about"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-licence",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "log",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-backup"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-backup",
+ "avalio-lite-error",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "dirs",
+ "jiff",
+ "log",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-gradebook"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-config",
+ "avalio-lite-error",
+ "avalio-lite-gradebook",
+ "avalio-lite-state",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "log",
+ "rusqlite",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-licence"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-licence",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "clavren-client",
+ "jiff",
+ "log",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-lock"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-error",
+ "avalio-lite-lock",
+ "avalio-lite-state",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "log",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-pupil-view"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-config",
+ "avalio-lite-error",
+ "avalio-lite-gradebook",
+ "avalio-lite-lock",
+ "avalio-lite-pupil-view",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "log",
+ "rusqlite",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-shared"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "i-slint-backend-testing",
+ "slint",
+ "slint-build",
+ "tempfile",
+]
+
+[[package]]
+name = "avalio-lite-ui-shortcuts"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-shortcuts",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "log",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-spreadsheet"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-gradebook",
+ "avalio-lite-spreadsheet",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "dirs",
+ "log",
+ "slint",
+]
+
+[[package]]
 name = "avalio-lite-ui-texts"
 version = "0.17.0"
 dependencies = [
@@ -707,10 +839,52 @@ dependencies = [
  "avalio-lite-gradebook",
  "avalio-lite-licence",
  "avalio-lite-shortcuts",
+ "avalio-lite-signature",
  "avalio-lite-spreadsheet",
  "avalio-lite-update",
  "jiff",
+ "proptest",
  "rusqlite",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "avalio-lite-ui-update"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-db",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-ui-workspace",
+ "avalio-lite-update",
+ "ed25519-dalek",
+ "jiff",
+ "log",
+ "semver",
+ "slint",
+]
+
+[[package]]
+name = "avalio-lite-ui-workspace"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-backup",
+ "avalio-lite-config",
+ "avalio-lite-db",
+ "avalio-lite-error",
+ "avalio-lite-gradebook",
+ "avalio-lite-state",
+ "avalio-lite-ui-shared",
+ "avalio-lite-ui-texts",
+ "avalio-lite-windows",
+ "blake3",
+ "image",
+ "log",
+ "rfd",
+ "rusqlite",
+ "slint",
+ "tempfile",
 ]
 
 [[package]]

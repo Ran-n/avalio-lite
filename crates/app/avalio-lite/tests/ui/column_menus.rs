@@ -61,7 +61,7 @@ fn regression_the_add_column_menu_works_from_the_keyboard() {
     assert_eq!(columns.row_count(), 5);
     assert_eq!(
         columns.row_data(FIRST_MARK + 2).unwrap().kind,
-        avalio_lite::ui::ColumnType::Info,
+        avalio_lite_ui_shared::ui::ColumnType::Info,
         "two Downs moved to Info"
     );
     assert!(!shows(&ui, "Rounded"), "choosing closes the menu");
@@ -69,7 +69,10 @@ fn regression_the_add_column_menu_works_from_the_keyboard() {
     click(&ui, "+ Add column");
     press_enter(&ui);
     assert_eq!(gradebook(&ui).get_columns().row_count(), 6, "the first option is the one on");
-    assert_eq!(gradebook(&ui).get_columns().row_data(FIRST_MARK + 3).unwrap().kind, avalio_lite::ui::ColumnType::Test);
+    assert_eq!(
+        gradebook(&ui).get_columns().row_data(FIRST_MARK + 3).unwrap().kind,
+        avalio_lite_ui_shared::ui::ColumnType::Test
+    );
 
     click(&ui, "+ Add column");
     key(&ui, Key::UpArrow);

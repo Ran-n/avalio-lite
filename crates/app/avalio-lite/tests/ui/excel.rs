@@ -9,11 +9,11 @@
 use crate::driver::{click, count, english, error_text, gradebook, type_into};
 use crate::fixtures::{cell_text, seeded};
 use crate::screens::{export_through_the_menu, import_file, import_through_the_menu};
-use avalio_lite::window::dialogs::FileKind;
 use avalio_lite_error::AppError;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{cells, columns};
 use avalio_lite_ui_texts::{Language, Message, SpreadsheetMessage, Wording};
+use avalio_lite_ui_workspace::dialogs::FileKind;
 use slint::Model;
 use std::fs;
 

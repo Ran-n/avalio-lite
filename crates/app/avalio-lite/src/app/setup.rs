@@ -7,9 +7,9 @@
 //! The first-run screen: choosing the folders, creating or opening a database.
 
 use super::settings::{after_database_opened, as_path};
-use crate::ui::AppWindow;
-use crate::window::dialogs::FileKind;
-use crate::window::{SharedDialogs, SharedState, view, with_window};
+use avalio_lite_ui_shared::ui::AppWindow;
+use avalio_lite_ui_workspace::dialogs::FileKind;
+use avalio_lite_ui_workspace::{SharedDialogs, SharedState, view, with_window};
 
 pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     wire_setup_browsing(window, dialogs);

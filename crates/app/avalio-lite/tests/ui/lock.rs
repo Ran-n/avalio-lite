@@ -10,11 +10,11 @@
 use crate::common::Ui;
 use crate::driver::{PIN, click, english, error_text, press_enter, shows, type_into, type_text, with_control};
 use crate::fixtures::{encrypted, encrypted_fixture, open_pin_settings, seeded, type_pin_on_keypad, unlock};
-use avalio_lite::ui::SetupNotice;
 use avalio_lite_config::DATABASE_FILE_NAME;
 use avalio_lite_db as db;
 use avalio_lite_error::AppError;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::SetupNotice;
 use avalio_lite_ui_texts::{DataMessage, Message};
 use std::fs;
 

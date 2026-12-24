@@ -14,6 +14,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
+- The window's wiring is split into one crate per feature under `crates/ui/`, over one crate that compiles the window and a shared window kit (D15). Nothing changes in the app
 - The gradebook, backup, update and other rules are now their own crates under `crates/model/`, and the texts written in Rust one under `crates/ui/texts/` (D15). Nothing changes in the app
 - The development guide says what the real mouse and keyboard tests need from the computer (an unlocked screen, nothing else coming to the front), and how to look at a draft release's files before signing them. Nothing in the app changes
 - The sheet and the class list no longer decode every picture again on each redraw, and renaming a class no longer works out every class's figures again on each key, so filtering, moving columns and renaming are faster in large classes with pictures

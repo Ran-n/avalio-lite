@@ -5,15 +5,18 @@
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
-//! Settings screens live here; each feature's own wiring is in its `ui` module. The process around
+//! Settings screens live here; each feature's own wiring is in its crate (`crates/ui/`); what one asks of another goes through `screens`. The process around
 //! the window (logging, `--version`, the start and the clean shutdown) is in `lifecycle`.
 
 mod lifecycle;
 pub mod placement;
+mod screens;
 mod settings;
 mod setup;
 
 pub use lifecycle::{print_version, run, run_with};
+
+use screens::AppScreens;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -22,16 +25,16 @@ use std::sync::Arc;
 use clavren_client::Client;
 use slint::ComponentHandle;
 
-use crate::ui::AppWindow;
-use crate::update::ui::{Updater, Updates};
-use crate::window::worker::SharedWorker;
-use crate::window::{SharedDialogs, SharedState, language, theme, view};
-use crate::{about, backup, gradebook, licence, lock, pupil_view, shortcuts, spreadsheet, update};
 use avalio_lite_config::{ConfigStore, Preferences};
 use avalio_lite_lock::AttemptLimiter;
 use avalio_lite_logging::FileLogger;
 use avalio_lite_state::{AppState, Startup};
+use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_texts::Language;
+use avalio_lite_ui_update::{Updater, Updates};
+use avalio_lite_ui_workspace::screens::{Screens, SharedScreens};
+use avalio_lite_ui_workspace::worker::SharedWorker;
+use avalio_lite_ui_workspace::{SharedDialogs, SharedState, language, theme, view};
 
 /// A window wired to its state and showing the screen startup chose, not yet running.
 pub struct Session {
@@ -71,12 +74,12 @@ pub fn open(
     language::list(&window);
     language::apply(&window, preferences.language.unwrap_or(system_language));
     theme::apply_preference(&window, &preferences, system_dark);
-    pupil_view::ui::show_pin_choice(&window, preferences.pupil_view_pin);
+    avalio_lite_ui_pupil_view::show_pin_choice(&window, preferences.pupil_view_pin);
     setup::wire(&window, &state, &dialogs);
     let updater = Updater::new(&state, updates);
     wire_features(&window, &state, &dialogs, settings_reword(&updater, &licence));
-    licence::ui::wire(&window, &licence, &worker);
-    update::ui::wire(&window, &updater);
+    avalio_lite_ui_licence::wire(&window, &licence, &worker);
+    avalio_lite_ui_update::wire(&window, &updater);
     show_screens(&window, &state, &updater, &licence);
     // before run() shows the window, so it appears in its place; every screen shares the window
     placement::apply(&window, preferences.window.as_ref());
@@ -88,34 +91,35 @@ pub fn open(
 /// update and licence lines.
 fn wire_features(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs, reword: settings::Reword) {
     settings::wire(window, state, dialogs, reword);
-    backup::ui::wire(window, state, dialogs);
-    about::ui::wire(window, dialogs);
-    gradebook::ui::wire(window, state, dialogs);
-    spreadsheet::ui::wire(window, state, dialogs);
+    let screens: SharedScreens = Rc::new(AppScreens::new(state));
+    avalio_lite_ui_backup::wire(window, state, dialogs, &screens);
+    avalio_lite_ui_about::wire(window, dialogs);
+    avalio_lite_ui_gradebook::wire(window, state, dialogs);
+    avalio_lite_ui_spreadsheet::wire(window, dialogs, &screens);
     // the lock screen and the pupil view ask for the same PIN, so they share the count of wrong ones
     let wrong_pins = Rc::new(RefCell::new(AttemptLimiter::default()));
-    lock::ui::wire(window, state, &wrong_pins);
-    pupil_view::ui::wire(window, state, &wrong_pins);
-    shortcuts::ui::wire(window, state);
+    avalio_lite_ui_lock::wire(window, state, &wrong_pins, &screens);
+    avalio_lite_ui_pupil_view::wire(window, state, &wrong_pins, &screens);
+    avalio_lite_ui_shortcuts::wire(window, state);
 }
 
 /// What the Settings card redraws its update and licence lines with, from the saved state (offline).
 fn settings_reword(updater: &Updater, licence: &Arc<Client>) -> settings::Reword {
     let (updater, licence) = (updater.clone(), licence.clone());
     Rc::new(move |window: &AppWindow| {
-        update::ui::show(window, &updater);
+        avalio_lite_ui_update::show(window, &updater);
         // the card's lines and any warning on the sheet, from the saved state (offline)
-        licence::ui::show(window, &licence, &Ok(licence.status()));
+        avalio_lite_ui_licence::show(window, &licence, &Ok(licence.status()));
     })
 }
 
 /// Shows the startup screen, then the update banner and the licence line on the sheet.
 fn show_screens(window: &AppWindow, state: &SharedState, updater: &Updater, licence: &Arc<Client>) {
     show_startup(window, state);
-    update::ui::show(window, updater);
+    avalio_lite_ui_update::show(window, updater);
     // offline: only the saved state and the cached token are read. After the startup screen, so a
     // warning it puts on the sheet isn't cleared by it.
-    licence::ui::show(window, licence, &Ok(licence.status()));
+    avalio_lite_ui_licence::show(window, licence, &Ok(licence.status()));
 }
 
 /// Notes the window's place as it closes, by its close button, Alt+F4 or an update's restart (which
@@ -150,11 +154,11 @@ fn show_startup(window: &AppWindow, state: &Rc<RefCell<AppState>>) {
     }
     match startup {
         Startup::Ready => {
-            lock::ui::show_unprotected(window);
-            gradebook::ui::show_database(window, state);
+            avalio_lite_ui_lock::show_unprotected(window);
+            AppScreens::new(state).show_database(window);
         }
         // the classes load once the PIN has opened the database
-        Startup::Locked => lock::ui::show_locked(window),
+        Startup::Locked => AppScreens::new(state).show_locked(window),
         Startup::NeedsSetup(reason) => view::show_setup(window, &reason),
     }
 }

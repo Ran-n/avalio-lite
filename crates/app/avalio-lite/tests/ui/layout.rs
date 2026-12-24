@@ -10,8 +10,8 @@ use crate::common::Ui;
 use crate::driver::{click, elements, find};
 use crate::fixtures::seeded;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::testing::ElementHandle;
 use avalio_lite_ui_texts::{LANGUAGES, Language};
-use i_slint_backend_testing::ElementHandle;
 use slint::ComponentHandle;
 
 /// In Galician at the window's minimum width, the sheet's title row (class name, summary line and
@@ -139,7 +139,7 @@ fn regression_settings_buttons_stay_inside_their_cards_in_every_language() {
         ui.session.window.invoke_unlock(crate::driver::PIN.into());
         ui.releases.set(Ok(crate::screens::release(&crate::screens::next_version())));
         crate::screens::automatic_check(&ui);
-        ui.session.window.set_section(avalio_lite::ui::Section::Settings);
+        ui.session.window.set_section(avalio_lite_ui_shared::ui::Section::Settings);
         // tall enough to hold every card, so nothing is scrolled out of the tests' sight
         ui.session.window.window().set_size(slint::LogicalSize::new(1000.0, 3600.0));
         let window = &ui.session.window;
@@ -177,7 +177,7 @@ fn regression_the_summary_line_fits_the_smallest_window_in_every_language() {
 
 /// Whether `button` ends above the bottom of the card it starts in. A row of buttons that wraps inside a
 /// nested layout didn't make its card taller, so the second row hung over the card's edge.
-fn inside_its_card(window: &avalio_lite::ui::AppWindow, button: &ElementHandle) -> bool {
+fn inside_its_card(window: &avalio_lite_ui_shared::ui::AppWindow, button: &ElementHandle) -> bool {
     let (top, bottom) = (button.absolute_position().y, button.absolute_position().y + button.size().height);
     let cards = ElementHandle::find_by_element_type_name(window, "Card");
     let card = cards.into_iter().find(|card| {

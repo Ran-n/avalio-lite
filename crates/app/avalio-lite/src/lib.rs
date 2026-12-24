@@ -4,21 +4,7 @@
 + Revised: 	2026/12/10 11:31:50.559432
 */
 
-//! The whole app as a library, so the tests and the example programs use the same code as the exe. `app`
-//! puts the features together; `ui` holds the types generated from `ui/*.slint`.
+//! The app put together, as a library, so the tests and the example programs use the same code as the exe: the
+//! start and end, the wiring of the features and the Settings and setup screens (`app`).
 
-pub mod about;
 pub mod app;
-pub mod backup;
-pub mod gradebook;
-pub mod licence;
-pub mod lock;
-pub mod pupil_view;
-pub mod shortcuts;
-pub mod spreadsheet;
-pub mod update;
-pub mod window;
-
-pub mod ui {
-    slint::include_modules!();
-}

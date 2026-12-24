@@ -9,11 +9,11 @@
 use crate::driver::{click, english};
 use crate::fixtures::seeded;
 use crate::screens::open_backup_settings;
-use avalio_lite::window::dialogs::FileKind;
 use avalio_lite_backup as backup;
 use avalio_lite_db as db;
 use avalio_lite_gradebook::classes;
-use avalio_lite_ui_texts::{DataMessage, Language, Message};
+use avalio_lite_ui_texts::{DataMessage, Message};
+use avalio_lite_ui_workspace::dialogs::FileKind;
 use std::fs;
 
 #[test]
@@ -77,17 +77,4 @@ fn a_failed_backup_shows_the_error() {
     assert!(ui.session.window.get_error_message().contains("taken.avalio"));
     assert!(ui.session.window.get_status_message().is_empty());
     assert!(taken.is_dir());
-}
-
-#[test]
-fn file_kinds_filter_their_extensions_and_name_them() {
-    // a backup can also be a plain database file, such as a copied avalio-lite.db: the same format
-    assert_eq!(FileKind::Backup.open_extensions(), [backup::EXTENSION, "db"]);
-    assert_eq!(FileKind::Backup.save_extensions(), [backup::EXTENSION]);
-    assert_eq!(FileKind::Database.open_extensions(), ["db"]);
-    assert_eq!(FileKind::Database.save_extensions(), ["db"]);
-    assert_eq!(FileKind::Backup.filter_name(Language::English), "avalio lite backup");
-    assert_eq!(FileKind::Backup.filter_name(Language::Galician), "Copia de seguranza de avalio lite");
-    assert_eq!(FileKind::Database.filter_name(Language::English), "avalio lite database");
-    assert_eq!(FileKind::Database.filter_name(Language::Galician), "Base de datos de avalio lite");
 }

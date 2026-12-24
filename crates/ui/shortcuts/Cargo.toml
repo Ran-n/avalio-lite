@@ -1,0 +1,29 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:56:58.532610
+#+ Revised: 	2026/12/24 12:56:58.532610
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-ui-shortcuts"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the keyboard shortcuts at work and in Settings"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-shortcuts.workspace = true
+avalio-lite-ui-shared.workspace = true
+avalio-lite-ui-texts.workspace = true
+avalio-lite-ui-workspace.workspace = true
+log.workspace = true
+slint.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

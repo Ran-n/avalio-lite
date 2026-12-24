@@ -12,9 +12,9 @@ use crate::driver::{click, count, elements, english, gradebook, key, shows, show
 use crate::fixtures::{header, seeded, with_second_class};
 use crate::pupil_screens::{sample, sample_photo};
 use crate::screens::error_on_screen;
-use avalio_lite::ui::{Gradebook, PupilPanelItem};
-use avalio_lite::window::dialogs::FileKind;
+use avalio_lite_ui_shared::ui::{Gradebook, PupilPanelItem};
 use avalio_lite_ui_texts::{Message, SheetMessage};
+use avalio_lite_ui_workspace::dialogs::FileKind;
 use slint::Model;
 use slint::platform::Key;
 

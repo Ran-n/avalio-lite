@@ -12,7 +12,7 @@ use crate::common::Ui;
 use crate::driver::{click, english, shows, shows_text};
 use crate::fixtures::seeded;
 use crate::screens::{automatic_check, error_on_screen, next_version, release, update};
-use avalio_lite::ui::UpdateBanner;
+use avalio_lite_ui_shared::ui::UpdateBanner;
 use avalio_lite_ui_texts::{Message, UpdateMessage};
 use avalio_lite_update::registration::OldCopy;
 use std::path::PathBuf;
@@ -23,7 +23,7 @@ fn with_an_old_copy() -> Ui {
     let ui = seeded();
     let missing = ui.fixture.path("no-such-uninstaller.exe");
     ui.session.updater.note_old_copy(Some(OldCopy { location: PathBuf::from(LOCATION), uninstaller: missing }));
-    avalio_lite::update::ui::show(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::show(&ui.session.window, &ui.session.updater);
     ui
 }
 

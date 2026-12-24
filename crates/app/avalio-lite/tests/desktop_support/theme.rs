@@ -9,7 +9,6 @@
 
 use std::collections::HashMap;
 
-use super::manifest_dir;
 use super::pixels::Rgb;
 
 /// The colour tokens of `ui/theme.slint`, light and dark, read from the file itself.
@@ -19,7 +18,10 @@ pub struct ThemeColours {
 
 impl ThemeColours {
     pub fn load() -> Self {
-        let source = std::fs::read_to_string(manifest_dir().join("ui").join("theme.slint")).unwrap();
+        let source = std::fs::read_to_string(
+            std::path::Path::new(env!("AVALIO_LITE_REPO")).join("crates/ui/shared/ui/theme.slint"),
+        )
+        .unwrap();
         let mut tokens = HashMap::new();
         for line in source.lines() {
             let Some(rest) = line.trim().strip_prefix("out property <color> ") else { continue };

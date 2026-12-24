@@ -10,16 +10,16 @@
 use crate::common::Ui;
 use crate::driver::{click, elements, find, gradebook, key, shows_text};
 use crate::fixtures::{open_settings, scroll_settings_to, scroll_to_the_folder_cards};
-use avalio_lite::ui::{ColumnType as UiColumnType, Licence, Update};
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils};
 use avalio_lite_licence::Notice;
 use avalio_lite_licence::test_support::FakeLicence;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::testing::ElementHandle;
+use avalio_lite_ui_shared::ui::{ColumnType as UiColumnType, Licence, Update};
 use avalio_lite_ui_texts::{self as i18n, Language, Wording};
 use avalio_lite_update::release::{Asset, Release};
 use avalio_lite_update::target::{checksum_name, signature_name};
-use i_slint_backend_testing::ElementHandle;
 use slint::platform::{Key, PointerEventButton, WindowEvent};
 use slint::{ComponentHandle, Model, SharedString};
 use std::fs;
@@ -238,7 +238,7 @@ pub(crate) fn release(version: &str) -> Release {
 
 /// What the timer does.
 pub(crate) fn automatic_check(ui: &Ui) {
-    avalio_lite::update::ui::automatic_check(&ui.session.window, &ui.session.updater);
+    avalio_lite_ui_update::automatic_check(&ui.session.window, &ui.session.updater);
 }
 
 /// The settings page, scrolled down to the Updates card.

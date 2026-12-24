@@ -20,8 +20,8 @@ use crate::screens::{
     backup_file, drag_edge, export_through_the_menu, import_file, import_through_the_menu, open_backup_settings,
     unlicensed, width_edges,
 };
-use avalio_lite::ui::ColumnType as UiColumnType;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::ui::ColumnType as UiColumnType;
 use avalio_lite_ui_texts::{self as i18n, Language, Message, SheetMessage};
 use slint::platform::Key;
 use slint::{Model, SharedString};
