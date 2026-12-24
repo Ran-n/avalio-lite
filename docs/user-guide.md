@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/24 12:10:48.909802
++ Revised: 	2026/12/24 17:43:04.438563
 -->
 
 # avalio lite user guide
@@ -239,7 +239,7 @@ What the licence screen can say:
 
 ## About
 
-**Settings → About**, at the bottom of Settings, shows the version you are running, who makes avalio lite (Ran#, published by [Breren](https://breren.com)) and its licence, the PayBack License 2.0: free for people, not for profit. Its buttons open the licence, the licences of the open-source code the app is built with, the source code, all versions, what's new, and where to report a problem or write to support (support.avalio.lite@breren.com). If Windows can't open a link, the app shows the address to copy into a browser.
+**Settings → About**, at the bottom of Settings, shows the version you are running, who makes avalio lite (Ran#, published by [Breren](https://breren.com)) and its licence, the PayBack License 2.1: free for people, not for profit. Its buttons open the licence, the licences of the open-source code the app is built with, the source code, all versions, what's new, and where to report a problem or write to support (support.avalio.lite@breren.com). If Windows can't open a link, the app shows the address to copy into a browser.
 
 ## Troubleshooting
 

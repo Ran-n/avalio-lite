@@ -545,8 +545,8 @@ msgstr "Réalisé par Breren"
 msgid "Open the Breren website"
 msgstr "Ouvrir le site de Breren"
 
-msgid "avalio lite is under the PayBack License (PBL) 2.0: free for people, not for profit. It is built with open-source code under its own licences."
-msgstr "avalio lite est sous la PayBack License (PBL) 2.0 : gratuit pour les personnes, pas pour un but lucratif. Il est construit avec du code libre, sous ses propres licences."
+msgid "avalio lite is under the PayBack License (PBL) 2.1: free for people, not for profit. It is built with open-source code under its own licences."
+msgstr "avalio lite est sous la PayBack License (PBL) 2.1 : gratuit pour les personnes, pas pour un but lucratif. Il est construit avec du code libre, sous ses propres licences."
 
 msgid "Read the licence"
 msgstr "Lire la licence"

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 16:44:36.073701
++ Revised: 	2026/12/24 17:43:03.791460
 -->
 
 # Changelog
@@ -14,6 +14,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
+- The license is now PBL v2.1; earlier releases stay under v2.0
 - Upgrades from old releases can be tested before a release, in every way of installing and upgrading, on GitHub's machines (`gh workflow run upgrades.yml`; see the development guide, which names the old releases that fail it for bugs fixed since). Nothing changes in the app
 - The licence check uses Clavren's client 0.7 and the later move to `jiff`, and `chrono`, which is unmaintained (RUSTSEC-2026-0543), is no longer a direct dependency; Slint still brings it in
 - The release tools are their own crates under `crates/tools/`, and a test checks the layer rules from the crates' dependencies (D15). Nothing changes in the app

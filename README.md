@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/24 01:59:04.166665
++ Revised: 	2026/12/24 17:43:03.978291
 -->
 
 <div align="center">
@@ -29,7 +29,7 @@ A gradebook for teachers that works like a spreadsheet, does the maths for you, 
   <a href="CHANGELOG.md"><img src="https://img.shields.io/github/v/release/Ran-n/avalio-lite?label=version&color=2f54d6" alt="Latest version"></a>
   <img src="https://img.shields.io/badge/platform-Windows-555" alt="Platform: Windows">
   <img src="https://img.shields.io/badge/languages-14-555" alt="Languages: 14, Galician, English and Spanish among them">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PBL_v2.0-555" alt="License: PayBack License v2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PBL_v2.1-555" alt="License: PayBack License v2.1"></a>
 </p>
 
 <p align="center">
@@ -196,7 +196,7 @@ The **[user guide](docs/user-guide.md)** explains every feature in detail: colum
 <details>
 <summary><b>Is it free?</b></summary>
 
-Yes, for personal and non-commercial use, such as a teacher keeping their own classes. Commercial use, such as a company selling it or building it into a product, needs a revenue-share agreement. See the [PayBack License (PBL) v2.0](LICENSE).
+Yes, for personal and non-commercial use, such as a teacher keeping their own classes. Commercial use, such as a company selling it or building it into a product, needs a revenue-share agreement. See the [PayBack License (PBL) v2.1](LICENSE).
 </details>
 
 <details>
@@ -309,7 +309,7 @@ The full technical documentation lives in separate files:
 
 ## License
 
-[PayBack License (PBL) v2.0](LICENSE): free for personal and non-commercial use.
+[PayBack License (PBL) v2.1](LICENSE): free for personal and non-commercial use.
 
 ---
 
