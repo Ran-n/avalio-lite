@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:59.459445
-+ Revised: 	2026/12/23 17:19:38.852665
++ Revised: 	2026/12/24 13:15:13.870019
 */
 
 //! Each language's table: its own name, its decimal separator, and the functions and fixed

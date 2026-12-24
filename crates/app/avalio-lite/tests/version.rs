@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.228225
-+ Revised: 	2026/12/10 09:11:39.948072
++ Revised: 	2026/12/24 13:14:55.968441
 */
 
 //! The version lives in one place, `Cargo.toml`; everything that shows or ships it must follow.
@@ -117,4 +117,11 @@ fn the_changelog_covers_the_current_version() {
         changelog.contains(&format!("## [{version}]")) || changelog.contains("## [Unreleased]"),
         "CHANGELOG.md has no section for {version} (or [Unreleased] before its first release)"
     );
+}
+
+#[test]
+fn the_app_answers_version() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_avalio-lite")).arg("--version").output().unwrap();
+    assert!(output.status.success());
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), format!("avalio lite {}", env!("CARGO_PKG_VERSION")));
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 21:29:16.206680
-+ Revised: 	2026/12/24 01:59:04.318955
++ Revised: 	2026/12/24 13:15:02.865248
 */
 
 //! Settings › About: who makes the app, its licence, and where to read more. The card's words are in

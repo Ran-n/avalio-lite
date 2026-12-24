@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.098075
-+ Revised: 	2026/12/21 11:20:27.710270
++ Revised: 	2026/12/24 13:14:55.926171
 */
 
 //! A download on its real thread, with the event loop running: its progress on the banner, Cancel,

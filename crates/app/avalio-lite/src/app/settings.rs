@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.368093
-+ Revised: 	2026/12/10 11:31:40.863944
++ Revised: 	2026/12/24 13:14:50.693286
 */
 
 //! The Settings screen: language, theme, moving the data, switching database.

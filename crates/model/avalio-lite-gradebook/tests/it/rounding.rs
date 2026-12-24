@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 17:09:13.529648
-+ Revised: 	2026/12/10 11:31:55.007800
++ Revised: 	2026/12/24 13:14:58.452917
 */
 
 //! Rounding links: which column a rounded column rounds, how the link is set, changed, cleared and

@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 13:12:17.942881
+#+ Revised: 	2026/12/24 13:29:08.643336
+# ------------------------------------------------------------------------------
+
+[package]
+name = "avalio-lite-asset-name"
+version.workspace = true
+edition.workspace = true
+description = "avalio-lite: the release tool that prints an asset's name, for the scripts and the release workflow"
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+avalio-lite-update.workspace = true
+
+[dev-dependencies]
+avalio-lite-update = { workspace = true, features = ["test-support"] }
+semver.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

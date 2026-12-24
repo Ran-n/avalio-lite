@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/24 12:10:52.620407
++ Revised: 	2026/12/24 13:29:07.429026
 -->
 
 # TODO
@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **3** | **0** |
+| **2** | **0** |
 
 Next item number: 85
 
@@ -20,7 +20,6 @@ Next item number: 85
 
 - [70. Test every install mode upgrading from old releases in a Windows sandbox](#70-test-every-install-mode-upgrading-from-old-releases-in-a-windows-sandbox)
 - [73. Finish replacing chrono: move Clavren to jiff, then drop chrono](#73-finish-replacing-chrono-move-clavren-to-jiff-then-drop-chrono)
-- [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
 
 ## Adding an item
 
@@ -176,52 +175,6 @@ that repo. The user chose this order on 2026-12-09.
 ### Done when
 - [ ] `cargo audit` shows no RUSTSEC-2026-0543, and `cargo tree -i chrono` is empty.
 - [ ] The full test suite and the golden files pass unchanged.
-
----
-
-## 79. Move the release tools into tools crates and check the layers from cargo metadata
-
-**Why:** D15: the release tools in `src/bin/` become `crates/tools/`, and the layer rules are checked from the
-crates' real dependencies instead of from `use` lines. The last of the D15 moves, after item 78.
-**Goal:** `crates/tools/avalio-lite-{sign,asset-name}` build `avalio-lite-sign.exe` and `avalio-lite-asset-name.exe`
-as today, and `tests/architecture.rs` checks every crate's dependencies against D15.
-
-### Behaviour
-- `avalio-lite-sign` depends on `avalio-lite-signature` (and what it uses today); `avalio-lite-asset-name` on
-  `avalio-lite-update`. Neither depends on Slint or a UI crate.
-- The exes keep their names, so `scripts/` and the release workflow call them unchanged; `cargo run -p avalio-lite-sign`
-  replaces `cargo run --bin avalio-lite-sign`.
-- The architecture test reads `cargo metadata --format-version 1 --no-deps` and fails, naming the crate pair, when a
-  crate depends on one its layer may not use: `app` → all; `ui/<feature>` → `ui/workspace`, `ui/shared`, `ui/texts`,
-  model, platform; `ui/workspace` → `ui/shared`, `ui/texts`, platform; `ui/shared` → platform; `ui/texts` → model, platform; model → model, platform;
-  platform → lower platform layers only (the test `platform_crates_use_only_the_layers_below` already checks that
-  part, from the same metadata; fold it in); tools → model. It keeps the rule that core logic doesn't use the translations
-  (no model crate depends on `avalio-lite-ui-texts`, which the first rule already covers) and drops the cycle and
-  `use`-line checks, which Cargo now enforces.
-- The app crate drops `default-run` (it has one binary left).
-
-### Out of scope
-- Any change to what the tools do.
-
-### Implementation
-1. `git mv src/bin/avalio-lite-sign.rs crates/tools/avalio-lite-sign/src/main.rs` (same for asset-name); `Cargo.toml`
-   for each.
-2. Update `scripts/*.ps1`, `.github/workflows/*.yml` and `docs/development.md` where they say `--bin`.
-3. Rewrite `tests/architecture.rs` and `tests/architecture_support/` as described; delete the source-reading code.
-4. Remove the app crate's `default-run`; `metadata -c`/`-m`/`-v` as above.
-
-### Tests
-- `architecture.rs`: `every_crate_depends_only_on_allowed_layers`, plus a case that feeds it a made-up metadata
-  with `avalio-lite-gradebook` depending on `avalio-lite-ui-gradebook` and checks it is reported.
-- `tests/release_scripts.rs` and the signing tests pass; full suite, clippy, release check.
-
-### Docs
-- `docs/design-decisions.md`: D4 `Superseded by D15`, D15 `Done`. `docs/development.md`: release tool commands.
-- Changelog: "Changed: the release tools are their own crates, and the layer rules are checked from the crates' dependencies (D15)."
-
-### Done when
-- [ ] Both exes build with their old names, and the release check signs with them.
-- [ ] The architecture test fails on the made-up wrong-way dependency and passes on the real tree.
 
 ---
 

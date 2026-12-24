@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/21 00:42:25.988203
++ Revised: 	2026/12/24 13:15:14.581071
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the

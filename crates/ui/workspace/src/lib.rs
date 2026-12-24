@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.432066
-+ Revised: 	2026/12/21 11:20:27.308093
++ Revised: 	2026/12/24 13:15:14.965967
 */
 
-//! The UI kit every feature's `ui` module uses: the shared state and dialogs handles, the callback
+//! The UI kit every feature's UI crate uses: the shared state and dialogs handles, the callback
 //! wrappers that only run while the window is alive, dialogs, the status and error line, theme and
 //! language, and the worker that runs work off the UI thread.
 

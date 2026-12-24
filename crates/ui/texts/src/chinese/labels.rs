@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:22.398565
-+ Revised: 	2026/12/23 19:51:55.439430
++ Revised: 	2026/12/24 13:15:07.133881
 */
 
 //! The fixed words in Chinese: an exported workbook's headers, column kinds, new columns' titles

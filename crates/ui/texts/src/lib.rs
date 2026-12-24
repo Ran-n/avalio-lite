@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.826999
-+ Revised: 	2026/12/23 17:19:04.575175
++ Revised: 	2026/12/24 13:15:11.185115
 */
 
-//! Interface language. Slint strings are translated from `lang/<code>/LC_MESSAGES/avalio-lite.po`;
+//! Interface language. Slint strings are translated from the `.po` files of `avalio-lite-ui-shared`;
 //! text produced in Rust (errors, questions, default titles) is translated here, one `match`
 //! arm per language so a missing translation is a compile error.
 

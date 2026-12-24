@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.450073
-+ Revised: 	2026/11/23 14:42:38.658162
++ Revised: 	2026/12/24 13:14:51.041148
 */
 
 //! Finding the app's controls by their accessible labels, as a screen reader names them. Shared by

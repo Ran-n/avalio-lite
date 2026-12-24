@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.081540
-+ Revised: 	2026/12/10 09:11:38.649905
++ Revised: 	2026/12/24 13:15:02.638973
 */
 
 //! The signing tool: the formats it writes, its keys and the refusals it makes.

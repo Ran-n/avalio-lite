@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.851540
-+ Revised: 	2026/12/10 11:31:42.519675
++ Revised: 	2026/12/24 13:15:03.808209
 */
 
 //! The pupil panel: one pupil's picture, name and number in the open class. Opened from the start of

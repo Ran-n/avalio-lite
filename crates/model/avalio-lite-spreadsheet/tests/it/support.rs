@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.913603
-+ Revised: 	2026/12/10 11:31:55.763296
++ Revised: 	2026/12/24 13:15:00.315705
 */
 
 //! Helpers shared by the spreadsheet tests: the scratch folder, expected classes and cells.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/23 17:19:40.672951
++ Revised: 	2026/12/24 13:29:08.449820
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -21,8 +21,8 @@ use avalio_lite_error::{AppError, Folder, Result};
 pub enum SetupReason {
     FirstRun,
     DatabaseMissing(PathBuf),
-    ConfigUnreadable(AppError),
-    DatabaseUnusable(AppError),
+    ConfigUnreadable(Box<AppError>),
+    DatabaseUnusable(Box<AppError>),
     /// The user left the lock screen ("Forgot the PIN?"); the locked database at this path stays.
     LeftLocked(PathBuf),
 }
@@ -68,7 +68,7 @@ impl AppState {
             Ok(None) => return Err(Startup::NeedsSetup(SetupReason::FirstRun)),
             Err(error) => {
                 log::warn!("settings file unreadable: {error}");
-                return Err(Startup::NeedsSetup(SetupReason::ConfigUnreadable(error)));
+                return Err(Startup::NeedsSetup(SetupReason::ConfigUnreadable(Box::new(error))));
             }
         };
         self.adopt_shortcuts(&config);
@@ -91,7 +91,7 @@ impl AppState {
             }
             Err(error) => {
                 log::error!("could not open the database: {error}");
-                Startup::NeedsSetup(SetupReason::DatabaseUnusable(error))
+                Startup::NeedsSetup(SetupReason::DatabaseUnusable(Box::new(error)))
             }
         }
     }
@@ -163,7 +163,7 @@ fn check_database(config: &AppConfig) -> std::result::Result<FileKind, Startup> 
     }
     existing_kind(&config.database_path).map_err(|error| {
         log::error!("could not read the database: {error}");
-        Startup::NeedsSetup(SetupReason::DatabaseUnusable(error))
+        Startup::NeedsSetup(SetupReason::DatabaseUnusable(Box::new(error)))
     })
 }
 

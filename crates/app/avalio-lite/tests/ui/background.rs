@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.739681
-+ Revised: 	2026/12/10 11:31:56.107223
++ Revised: 	2026/12/24 13:14:52.728971
 */
 
 //! Background work that can't start or can't reach the window, and sheet rows that are gone.

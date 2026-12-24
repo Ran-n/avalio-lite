@@ -1,13 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.917639
-+ Revised: 	2026/11/30 21:57:40.916487
++ Revised: 	2026/12/24 13:14:55.886745
 */
 
-//! The update check and the signed in-app update: the forges' answers, the minisign signatures, the bridge
-//! from 0.6.0 and 0.10.0, the signing tool, the download and installing. One module per topic.
+//! What of updating needs the built programs: a program replacing its own file, and the helper with administrator
+//! rights. The rest is in the update and signature crates and the release tools.
 
 mod elevated;
 mod install;
-mod signing_tool;
-mod targets;

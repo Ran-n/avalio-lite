@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.446699
-+ Revised: 	2026/12/21 11:20:27.240966
++ Revised: 	2026/12/24 13:14:50.461517
 */
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater

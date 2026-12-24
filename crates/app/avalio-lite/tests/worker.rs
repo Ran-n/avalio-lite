@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 12:17:33.982538
-+ Revised: 	2026/12/21 11:20:27.748701
++ Revised: 	2026/12/24 13:14:56.067951
 */
 
 //! The app's real worker and its daily licence check: work runs on its own thread, and its result

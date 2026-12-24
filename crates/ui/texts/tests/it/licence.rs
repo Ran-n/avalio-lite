@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.567783
-+ Revised: 	2026/11/23 00:26:09.567783
++ Revised: 	2026/12/24 13:15:14.103682
 */
 
 //! The licence texts: one of each, checked in both languages.

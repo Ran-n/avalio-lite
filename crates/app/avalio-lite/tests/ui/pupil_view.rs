@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:06.404167
-+ Revised: 	2026/11/25 11:43:17.565996
++ Revised: 	2026/12/24 13:14:54.453861
 */
 
 //! The pupil view's page: one pupil's own grades, and nothing else on screen.

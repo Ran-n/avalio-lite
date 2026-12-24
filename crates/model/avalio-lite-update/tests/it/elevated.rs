@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:15:10.391667
-+ Revised: 	2026/12/21 00:42:29.683737
++ Revised: 	2026/12/24 13:15:01.706474
 */
 
 //! The updater's helper with administrator rights, for a copy installed for all users. Run here

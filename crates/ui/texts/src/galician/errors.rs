@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.673886
-+ Revised: 	2026/12/21 00:42:20.563162
++ Revised: 	2026/12/24 13:15:09.203120
 */
 
 //! The error texts in Galician, grouped by what went wrong: the database, files and folders, the

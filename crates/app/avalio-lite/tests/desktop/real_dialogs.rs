@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.179649
-+ Revised: 	2026/12/21 11:20:27.551578
++ Revised: 	2026/12/24 13:14:51.351574
 */
 
 //! The app as users run it: the shipped exe, its real folder dialog and the real close button. It is the

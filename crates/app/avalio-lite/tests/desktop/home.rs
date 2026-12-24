@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:41:42.383888
-+ Revised: 	2026/12/10 11:31:53.916908
++ Revised: 	2026/12/24 13:14:51.290601
 */
 
 //! The home page in the real window: its class cards and the new-class card in light and dark, at

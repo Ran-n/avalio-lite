@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:58.701948
-+ Revised: 	2026/12/23 19:51:53.508405
++ Revised: 	2026/12/24 13:15:06.411708
 */
 
 //! The fixed words in Catalan: an exported workbook's headers, column kinds, new columns' titles and

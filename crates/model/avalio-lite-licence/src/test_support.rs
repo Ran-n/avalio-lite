@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.164721
-+ Revised: 	2026/12/09 22:04:19.198485
++ Revised: 	2026/12/24 13:29:08.022132
 */
 
 //! A Clavren licence server in memory, for the tests and the desktop test driver: it answers the
@@ -158,6 +158,12 @@ pub struct FakeLicence {
     pub server: Arc<FakeClavren>,
     pub clock: Arc<ManualClock>,
     pub store: Arc<MemoryStore>,
+}
+
+impl Default for FakeLicence {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl FakeLicence {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.434431
-+ Revised: 	2026/12/23 17:19:45.563832
++ Revised: 	2026/12/24 13:14:57.632617
 */
 
 //! Storage errors: missing tables, damaged cells, unknown kinds and the deletion of what is gone.

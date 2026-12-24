@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.640367
-+ Revised: 	2026/12/10 00:00:09.612924
++ Revised: 	2026/12/24 13:14:51.889430
 */
 
 //! The app's real window, through Win32: found by its process, captured with `PrintWindow`, and

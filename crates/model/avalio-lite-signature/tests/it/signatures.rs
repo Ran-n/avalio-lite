@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.998580
-+ Revised: 	2026/11/24 16:26:02.985340
++ Revised: 	2026/12/24 13:14:59.485005
 */
 
 //! Signatures in minisign form: the trusted comment, the built-in keys and the signature check.

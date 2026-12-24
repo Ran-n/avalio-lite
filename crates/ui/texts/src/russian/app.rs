@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:33.291646
-+ Revised: 	2026/11/28 21:28:33.291646
++ Revised: 	2026/12/24 13:15:11.868732
 */
 
 //! The texts the whole app shows when something outside a screen fails, in Russian.

@@ -482,23 +482,19 @@ dependencies = [
  "avalio-lite-update",
  "avalio-lite-windows",
  "base64",
- "blake3",
  "calamine",
  "chrono",
  "clavren-client",
  "dirs",
  "ed25519-dalek",
- "getrandom 0.4.4",
  "i-slint-core",
  "ico",
  "image",
  "jiff",
  "log",
- "minisign-verify",
  "png",
  "proptest",
  "resvg",
- "rpassword",
  "rusqlite",
  "rust_xlsxwriter",
  "semver",
@@ -508,7 +504,14 @@ dependencies = [
  "toml",
  "windows-sys 0.61.2",
  "winresource",
- "zeroize",
+]
+
+[[package]]
+name = "avalio-lite-asset-name"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-update",
+ "semver",
 ]
 
 [[package]]
@@ -634,6 +637,20 @@ dependencies = [
  "avalio-lite-error",
  "proptest",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "avalio-lite-sign"
+version = "0.17.0"
+dependencies = [
+ "avalio-lite-signature",
+ "avalio-lite-update",
+ "ed25519-dalek",
+ "getrandom 0.4.4",
+ "minisign-verify",
+ "rpassword",
+ "tempfile",
+ "zeroize",
 ]
 
 [[package]]

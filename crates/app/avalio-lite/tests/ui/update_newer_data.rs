@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:00:49.030190
-+ Revised: 	2026/12/10 11:31:57.785316
++ Revised: 	2026/12/24 13:14:55.350959
 */
 
 //! A database made by a newer version (the old copy can't open it): the app looks for that version

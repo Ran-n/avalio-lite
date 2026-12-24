@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:42.455061
-+ Revised: 	2026/12/10 11:31:43.133133
++ Revised: 	2026/12/24 13:15:05.608737
 */
 
 //! The errors about keyboard shortcuts, in Basque: a bad entry in the settings file, or a key that

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/21 00:42:22.140175
++ Revised: 	2026/12/24 13:15:04.273031
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a

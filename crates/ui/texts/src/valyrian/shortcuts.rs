@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:57.539557
-+ Revised: 	2026/11/28 21:28:57.539557
++ Revised: 	2026/12/24 13:15:13.739249
 */
 
 //! The texts about keyboard shortcuts, in High Valyrian.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:18.861325
-+ Revised: 	2026/11/25 11:43:16.994967
++ Revised: 	2026/12/24 13:14:54.359868
 */
 
 //! The pupil panel: opening it from a row, choosing, changing and removing the pupil's picture, and

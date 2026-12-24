@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.511720
-+ Revised: 	2026/12/02 09:12:32.511720
++ Revised: 	2026/12/24 13:15:15.518397
 #>
 
 # Shared by the Windows release scripts (packaging/windows, scripts/release.ps1, scripts/release-check.ps1).
@@ -24,12 +24,12 @@ function Get-AppVersion {
 }
 
 function Get-AssetName {
-    # The name the updater looks for, printed by avalio-lite-asset-name (src/bin/avalio-lite-asset-name.rs).
+    # The name the updater looks for, printed by avalio-lite-asset-name (crates/tools/avalio-lite-asset-name).
     param(
         [Parameter(Mandatory = $true)][ValidateSet('portable', 'setup')][string]$Form,
         [switch]$Bridge
     )
-    $arguments = @('run', '--release', '--quiet', '--bin', 'avalio-lite-asset-name', '--', $AvalioTarget, $Form)
+    $arguments = @('run', '--release', '--quiet', '-p', 'avalio-lite-asset-name', '--', $AvalioTarget, $Form)
     if ($Bridge) { $arguments += '--bridge' }
     $output = & cargo @arguments
     if ($LASTEXITCODE -ne 0) { throw "avalio-lite-asset-name failed for $Form$(if ($Bridge) { ' (bridge)' })" }

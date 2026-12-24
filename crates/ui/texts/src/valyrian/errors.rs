@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.946786
-+ Revised: 	2026/12/21 00:42:21.713110
++ Revised: 	2026/12/24 13:15:13.532697
 */
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the

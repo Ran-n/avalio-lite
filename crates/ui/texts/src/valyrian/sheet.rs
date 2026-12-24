@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:56.934347
-+ Revised: 	2026/12/23 17:19:38.196247
++ Revised: 	2026/12/24 13:15:13.682643
 */
 
 //! The sheet's texts in High Valyrian: the confirmations and the note on Ctrl+S.

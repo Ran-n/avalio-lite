@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.947835
-#+ Revised: 	2026/12/10 11:31:39.751564
+#+ Revised: 	2026/12/24 13:29:07.604483
 # ------------------------------------------------------------------------------
 
 [package]
@@ -12,8 +12,6 @@ description = "Lightweight, local edition of Avalio — a teacher-focused studen
 authors.workspace = true
 license-file.workspace = true
 publish.workspace = true
-# src/bin/ holds the release tools (avalio-lite-sign, avalio-lite-asset-name); `cargo run` runs the app
-default-run = "avalio-lite"
 
 # The clean-code lints are the workspace's (the root Cargo.toml).
 [lints]
@@ -41,15 +39,10 @@ avalio-lite-ui-update.workspace = true
 avalio-lite-ui-workspace.workspace = true
 avalio-lite-update.workspace = true
 avalio-lite-windows.workspace = true
-blake3.workspace = true
 clavren-client.workspace = true
-ed25519-dalek.workspace = true
-getrandom.workspace = true
 log.workspace = true
-rpassword.workspace = true
 rusqlite.workspace = true
 slint.workspace = true
-zeroize.workspace = true
 
 [build-dependencies]
 winresource.workspace = true
@@ -72,11 +65,11 @@ base64.workspace = true
 calamine.workspace = true
 chrono.workspace = true
 dirs.workspace = true
+ed25519-dalek.workspace = true
 i-slint-core.workspace = true
 ico.workspace = true
 image.workspace = true
 jiff.workspace = true
-minisign-verify.workspace = true
 png.workspace = true
 proptest.workspace = true
 rust_xlsxwriter.workspace = true

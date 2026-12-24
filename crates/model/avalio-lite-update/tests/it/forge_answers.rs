@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.746190
-+ Revised: 	2026/11/24 07:24:32.785712
++ Revised: 	2026/12/24 13:15:01.782483
 */
 
 //! Reading the GitHub and GitLab answers: fields, links and tags.

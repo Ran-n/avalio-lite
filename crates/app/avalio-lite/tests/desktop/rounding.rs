@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:29:48.767911
-+ Revised: 	2026/12/21 00:42:26.587882
++ Revised: 	2026/12/24 13:14:51.381100
 */
 
 //! A rounded column in the real window: its panel with Decimals and Round up from side by side and

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.721797
-+ Revised: 	2026/12/21 00:42:21.098167
++ Revised: 	2026/12/24 13:15:11.238894
 */
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation

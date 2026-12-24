@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:51:22.454734
-+ Revised: 	2026/12/10 11:31:54.931204
++ Revised: 	2026/12/24 13:14:58.354980
 */
 
 //! Photo files that aren't accepted as a pupil's picture, and what is said of them.

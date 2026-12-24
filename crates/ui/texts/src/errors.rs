@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.615582
-+ Revised: 	2026/12/10 11:31:43.598365
++ Revised: 	2026/12/24 13:15:08.033627
 */
 
 //! What an error says in the interface language, and which texts the causes of a file or database failure

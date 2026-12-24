@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.617467
-+ Revised: 	2026/12/23 18:01:14.905918
++ Revised: 	2026/12/24 13:14:59.835010
 */
 
 //! Writing a checked import plan into the class.

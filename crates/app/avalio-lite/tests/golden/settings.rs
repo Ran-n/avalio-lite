@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.272016
-+ Revised: 	2026/12/23 17:19:44.661029
++ Revised: 	2026/12/24 13:14:52.387404
 */
 
 //! The settings file: the current one is written byte for byte as its sample, and every older one

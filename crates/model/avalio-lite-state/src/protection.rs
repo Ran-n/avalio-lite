@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/21 00:42:25.221902
++ Revised: 	2026/12/24 13:15:00.603738
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every

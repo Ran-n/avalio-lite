@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.853714
-+ Revised: 	2026/12/23 19:51:45.353850
++ Revised: 	2026/12/24 13:14:56.205564
 */
 
 //! Adding a backup's classes to the open database, keeping all that is there.

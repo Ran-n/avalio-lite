@@ -54,7 +54,7 @@ export struct YearSettingsItem {
 export enum YearWeights { good, not-the-hundred, nothing-left }
 
 export global YearSheet {
-    // the tab's place among the evaluations' ids, which start at 1 (gradebook::ui::view::FINAL_TAB)
+    // the tab's place among the evaluations' ids, which start at 1 (FINAL_TAB in the workspace crate)
     out property <int> tab-id: 0;
     in property <[YearColumn]> columns;
     in property <[YearRow]> rows;

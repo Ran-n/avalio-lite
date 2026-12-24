@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.012344
-+ Revised: 	2026/12/23 17:18:58.382852
++ Revised: 	2026/12/24 13:15:03.386007
 */
 
 //! Adding, moving and deleting columns from the sheet's header, and a group's parts. A column's own

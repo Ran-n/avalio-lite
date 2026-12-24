@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:37.215592
-+ Revised: 	2026/11/28 21:28:37.215592
++ Revised: 	2026/12/24 13:15:12.080807
 */
 
 //! The licence texts in Russian: the licence screen's notices, the sheet's warnings and the Settings

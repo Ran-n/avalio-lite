@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/24 12:10:30.372344
++ Revised: 	2026/12/24 13:15:04.008016
 */
 
 //! Draws the open class: the class list, the sheet's rows and what an action must redraw (`Refresh`). The

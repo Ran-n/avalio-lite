@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:32.016929
-+ Revised: 	2026/11/30 21:57:40.532777
++ Revised: 	2026/12/24 13:15:11.776187
 */
 
 //! The update texts in Portuguese: the Settings status lines, the banner and the note after an update.

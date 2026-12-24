@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.658046
-+ Revised: 	2026/12/10 11:31:40.690477
++ Revised: 	2026/12/24 13:14:50.582486
 */
 
 //! What the window's place keeps for the next start: how the window is shown as the app closes,

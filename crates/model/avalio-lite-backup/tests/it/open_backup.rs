@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.854801
-+ Revised: 	2026/12/10 11:31:53.043640
++ Revised: 	2026/12/24 13:14:56.400060
 */
 
 //! Opening a backup file: its PIN, older and newer versions, and files that are not backups.

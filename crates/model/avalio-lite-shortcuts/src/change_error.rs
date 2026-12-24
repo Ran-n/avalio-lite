@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 11:31:37.321721
-+ Revised: 	2026/12/10 11:31:37.321721
++ Revised: 	2026/12/24 13:14:59.107072
 */
 
 //! `ShortcutChangeError`: why a change to the keyboard shortcuts didn't happen. Kept apart from the
@@ -11,7 +11,7 @@ use avalio_lite_error::AppError;
 
 use super::{ShortcutError, ShortcutProblem};
 
-/// Display text is English and meant for the log; the UI shows `i18n::shortcut_error_message` instead.
+/// Display text is English and meant for the log; the UI shows the texts crate's `shortcut_error_message` instead.
 #[derive(Debug, thiserror::Error)]
 pub enum ShortcutChangeError {
     /// the keys asked for can't be used

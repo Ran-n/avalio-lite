@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:56:27.644590
-+ Revised: 	2026/12/24 12:56:27.644590
++ Revised: 	2026/12/24 13:15:04.703659
 */
 
 //! Every bundled translation is found and shown: Slint looks for each language's `.po` under the name of the crate

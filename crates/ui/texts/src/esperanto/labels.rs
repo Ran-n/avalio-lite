@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:35.002427
-+ Revised: 	2026/12/23 19:51:57.674863
++ Revised: 	2026/12/24 13:15:08.284530
 */
 
 //! The fixed words in Esperanto: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.

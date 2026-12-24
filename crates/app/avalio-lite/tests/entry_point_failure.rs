@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.973308
-+ Revised: 	2026/12/10 11:31:54.283782
++ Revised: 	2026/12/24 13:14:52.000517
 */
 
 //! `app::run_with` when the window can't run: Slint's headless backend without an event loop

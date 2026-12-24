@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/21 00:42:25.909386
++ Revised: 	2026/12/24 13:15:14.524560
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after

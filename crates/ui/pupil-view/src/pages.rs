@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:17.247074
-+ Revised: 	2026/12/23 19:52:09.788553
++ Revised: 	2026/12/24 13:15:04.511643
 */
 
 //! What the pupil view's pages hold: the list of pupils with their numbers and pictures, and one

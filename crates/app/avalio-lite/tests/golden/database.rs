@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.176356
-+ Revised: 	2026/12/10 11:31:54.368082
++ Revised: 	2026/12/24 13:14:52.094112
 */
 
 //! The current database, plain and encrypted, built from fixed data; the helpers that fill it and

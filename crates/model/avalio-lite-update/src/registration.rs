@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.111885
-+ Revised: 	2026/11/30 21:57:40.647883
++ Revised: 	2026/12/24 13:15:01.341430
 */
 
 //! The system's record of the installed app (Windows: the installer's uninstall entry under

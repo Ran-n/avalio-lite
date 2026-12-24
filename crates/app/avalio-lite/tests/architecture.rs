@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 12:31:54.388040
-+ Revised: 	2026/12/10 12:16:01.502032
++ Revised: 	2026/12/24 13:29:07.727320
 */
 
 //! The layers of decision D15 (docs/design-decisions.md), read from the crates' real dependencies: a crate
@@ -111,8 +111,11 @@ fn every_crate_depends_only_on_allowed_layers() {
     assert!(found.is_empty(), "D15 in docs/design-decisions.md doesn't allow:\n{}", found.join("\n"));
 }
 
-/// Made-up `cargo metadata` output: each crate's name, its folder under `crates/` and what it uses.
-fn made_up(crates: &[(&str, &str, &[(&str, Option<&str>)])]) -> Value {
+/// A made-up crate: its name, its folder under `crates/`, and what it uses (each name with its kind).
+type MadeUp<'a> = (&'a str, &'a str, &'a [(&'a str, Option<&'a str>)]);
+
+/// Made-up `cargo metadata` output for `crates`.
+fn made_up(crates: &[MadeUp]) -> Value {
     let packages: Vec<Value> = crates
         .iter()
         .map(|(name, folder, uses)| {

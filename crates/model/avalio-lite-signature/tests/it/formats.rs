@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.330564
-+ Revised: 	2026/12/07 15:51:00.281631
++ Revised: 	2026/12/24 13:14:59.409624
 */
 
 //! Release signatures: files signed by shipped versions keep verifying.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:36.475473
-+ Revised: 	2026/12/23 19:52:06.260971
++ Revised: 	2026/12/24 13:15:12.031358
 */
 
 //! The fixed words in Russian: an exported workbook's headers, column kinds, new columns' titles

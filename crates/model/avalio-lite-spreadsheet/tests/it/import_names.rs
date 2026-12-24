@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.644063
-+ Revised: 	2026/12/10 11:31:55.681655
++ Revised: 	2026/12/24 13:15:00.177479
 */
 
 //! Import of the name columns: surnames, first names and the name columns anywhere in the sheet.

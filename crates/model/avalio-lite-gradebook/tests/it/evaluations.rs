@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.910416
-+ Revised: 	2026/12/23 17:19:54.953627
++ Revised: 	2026/12/24 13:14:57.676179
 */
 
 //! A class's evaluations: a new one starts with the last one's columns and no marks, each is then its

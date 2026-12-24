@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 16:34:45.999177
-+ Revised: 	2026/12/10 11:31:52.568968
++ Revised: 	2026/12/24 13:14:50.973408
 */
 
 //! Reads the workspace's source files for `tests/architecture.rs`.

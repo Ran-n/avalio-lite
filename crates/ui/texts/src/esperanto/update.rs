@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:39.876805
-+ Revised: 	2026/11/30 21:57:40.236600
++ Revised: 	2026/12/24 13:15:08.548877
 */
 
 //! The update texts in Esperanto: the Settings status lines, the banner and the note after an update.

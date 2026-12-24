@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:30.498408
-+ Revised: 	2026/12/23 19:51:56.367084
++ Revised: 	2026/12/24 13:15:07.746136
 */
 
 //! The fixed words in English: an exported workbook's headers, column kinds, new columns' titles and

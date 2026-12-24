@@ -1,17 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
-+ Created: 	2026/12/24 12:37:35.979018
-+ Revised: 	2026/12/24 12:37:35.979018
++ Created: 	2026/12/24 13:12:18.060984
++ Revised: 	2026/12/24 13:29:08.832815
 */
 
-//! Asset and file names per version and target, and which builds can update themselves.
+//! The asset-name tool: it prints the names the updater looks for, for this checkout's version or the one a debug
+//! build is told to show.
 
-use avalio_lite_signature::test_support::version;
+use std::process::Command;
+
 use avalio_lite_update::target::{
     Form, RELEASE_TARGET_VARIABLE, VERSION_VARIABLE, asset_name, bridge_asset_name, current_version,
 };
 use avalio_lite_update::test_support::releases::TARGET;
-use std::process::Command;
 
 /// The desktop tests pin the version a debug build shows; a value that isn't a version is ignored.
 #[test]
@@ -25,7 +26,7 @@ fn a_debug_build_takes_its_version_from_the_variable() {
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
         String::from_utf8_lossy(&output.stdout).trim().to_owned()
     };
-    assert_eq!(asset_with("1.2.3"), asset_name(&version("1.2.3"), TARGET, Form::Portable));
+    assert_eq!(asset_with("1.2.3"), asset_name(&semver::Version::new(1, 2, 3), TARGET, Form::Portable));
     assert_eq!(asset_with("not a version"), asset_name(&current_version(), TARGET, Form::Portable));
 }
 
@@ -61,11 +62,4 @@ fn the_asset_name_tool_prints_the_names_the_updater_uses() {
         let (ok, _, error) = run(args, None);
         assert!(!ok && error.contains("usage"), "{args:?}: {error}");
     }
-}
-
-#[test]
-fn the_app_answers_version() {
-    let output = Command::new(env!("CARGO_BIN_EXE_avalio-lite")).arg("--version").output().unwrap();
-    assert!(output.status.success());
-    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), format!("avalio lite {}", env!("CARGO_PKG_VERSION")));
 }

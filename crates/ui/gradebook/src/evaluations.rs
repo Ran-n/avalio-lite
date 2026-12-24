@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.147311
-+ Revised: 	2026/12/23 17:19:53.565627
++ Revised: 	2026/12/24 13:15:03.518411
 */
 
 //! The tabs over the sheet: opening, adding, naming and deleting an evaluation of the open class, the

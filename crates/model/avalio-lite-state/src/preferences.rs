@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/24 12:10:42.748713
++ Revised: 	2026/12/24 13:15:00.551246
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:59.055183
-+ Revised: 	2026/12/02 03:56:43.345977
++ Revised: 	2026/12/24 13:14:53.860164
 */
 
 //! Grouped tests on the sheet: adding a group from the menu, adding parts from its panel, typing

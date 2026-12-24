@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.342183
-+ Revised: 	2026/12/24 12:10:43.426125
++ Revised: 	2026/12/24 13:14:59.998791
 */
 
 //! Export: the sheet as written to a file, the columns tab, and the names and file names Excel refuses.

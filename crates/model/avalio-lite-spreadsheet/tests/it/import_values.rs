@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.731717
-+ Revised: 	2026/12/21 00:42:28.558606
++ Revised: 	2026/12/24 13:15:00.220685
 */
 
 //! Import of rows: pupils matched by name, unchanged values and the error cells.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:34.007792
-+ Revised: 	2026/12/24 12:37:34.007792
++ Revised: 	2026/12/24 13:29:08.544656
 */
 
 //! Helpers for the tests of every crate that needs the app's state (the `test-support` feature): a scratch
@@ -19,6 +19,12 @@ use crate::AppState;
 /// A scratch folder holding the settings, database and logs of one test.
 pub struct Fixture {
     pub root: TempDir,
+}
+
+impl Default for Fixture {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Fixture {

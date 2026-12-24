@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.380621
-+ Revised: 	2026/12/23 19:51:49.991546
++ Revised: 	2026/12/24 13:14:56.868317
 */
 
 //! The weight rules: what the tests add up to, and when grades are only provisional.

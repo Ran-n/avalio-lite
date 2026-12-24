@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:34.528811
-+ Revised: 	2026/12/24 12:37:34.528811
++ Revised: 	2026/12/24 13:14:51.114833
 */
 
 //! The updater's ports for a test of the window, on releases published by the update crate's `test_support`.

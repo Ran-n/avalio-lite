@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:10.003580
-+ Revised: 	2026/11/30 21:57:40.839170
++ Revised: 	2026/12/24 13:15:14.329234
 */
 
 //! The update texts: one of each, every way a check or a download can fail included, checked in both

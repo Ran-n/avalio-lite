@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.837252
-+ Revised: 	2026/11/23 13:00:32.837252
++ Revised: 	2026/12/24 13:14:55.044691
 */
 
 //! Helpers for particular screens that several feature modules share: the backup and licence

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:59.900702
-+ Revised: 	2026/11/28 21:41:44.308888
++ Revised: 	2026/12/24 13:14:53.931381
 */
 
 //! The home page: where the app opens, a card per class with how it is doing, the card that

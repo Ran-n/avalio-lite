@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/21 00:42:29.760120
++ Revised: 	2026/12/24 13:15:01.857426
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.281265
-+ Revised: 	2026/12/10 11:31:56.936106
++ Revised: 	2026/12/24 13:14:54.244163
 */
 
 //! The lock screen (keypad, wrong PINs, a forgotten PIN), Settings › PIN, and the Ctrl+L

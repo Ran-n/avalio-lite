@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.613950
-+ Revised: 	2026/12/02 02:58:28.462434
++ Revised: 	2026/12/24 13:14:50.024443
 */
 
 //! Runs the real app, in its real window, for the desktop tests (`tests/desktop/`), against a
 //! scratch settings folder so the user's own data is never touched.
 //! Usage: cargo run --example app_driver -- <settings folder> [en|gl] [unlicensed|offline-soon]
 //!
-//! The licence comes from a fake Clavren in memory (tests/common/licence.rs): activated, never
+//! The licence comes from a fake Clavren in memory (the licence crate's test_support): activated, never
 //! activated with `unlicensed` (the licence screen), or activated 26 days ago with `offline-soon`
 //! (the sheet's "connect to the internet" warning).
 //!
@@ -45,7 +45,7 @@
 //!   {"cmd":"type","text":"1A"}                       types the text into the focused control, as
 //!                                                    Windows messages to the window
 //!   {"cmd":"after-start"}                            the startup housekeeping the real app runs once
-//!                                                    the window opens (`update::ui::after_start`):
+//!                                                    the window opens (`avalio_lite_ui_update::after_start`):
 //!                                                    "Updated to" when an older version ran last
 //!   {"cmd":"state"}                                  what the window shows, read-only
 //!   {"cmd":"quit"}                                   closes the window; the app shuts down

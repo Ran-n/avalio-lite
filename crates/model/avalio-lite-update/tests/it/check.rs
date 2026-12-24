@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.562793
-+ Revised: 	2026/12/09 22:04:19.422032
++ Revised: 	2026/12/24 13:15:01.597622
 */
 
 //! Checking the forges for a newer release: which sources are asked, failures and the daily schedule.

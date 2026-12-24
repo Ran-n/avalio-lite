@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:56:27.514095
-+ Revised: 	2026/12/24 12:56:27.514095
++ Revised: 	2026/12/24 13:15:15.246239
 */
 
 //! What the window kit takes from the texts: the kinds of file its dialogs offer, and the flags of the language picker.

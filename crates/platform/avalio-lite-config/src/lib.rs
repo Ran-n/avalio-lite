@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.062570
-+ Revised: 	2026/12/23 17:19:48.685377
++ Revised: 	2026/12/24 13:15:02.218091
 */
 
 //! `config.toml`: where the data lives and the view preferences. `preferences` holds the settings

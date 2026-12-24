@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 23:26:55.307465
-+ Revised: 	2026/12/10 11:31:53.995790
++ Revised: 	2026/12/24 13:14:51.722330
 */
 
 //! The window's frame, which Windows itself moves and resizes: a drag on the title bar or on the

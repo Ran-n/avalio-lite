@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.534111
-+ Revised: 	2026/12/09 22:04:19.062282
++ Revised: 	2026/12/24 13:15:14.635796
 */
 
 //! What the banner and Settings › Updates show, as the updater stands, in the current language.

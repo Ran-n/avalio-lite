@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.516106
-+ Revised: 	2026/12/10 11:31:52.250610
++ Revised: 	2026/12/24 13:15:15.160057
 */
 
 //! The parts of the window every feature shows: the setup screen, the folders in Settings, and the error and

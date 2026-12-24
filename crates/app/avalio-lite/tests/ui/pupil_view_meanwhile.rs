@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:06.855726
-+ Revised: 	2026/12/10 11:31:57.044658
++ Revised: 	2026/12/24 13:14:54.514374
 */
 
 //! The pupil view while the rest of the app goes on: updates, the licence, a pupil removed, a database

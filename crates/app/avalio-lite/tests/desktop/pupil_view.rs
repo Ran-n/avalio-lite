@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:06.091147
-+ Revised: 	2026/11/26 19:33:21.340717
++ Revised: 	2026/12/24 13:14:51.319428
 */
 
 //! The pupil view: the list of pupils, one pupil's grades and the PIN between them, in every look, and

@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.390966
-+ Revised: 	2026/12/10 11:32:01.283684
++ Revised: 	2026/12/24 13:15:15.472923
 #>
 
 # Runs the default test suite under coverage and fails when line coverage drops below the gate.
@@ -14,9 +14,9 @@
 # Needs cargo-llvm-cov (cargo install cargo-llvm-cov; rustup component add llvm-tools-preview).
 # Raise MinLines as coverage grows; never lower it.
 #
-# Lines left uncovered on purpose (everything else the report lists needs a test; the src\ and tests\
-# paths are in the app crate, crates\app\avalio-lite\):
-#   src\main.rs; src\app\lifecycle.rs run(); src\window\dialogs.rs NativeDialogs pick_folder,
+# Lines left uncovered on purpose (everything else the report lists needs a test; paths
+# that start at src\ or tests\ are in the app crate, crates\app\avalio-lite\):
+#   src\main.rs; src\app\lifecycle.rs run(); crates\ui\workspace\src\dialogs.rs NativeDialogs pick_folder,
 #   pick_file, save_file, confirm and show_fatal
 #       the real exe and the moment a Windows dialog is on screen waiting for the user; every other
 #       test swaps in fake dialogs. What goes into each dialog, and open_link, are tested in
@@ -24,67 +24,67 @@
 #       which isn't part of this measurement.
 #   src\app\lifecycle.rs launch: the daily licence check not starting, and an update pending at exit;
 #   print_version with no output to write to; real_updates without a key
-#       the real exe's start and end: its licence client (src\licence.rs windows_client: DPAPI,
+#       the real exe's start and end: its licence client (crates\model\avalio-lite-licence\src\lib.rs windows_client: DPAPI,
 #       HTTPS to Clavren), the real GitHub address, and starting the new exe as the app exits.
 #       tests\entry_point*.rs run launch with automatic update checks off, so no test goes online and
 #       none leaves with an update. A test's output always goes somewhere, and tests\update\ proves
 #       the built-in keys.
-#   src\bin\avalio-lite-sign.rs: the key asked for in a terminal, and a good signature by a built-in key
+#   crates\tools\avalio-lite-sign\src\main.rs: the key asked for in a terminal, and a good signature by a built-in key
 #       a test has no terminal, and never the real key: release.ps1 checks each release with it.
 #   src\app\placement.rs apply, a saved place whose screen is too small or can't be read;
 #   src\app\placement\work_area.rs, GetCursorPos or AdjustWindowRectExForDpi failing
 #       the test machine's screens always fit the window and can be read (restore on a small screen
 #       is tested by itself); Windows only refuses the calls outside an interactive desktop, where
 #       the window can't open anyway.
-#   src\window\worker.rs and src\update\check.rs: a thread Windows won't create, a result of the
+#   crates\ui\workspace\src\worker.rs and crates\model\avalio-lite-update\src\check.rs: a thread Windows won't create, a result of the
 #   wrong type, a job's thread panicking
 #       run() pairs each job with its own result type and catches the job's panics, so the last two
 #       can't happen; the first needs Windows to run out of threads (the screens' handling of it is
 #       tested with a worker that refuses).
-#   src\window\language.rs, the error log of select_bundled_translation
+#   crates\ui\workspace\src\language.rs, the error log of select_bundled_translation
 #       the translations are compiled into the exe for every language the picker offers.
-#   src\i18n\english\errors.rs and galician\errors.rs, unreachable!
+#   crates\ui\texts\src\english\errors.rs and galician\errors.rs, unreachable!
 #       each group's function only gets the errors error() sends to it.
-#   src\gradebook\model.rs ColumnType::code for the name columns
+#   crates\model\avalio-lite-gradebook\src\model.rs ColumnType::code for the name columns
 #       insert_column refuses a name column before it asks for its code; the two a class starts
 #       with are written by the class's own SQL.
-#   src\platform\db\migrations.rs, src\gradebook\ui\view.rs show_pupil_name, src\licence\ui.rs and
-#   src\backup\ui\restore.rs: a closing brace after a check that always holds
+#   crates\platform\avalio-lite-db\src\migrations.rs, crates\ui\gradebook\src\view.rs show_pupil_name, crates\ui\licence\src\lib.rs and
+#   crates\ui\backup\src\restore.rs: a closing brace after a check that always holds
 #       the report counts the brace as the line of the branch never taken; each check guards a
 #       value that is there whenever the code before it succeeded.
-#   src\gradebook\columns\settings.rs require_round_source, the query failing
+#   crates\model\avalio-lite-gradebook\src\columns\settings.rs require_round_source, the query failing
 #       the statement before it reads the same table.
-#   src\state.rs close_connection and replace_connection, and src\backup\open.rs: "did not close cleanly"
+#   crates\model\avalio-lite-state\src\lib.rs close_connection and replace_connection, and crates\model\avalio-lite-backup\src\open.rs: "did not close cleanly"
 #       SQLite only refuses to close with statements still open, and the app never keeps one.
-#   src\platform\db.rs discard, "could not remove", and a part-made copy before an update;
-#   src\spreadsheet\export.rs "could not remove the incomplete export"; src\platform\storage.rs
-#   move_file, "could not remove the copy"; src\state\locations.rs move_logs, "could not move the
-#   log back"; src\state\backups.rs "couldn't forget the class"; src\state\protection.rs "couldn't
-#   remove ... yet"; src\state\protection\swap.rs put_back and "couldn't remove ... after the PIN
-#   change"; src\platform\config\legacy.rs remove_half_made; src\update\install.rs "couldn't put ...
-#   back" and the removal of 0.10.0's temp folder; src\update\ui\installing.rs, the cancelled
+#   crates\platform\avalio-lite-db\src\lib.rs discard, "could not remove", and a part-made copy before an update;
+#   crates\model\avalio-lite-spreadsheet\src\export.rs "could not remove the incomplete export"; crates\platform\avalio-lite-storage\src\lib.rs
+#   move_file, "could not remove the copy"; crates\model\avalio-lite-state\src\locations.rs move_logs, "could not move the
+#   log back"; crates\model\avalio-lite-state\src\backups.rs "couldn't forget the class"; crates\model\avalio-lite-state\src\protection.rs "couldn't
+#   remove ... yet"; crates\model\avalio-lite-state\src\protection\swap.rs put_back and "couldn't remove ... after the PIN
+#   change"; crates\platform\avalio-lite-config\src\legacy.rs remove_half_made; crates\model\avalio-lite-update\src\install.rs "couldn't put ...
+#   back" and the removal of 0.10.0's temp folder; crates\ui\update\src\installing.rs, the cancelled
 #   download that can't be removed
 #       a cleanup failing right after an earlier failure (a double fault), on a file the app
 #       created or opened a moment before.
-#   src\update\install.rs swap: the new program refused its name after the old one gave it up, and a
+#   crates\model\avalio-lite-update\src\install.rs swap: the new program refused its name after the old one gave it up, and a
 #   deletion Windows can't plan
 #       the files are the app's own, made or renamed a moment before.
-#   src\platform\config\legacy.rs copy_checked, a copy that differs; src\platform\storage.rs
+#   crates\platform\avalio-lite-config\src\legacy.rs copy_checked, a copy that differs; crates\platform\avalio-lite-storage\src\lib.rs
 #   copy_complete, a copy of another size than its original
 #       a write that can't finish is already an error; the check is there for a disk that says it did.
-#   src\platform\db.rs is_encrypted and open, and src\platform\logging.rs: a file that exists
+#   crates\platform\avalio-lite-db\src\lib.rs is_encrypted and open, and crates\platform\avalio-lite-logging\src\lib.rs: a file that exists
 #   but can't be read at all
 #       reading the first bytes of a file that was just opened only fails on a failing disk.
-#   src\spreadsheet\import\read.rs read_table, the reader panicking
+#   crates\model\avalio-lite-spreadsheet\src\import\read.rs read_table, the reader panicking
 #       no file is known to make the workbook reader panic; the guard is for one that would.
-#   src\lock\ui.rs and src\backup\ui\restore.rs, asking for the PIN again after a failed swap
+#   crates\ui\lock\src\lib.rs and crates\ui\backup\src\restore.rs, asking for the PIN again after a failed swap
 #       the swapped-in file passed its check a moment earlier; only another program grabbing it in
 #       between can make reopening fail.
-#   src\update\download.rs: cancelled during the hash check, a body cut short or over the limit that
+#   crates\model\avalio-lite-update\src\download.rs: cancelled during the hash check, a body cut short or over the limit that
 #   ureq itself let through
 #       a moment no test can hit on purpose (the same Cancel is tested in installing.rs place), and
 #       two second checks behind ureq's own.
-#   src\update\ui: schedule.rs, the uninstall entry's registry failing and a timer of an older plan;
+#   crates\ui\update\src: schedule.rs, the uninstall entry's registry failing and a timer of an older plan;
 #   updater.rs, a download that outlives the 5 s wait; view.rs status_line of a source build;
 #   installing.rs, the event loop being there to leave
 #       the registry is the real one; a timer is dropped with its plan; a download's thread always
@@ -141,7 +141,7 @@ try {
     foreach ($attempt in 1, 2) {
         # tests\update\ runs examples\replace_self.exe from beside its own folder. cargo test builds
         # examples, but cargo-llvm-cov builds only the test targets (and --all-targets builds examples
-        # as tests), so it is built here, instrumented, so src\update\install.rs replace is measured.
+        # as tests), so it is built here, instrumented, so crates\model\avalio-lite-update\src\install.rs replace is measured.
         # llvm-cov only builds an example by running it, and it exits with an error when given no
         # file, so what counts is that the exe is there. Inside the loop because a clean below
         # removes it.

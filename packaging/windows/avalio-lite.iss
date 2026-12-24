@@ -1,7 +1,7 @@
 ; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/02 09:11:29.644537
+;+ Revised: 	2026/12/24 13:15:15.387447
 ; ------------------------------------------------------------------------------
 
 ; Inno Setup script for the avalio-lite setup (installer) for Windows 64-bit.
@@ -10,7 +10,7 @@
 ;   /DOutputName=<name>          the asset name without .exe, from avalio-lite-asset-name
 ;   /DOutputDir=<folder>         where the setup is written
 ;   /DSourceExe=<path>           the exe to install, as a full path
-; The output name is not built here, so the name rules live only in src/update/target.rs.
+; The output name is not built here, so the name rules live only in crates/model/avalio-lite-update/src/target.rs.
 ; Relative paths below are relative to this file, in packaging\windows\.
 
 #ifndef AppVersion

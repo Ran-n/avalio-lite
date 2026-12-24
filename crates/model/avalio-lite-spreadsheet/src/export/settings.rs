@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.861001
-+ Revised: 	2026/12/24 12:10:40.828165
++ Revised: 	2026/12/24 13:14:59.655697
 */
 
 //! The export's second tab: one row per column with its title, kind and the settings that kind has

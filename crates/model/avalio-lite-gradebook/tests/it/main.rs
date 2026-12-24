@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:34.882115
-+ Revised: 	2026/12/24 12:37:34.882115
++ Revised: 	2026/12/24 13:14:57.888587
 */
 
 //! The gradebook: classes, evaluations, pupils, columns, marks and pictures, one module per topic; the

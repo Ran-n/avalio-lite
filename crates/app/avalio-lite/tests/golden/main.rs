@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.706242
-+ Revised: 	2026/12/07 15:50:59.897903
++ Revised: 	2026/12/24 13:14:52.255494
 */
 
 //! Files that outlive an app version, pinned as checked-in samples in `tests/golden/`: the settings

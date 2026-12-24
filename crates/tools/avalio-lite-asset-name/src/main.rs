@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:58.926129
-+ Revised: 	2026/11/15 17:41:58.926129
++ Revised: 	2026/12/24 13:15:02.444722
 */
 
-//! Prints an asset's name, made by the same function the updater uses (src/update/target.rs), so
+//! Prints an asset's name, made by the same function the updater uses (crates/model/avalio-lite-update/src/target.rs), so
 //! the release workflow never spells one out itself.
 //!
 //!   avalio-lite-asset-name                              this release build's own asset

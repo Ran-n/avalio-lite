@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:11.454830
-+ Revised: 	2026/11/28 21:28:11.454830
++ Revised: 	2026/12/24 13:15:10.521090
 */
 
 //! The texts about keyboard shortcuts, in Italian.

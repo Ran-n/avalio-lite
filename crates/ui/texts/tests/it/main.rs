@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:18.136173
-+ Revised: 	2026/12/10 11:31:55.370282
++ Revised: 	2026/12/24 13:15:14.145840
 */
 
 //! Translations. Every message and error is checked in every language, and every copy of a text is

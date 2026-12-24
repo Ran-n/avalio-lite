@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 12:10:29.454809
++ Revised: 	2026/12/24 13:29:07.005014
 -->
 
 # Changelog
@@ -14,6 +14,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
+- The release tools are their own crates under `crates/tools/`, and a test checks the layer rules from the crates' dependencies (D15). Nothing changes in the app
 - The window's wiring is split into one crate per feature under `crates/ui/`, over one crate that compiles the window and a shared window kit (D15). Nothing changes in the app
 - The gradebook, backup, update and other rules are now their own crates under `crates/model/`, and the texts written in Rust one under `crates/ui/texts/` (D15). Nothing changes in the app
 - The development guide says what the real mouse and keyboard tests need from the computer (an unlocked screen, nothing else coming to the front), and how to look at a draft release's files before signing them. Nothing in the app changes

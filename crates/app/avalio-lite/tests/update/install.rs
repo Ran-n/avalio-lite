@@ -1,12 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:35.852622
-+ Revised: 	2026/12/24 12:37:35.852622
++ Revised: 	2026/12/24 13:14:55.806864
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
 
-use avalio_lite_update::test_support::releases::TARGET;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -29,24 +28,22 @@ fn a_running_program_really_replaces_its_own_binary() {
     // an old program an earlier update couldn't delete makes way for this one
     fs::write(dir.path().join("app.exe.old"), b"older version").unwrap();
     let new = dir.path().join("new.exe");
-    fs::copy(env!("CARGO_BIN_EXE_avalio-lite-asset-name"), &new).unwrap();
+    fs::copy(env!("CARGO_BIN_EXE_avalio-lite"), &new).unwrap();
     let status = Command::new(&app).arg(&new).status().unwrap();
     assert!(status.success());
     // the replaced copy is deleted after the old process exits; give it a moment
     let deadline = Instant::now() + Duration::from_secs(10);
-    while fs::read(&app).ok() != fs::read(env!("CARGO_BIN_EXE_avalio-lite-asset-name")).ok()
-        && Instant::now() < deadline
-    {
+    while fs::read(&app).ok() != fs::read(env!("CARGO_BIN_EXE_avalio-lite")).ok() && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(100));
     }
     assert_eq!(
         fs::read(&app).unwrap(),
-        fs::read(env!("CARGO_BIN_EXE_avalio-lite-asset-name")).unwrap(),
+        fs::read(env!("CARGO_BIN_EXE_avalio-lite")).unwrap(),
         "app.exe is now the new program"
     );
     assert!(!new.exists(), "the download is removed");
-    let output = Command::new(&app).args([TARGET, "setup"]).output().unwrap();
-    assert!(String::from_utf8_lossy(&output.stdout).contains("-setup.exe"), "and it runs");
+    let output = Command::new(&app).arg("--version").output().unwrap();
+    assert!(String::from_utf8_lossy(&output.stdout).contains("avalio lite"), "and it runs");
 }
 
 /// Runs a scratch copy of the program that replaces itself with `new`, and returns what it printed.

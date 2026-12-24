@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 14:58:50.095800
-+ Revised: 	2026/12/07 15:50:59.426859
++ Revised: 	2026/12/24 13:14:57.452352
 */
 
 //! Where a rounded column rounds up from: the arithmetic of `round_from`, and a rounded column

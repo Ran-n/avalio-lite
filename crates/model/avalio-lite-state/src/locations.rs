@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.689707
-+ Revised: 	2026/12/10 11:31:51.347712
++ Revised: 	2026/12/24 13:15:00.503236
 */
 
 //! Moving the database or the log file to another folder, never leaving the settings pointing

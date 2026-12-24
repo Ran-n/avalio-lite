@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 23:25:13.026915
-+ Revised: 	2026/12/02 18:46:25.117619
++ Revised: 	2026/12/24 13:14:57.716689
 */
 
 //! A group and its parts are one block on the sheet: the parts right before the group's mark, with

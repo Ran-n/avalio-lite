@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.485219
-+ Revised: 	2026/11/23 21:04:22.485219
++ Revised: 	2026/12/24 13:15:02.070611
 */
 
 //! The debug-build overrides (`AVALIO_LITE_UPDATE_*`), read from the environment. Each case runs

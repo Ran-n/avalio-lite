@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 09:38:29.281367
-+ Revised: 	2026/11/24 17:54:05.762078
++ Revised: 	2026/12/24 13:15:04.879798
 */
 
-//! Turns Slint key events into shortcut keys. The rules themselves (`crate::shortcuts`) know nothing
+//! Turns Slint key events into shortcut keys. The rules themselves (`avalio-lite-shortcuts`) know nothing
 //! of Slint; only this file changes when Slint's key characters do.
 
 use slint::platform::Key as SlintKey;

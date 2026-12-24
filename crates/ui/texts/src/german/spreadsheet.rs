@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:03.130539
-+ Revised: 	2026/12/24 12:10:33.322101
++ Revised: 	2026/12/24 13:15:10.063557
 */
 
 //! The texts about Excel exports and imports, in German.

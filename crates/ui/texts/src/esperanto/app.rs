@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:32.258902
-+ Revised: 	2026/11/28 21:27:32.258902
++ Revised: 	2026/12/24 13:15:08.143815
 */
 
 //! The texts the whole app shows when something outside a screen fails, in Esperanto.

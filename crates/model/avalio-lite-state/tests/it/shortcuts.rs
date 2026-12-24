@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.489482
-+ Revised: 	2026/12/10 11:31:56.065469
++ Revised: 	2026/12/24 13:15:01.046726
 */
 
 //! Shortcuts kept in the settings: bad entries, changes, resets and the other database.

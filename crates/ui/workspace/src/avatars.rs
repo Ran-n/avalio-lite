@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.443698
-+ Revised: 	2026/12/24 12:10:30.007403
++ Revised: 	2026/12/24 13:15:14.818910
 */
 
 //! Pupils' and classes' pictures as Slint images, and the initials shown where there is none. A picture

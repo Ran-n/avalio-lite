@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:53.848732
-+ Revised: 	2026/12/23 19:51:58.964056
++ Revised: 	2026/12/24 13:15:09.247518
 */
 
 //! The fixed words in Galician: an exported workbook's headers, column kinds, new columns' titles and

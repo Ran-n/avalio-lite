@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/23 19:51:51.413708
++ Revised: 	2026/12/24 13:15:03.711414
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running

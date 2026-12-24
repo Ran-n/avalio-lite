@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.307458
-+ Revised: 	2026/11/24 17:54:09.497384
++ Revised: 	2026/12/24 13:14:51.676611
 */
 
 //! Installing an update: a download that replaces the program, a download refused for a wrong signature

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.449464
-+ Revised: 	2026/12/07 15:50:54.777756
++ Revised: 	2026/12/24 13:14:56.731491
 */
 
 //! Each column kind's storage and defaults: a column's fields in the database and back, and the

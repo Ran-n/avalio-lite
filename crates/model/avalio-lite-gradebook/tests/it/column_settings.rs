@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.272220
-+ Revised: 	2026/12/23 17:19:45.180440
++ Revised: 	2026/12/24 13:14:57.241810
 */
 
 //! Column settings: the defaults for each kind, bonus tests and validation.

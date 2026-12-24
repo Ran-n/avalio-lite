@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.521636
-+ Revised: 	2026/12/23 17:18:51.553752
++ Revised: 	2026/12/24 13:14:56.775306
 */
 
 //! The settings a column's kind takes, each set on its own and checked: a test's or group's weight

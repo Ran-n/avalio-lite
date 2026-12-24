@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.941290
-+ Revised: 	2026/12/21 00:42:29.038047
++ Revised: 	2026/12/24 13:14:54.038447
 */
 
 //! Layout regressions: each text fits its window at the smallest size and in Galician.

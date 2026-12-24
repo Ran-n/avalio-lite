@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.407610
-+ Revised: 	2026/12/23 19:52:13.872693
++ Revised: 	2026/12/24 13:14:51.255493
 */
 
 //! The fixtures the tests start from: the settings, database and logs of one test, the sample class

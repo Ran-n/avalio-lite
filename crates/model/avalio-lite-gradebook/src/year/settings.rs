@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.405686
-+ Revised: 	2026/12/23 19:52:24.897937
++ Revised: 	2026/12/24 13:14:57.066337
 */
 
 //! What the year's sheet stores: how the class works out its year, what each evaluation counts, and

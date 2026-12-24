@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.166152
-+ Revised: 	2026/11/30 21:57:40.366081
++ Revised: 	2026/12/24 13:15:09.490456
 */
 
 //! The update texts in Galician: the Settings status lines, the banner and the note after an update.

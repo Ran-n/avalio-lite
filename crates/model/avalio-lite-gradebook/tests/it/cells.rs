@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:35.002818
-+ Revised: 	2026/12/10 11:31:54.565270
++ Revised: 	2026/12/24 13:14:57.115575
 */
 
 //! Cells: typed values, calculated columns, and the sheets of each class.

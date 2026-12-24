@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:58.457711
-+ Revised: 	2026/12/23 19:52:00.222818
++ Revised: 	2026/12/24 13:15:09.738437
 */
 
 //! The fixed words in German: an exported workbook's headers, column kinds, new columns' titles

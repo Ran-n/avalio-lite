@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.644694
-+ Revised: 	2026/12/10 09:11:36.479915
++ Revised: 	2026/12/24 13:14:52.624070
 */
 
 //! Settings › About: who makes the app, which version it is, and the links it opens.

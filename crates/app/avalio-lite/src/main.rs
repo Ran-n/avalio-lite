@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.675075
-+ Revised: 	2026/11/30 22:19:15.849157
++ Revised: 	2026/12/24 13:14:50.861632
 */
 
 //! The exe's entry point: `--version`, the updater's helper with administrator rights

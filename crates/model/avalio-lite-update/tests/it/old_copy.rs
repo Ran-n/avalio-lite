@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:28.007065
-+ Revised: 	2026/11/30 21:43:28.007065
++ Revised: 	2026/12/24 13:15:02.027216
 */
 
 //! An all-users copy left behind: the installers of 0.11.0 to 0.13.0 couldn't upgrade one (Inno

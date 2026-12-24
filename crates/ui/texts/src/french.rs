@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:40.943043
-+ Revised: 	2026/12/23 17:19:14.821732
++ Revised: 	2026/12/24 13:15:08.611060
 */
 
 //! The Rust-side texts and error messages in French, one file per topic so a translator sees one topic

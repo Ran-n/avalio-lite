@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.857182
-+ Revised: 	2026/12/23 19:52:12.464310
++ Revised: 	2026/12/24 13:14:57.541939
 */
 
 //! The year's grade: the mean of the evaluations, those that must be passed, resits and the year exam.

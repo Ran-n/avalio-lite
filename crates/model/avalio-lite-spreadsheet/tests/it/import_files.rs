@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.543974
-+ Revised: 	2026/12/10 11:31:55.640333
++ Revised: 	2026/12/24 13:15:00.134670
 */
 
 //! Import of whole files: a sheet not at A1, a file with the wrong extension, a failure

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:38.854056
-+ Revised: 	2026/12/24 12:10:32.429629
++ Revised: 	2026/12/24 13:15:08.487016
 */
 
 //! The texts about Excel exports and imports, in Esperanto.

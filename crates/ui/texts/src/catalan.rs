@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:49.771443
-+ Revised: 	2026/12/23 17:19:07.175857
++ Revised: 	2026/12/24 13:15:06.121153
 */
 
 //! The Rust-side texts and error messages in Catalan, one file per topic so a translator sees one

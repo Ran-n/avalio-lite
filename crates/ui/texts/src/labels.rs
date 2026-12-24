@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.077103
-+ Revised: 	2026/12/23 19:52:03.779349
++ Revised: 	2026/12/24 13:15:10.666307
 */
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles and evaluations' names.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.666070
-+ Revised: 	2026/12/10 11:31:56.422399
++ Revised: 	2026/12/24 13:14:53.696103
 */
 
 //! Fields from the keyboard: Enter in the PIN and name fields, and refused values put back.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:09:30.416579
-+ Revised: 	2026/12/10 11:31:57.562042
++ Revised: 	2026/12/24 13:14:54.917538
 */
 
 //! Where a rounded column rounds up from, in its settings panel: the field beside Decimals, the

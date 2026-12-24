@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.458681
-+ Revised: 	2026/11/24 17:54:11.646168
++ Revised: 	2026/12/24 13:14:59.368222
 */
 
 //! The bridge from 0.6.0 to 0.10.0: the old file names and the first built-in key.

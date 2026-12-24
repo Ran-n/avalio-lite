@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:18.501182
-+ Revised: 	2026/12/10 11:31:53.123239
++ Revised: 	2026/12/24 13:14:56.445115
 */
 
 //! Pupils' pictures in backups: exported and restored with everything else, encrypted with the PIN,

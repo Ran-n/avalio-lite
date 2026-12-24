@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.757616
-+ Revised: 	2026/12/23 17:19:46.833193
++ Revised: 	2026/12/24 13:15:14.189263
 */
 
 //! The sheet's texts: one of each, checked in both languages.

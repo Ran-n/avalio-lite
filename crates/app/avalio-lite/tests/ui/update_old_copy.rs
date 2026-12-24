@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:28.039392
-+ Revised: 	2026/11/30 21:43:28.039392
++ Revised: 	2026/12/24 13:14:55.397339
 */
 
 //! The banner about an all-users copy an update left behind: what it says, that a new version comes

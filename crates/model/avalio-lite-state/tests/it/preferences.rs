@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.339413
-+ Revised: 	2026/12/24 12:10:44.646134
++ Revised: 	2026/12/24 13:15:00.959003
 */
 
 //! Setup and the remembered preferences: folders, columns, the sidebar, language and theme.

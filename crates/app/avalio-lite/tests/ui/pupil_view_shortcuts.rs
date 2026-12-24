@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:19.594704
-+ Revised: 	2026/11/25 11:43:18.778251
++ Revised: 	2026/12/24 13:14:54.691846
 */
 
 //! What the keyboard shortcuts and the lock do while a pupil looks.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.944470
-+ Revised: 	2026/12/23 17:19:55.393138
++ Revised: 	2026/12/24 13:14:53.528080
 */
 
 //! The tabs of a class's evaluations: adding, opening, naming and deleting one, and which is open again.

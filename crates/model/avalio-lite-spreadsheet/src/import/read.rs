@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.470617
-+ Revised: 	2026/12/10 11:31:51.106531
++ Revised: 	2026/12/24 13:14:59.914930
 */
 
 //! Reading the workbook's first tab into text cells, as the sheet would show them: the headers

@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.189679
-+ Revised: 	2026/12/23 19:51:46.337164
++ Revised: 	2026/12/24 13:14:56.912972
 */
 
 //! Classes, their evaluations, pupils and each evaluation's sheet: storage and grade calculation. The logic has no UI
-//! code; `ui` wires it to the window.
+//! code; `avalio-lite-ui-gradebook` wires it to the window.
 
 pub mod cells;
 pub mod classes;

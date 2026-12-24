@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.318860
-+ Revised: 	2026/11/23 13:00:31.318860
++ Revised: 	2026/12/24 13:14:53.263267
 */
 
 //! The column settings panel: Escape, stepping through the columns, moving and deleting them.

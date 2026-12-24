@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:04:47.089674
-+ Revised: 	2026/12/23 19:52:23.038734
++ Revised: 	2026/12/24 13:15:04.142488
 */
 
 //! Draws the Final tab: every evaluation's final grade side by side with the resits and the year exam,

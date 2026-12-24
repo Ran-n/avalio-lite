@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:55.563383
-+ Revised: 	2026/12/23 19:52:07.102563
++ Revised: 	2026/12/24 13:15:13.588842
 */
 
 //! The fixed words in High Valyrian: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.

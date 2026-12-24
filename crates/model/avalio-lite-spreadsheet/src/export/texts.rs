@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:26:18.583629
-+ Revised: 	2026/12/24 12:26:18.583629
++ Revised: 	2026/12/24 13:14:59.699674
 */
 
 //! The words an exported workbook needs, asked for through a port: the texts are the interface's, and the

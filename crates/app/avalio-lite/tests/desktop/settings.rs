@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.369463
-+ Revised: 	2026/12/21 00:42:26.908325
++ Revised: 	2026/12/24 13:14:51.409599
 */
 
 //! The Settings page: its looks in English and Galician (the top, the shortcuts, a row recording its

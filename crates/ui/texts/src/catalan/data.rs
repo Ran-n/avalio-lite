@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:54.218078
-+ Revised: 	2026/11/28 21:26:54.218078
++ Revised: 	2026/12/24 13:15:06.240621
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Catalan.

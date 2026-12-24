@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.660799
-+ Revised: 	2026/11/23 11:49:16.660799
++ Revised: 	2026/12/24 13:15:01.220154
 */
 
 //! The proof a download must hold before and after it: the signed BLAKE3 hash and the minisign

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.414225
-+ Revised: 	2026/12/10 11:31:56.016526
++ Revised: 	2026/12/24 13:15:01.003854
 */
 
 //! The app while it runs: shutdown releases its files and it keeps working after a restart.

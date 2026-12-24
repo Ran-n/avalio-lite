@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.190729
-+ Revised: 	2026/12/21 00:42:30.357472
++ Revised: 	2026/12/24 13:15:02.352466
 */
 
 //! The app's one error type, `AppError`: what failed, with the details a person needs. How an error reads
@@ -29,7 +29,7 @@ pub enum NumberField {
     RoundUpFrom,
 }
 
-/// Display text is English and meant for the log; the UI shows `i18n::error_message` instead.
+/// Display text is English and meant for the log; the UI shows the texts crate's `error_message` instead.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
     #[error("could not access {path}: {source}")]

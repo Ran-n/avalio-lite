@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:51.170157
-+ Revised: 	2026/11/28 21:28:51.170157
++ Revised: 	2026/12/24 13:15:13.108575
 */
 
 //! The texts about keyboard shortcuts, in Spanish.

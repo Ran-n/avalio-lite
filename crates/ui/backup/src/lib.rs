@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 09:42:12.835428
-+ Revised: 	2026/12/09 22:04:18.683927
++ Revised: 	2026/12/24 13:15:02.970642
 */
 
 //! The Backup card in Settings: exporting everything to an `.avalio` file, restoring one, and

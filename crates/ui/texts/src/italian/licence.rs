@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:09.524453
-+ Revised: 	2026/11/28 21:28:09.524453
++ Revised: 	2026/12/24 13:15:10.432952
 */
 
 //! The licence texts in Italian: the licence screen's notices, the sheet's warnings and the Settings

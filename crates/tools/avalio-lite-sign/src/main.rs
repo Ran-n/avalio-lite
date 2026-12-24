@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:58.992511
-+ Revised: 	2026/11/24 17:54:04.786487
++ Revised: 	2026/12/24 13:15:02.594573
 */
 
 //! Signs release assets with the avalio-lite release key and checks their signatures; the updater
-//! checks the same signatures (src/update/signature.rs). docs/development.md, Releases, has the
+//! checks the same signatures (the crate `avalio-lite-signature`). docs/development.md, Releases, has the
 //! steps.
 //!
 //!   avalio-lite-sign keygen <secret-file>     a new key (32 random bytes, hex); never overwrites

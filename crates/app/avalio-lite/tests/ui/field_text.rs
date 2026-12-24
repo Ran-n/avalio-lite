@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 14:32:28.222694
-+ Revised: 	2026/12/02 14:32:28.222694
++ Revised: 	2026/12/24 13:14:53.648023
 */
 
 //! Long text in a field: it slides to keep the cursor in view while typed in, and shows its start

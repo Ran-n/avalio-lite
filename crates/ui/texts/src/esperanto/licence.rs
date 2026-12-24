@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:35.921337
-+ Revised: 	2026/11/28 21:27:35.921337
++ Revised: 	2026/12/24 13:15:08.329872
 */
 
 //! The licence texts in Esperanto: the licence screen's notices, the sheet's warnings and the Settings

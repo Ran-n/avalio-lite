@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.570535
-+ Revised: 	2026/11/23 13:00:37.570535
++ Revised: 	2026/12/24 13:15:01.089930
 */
 
 //! Helpers shared by the state tests: adding pupils and counting them.

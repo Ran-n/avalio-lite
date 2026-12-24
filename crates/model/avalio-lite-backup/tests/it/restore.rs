@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.933290
-+ Revised: 	2026/12/10 11:31:53.186857
++ Revised: 	2026/12/24 13:14:56.488571
 */
 
 //! Restoring a backup: it replaces the database, keeps the PIN, and never leaves a copy behind.

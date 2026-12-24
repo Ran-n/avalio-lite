@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.580780
-+ Revised: 	2026/12/24 12:10:47.128192
++ Revised: 	2026/12/24 13:14:53.592971
 */
 
 //! Export to and import from Excel: the menu entries, the file dialogs and the reports afterwards.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:51:23.264699
-+ Revised: 	2026/12/10 11:31:57.192179
++ Revised: 	2026/12/24 13:14:54.737164
 */
 
 //! Typing the PIN in the pupil view: what shows meanwhile, and wrong PINs.

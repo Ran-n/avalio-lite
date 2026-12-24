@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/12/09 22:04:19.101225
++ Revised: 	2026/12/24 13:15:14.679946
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each

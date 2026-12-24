@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.993460
-+ Revised: 	2026/12/21 00:42:26.975982
++ Revised: 	2026/12/24 13:14:51.573478
 */
 
 //! The smallest real-world screen (1366×768 at 125 %, taskbar out: 1092×582 logical, where the app

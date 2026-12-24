@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.102653
-+ Revised: 	2026/12/10 11:31:54.324945
++ Revised: 	2026/12/24 13:14:52.047868
 */
 
 //! Error paths must reach the log at the right level, not just the screen. The app's own logger

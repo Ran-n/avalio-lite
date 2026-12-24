@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:46.604044
-+ Revised: 	2026/12/23 19:51:58.428926
++ Revised: 	2026/12/24 13:15:08.806340
 */
 
 //! The fixed words in French: an exported workbook's headers, column kinds, new columns' titles and

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.365284
-+ Revised: 	2026/12/24 12:10:42.508119
++ Revised: 	2026/12/24 13:15:00.449764
 */
 
 //! The app's core: the settings, the open database and its PIN, data moves and backups. No UI

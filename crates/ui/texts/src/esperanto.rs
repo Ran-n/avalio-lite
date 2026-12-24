@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:31.351427
-+ Revised: 	2026/12/23 17:19:13.251455
++ Revised: 	2026/12/24 13:15:08.095737
 */
 
 //! The Rust-side texts and error messages in Esperanto, one file per topic so a translator sees one

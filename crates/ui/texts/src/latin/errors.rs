@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.834531
-+ Revised: 	2026/12/21 00:42:20.956171
++ Revised: 	2026/12/24 13:15:10.859178
 */
 
 //! The error texts in Latin, grouped by what went wrong: the database, files and folders, the

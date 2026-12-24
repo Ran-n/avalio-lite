@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.337118
-+ Revised: 	2026/12/23 17:18:52.848029
++ Revised: 	2026/12/24 13:14:56.964942
 */
 
 //! The gradebook's data types: classes, pupils, the columns and their kinds, and a sheet's rows.

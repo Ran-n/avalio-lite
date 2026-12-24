@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.545991
-+ Revised: 	2026/12/23 18:01:14.452505
++ Revised: 	2026/12/24 13:14:59.878031
 */
 
 //! Matching the workbook's rows and columns to the class, before anything changes.

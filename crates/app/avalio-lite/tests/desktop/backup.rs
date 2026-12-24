@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.112958
-+ Revised: 	2026/11/24 17:54:07.301772
++ Revised: 	2026/12/24 13:14:51.161143
 */
 
 //! The backup card on the Settings page: exporting everything, how the card and the restore prompt

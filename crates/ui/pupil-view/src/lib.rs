@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.804233
-+ Revised: 	2026/12/10 11:31:50.737943
++ Revised: 	2026/12/24 13:15:04.468681
 */
 
 //! Wires the pupil view: the list of pupils, one pupil's grades over the whole window, and the PIN

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.152677
-+ Revised: 	2026/12/21 00:42:28.748467
++ Revised: 	2026/12/24 13:14:53.080089
 */
 
 //! Name columns among the other columns, and dragging a column header to move it.

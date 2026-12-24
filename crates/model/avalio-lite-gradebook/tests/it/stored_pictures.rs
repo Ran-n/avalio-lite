@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:51:22.867116
-+ Revised: 	2026/12/10 11:31:55.045960
++ Revised: 	2026/12/24 13:14:58.502602
 */
 
 //! Pictures in the database: set, replaced, removed and deleted with their pupil; and the order the

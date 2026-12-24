@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.224094
-+ Revised: 	2026/12/21 11:20:27.179003
++ Revised: 	2026/12/24 13:14:50.404968
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and

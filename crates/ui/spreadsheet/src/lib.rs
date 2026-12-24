@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.870291
-+ Revised: 	2026/12/24 12:10:41.858673
++ Revised: 	2026/12/24 13:15:05.100823
 */
 
 //! The sheet's Excel menu entries: export the open evaluation to a workbook, and import pupils and

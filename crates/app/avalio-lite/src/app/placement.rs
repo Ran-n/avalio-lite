@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.396112
-+ Revised: 	2026/12/10 11:31:40.505674
++ Revised: 	2026/12/24 13:14:50.514880
 */
 
 //! Where the window opens: where it was when the app last closed, when that is still on a screen;

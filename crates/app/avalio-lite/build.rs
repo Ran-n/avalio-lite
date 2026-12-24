@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 20:52:43.232212
-+ Revised: 	2026/12/10 09:11:28.157649
++ Revised: 	2026/12/24 13:14:49.865173
 */
 
 //! Gives the Windows exe its icon, and keeps OpenSSL's missing debug file out of the linker's output.

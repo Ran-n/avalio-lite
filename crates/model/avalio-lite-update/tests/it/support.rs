@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:37:06.427040
-+ Revised: 	2026/12/24 12:37:06.427040
++ Revised: 	2026/12/24 13:15:02.115059
 */
 
 //! Helpers the updater's tests share.

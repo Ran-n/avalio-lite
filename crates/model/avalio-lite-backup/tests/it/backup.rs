@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.683927
-+ Revised: 	2026/12/10 11:31:52.818094
++ Revised: 	2026/12/24 13:14:56.306606
 */
 
 //! Making a backup: the content, the encryption, replacing a file and the leftover partial copies.

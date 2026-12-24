@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:35.257330
-+ Revised: 	2026/12/21 00:42:28.095931
++ Revised: 	2026/12/24 13:14:58.746010
 */
 
 //! The licence logic: what the licence screen says for each answer of the Clavren client, when it

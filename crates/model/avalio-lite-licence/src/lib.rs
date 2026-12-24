@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.393346
-+ Revised: 	2026/12/09 22:04:18.738320
++ Revised: 	2026/12/24 13:14:58.663764
 */
 
 //! The licence check through Clavren, Breren's licence server: which server, product and token keys
 //! this build trusts, and what the licence screen says for each answer. The client crate does the
-//! activation, the offline token and the checks; the screen is wired in `ui`.
+//! activation, the offline token and the checks; the screen is wired in `avalio-lite-ui-licence`.
 
 #[cfg(feature = "test-support")]
 pub mod test_support;

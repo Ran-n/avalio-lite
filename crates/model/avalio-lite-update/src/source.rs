@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.826099
-+ Revised: 	2026/11/24 17:54:06.419485
++ Revised: 	2026/12/24 13:15:01.419537
 */
 
 //! Where releases are read from: GitHub and GitLab, both asked on every check (`check`), and one

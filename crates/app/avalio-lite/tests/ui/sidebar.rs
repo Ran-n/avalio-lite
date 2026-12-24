@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.093362
-+ Revised: 	2026/11/28 23:15:16.495347
++ Revised: 	2026/12/24 13:14:55.196867
 */
 
 //! The sidebar: collapsing and expanding it, and remembering that across starts.

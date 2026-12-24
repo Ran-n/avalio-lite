@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:26.242402
-+ Revised: 	2026/12/23 19:52:05.188567
++ Revised: 	2026/12/24 13:15:11.538816
 */
 
 //! The fixed words in Portuguese: an exported workbook's headers, column kinds, new columns' titles and

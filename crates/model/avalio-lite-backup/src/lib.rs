@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 09:42:12.732824
-+ Revised: 	2026/12/10 11:31:40.981087
++ Revised: 	2026/12/24 13:14:56.157511
 */
 
 //! `.avalio` backup files: a complete copy of the database, in the same SQLite format and with its

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 18:39:49.489085
-+ Revised: 	2026/11/23 00:26:14.700358
++ Revised: 	2026/12/24 13:15:02.804625
 */
 
 //! The About card's links, wired to the window: a click opens its page in the default browser (or

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:44.292856
-+ Revised: 	2026/12/23 19:51:52.715351
++ Revised: 	2026/12/24 13:15:05.675529
 */
 
 //! The fixed words in Basque: an exported workbook's headers, column kinds, new columns' titles and

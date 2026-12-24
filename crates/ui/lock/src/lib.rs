@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.253612
-+ Revised: 	2026/12/24 12:10:39.108944
++ Revised: 	2026/12/24 13:15:04.373340
 */
 
 //! Wires the PIN to the window: the lock screen, forgetting the PIN, and setting, changing or removing it in

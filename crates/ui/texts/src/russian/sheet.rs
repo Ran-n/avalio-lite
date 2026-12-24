@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:38.050199
-+ Revised: 	2026/12/23 17:19:34.777553
++ Revised: 	2026/12/24 13:15:12.177358
 */
 
 //! The sheet's texts in Russian: the confirmations and the note on Ctrl+S.

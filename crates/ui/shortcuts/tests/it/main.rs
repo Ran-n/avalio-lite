@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:40:32.647428
-+ Revised: 	2026/12/24 12:40:32.647428
++ Revised: 	2026/12/24 13:15:04.970755
 */
 
 //! How the window's key events become shortcut keys, and why a recorded press is refused.

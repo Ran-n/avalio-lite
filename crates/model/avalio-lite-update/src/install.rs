@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.606999
-+ Revised: 	2026/12/21 00:42:25.723815
++ Revised: 	2026/12/24 13:15:01.266188
 */
 
 //! Putting a verified download in place of the running program, starting the new one, and

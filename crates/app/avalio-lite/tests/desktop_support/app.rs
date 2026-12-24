@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.410584
-+ Revised: 	2026/12/21 11:20:27.588040
++ Revised: 	2026/12/24 13:14:51.770121
 */
 
 //! The real app in its own process, with its window, and the replies its driver sends back. A test

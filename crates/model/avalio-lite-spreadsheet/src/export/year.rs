@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:23:35.735511
-+ Revised: 	2026/12/24 12:10:41.302652
++ Revised: 	2026/12/24 13:14:59.743776
 */
 
 //! Saves a class's year as an .xlsx workbook: the Final tab as it shows on screen, on one tab.

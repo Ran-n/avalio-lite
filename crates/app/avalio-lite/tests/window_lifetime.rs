@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 04:09:17.087739
-+ Revised: 	2026/12/10 11:31:58.088361
++ Revised: 	2026/12/24 13:14:56.012747
 */
 
 //! A UI callback that fires after its window is gone does nothing and says so in the debug log.

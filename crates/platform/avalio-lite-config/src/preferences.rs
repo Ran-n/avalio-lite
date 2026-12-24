@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.933016
-+ Revised: 	2026/12/21 00:42:29.843973
++ Revised: 	2026/12/24 13:15:02.261989
 */
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
@@ -99,7 +99,7 @@ impl PupilViewPin {
     }
 }
 
-/// Which pupils the sheet shows, by whether they pass (`gradebook::compute::standing`).
+/// Which pupils the sheet shows, by whether they pass (the gradebook crate's `compute::standing`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SheetFilter {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:58.202150
-+ Revised: 	2026/12/24 12:10:38.933961
++ Revised: 	2026/12/24 13:15:13.779473
 */
 
 //! The texts about Excel exports and imports, in High Valyrian.

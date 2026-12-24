@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:55.331624
-+ Revised: 	2026/12/10 11:31:40.101914
++ Revised: 	2026/12/24 13:14:50.299521
 */
 
 //! Creates a database with sample classes, pupils and marks, for trying the app or taking screenshots.

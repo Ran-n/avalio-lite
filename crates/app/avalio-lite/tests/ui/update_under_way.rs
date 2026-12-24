@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.255451
-+ Revised: 	2026/11/24 07:24:32.926872
++ Revised: 	2026/12/24 13:14:55.563610
 */
 
 //! Update and restart while the download is still under way: Cancel, quit and a second click.

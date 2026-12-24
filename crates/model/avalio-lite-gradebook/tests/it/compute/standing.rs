@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 20:13:12.453670
-+ Revised: 	2026/12/21 02:59:04.736721
++ Revised: 	2026/12/24 13:14:57.496164
 */
 
 //! Who passes the class: by the rounded final grade when the class rounds its final grade, by the

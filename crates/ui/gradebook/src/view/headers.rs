@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.313662
-+ Revised: 	2026/12/23 17:19:03.745015
++ Revised: 	2026/12/24 13:15:04.052009
 */
 
 //! The sheet's column headers, updated in place: a column's title, tags and width change without the

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.834383
-+ Revised: 	2026/11/23 00:26:09.834383
++ Revised: 	2026/12/24 13:15:14.233050
 */
 
 //! The keyboard shortcut texts: one of each, checked in both languages.

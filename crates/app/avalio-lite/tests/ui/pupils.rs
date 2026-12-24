@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.566425
-+ Revised: 	2026/12/21 00:42:29.345893
++ Revised: 	2026/12/24 13:14:54.782947
 */
 
 //! Pupils: adding, renaming and removing them, and pupils from other classes or with no class.

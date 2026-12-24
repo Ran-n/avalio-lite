@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:10.194639
-+ Revised: 	2026/11/30 21:57:39.833365
++ Revised: 	2026/12/24 13:15:06.736756
 */
 
 //! The update texts in Catalan: the Settings status lines, the banner and the note after an update.

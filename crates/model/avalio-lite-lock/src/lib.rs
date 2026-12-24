@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:41.384483
-+ Revised: 	2026/12/10 11:31:50.629660
++ Revised: 	2026/12/24 13:14:58.853859
 */
 
 //! PIN rules and guess limiting. The PIN itself is the database's encryption key

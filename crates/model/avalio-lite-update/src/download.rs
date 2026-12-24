@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.534581
-+ Revised: 	2026/12/21 00:42:25.437774
++ Revised: 	2026/12/24 13:15:01.174274
 */
 
 //! The verified download. Order matters: the `.b3` and the `.minisig` are fetched and the

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:18.476431
-+ Revised: 	2026/12/23 19:52:04.579517
++ Revised: 	2026/12/24 13:15:10.907118
 */
 
 //! The fixed words in Latin: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.

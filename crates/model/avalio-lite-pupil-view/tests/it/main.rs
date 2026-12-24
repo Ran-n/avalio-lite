@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.943780
-+ Revised: 	2026/12/07 15:50:59.141256
++ Revised: 	2026/12/24 13:14:59.027077
 */
 
 //! What a pupil is shown: their own marks and grades, in sheet order, and nothing else.

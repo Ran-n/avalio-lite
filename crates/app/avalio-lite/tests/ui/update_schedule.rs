@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.334497
-+ Revised: 	2026/12/09 22:04:19.392182
++ Revised: 	2026/12/24 13:14:55.514416
 */
 
 //! The automatic update checks: when the timers fire, what plans them again and what drops them.

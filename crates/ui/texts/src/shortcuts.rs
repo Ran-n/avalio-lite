@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 02:54:46.754890
-+ Revised: 	2026/12/10 11:31:48.800050
++ Revised: 	2026/12/24 13:15:12.525798
 */
 
 //! The name of each shortcut's action and of its keys, in the interface language. What a shortcut does is
-//! in `crate::shortcuts`.
+//! in `avalio-lite-shortcuts`.
 
 use super::{Language, words_of};
 use avalio_lite_shortcuts::{Action, KeyCombo};

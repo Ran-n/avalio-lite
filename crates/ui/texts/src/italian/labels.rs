@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:08.565066
-+ Revised: 	2026/12/23 19:52:01.408287
++ Revised: 	2026/12/24 13:15:10.386285
 */
 
 //! The fixed words in Italian: an exported workbook's headers, column kinds, new columns' titles and

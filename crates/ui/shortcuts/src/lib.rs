@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:28.443685
-+ Revised: 	2026/12/10 11:31:50.923854
++ Revised: 	2026/12/24 13:15:04.925965
 */
 
 //! Connects the window's shortcut handler to the configured keys, fills what Settings and the

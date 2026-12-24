@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.236032
-+ Revised: 	2026/11/30 11:20:16.444122
++ Revised: 	2026/12/24 13:14:53.172476
 */
 
 //! The column menus and the column panel from the keyboard, and the panel closing with the page.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 02:27:41.589331
-+ Revised: 	2026/12/10 09:11:32.851382
++ Revised: 	2026/12/24 13:14:52.492068
 */
 
 //! The logo files: valid, square, with every icon size Windows uses, generated from the current

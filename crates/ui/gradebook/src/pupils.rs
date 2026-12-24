@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.266960
-+ Revised: 	2026/12/21 00:42:19.313652
++ Revised: 	2026/12/24 13:15:03.855931
 */
 
 //! The pupils on the sheet: adding, renaming, taking out of the class, and deleting one who is in no class,

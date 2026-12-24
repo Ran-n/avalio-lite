@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.692633
-+ Revised: 	2026/11/24 17:54:03.628201
++ Revised: 	2026/12/24 13:14:50.104687
 */
 
 //! The driver's forge: the release the `release` command sets, which the app's update checks find in

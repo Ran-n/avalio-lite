@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:30.825633
-+ Revised: 	2026/12/10 11:31:56.147047
++ Revised: 	2026/12/24 13:14:52.783820
 */
 
 //! Settings › backup: saving a backup and where the next one goes.

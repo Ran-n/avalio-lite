@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:56:26.915818
-+ Revised: 	2026/12/24 12:56:26.915818
++ Revised: 	2026/12/24 13:15:15.077053
 */
 
 //! What several features read of the open sheet: which class and evaluation are on screen, and how a number, an

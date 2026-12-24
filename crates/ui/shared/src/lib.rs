@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:56:26.649788
-+ Revised: 	2026/12/24 12:56:26.649788
++ Revised: 	2026/12/24 13:15:04.664227
 */
 
 //! The window itself: every `ui/**/*.slint` file compiled once, with its bundled translations, and the types

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:38.957514
-+ Revised: 	2026/11/28 21:28:38.957514
++ Revised: 	2026/12/24 13:15:12.241258
 */
 
 //! The texts about keyboard shortcuts, in Russian.

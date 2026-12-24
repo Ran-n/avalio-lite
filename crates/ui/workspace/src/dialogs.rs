@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.081050
-+ Revised: 	2026/12/10 11:31:52.026713
++ Revised: 	2026/12/24 13:15:14.871747
 */
 
 //! The questions and file pickers Windows shows, and opening a link, behind the `Dialogs` trait, so tests

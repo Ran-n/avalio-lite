@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.621895
-+ Revised: 	2026/12/24 01:59:04.292415
++ Revised: 	2026/12/24 13:15:15.571966
 #>
 
 # The maintainer's half of a release, run after the release workflow (.github/workflows/release.yml)
@@ -214,8 +214,8 @@ $exeWords = ($exePaths | ForEach-Object { ConvertTo-BashWord $_ }) -join ' '
 $signCommand = "gpg --batch -q --pinentry-mode error -d $(ConvertTo-BashWord $SigningKey) | $(ConvertTo-BashWord $signer) sign - $exeWords"
 
 Step '4. signing the four exes with the release key'
-Invoke-Change -Description 'cargo build --release --bin avalio-lite-sign' -Action {
-    & cargo build --release --quiet --bin avalio-lite-sign
+Invoke-Change -Description 'cargo build --release -p avalio-lite-sign' -Action {
+    & cargo build --release --quiet -p avalio-lite-sign
     if ($LASTEXITCODE -ne 0) { throw 'avalio-lite-sign didn''t build' }
 }
 Invoke-Change -Description "bash -c `"$signCommand`"" -Action {

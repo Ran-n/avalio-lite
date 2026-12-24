@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:56:27.251917
-+ Revised: 	2026/12/24 12:56:27.251917
++ Revised: 	2026/12/24 13:14:50.644716
 */
 
 //! Answers what a feature asks of the others (`Screens` in the workspace crate), each with the feature it takes.

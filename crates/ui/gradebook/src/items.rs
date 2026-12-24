@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.148480
-+ Revised: 	2026/12/23 17:18:59.832189
++ Revised: 	2026/12/24 13:15:03.658086
 */
 
 //! Turns the gradebook's values into the structs the Slint sheet shows, and the sheet's choices back.

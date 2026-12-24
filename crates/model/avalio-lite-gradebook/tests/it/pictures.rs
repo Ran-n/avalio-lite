@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:17.744513
-+ Revised: 	2026/11/25 11:43:14.191519
++ Revised: 	2026/12/24 13:14:58.315179
 */
 
 //! Pupils' pictures: what a photo file becomes, and the round avatars drawn from it.

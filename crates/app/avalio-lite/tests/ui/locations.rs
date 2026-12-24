@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.195618
-+ Revised: 	2026/12/21 00:42:29.194248
++ Revised: 	2026/12/24 13:14:54.195769
 */
 
 //! Settings › data locations: moving the database and the logs, and opening another database.

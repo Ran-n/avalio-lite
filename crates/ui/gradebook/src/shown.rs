@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.669441
-+ Revised: 	2026/12/02 02:58:28.705809
++ Revised: 	2026/12/24 13:15:03.947304
 */
 
 //! Which columns the sheet shows: all but the parts of a group that has them hidden. The window

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.920452
-+ Revised: 	2026/12/21 00:42:29.420511
++ Revised: 	2026/12/24 13:14:55.105449
 */
 
 //! Focus scrolling: the focused cell is scrolled whole into view, and a cell already in view

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.592331
-+ Revised: 	2026/12/21 00:42:18.805930
++ Revised: 	2026/12/24 13:14:56.817673
 */
 
 //! The number behind every cell of a row: the typed scores, the groups made of their parts, the

@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.667334
-+ Revised: 	2026/12/23 19:52:09.178294
++ Revised: 	2026/12/24 13:14:58.986453
 */
 
 //! What one pupil is shown of a class: their own marks and grades, and nothing else. Info columns
 //! are left out (they hold the teacher's notes), and so is a typed score that isn't a valid mark.
-//! `ui` wires the pupil view, which covers the whole window while a pupil is at the computer.
+//! `avalio-lite-ui-pupil-view` wires the view, which covers the whole window while a pupil is at the computer.
 
 use avalio_lite_gradebook::compute::{
     DISPLAY_DECIMALS, Standing, Tone, depends_on_weights, evaluate_row, format_number, round_to, scale, weights_add_up,

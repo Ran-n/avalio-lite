@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.825924
-+ Revised: 	2026/12/23 19:52:14.612428
++ Revised: 	2026/12/24 13:15:00.264074
 */
 
 //! Spreadsheet export and import (.xlsx, .ods, .xls): cell writing and reading, the import plan and the

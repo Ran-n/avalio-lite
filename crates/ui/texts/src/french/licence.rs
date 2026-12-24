@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:48.824665
-+ Revised: 	2026/11/28 21:27:48.824665
++ Revised: 	2026/12/24 13:15:08.850196
 */
 
 //! The licence texts in French: the licence screen's notices, the sheet's warnings and the Settings

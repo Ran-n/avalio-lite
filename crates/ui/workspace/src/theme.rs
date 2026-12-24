@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.488112
-+ Revised: 	2026/12/21 11:20:27.392199
++ Revised: 	2026/12/24 13:15:15.117602
 */
 
 //! The light or dark look: the saved choice, or the one Windows uses. The colours are in `ui/theme.slint`.

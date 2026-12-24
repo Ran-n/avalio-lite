@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:43.679671
-+ Revised: 	2026/12/23 19:51:51.741662
++ Revised: 	2026/12/24 13:15:03.756477
 */
 
 //! The column panel: opening it on a column, and keeping it showing that column as the sheet changes. What

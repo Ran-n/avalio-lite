@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.186961
-+ Revised: 	2026/11/22 21:06:12.691672
++ Revised: 	2026/12/24 13:15:01.374240
 */
 
 //! A release as a forge describes it, the forges' answers read into it, and what can go wrong on

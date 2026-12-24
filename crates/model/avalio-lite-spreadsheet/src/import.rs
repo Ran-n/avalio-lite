@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.784631
-+ Revised: 	2026/12/21 00:42:24.700036
++ Revised: 	2026/12/24 13:14:59.790035
 */
 
 //! Reads pupils and marks from the first tab of a workbook into a class: the names from the columns

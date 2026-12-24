@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:01.883291
-+ Revised: 	2026/12/21 00:42:18.135854
++ Revised: 	2026/12/24 13:14:50.248067
 */
 
 //! The `state` reply: what the window shows, read through the app's own models, and refused if any

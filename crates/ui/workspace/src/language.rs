@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:16.441672
-+ Revised: 	2026/12/10 11:31:52.121113
++ Revised: 	2026/12/24 13:15:14.919152
 */
 
-//! Switches the whole window to a language. The texts are in `i18n` and `lang/`.
+//! Switches the whole window to a language. The texts are in the texts crate and the shared crate's `lang/`.
 
 use slint::ComponentHandle;
 

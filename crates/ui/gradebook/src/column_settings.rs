@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.244187
-+ Revised: 	2026/12/23 17:18:57.112101
++ Revised: 	2026/12/24 13:15:03.307279
 */
 
 //! Wires the callbacks that change a column's settings: its width, bonus, title, weight, maximum

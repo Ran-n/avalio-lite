@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:08.912568
-+ Revised: 	2026/12/23 17:19:17.825033
++ Revised: 	2026/12/24 13:15:09.334758
 */
 
 //! The sheet's texts in Galician: the confirmations and the note on Ctrl+S.

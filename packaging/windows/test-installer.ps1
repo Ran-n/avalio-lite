@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.169305
-+ Revised: 	2026/12/02 09:12:32.169305
++ Revised: 	2026/12/24 13:15:15.429266
 #>
 
 # Tests the setup silently, in a scratch folder inside the build directory:
@@ -23,7 +23,7 @@ param(
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location $root
 
-# the AppId of avalio-lite.iss; the app reads the uninstall record under it (src/update/windows.rs)
+# the AppId of avalio-lite.iss; the app reads the uninstall record under it (crates/model/avalio-lite-update/src/windows.rs)
 $AppId = '{6F2B8A1E-3C4D-4E5F-9A7B-8C1D2E3F4A5B}'
 $RecordKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\${AppId}_is1"
 $LocalInstall = Join-Path $env:LOCALAPPDATA 'Programs\avalio-lite'

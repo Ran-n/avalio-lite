@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.536666
-+ Revised: 	2026/12/10 11:31:55.424083
++ Revised: 	2026/12/24 13:14:58.898361
 */
 
 //! The PIN's rules, and how guessing one is slowed down. The lock screen is tested in `tests/ui/`.

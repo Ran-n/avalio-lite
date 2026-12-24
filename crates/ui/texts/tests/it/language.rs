@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.493117
-+ Revised: 	2026/12/10 11:31:55.158077
++ Revised: 	2026/12/24 13:15:14.062277
 */
 
 //! The language itself: its names, flags and numbers, and the words of the columns, exports, shortcuts

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:49.896215
-+ Revised: 	2026/11/28 21:28:49.896215
++ Revised: 	2026/12/24 13:15:12.916529
 */
 
 //! The licence texts in Spanish: the licence screen's notices, the sheet's warnings and the Settings

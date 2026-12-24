@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:04.216880
-+ Revised: 	2026/12/02 02:58:29.038235
++ Revised: 	2026/12/24 13:14:51.619265
 */
 
 //! The update banner and the Settings updates card: the card's look in English and Galician, a check

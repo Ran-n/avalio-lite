@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:47.027570
-+ Revised: 	2026/11/28 21:26:47.027570
++ Revised: 	2026/12/24 13:15:05.909853
 */
 
 //! The texts about keyboard shortcuts, in Basque.

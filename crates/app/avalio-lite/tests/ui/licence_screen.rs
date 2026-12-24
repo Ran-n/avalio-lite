@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.113846
-+ Revised: 	2026/12/10 11:31:56.716165
++ Revised: 	2026/12/24 13:14:54.137481
 */
 
 //! The licence screen: the first activation, key errors, and the licence page at start.

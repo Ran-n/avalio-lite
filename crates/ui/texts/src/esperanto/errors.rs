@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:34.261231
-+ Revised: 	2026/12/21 00:42:20.219123
++ Revised: 	2026/12/24 13:15:08.233311
 */
 
 //! The error texts in Esperanto, grouped by what went wrong: the database, files and folders, the

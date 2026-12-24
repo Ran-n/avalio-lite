@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:57.369109
-+ Revised: 	2026/12/10 11:31:43.331732
++ Revised: 	2026/12/24 13:15:06.352203
 */
 
 //! The errors about keyboard shortcuts, in Catalan: a bad entry in the settings file, or a key that

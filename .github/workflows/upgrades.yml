@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 11:54:26.961454
-#+ Revised: 	2026/12/24 12:10:50.524643
+#+ Revised: 	2026/12/24 13:14:49.562141
 # ------------------------------------------------------------------------------
 
 # Upgrades old releases in every install mode and checks that one working copy is left
@@ -119,9 +119,9 @@ jobs:
         run: |
           . .\scripts\use-perl.ps1
           $secret = Join-Path $env:RUNNER_TEMP 'test.key'
-          $public = cargo run --quiet --locked --bin avalio-lite-sign -- keygen $secret
+          $public = cargo run --quiet --locked -p avalio-lite-sign -- keygen $secret
           if ($LASTEXITCODE -ne 0) { throw 'no test key was made' }
-          cargo run --quiet --locked --bin avalio-lite-sign -- sign $secret @((Get-ChildItem new -Filter *.exe).FullName)
+          cargo run --quiet --locked -p avalio-lite-sign -- sign $secret @((Get-ChildItem new -Filter *.exe).FullName)
           if ($LASTEXITCODE -ne 0) { throw 'signing failed' }
           Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "key=$(@($public)[0])"
           Get-ChildItem new | Select-Object Name, Length

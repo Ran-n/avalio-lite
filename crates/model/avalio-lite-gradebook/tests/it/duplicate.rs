@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:10:25.359630
-+ Revised: 	2026/12/21 00:42:27.254950
++ Revised: 	2026/12/24 13:14:57.586715
 */
 
 //! Duplicating a class: its columns, and on request its pupils and marks (`classes::duplicate_class`).

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 11:48:35.338316
-+ Revised: 	2026/12/24 12:10:50.891816
++ Revised: 	2026/12/24 13:14:59.613975
 */
 
 //! What an export had to shorten: Excel's cells hold a limited length of text, the app's don't.

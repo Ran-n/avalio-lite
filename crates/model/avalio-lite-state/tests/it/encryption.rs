@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.184372
-+ Revised: 	2026/12/10 11:31:54.183241
++ Revised: 	2026/12/24 13:15:00.823056
 */
 
 //! The PIN encrypts the database file (SQLCipher). These tests look at the real file on disk.

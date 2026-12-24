@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.842742
-+ Revised: 	2026/12/10 11:31:54.239318
++ Revised: 	2026/12/24 13:14:51.941394
 */
 
 //! `app::run_with`, the whole app as `main` starts it: on Slint's headless backend with a real

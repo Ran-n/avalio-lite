@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.638153
-+ Revised: 	2026/11/28 21:29:10.968677
++ Revised: 	2026/12/24 13:15:04.785417
 */
 
 //! The Slint strings: every `@tr` in the UI has a translation in each `.po` file, with no stale

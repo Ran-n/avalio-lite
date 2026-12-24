@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.301363
-+ Revised: 	2026/12/10 11:31:54.452324
++ Revised: 	2026/12/24 13:14:52.200410
 */
 
 //! The Excel export and the schema, as text dumps compared with their samples.

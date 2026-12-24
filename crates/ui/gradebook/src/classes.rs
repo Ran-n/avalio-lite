@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:52.882316
-+ Revised: 	2026/12/23 17:18:55.649077
++ Revised: 	2026/12/24 13:15:03.215103
 */
 
 //! The class list: opening, adding, renaming, duplicating and deleting a class, the last after asking,

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.974895
-+ Revised: 	2026/12/10 11:31:54.813380
++ Revised: 	2026/12/24 13:14:57.761109
 */
 
 //! The links between a group and its parts: what the file refuses however it is written, what a

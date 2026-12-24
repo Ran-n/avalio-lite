@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:36.783637
-+ Revised: 	2026/12/23 17:19:14.456861
++ Revised: 	2026/12/24 13:15:08.375604
 */
 
 //! The sheet's texts in Esperanto: the confirmations and the note on Ctrl+S.

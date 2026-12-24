@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.660352
-+ Revised: 	2026/12/10 11:31:57.420797
++ Revised: 	2026/12/24 13:14:54.845982
 */
 
 //! Settings › backup: restoring a backup, and adding the classes of a backup.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.654639
-+ Revised: 	2026/12/21 00:42:29.565758
++ Revised: 	2026/12/24 13:15:01.644269
 */
 
 //! The download and its proof: size, progress, checksum and the signed hash.

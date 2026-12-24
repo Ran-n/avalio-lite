@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.591355
-+ Revised: 	2026/11/30 13:06:51.221851
++ Revised: 	2026/12/24 13:14:51.437899
 */
 
 //! Editing the sheet: the name columns dragged wider, a long note read to its end, Enter moving down
