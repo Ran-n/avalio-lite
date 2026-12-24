@@ -1,0 +1,59 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 01:59:04.105127
+#+ Revised: 	2026/12/24 02:15:45.253172
+# ------------------------------------------------------------------------------
+
+# Runs the real-input tests (crates/app/avalio-lite/tests/desktop_real/) on a hosted Windows runner,
+# which has an unlocked screen of its own: for a release while the maintainer's computer is locked or
+# in use, because these tests take over the mouse and keyboard. Started by hand:
+#   gh workflow run real-input.yml -R Ran-n/avalio-lite
+# On the maintainer's computer the same tests are the last step of scripts/release-check.ps1.
+
+name: real input
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-input:
+    name: real mouse and keyboard
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Use a short target folder
+        shell: pwsh
+        # as in ci.yml: OpenSSL's build is too deep for the 260-character path limit under the checkout
+        run: Add-Content -LiteralPath $env:GITHUB_ENV -Value "CARGO_TARGET_DIR=$env:RUNNER_TEMP\target"
+
+      - name: Build the tests
+        shell: pwsh
+        run: |
+          . .\scripts\use-perl.ps1
+          cargo test --test desktop_real --locked --no-run
+          if ($LASTEXITCODE -ne 0) { throw "the build failed with exit code $LASTEXITCODE" }
+
+      - name: Use a full-size screen
+        shell: powershell
+        # The runner's screen starts at 1024 x 768, too small to move and grow the window on
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep -Seconds 2
+          Add-Type -AssemblyName System.Windows.Forms
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Host "the screen is $($screen.Width) x $($screen.Height)"
+          if ($screen.Width -lt 1920) { throw 'the screen kept its small size' }
+
+      - name: Run them
+        shell: pwsh
+        run: |
+          . .\scripts\use-perl.ps1
+          cargo test --test desktop_real --locked -- --ignored --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw "the real-input tests failed with exit code $LASTEXITCODE" }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 23:26:55.274745
-+ Revised: 	2026/12/10 00:00:09.761817
++ Revised: 	2026/12/24 03:18:53.316942
 */
 
 //! The sheet under the real mouse: the wheel, which Windows sends to the active window and Slint
@@ -31,6 +31,9 @@ fn the_wheel_over_the_sheet_scrolls_it() {
     let input = RealInput::take(&app);
     assert!(app.locate("Uxía Fernández, Exam 1").is_empty(), "the last row starts below the window's edge");
     let over = input.middle_of(app.located("Ana Pérez, Exam 1"));
+    // a capture waits for the resized window to be drawn: until then a turn of the wheel is lost, which
+    // takes longer than `resize` waits on a machine without a graphics card
+    app.window.capture();
     input.wheel(over, -3);
     app.settle();
     assert!(!app.locate("Uxía Fernández, Exam 1").is_empty(), "the wheel under the cursor scrolled the last row in");

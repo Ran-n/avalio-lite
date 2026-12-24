@@ -26,6 +26,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The checks CI runs (Clippy, formatting, the default tests on Windows, and cargo audit) are one script, `scripts/ci.sh`, which runs on the PC before each push; GitHub runs it only for pull requests and by hand. Nothing in the app changes
 - The README's screenshots show the row of evaluation tabs over the sheet
 - Releases are published on GitHub and GitLab only, no longer on Codeberg: the README, the guides and `scripts/release.ps1` name only those two. The app's update check, which never asked Codeberg, is unchanged
+- The tests that use the real mouse and keyboard can also run on a GitHub Windows machine, started by hand (`.github/workflows/real-input.yml`). Nothing in the app changes
 
 ## [0.16.1] - 2026-12-21
 
