@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.903872
-+ Revised: 	2026/11/29 14:39:48.898657
++ Revised: 	2026/12/24 12:10:43.011001
 */
 
 //! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
@@ -16,6 +16,8 @@ use super::assert_messages_translated;
 pub fn every_spreadsheet_message() -> Vec<Message<'static>> {
     let all = [
         SpreadsheetMessage::SheetExported { class: "1A", path: "D:\\x" },
+        SpreadsheetMessage::ExportCutCells { count: 1, first: "Ana, boom" },
+        SpreadsheetMessage::ExportCutCells { count: 2, first: "Ana, boom" },
         SpreadsheetMessage::SpreadsheetFileType,
         SpreadsheetMessage::ExportWeightsWarning { total: "boom" },
         SpreadsheetMessage::ConfirmImportOverwrite { count: 2, class: "1A" },
@@ -32,6 +34,7 @@ pub fn every_spreadsheet_message() -> Vec<Message<'static>> {
     for message in &all {
         match message {
             SpreadsheetMessage::SheetExported { .. }
+            | SpreadsheetMessage::ExportCutCells { .. }
             | SpreadsheetMessage::SpreadsheetFileType
             | SpreadsheetMessage::ExportWeightsWarning { .. }
             | SpreadsheetMessage::ConfirmImportOverwrite { .. }

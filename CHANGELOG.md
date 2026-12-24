@@ -18,6 +18,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- One very long note no longer stops a class from being exported to Excel: a text over Excel's limit of 32,767 characters is cut in the file, and the message says how many were cut and where the first one is
 - **Skip this version** on the first-run screen no longer shows an error, and the skip is kept once a database is chosen
 
 ## [0.17.0] - 2026-12-24

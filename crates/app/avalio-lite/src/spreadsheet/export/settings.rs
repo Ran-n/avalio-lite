@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.861001
-+ Revised: 	2026/12/21 00:42:24.542367
++ Revised: 	2026/12/24 12:10:40.828165
 */
 
 //! The export's second tab: one row per column with its title, kind and the settings that kind has
@@ -10,7 +10,7 @@
 
 use rust_xlsxwriter::{ColNum, Worksheet, XlsxError};
 
-use super::{Value, export_title, row_number, write_header, write_value};
+use super::{CutCells, Value, export_title, fitting, row_number, write_header, write_value};
 use crate::gradebook::model::{Column, ColumnKind};
 use crate::i18n::{self, ExportLabels, Language};
 
@@ -31,10 +31,11 @@ pub(super) fn write_settings(
     labels: &ExportLabels,
     language: Language,
 ) -> std::result::Result<(), XlsxError> {
-    write_header(tab, labels.column_headers.into_iter())?;
+    // a title too long for a cell is cut here too, and the sheet's own tab has already said so
+    write_header(tab, labels.column_headers.into_iter(), &mut CutCells::default())?;
     for (index, column) in columns.iter().enumerate() {
         let excel_row = row_number(index + 1)?;
-        tab.write_string(excel_row, 0, export_title(column, language))?;
+        tab.write_string(excel_row, 0, fitting(export_title(column, language)))?;
         tab.write_string(excel_row, KIND, i18n::column_type_name(language, column.kind.column_type()))?;
         for (settings_column, value) in settings_values(column, columns, labels.yes) {
             write_value(tab, excel_row, settings_column, value)?;

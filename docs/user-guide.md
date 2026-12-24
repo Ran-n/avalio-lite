@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/24 01:59:04.259405
++ Revised: 	2026/12/24 12:10:48.909802
 -->
 
 # avalio lite user guide
@@ -122,7 +122,7 @@ Without a PIN nothing is asked, so a pupil could open someone else's grades (the
 
 ### Excel
 
-- **⋯ → Export to Excel…** saves the sheet as an .xlsx file in the sheet's column order, First name and Surname included, with the marks as numbers and a second tab listing each column's settings. When the two name columns come first, they stay in view as you scroll sideways.
+- **⋯ → Export to Excel…** saves the sheet as an .xlsx file in the sheet's column order, First name and Surname included, with the marks as numbers and a second tab listing each column's settings. When the two name columns come first, they stay in view as you scroll sideways. An Excel cell holds at most 32,767 characters: a longer note is cut in the file and ends in "…", and the message after the export says how many were cut and where the first one is. Your data in the app stays whole.
 - **⋯ → Import from Excel…** adds the pupils of a workbook (.xlsx, .xls or .ods) and fills in the marks under columns with the same titles. It finds the names by their headers anywhere in the first row: **First name** / **Nome** and **Surname** / **Apelidos**. With neither header, the first column holds the whole name (and with only a surname header, the first column is the first name, or the second when the surname is in the first); a name written surname first there, as in "Pérez López, Ana", is split at its comma. The headers are the first row that has anything in it, so a blank row or column before the table doesn't matter. Pupils are matched by their full name, so a file with one name column still finds Ana Pérez. Rows with marks or a surname but no first name are skipped, and the report says how many. It asks before replacing marks that are already there.
 
 To back up all classes at once, use a [backup](#backups) instead.

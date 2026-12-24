@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.580780
-+ Revised: 	2026/12/23 18:01:15.494541
++ Revised: 	2026/12/24 12:10:47.128192
 */
 
 //! Export to and import from Excel: the menu entries, the file dialogs and the reports afterwards.
@@ -9,7 +9,9 @@
 use crate::driver::{click, count, english, error_text, gradebook, type_into};
 use crate::fixtures::{cell_text, seeded};
 use crate::screens::{export_through_the_menu, import_file, import_through_the_menu};
-use avalio_lite::i18n::{Message, SpreadsheetMessage};
+use avalio_lite::gradebook::model::ColumnType;
+use avalio_lite::gradebook::{cells, columns};
+use avalio_lite::i18n::{Language, Message, SpreadsheetMessage};
 use avalio_lite::window::dialogs::FileKind;
 use avalio_lite_error::AppError;
 use slint::Model;
@@ -36,6 +38,28 @@ fn export_to_excel_saves_the_sheet_and_says_where() {
 
     export_through_the_menu(&ui, Some(&ui.fixture.path("again.xlsx")));
     assert_eq!(ui.dialogs.save_requests.borrow()[1].1, ui.fixture.root.path(), "then where the last one went");
+}
+
+#[test]
+fn an_export_that_cut_a_text_says_which() {
+    let ui = seeded();
+    {
+        let state = ui.session.state.borrow();
+        let connection = state.connection().unwrap();
+        let notes = columns::add_column(connection, 1, ColumnType::Info, Language::English).unwrap();
+        columns::rename_column(connection, notes, "Diary").unwrap();
+        cells::set_cell(connection, notes, 1, &"x".repeat(40_000)).unwrap();
+    }
+    let destination = ui.fixture.path("1A.xlsx");
+    export_through_the_menu(&ui, Some(&destination));
+    assert!(destination.is_file());
+    assert_eq!(
+        ui.session.window.get_status_message(),
+        format!(
+            "Saved 1A to {}. 1 text was too long for Excel and is cut in the file: Ana, Diary.",
+            destination.display()
+        )
+    );
 }
 
 #[test]

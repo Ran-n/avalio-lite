@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:23:36.516512
-+ Revised: 	2026/12/23 19:52:29.431038
++ Revised: 	2026/12/24 12:10:44.042460
 */
 
 //! The Final tab as a workbook: what its columns are, and the marks as numbers.
@@ -47,6 +47,16 @@ fn the_year_goes_out_as_numbers_under_the_tab_s_headers() {
     assert_eq!(rows[0], headers.map(text));
     let marks = [4.0, 5.2, 4.6, 5.0].map(Data::Float);
     assert_eq!(rows[1], [vec![text("Ana"), text("Pérez")], marks.to_vec()].concat());
+}
+
+#[test]
+fn a_resit_too_long_for_excel_is_cut_and_its_place_said() {
+    let scratch = Scratch::new();
+    let (class, first, ana) = two_evaluations(&scratch);
+    year::set_resit(&scratch.connection, first, ana, &"x".repeat(40_000)).unwrap();
+    let path = scratch.path("year.xlsx");
+    let cuts = export_year(&scratch.connection, class, Language::English, &path).unwrap();
+    assert_eq!((cuts.count(), cuts.first()), (1, Some("Ana Pérez, 1st evaluation: Resit")));
 }
 
 #[test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:21.846210
-+ Revised: 	2026/11/28 21:28:21.846210
++ Revised: 	2026/12/24 12:10:34.117069
 */
 
 //! The texts about Excel exports and imports, in Latin.
@@ -12,6 +12,7 @@ use crate::i18n::messages::{SpreadsheetMessage, plural};
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
         SpreadsheetMessage::SheetExported { class, path } => format!("Servata est {class} in {path}"),
+        SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Liber Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Pondera probationum summam {total} % efficiunt, non 100 %: notae finales provisoriae sunt.")
@@ -28,6 +29,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The texts an export cut because a cell of Excel couldn't hold them.
+fn cut_cells(count: usize, first: &str) -> String {
+    if count == 1 {
+        format!("1 textus longior erat quam Excel capit et in documento decurtatus est: {first}.")
+    } else {
+        format!("{count} textus longiores erant quam Excel capit et in documento decurtati sunt. Primus: {first}.")
     }
 }
 

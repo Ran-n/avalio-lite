@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.870291
-+ Revised: 	2026/12/23 19:52:11.797397
++ Revised: 	2026/12/24 12:10:41.858673
 */
 
 //! The sheet's Excel menu entries: export the open evaluation to a workbook, and import pupils and
@@ -17,7 +17,7 @@ use crate::gradebook::model::ColumnType;
 use crate::gradebook::ui::view::{FINAL_TAB, Refresh, current_class_id, current_evaluation_id};
 use crate::gradebook::ui::{filter, run};
 use crate::i18n::{self, Language, Message, SheetMessage, SpreadsheetMessage};
-use crate::spreadsheet::export;
+use crate::spreadsheet::export::{self, CutCells};
 use crate::spreadsheet::import::{self, ImportSummary, LeftOut};
 use crate::ui::{AppWindow, Gradebook};
 use crate::window::dialogs::FileKind;
@@ -40,26 +40,29 @@ fn wire_export(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs)
             format!("{}.{}", export::file_name(&proposed_name(window)), FileKind::Spreadsheet.save_extensions()[0]);
         let Some(path) = dialogs.save_file(FileKind::Spreadsheet, &start, &proposed) else { return };
         let evaluation_id = current_evaluation_id(window);
+        let mut cuts = CutCells::default();
         let exported = run(window, &shared, "export sheet", |connection| {
-            if evaluation_id == FINAL_TAB {
-                export::export_year(connection, current_class_id(window), i18n::current(), &path)?;
+            cuts = if evaluation_id == FINAL_TAB {
+                export::export_year(connection, current_class_id(window), i18n::current(), &path)?
             } else {
-                export::export_sheet(connection, evaluation_id, i18n::current(), &path)?;
-            }
+                export::export_sheet(connection, evaluation_id, i18n::current(), &path)?
+            };
             Ok(Refresh::Nothing)
         });
         if exported {
             *last_folder.borrow_mut() = path.parent().map(Path::to_path_buf);
-            let shown = path.display().to_string();
-            show_status(
-                window,
-                i18n::text(
-                    i18n::current(),
-                    &Message::Spreadsheet(SpreadsheetMessage::SheetExported { class: &class, path: &shown }),
-                ),
-            );
+            show_status(window, export_report(i18n::current(), &class, &path, &cuts));
         }
     }));
+}
+
+/// Where the export went, then the texts it had to cut, if any.
+fn export_report(language: Language, class: &str, path: &Path, cuts: &CutCells) -> String {
+    let path = path.display().to_string();
+    let saved = i18n::text(language, &Message::Spreadsheet(SpreadsheetMessage::SheetExported { class, path: &path }));
+    let Some(first) = cuts.first() else { return saved };
+    let cut = Message::Spreadsheet(SpreadsheetMessage::ExportCutCells { count: cuts.count(), first });
+    format!("{saved}. {}", i18n::text(language, &cut))
 }
 
 /// The class's name, with the open tab's once it has several, so one file doesn't replace another's.

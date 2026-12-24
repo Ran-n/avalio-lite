@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:40.053711
-+ Revised: 	2026/11/28 21:28:40.053711
++ Revised: 	2026/12/24 12:10:38.250897
 */
 
 //! The texts about Excel exports and imports, in Russian.
@@ -13,6 +13,7 @@ use crate::i18n::messages::SpreadsheetMessage;
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
         SpreadsheetMessage::SheetExported { class, path } => format!("Класс {class} сохранён в {path}"),
+        SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Книга Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Веса контрольных в сумме дают {total} %, а не 100 %: итоговые оценки предварительные.")
@@ -30,6 +31,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The texts an export cut because a cell of Excel couldn't hold them.
+fn cut_cells(count: usize, first: &str) -> String {
+    if count == 1 {
+        format!("1 текст слишком длинный для Excel и обрезан в файле: {first}.")
+    } else {
+        format!("Слишком длинные для Excel тексты обрезаны в файле: {count}. Первый: {first}.")
     }
 }
 

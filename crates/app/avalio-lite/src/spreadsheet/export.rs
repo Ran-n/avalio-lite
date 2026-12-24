@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/23 19:52:10.227163
++ Revised: 	2026/12/24 12:10:39.388510
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
 //! each column's settings. The numbers come from `compute`, the same code the screen uses.
 
+mod cuts;
 mod names;
 mod settings;
 mod year;
@@ -27,32 +28,40 @@ use crate::i18n::{self, Language, Message, SpreadsheetMessage};
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_storage::partial_path;
 
+pub use cuts::CutCells;
+use cuts::fitting;
 use names::TAKEN_SUFFIX;
 pub use names::{file_name, tab_name};
 use settings::write_settings;
 pub use year::export_year;
 
-/// Saves the sheet of evaluation `evaluation_id` to `path`, replacing the file there.
-pub fn export_sheet(connection: &Connection, evaluation_id: i64, language: Language, path: &Path) -> Result<()> {
+/// Saves the sheet of evaluation `evaluation_id` to `path`, replacing the file there. Says which texts
+/// were cut because Excel's cells couldn't hold them.
+pub fn export_sheet(connection: &Connection, evaluation_id: i64, language: Language, path: &Path) -> Result<CutCells> {
     let class_name = classes::class_name(connection, evaluations::class_of(connection, evaluation_id)?)?;
     let sheet = sheet::load_sheet(connection, evaluation_id)?;
-    let mut workbook = sheet_workbook(&class_name, &sheet, language).map_err(|error| write_error(path, error))?;
+    let (mut workbook, cuts) =
+        sheet_workbook(&class_name, &sheet, language).map_err(|error| write_error(path, error))?;
     save(&mut workbook, path)?;
-    log::info!("exported evaluation {evaluation_id} to {}", path.display());
-    Ok(())
+    log::info!("exported evaluation {evaluation_id} to {}, {} texts cut", path.display(), cuts.count());
+    Ok(cuts)
 }
 
-/// Both tabs of the export, in `language`.
-pub fn sheet_workbook(class_name: &str, sheet: &Sheet, language: Language) -> std::result::Result<Workbook, XlsxError> {
+/// Both tabs of the export, in `language`, and the texts cut to fit.
+fn sheet_workbook(
+    class_name: &str,
+    sheet: &Sheet,
+    language: Language,
+) -> std::result::Result<(Workbook, CutCells), XlsxError> {
     let labels = i18n::export_labels(language);
     let mut marks_tab = tab_name(class_name, labels.sheet);
     if marks_tab.to_lowercase() == labels.columns_tab.to_lowercase() {
         marks_tab.push_str(TAKEN_SUFFIX);
     }
     let mut workbook = Workbook::new();
-    write_marks(workbook.add_worksheet().set_name(marks_tab)?, sheet, language)?;
+    let cuts = write_marks(workbook.add_worksheet().set_name(marks_tab)?, sheet, language)?;
     write_settings(workbook.add_worksheet().set_name(labels.columns_tab)?, &sheet.columns, &labels, language)?;
-    Ok(workbook)
+    Ok((workbook, cuts))
 }
 
 /// What one cell of the sheet becomes in the workbook.
@@ -77,14 +86,17 @@ fn exported_value<'a>(kind: ColumnKind, raw: &'a str, shown: &Evaluated) -> Valu
     }
 }
 
-fn write_marks(tab: &mut Worksheet, sheet: &Sheet, language: Language) -> std::result::Result<(), XlsxError> {
-    write_header(tab, sheet.columns.iter().map(|column| export_title(column, language)))?;
+fn write_marks(tab: &mut Worksheet, sheet: &Sheet, language: Language) -> std::result::Result<CutCells, XlsxError> {
+    let mut cuts = CutCells::default();
+    write_header(tab, sheet.columns.iter().map(|column| export_title(column, language)), &mut cuts)?;
     for (index, row) in sheet.rows.iter().enumerate() {
         let excel_row = row_number(index + 1)?;
         let shown = evaluate_row(&sheet.columns, &row.values);
         for (index, ((column, raw), shown)) in sheet.columns.iter().zip(&row.values).zip(&shown).enumerate() {
             let excel_column = column_number(index)?;
-            write_value(tab, excel_row, excel_column, exported_value(column.kind, raw, shown))?;
+            if write_value(tab, excel_row, excel_column, exported_value(column.kind, raw, shown))? {
+                cuts.add(Some(&row.pupil), export_title(column, language));
+            }
             if let (ColumnKind::Round { .. }, Some(up_from)) = (column.kind, own_round_up_from(raw)) {
                 tab.insert_note(
                     excel_row,
@@ -103,7 +115,7 @@ fn write_marks(tab: &mut Worksheet, sheet: &Sheet, language: Language) -> std::r
             i18n::text(language, &Message::Spreadsheet(SpreadsheetMessage::ExportWeightsWarning { total: &total }));
         tab.write_string_with_format(row_number(sheet.rows.len() + 2)?, 0, note, &Format::new().set_italic())?;
     }
-    Ok(())
+    Ok(cuts)
 }
 
 /// Says, on the mark of a pupil with their own rounding, where it rounds up from: the Columns tab
@@ -127,35 +139,44 @@ fn frozen_columns(columns: &[Column]) -> ColNum {
     if names_lead { 2 } else { 0 }
 }
 
-/// Row 1, in bold over a bottom border.
+/// Row 1, in bold over a bottom border; a title too long for a cell is cut and noted in `cuts`.
 pub(super) fn write_header<'a>(
     tab: &mut Worksheet,
     titles: impl Iterator<Item = &'a str>,
+    cuts: &mut CutCells,
 ) -> std::result::Result<(), XlsxError> {
     let format = Format::new().set_bold().set_border_bottom(FormatBorder::Thin);
     for (index, title) in titles.enumerate() {
-        tab.write_string_with_format(0, column_number(index)?, title, &format)?;
+        let fitted = fitting(title);
+        if fitted.len() != title.len() {
+            cuts.add(None, title);
+        }
+        tab.write_string_with_format(0, column_number(index)?, fitted, &format)?;
     }
     Ok(())
 }
 
-/// Writes `value` into the cell at `row` and `column`; an empty value writes nothing.
+/// Writes `value` into the cell at `row` and `column`; an empty value writes nothing. True when it was
+/// a text longer than a cell holds, which is written cut.
 pub(super) fn write_value(
     tab: &mut Worksheet,
     row: RowNum,
     column: ColNum,
     value: Value<'_>,
-) -> std::result::Result<(), XlsxError> {
+) -> std::result::Result<bool, XlsxError> {
     match value {
         Value::Empty => {}
         Value::Number(number) => {
             tab.write_number(row, column, number)?;
         }
         Value::Text(text) => {
-            tab.write_string(row, column, text)?;
+            let fitted = fitting(text);
+            let cut = fitted.len() != text.len();
+            tab.write_string(row, column, fitted)?;
+            return Ok(cut);
         }
     }
-    Ok(())
+    Ok(false)
 }
 
 pub(super) fn row_number(index: usize) -> std::result::Result<RowNum, XlsxError> {

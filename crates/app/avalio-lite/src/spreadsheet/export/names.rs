@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.703532
-+ Revised: 	2026/11/12 14:39:54.037297
++ Revised: 	2026/12/24 12:10:40.340814
 */
 
 //! Safe names for a workbook's tabs and for the file itself.
@@ -72,7 +72,7 @@ pub fn file_name(text: &str) -> String {
 }
 
 /// The longest start of `text` that is at most `limit` UTF-16 units, without splitting a character.
-fn cut_to_utf16(text: &str, limit: usize) -> String {
+pub(super) fn cut_to_utf16(text: &str, limit: usize) -> String {
     let mut used = 0;
     text.chars()
         .take_while(|character| {

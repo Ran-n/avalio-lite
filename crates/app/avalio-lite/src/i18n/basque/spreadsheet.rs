@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:47.678810
-+ Revised: 	2026/11/28 21:26:47.678810
++ Revised: 	2026/12/24 12:10:30.737960
 */
 
 //! The texts about Excel exports and imports, in Basque.
@@ -12,6 +12,7 @@ use crate::i18n::messages::{SpreadsheetMessage, plural};
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
         SpreadsheetMessage::SheetExported { class, path } => format!("{class} {path}-n gorde da"),
+        SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Excel liburua".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Proben pisuen batura {total} %, ez 100 %: azken notak behin-behinekoak dira.")
@@ -32,6 +33,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The texts an export cut because a cell of Excel couldn't hold them.
+fn cut_cells(count: usize, first: &str) -> String {
+    if count == 1 {
+        format!("Testu bat luzeegia zen Excelentzat, eta moztuta dago fitxategian: {first}.")
+    } else {
+        format!("{count} testu luzeegiak ziren Excelentzat, eta moztuta daude fitxategian. Lehenengoa: {first}.")
     }
 }
 

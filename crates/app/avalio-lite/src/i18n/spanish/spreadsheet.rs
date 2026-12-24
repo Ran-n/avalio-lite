@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:51.795681
-+ Revised: 	2026/11/28 21:28:51.795681
++ Revised: 	2026/12/24 12:10:38.573213
 */
 
 //! The texts about Excel exports and imports, in Spanish.
@@ -12,6 +12,7 @@ use crate::i18n::messages::{SpreadsheetMessage, plural};
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
         SpreadsheetMessage::SheetExported { class, path } => format!("Se ha guardado {class} en {path}"),
+        SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Libro de Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Los pesos de las pruebas suman {total} %, no el 100 %: las notas finales son provisionales.")
@@ -32,6 +33,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The texts an export cut because a cell of Excel couldn't hold them.
+fn cut_cells(count: usize, first: &str) -> String {
+    if count == 1 {
+        format!("1 texto era demasiado largo para Excel y está cortado en el archivo: {first}.")
+    } else {
+        format!("{count} textos eran demasiado largos para Excel y están cortados en el archivo. El primero: {first}.")
     }
 }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:28.628183
-+ Revised: 	2026/11/28 21:27:28.628183
++ Revised: 	2026/12/24 12:10:31.110410
 */
 
 //! The texts about Excel exports and imports, in Chinese.
@@ -12,6 +12,7 @@ use crate::i18n::messages::SpreadsheetMessage;
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
         SpreadsheetMessage::SheetExported { class, path } => format!("{class} 已保存到 {path}"),
+        SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Excel 工作簿".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("测验权重合计 {total}%，而不是 100%：总评成绩为暂定。")
@@ -25,6 +26,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ImportLeftOut { headers, count: _ } => format!("未导入：{headers}。"),
         SpreadsheetMessage::ImportErrorCells { count } => format!("已跳过 {count} 个含 Excel 错误的单元格。"),
         SpreadsheetMessage::ImportUnnamedRows { count } => format!("已跳过 {count} 行没有名字的数据。"),
+    }
+}
+
+/// The texts an export cut because a cell of Excel couldn't hold them.
+fn cut_cells(count: usize, first: &str) -> String {
+    if count == 1 {
+        format!("有 1 段文字超出 Excel 的长度限制，已在文件中截断：{first}。")
+    } else {
+        format!("有 {count} 段文字超出 Excel 的长度限制，已在文件中截断。第一处：{first}。")
     }
 }
 

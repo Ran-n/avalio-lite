@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:58.202150
-+ Revised: 	2026/11/28 21:28:58.202150
++ Revised: 	2026/12/24 12:10:38.933961
 */
 
 //! The texts about Excel exports and imports, in High Valyrian.
@@ -12,6 +12,7 @@ use crate::i18n::messages::{SpreadsheetMessage, plural};
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
         SpreadsheetMessage::SheetExported { class, path } => format!("Savi {class} ō {path}"),
+        SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Excel laborlibro".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
             format!("Tēstai pēsa sūmi {total} %, nē 100 %: fīnal taksai ir tēmpōr.")
@@ -26,6 +27,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ImportLeftOut { headers, .. } => format!("Dōvi: {headers}."),
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The texts an export cut because a cell of Excel couldn't hold them.
+fn cut_cells(count: usize, first: &str) -> String {
+    if count == 1 {
+        format!("1 tēksta tolī bōsa syt Excel īles, se ir fīla mirrī ēza: {first}.")
+    } else {
+        format!("{count} tēkstai tolī bōsa syt Excel īlis, se ir fīla mirrī ēzi. Ēlī: {first}.")
     }
 }
 

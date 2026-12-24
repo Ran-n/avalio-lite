@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:23:35.735511
-+ Revised: 	2026/12/23 19:52:25.410019
++ Revised: 	2026/12/24 12:10:41.302652
 */
 
 //! Saves a class's year as an .xlsx workbook: the Final tab as it shows on screen, on one tab.
@@ -11,7 +11,7 @@ use std::path::Path;
 use rusqlite::Connection;
 use rust_xlsxwriter::{Workbook, XlsxError};
 
-use super::{Value, column_number, row_number, save, tab_name, write_error, write_header, write_value};
+use super::{CutCells, Value, column_number, row_number, save, tab_name, write_error, write_header, write_value};
 use crate::gradebook::classes;
 use crate::gradebook::compute::{DISPLAY_DECIMALS, parse_number, round_to};
 use crate::gradebook::model::ColumnType;
@@ -22,30 +22,39 @@ use avalio_lite_error::Result;
 /// The name columns, which stay in view while scrolling sideways.
 const NAME_COLUMNS: u16 = 2;
 
-/// Saves the year of class `class_id` to `path`, replacing the file there.
-pub fn export_year(connection: &Connection, class_id: i64, language: Language, path: &Path) -> Result<()> {
+/// Saves the year of class `class_id` to `path`, replacing the file there. Says which texts were cut
+/// because Excel's cells couldn't hold them.
+pub fn export_year(connection: &Connection, class_id: i64, language: Language, path: &Path) -> Result<CutCells> {
     let class_name = classes::class_name(connection, class_id)?;
     let year = load_year(connection, class_id)?;
-    let mut workbook = year_workbook(&class_name, &year, language).map_err(|error| write_error(path, error))?;
+    let (mut workbook, cuts) = year_workbook(&class_name, &year, language).map_err(|error| write_error(path, error))?;
     save(&mut workbook, path)?;
-    log::info!("exported the year of class {class_id} to {}", path.display());
-    Ok(())
+    log::info!("exported the year of class {class_id} to {}, {} texts cut", path.display(), cuts.count());
+    Ok(cuts)
 }
 
-fn year_workbook(class_name: &str, year: &ClassYear, language: Language) -> std::result::Result<Workbook, XlsxError> {
+fn year_workbook(
+    class_name: &str,
+    year: &ClassYear,
+    language: Language,
+) -> std::result::Result<(Workbook, CutCells), XlsxError> {
+    let mut cuts = CutCells::default();
     let labels = i18n::export_labels(language);
     let with_resits = shows_resits(year);
     let mut workbook = Workbook::new();
     let tab = workbook.add_worksheet().set_name(tab_name(class_name, labels.sheet))?;
-    write_header(tab, headers(year, language).iter().map(String::as_str))?;
+    let headers = headers(year, language);
+    write_header(tab, headers.iter().map(String::as_str), &mut cuts)?;
     for (index, row) in year.rows.iter().enumerate() {
         for (column, value) in values(year, row, with_resits).into_iter().enumerate() {
-            write_value(tab, row_number(index + 1)?, column_number(column)?, value)?;
+            if write_value(tab, row_number(index + 1)?, column_number(column)?, value)? {
+                cuts.add(Some(&row.pupil), &headers[column]);
+            }
         }
     }
     tab.set_freeze_panes(1, NAME_COLUMNS)?;
     tab.autofit();
-    Ok(workbook)
+    Ok((workbook, cuts))
 }
 
 /// Resits and exams go out while the tab shows them, and hidden ones too once some are typed, since

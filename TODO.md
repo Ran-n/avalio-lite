@@ -12,7 +12,7 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **7** | **0** |
+| **6** | **0** |
 
 Next item number: 85
 
@@ -24,7 +24,6 @@ Next item number: 85
 - [78. Split the UI layer: one Slint crate, a texts crate, a window kit and Rust-only feature crates](#78-split-the-ui-layer-one-slint-crate-a-texts-crate-a-window-kit-and-rust-only-feature-crates)
 - [79. Move the release tools into tools crates and check the layers from cargo metadata](#79-move-the-release-tools-into-tools-crates-and-check-the-layers-from-cargo-metadata)
 - [82. Cache pupil and class pictures instead of decoding them on every redraw](#82-cache-pupil-and-class-pictures-instead-of-decoding-them-on-every-redraw)
-- [83. Let a very long text cell no longer block a class's Excel export](#83-let-a-very-long-text-cell-no-longer-block-a-classs-excel-export)
 
 ## Adding an item
 
@@ -372,39 +371,6 @@ as today, and `tests/architecture.rs` checks every crate's dependencies against 
 - [ ] Decoding happens once per picture and size, proved by the test hook.
 - [ ] Restore, switch and lock never show a stale picture (tests).
 - [ ] Before/after timings recorded.
-
----
-
-## 83. Let a very long text cell no longer block a class's Excel export
-
-**Why:** `src/spreadsheet/export.rs` `write_value` calls `write_string`, which refuses text longer than Excel's cell limit of 32,767 characters (`XlsxError::MaxStringLengthExceeded`). Text cells have no length limit, so one very long note makes the whole export fail, with an error that doesn't name the cell. Found in the 0.16.0 full sweep.
-**Goal:** the export always works; a cell that was too long is cut, and the user is told which one.
-
-### Behaviour
-- Text up to 32,767 characters is written as it is.
-- Longer text is cut to 32,766 characters plus "…", on a character boundary.
-- After an export that cut cells, the success message says how many and names the first one (pupil and column, as the sheet labels it), in every language.
-- Nothing changes in the database: only the exported file is cut.
-
-### Out of scope
-- Limiting the length of text cells in the app.
-
-### Implementation
-1. `src/spreadsheet/export.rs`: `write_value` cuts over-long text and returns whether it cut; `export` collects the cut cells.
-2. `src/spreadsheet/ui.rs`: the success message includes the cut count and the first cell when any.
-3. `src/i18n/*/`: the new message in all 15 languages.
-
-### Tests
-- Unit: 32,767 characters are written whole; 32,768 are cut to 32,767 ending in "…"; a multi-byte character at the limit is not split.
-- Integration (`tests/spreadsheet/`): exporting a class with one 40,000-character note succeeds, the file reopens, and the cell holds the cut text.
-- i18n completeness test covers the new message.
-
-### Docs
-- `docs/user-guide.md` (export section): over-long cells are cut. Changelog: "Fixed: one very long note no longer stops a class from being exported to Excel; the cell is cut, and the message says which."
-
-### Done when
-- [ ] Export with a 40,000-character note succeeds and names the cut cell.
-- [ ] All languages have the message.
 
 ---
 

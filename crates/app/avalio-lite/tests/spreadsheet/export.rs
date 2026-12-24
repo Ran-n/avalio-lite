@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.342183
-+ Revised: 	2026/12/21 00:42:28.200443
++ Revised: 	2026/12/24 12:10:43.426125
 */
 
 //! Export: the sheet as written to a file, the columns tab, and the names and file names Excel refuses.
@@ -326,17 +326,43 @@ fn a_missing_folder_is_reported() {
 }
 
 #[test]
-fn a_cell_too_long_for_excel_is_reported() {
+fn a_text_too_long_for_excel_is_cut_and_its_place_said() {
     let scratch = Scratch::new();
     let connection = &scratch.connection;
     let class = classes::create_class(connection, "1A").unwrap();
     let notes = scratch.column(class, ColumnType::Info, "Notes");
-    let ana = pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
-    cells::set_cell(connection, notes, ana, &"x".repeat(40_000)).unwrap();
+    let ana = pupils::add_new_pupil(connection, class, "Ana", "Pérez").unwrap();
+    let bea = pupils::add_new_pupil(connection, class, "Bea", "").unwrap();
+    let long = "x".repeat(40_000);
+    cells::set_cell(connection, notes, ana, &long).unwrap();
+    cells::set_cell(connection, notes, bea, "short").unwrap();
     let path = scratch.path("export.xlsx");
-    let error = export_sheet(connection, class, Language::English, &path).unwrap_err();
-    assert!(matches!(error, AppError::SpreadsheetWrite { .. }), "{error:?}");
-    assert!(!path.exists());
+    let cuts = export_sheet(connection, class, Language::English, &path).unwrap();
+    assert_eq!((cuts.count(), cuts.first()), (1, Some("Ana Pérez, Notes")));
+    let exported = Exported::read(&path);
+    assert_eq!(exported.marks[1][2], text(&format!("{}…", "x".repeat(32_766))));
+    assert_eq!(exported.marks[2][2], text("short"));
+    assert_eq!(sheet::load_sheet(connection, class).unwrap().rows[0].values[2], long, "the database keeps it whole");
+
+    cells::set_cell(connection, notes, ana, "short").unwrap();
+    assert_eq!(export_sheet(connection, class, Language::English, &path).unwrap().count(), 0);
+}
+
+#[test]
+fn a_title_too_long_for_excel_is_cut_on_both_tabs() {
+    let scratch = Scratch::new();
+    let connection = &scratch.connection;
+    let class = classes::create_class(connection, "1A").unwrap();
+    let test = scratch.column(class, ColumnType::Test, &"t".repeat(40_000));
+    let rounded = scratch.column(class, ColumnType::Round, "Rounded");
+    columns::set_round_source(connection, rounded, Some(test)).unwrap();
+    let path = scratch.path("export.xlsx");
+    let cuts = export_sheet(connection, class, Language::English, &path).unwrap();
+    let place = format!("{}…", "t".repeat(40));
+    assert_eq!((cuts.count(), cuts.first()), (1, Some(place.as_str())), "once, however many cells quote it");
+    let exported = Exported::read(&path);
+    let cut = text(&format!("{}…", "t".repeat(32_766)));
+    assert_eq!((&exported.marks[0][2], &exported.settings[3][0]), (&cut, &cut));
 }
 
 proptest::proptest! {
