@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.169305
-+ Revised: 	2026/12/24 23:02:56.860073
++ Revised: 	2026/12/25 03:50:28.102560
 #>
 
 # Tests the setup silently, in both its modes:
@@ -10,7 +10,8 @@
 # the second shows that the mode is kept), then as a silent install that says nothing: for all users, in
 # Program Files. The second needs administrator rights, which GitHub's machines have; without them it is left
 # out, with a warning. In each mode it installs, checks the install, installs again over itself and checks
-# that, uninstalls, and checks that nothing is left. The checks: the uninstall record's DisplayName is exactly "avalio lite" and its
+# that, uninstalls, and checks that nothing is left; for this user, also that uninstalling is refused while the
+# program is open. The checks: the uninstall record's DisplayName is exactly "avalio lite" and its
 # DisplayVersion is the version in Cargo.toml; the Start-menu and desktop shortcuts exist and point at the
 # installed exe; the shortcuts earlier setups made under the hyphenated name are removed; and
 # "avalio-lite.exe --version" prints "avalio lite <the record's version>".
@@ -141,6 +142,25 @@ function Uninstall-Setup {
     }
 }
 
+function Test-RefusedWhileOpen {
+    # Held open so nobody can write to it, as Windows holds a running program.
+    # $Name: the program, or the old one an in-app update set aside for a user who still had it open.
+    param([hashtable]$Place, [string]$Name)
+    $program = Join-Path $Place.App $Name
+    if (-not (Test-Path -LiteralPath $program)) { Copy-Item -LiteralPath (Join-Path $Place.App 'avalio-lite.exe') -Destination $program }
+    $held = [System.IO.File]::Open($program, 'Open', 'Read', 'Read')
+    try {
+        $code = Invoke-Program -FilePath (Join-Path $Place.App 'unins000.exe') `
+            -Arguments '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -TimeoutSeconds 300
+        # the uninstaller works from a copy of itself in %TEMP%: time for it to have done any harm
+        Start-Sleep -Seconds 5
+    } finally {
+        $held.Dispose()
+    }
+    Check ($code -ne 0) "uninstall while $Name is open: refused (exit code $code)"
+    Test-Installed -Label "uninstall while $Name is open" -Place $Place
+}
+
 function Test-Shortcut {
     param([string]$Label, [string]$Path, [string]$Target, [string]$What)
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
@@ -227,7 +247,10 @@ try {
     Install-Setup -Label 'reinstall'
     Test-Installed -Label 'reinstall' -Place $PerUser
 
-    Write-Host '3. uninstall silently'
+    Write-Host '3. uninstall silently: refused while the program is open, then done'
+    Test-RefusedWhileOpen -Place $PerUser -Name 'avalio-lite.exe'
+    # and left there: uninstalling takes it away too
+    Test-RefusedWhileOpen -Place $PerUser -Name 'avalio-lite.exe.old-2'
     $uninstalled += $PerUser.Name
     Uninstall-Setup -Place $PerUser
     Test-Removed -Label 'uninstall' -Place $PerUser

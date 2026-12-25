@@ -24,6 +24,5 @@ avalio-lite-state.workspace = true
 avalio-lite-ui-shared.workspace = true
 avalio-lite-ui-texts.workspace = true
 avalio-lite-ui-workspace.workspace = true
-log.workspace = true
 rusqlite.workspace = true
 slint.workspace = true

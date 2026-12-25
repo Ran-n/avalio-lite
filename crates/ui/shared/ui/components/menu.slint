@@ -39,7 +39,7 @@ export component MenuOption inherits Rectangle {
         padding-bottom: 8px;
         alignment: center;
         spacing: 2px;
-        Text { text: root.title; font-weight: 600; color: root.destructive ? Theme.fail : Theme.text; }
+        Text { text: root.title; font-weight: 600; overflow: elide; color: root.destructive ? Theme.fail : Theme.text; }
         if root.hint != "": Text { text: root.hint; font-size: Theme.text-s; color: Theme.muted; wrap: word-wrap; }
     }
     touch := TouchArea {
@@ -68,15 +68,20 @@ export struct MenuEntry {
 // the options are plain rows.
 export component Menu inherits FocusScope {
     in property <[MenuEntry]> entries;
+    // the option the keyboard starts on
+    in property <int> start;
     callback chosen(int);
     callback dismissed();
+    // the keyboard is on another option
+    callback moved(int);
     property <int> active: 0;
+    changed active => { root.moved(root.active); }
 
     // a popup's content is made each time it opens, so the keyboard starts on the first option
     init => { root.focus-first(); }
 
     public function focus-first() {
-        root.active = 0;
+        root.active = max(0, root.start);
         root.focus();
     }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:40.053711
-+ Revised: 	2026/12/24 23:02:51.986542
++ Revised: 	2026/12/25 03:50:15.393754
 */
 
 //! The texts about Excel exports and imports, in Russian.
@@ -19,7 +19,7 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
             format!("Веса контрольных в сумме дают {total} %, а не 100 %: итоговые оценки предварительные.")
         }
         SpreadsheetMessage::ExportHeldBack => {
-            "Не сдано: не сдано оценивание, которое нужно сдать обязательно.".to_owned()
+            "Не сдано: не сдана аттестация, которую нужно сдать обязательно.".to_owned()
         }
         SpreadsheetMessage::ExportYearProvisional => {
             "Годовые оценки предварительные: они ещё могут измениться.".to_owned()
@@ -33,7 +33,9 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
             import_done(*pupils, *new_pupils, *marks, class)
         }
         SpreadsheetMessage::ImportLeftOut { headers, count } => {
-            format!("{}: {headers}.", plural(*count, "Пропущен столбец", "Пропущены столбцы", "Пропущено столбцов"))
+            let what =
+                if *count == 1 { "Пропущен столбец" } else { "Пропущены столбцы" };
+            format!("{what}: {headers}.")
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
@@ -61,10 +63,16 @@ fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> S
 
 /// The cells an import skipped because Excel showed an error in them.
 fn error_cells(count: usize) -> String {
-    format!("{} с ошибкой Excel.", counted(count, "пропущена ячейка", "пропущены ячейки", "пропущено ячеек"))
+    let cells = counted(count, "ячейка", "ячейки", "ячеек");
+    format!("{} {cells} с ошибкой Excel.", skipped(count))
 }
 
 /// The rows an import skipped because they have no first name.
 fn unnamed_rows(count: usize) -> String {
-    format!("{} без имени.", counted(count, "пропущена строка", "пропущены строки", "пропущено строк"))
+    format!("{} {} без имени.", skipped(count), counted(count, "строка", "строки", "строк"))
+}
+
+/// "Skipped", agreeing with the number after it; cells and rows are both feminine.
+fn skipped(count: usize) -> &'static str {
+    plural(count, "Пропущена", "Пропущены", "Пропущено")
 }

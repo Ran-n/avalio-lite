@@ -1,5 +1,5 @@
 import { ActionButton, ButtonKind } from "../components/buttons.slint";
-import { MenuSurface } from "../components/menu.slint";
+import { PopupSurface } from "../popup.slint";
 import { Card } from "../components/surfaces.slint";
 import { Languages } from "../languages.slint";
 
@@ -34,7 +34,9 @@ export component LanguageCard inherits Rectangle {
         width: 2 * root.option-width + 8px + 16px;
         height: ceil(Languages.list.length / 2) * root.option-pitch + 8px;
         close-policy: PopupClosePolicy.close-on-click-outside;
-        MenuSurface {
+        PopupSurface {
+            init => { self.take-keys(); }
+            close => { list.close(); }
             for language[index] in Languages.list: ActionButton {
                 x: 8px + mod(index, 2) * (root.option-width + 8px);
                 y: 8px + floor(index / 2) * root.option-pitch;

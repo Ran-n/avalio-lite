@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.075111
-+ Revised: 	2026/12/23 17:19:27.729239
++ Revised: 	2026/12/25 03:50:13.003427
 */
 
-//! The sheet topic of `Message`. Its texts are in `english/sheet.rs` and `galician/sheet.rs`.
+//! The sheet topic of `Message`. Its texts are in `<language>/sheet.rs`.
 
 /// The sheet's own texts: confirmations of deletions and removals, untitled columns, and the note
 /// on Ctrl+S.

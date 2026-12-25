@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:13:31.077103
-+ Revised: 	2026/12/24 23:02:46.695646
++ Revised: 	2026/12/25 03:50:08.685448
 */
 
 //! Fixed labels: the words of an exported workbook, column type names and new columns' titles and evaluations' names.
@@ -14,7 +14,7 @@ pub fn export_labels(language: Language) -> ExportLabels {
     words_of(language).export.clone()
 }
 
-/// The surname header of every language, which an import recognises in column B whatever the
+/// The surname header of every language, which an import recognises in the first row whatever the
 /// interface language is.
 pub fn surname_headers() -> impl Iterator<Item = &'static str> {
     LANGUAGES.iter().map(|language| export_labels(*language).surname)

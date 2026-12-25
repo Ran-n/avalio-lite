@@ -96,7 +96,7 @@ msgstr[0] "{n} alunno"
 msgstr[1] "{n} alunni"
 
 msgid "Test weights add up to {}%, not 100%"
-msgstr "I pesi delle verifiche sommano {}%, non 100%"
+msgstr "I pesi delle verifiche sommano a {}%, non a 100%"
 
 msgid "Bonus test"
 msgstr "Verifica bonus"
@@ -294,10 +294,10 @@ msgid "Text"
 msgstr "Testo"
 
 msgid "The normal tests add up to {}%."
-msgstr "Le verifiche normali sommano {}%."
+msgstr "Le verifiche normali sommano a {}%."
 
 msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
-msgstr "Le verifiche normali sommano {}%. Le verifiche bonus aggiungono un {}% in più, fino al voto massimo."
+msgstr "Le verifiche normali sommano a {}%. Le verifiche bonus aggiungono un {}% in più, fino al voto massimo."
 
 msgid "Title"
 msgstr "Titolo"
@@ -797,7 +797,7 @@ msgid "An evaluation without a weight takes an equal share of what the others le
 msgstr "Una valutazione senza peso prende una parte uguale di ciò che lasciano le altre. Non superarne una che va superata fa perdere l'anno, qualunque sia la media."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
-msgstr "I pesi scritti sommano già {}%, quindi una valutazione senza peso non conta nulla"
+msgstr "I pesi scritti sommano già a {}%, quindi una valutazione senza peso non conta nulla"
 
 msgid "Evaluation weights add up to {}%, not 100%"
-msgstr "I pesi delle valutazioni sommano {}%, non 100%"
+msgstr "I pesi delle valutazioni sommano a {}%, non a 100%"

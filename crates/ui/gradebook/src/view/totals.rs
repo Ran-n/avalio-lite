@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.380283
-+ Revised: 	2026/12/24 13:15:04.095817
++ Revised: 	2026/12/25 03:50:02.028564
 */
 
 //! The totals the sheet shows under the class name: the class average with its pass and fail
 //! counts, and the weight totals. They change with the grading display, not with the rows, so they
 //! are kept apart from the rest of the sheet's redraw.
 
-use avalio_lite_ui_workspace::sheet::number;
+use avalio_lite_ui_workspace::sheet::{number, weight_total_text};
 use slint::ComponentHandle;
 
 use avalio_lite_gradebook::compute::{
@@ -40,7 +40,7 @@ pub fn show_figures(window: &AppWindow, summary: Option<GradeSummary>) {
 /// The weight totals of the columns, and whether the weights are complete enough to grade by.
 pub fn show_weight_total(window: &AppWindow, columns: &[Column]) {
     let gradebook = window.global::<Gradebook>();
-    gradebook.set_weight_total(number(weight_total(columns)).into());
+    gradebook.set_weight_total(weight_total_text(weight_total(columns)).into());
     gradebook.set_bonus_total(number(bonus_weight_total(columns)).into());
     gradebook.set_weights_complete(!grades_are_provisional(columns));
 }

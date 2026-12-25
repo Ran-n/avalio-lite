@@ -1,7 +1,8 @@
-import { ComboBox } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
+import { OptionList } from "../option-list.slint";
 import { YearSheet, YearWeights } from "../year.slint";
 import { IconButton, Toggle } from "../components/buttons.slint";
+import { Keyboard } from "../components/focus.slint";
 import { FieldLabel, NumberField } from "../column-panel/fields.slint";
 
 component Hint inherits Text {
@@ -28,6 +29,9 @@ export component YearPanel inherits Rectangle {
     drop-shadow-offset-x: -12px;
     drop-shadow-color: Theme.shadow;
     init => { scope.focus(); }
+    // Enter in one of its fields leaves the field, and the keys stay with the panel
+    property <int> times-left: Keyboard.times-left;
+    changed times-left => { scope.focus(); }
     Rectangle {
         x: 0px;
         width: 1px;
@@ -152,30 +156,30 @@ export component YearPanel inherits Rectangle {
                         VerticalLayout {
                             spacing: 6px;
                             FieldLabel { text: @tr("After a fail"); }
-                            ComboBox {
-                                accessible-label: @tr("After a fail");
-                                model: [
-                                    @tr("The new mark counts"),
-                                    @tr("The higher mark counts"),
-                                    @tr("The average counts"),
-                                    @tr("The higher counts, up to a bare pass"),
+                            OptionList {
+                                label: @tr("After a fail");
+                                options: [
+                                    { id: 0, title: @tr("The new mark counts") },
+                                    { id: 1, title: @tr("The higher mark counts") },
+                                    { id: 2, title: @tr("The average counts") },
+                                    { id: 3, title: @tr("The higher counts, up to a bare pass") },
                                 ];
-                                current-index: YearSheet.settings.after-fail;
-                                selected => { YearSheet.set-after-fail(self.current-index); }
+                                chosen: YearSheet.settings.after-fail;
+                                selected(index) => { YearSheet.set-after-fail(index); }
                             }
                         }
                         VerticalLayout {
                             spacing: 6px;
                             FieldLabel { text: @tr("After a pass, to raise the grade"); }
-                            ComboBox {
-                                accessible-label: @tr("After a pass, to raise the grade");
-                                model: [
-                                    @tr("The higher mark counts"),
-                                    @tr("The new mark counts"),
-                                    @tr("The average counts"),
+                            OptionList {
+                                label: @tr("After a pass, to raise the grade");
+                                options: [
+                                    { id: 0, title: @tr("The higher mark counts") },
+                                    { id: 1, title: @tr("The new mark counts") },
+                                    { id: 2, title: @tr("The average counts") },
                                 ];
-                                current-index: YearSheet.settings.after-pass;
-                                selected => { YearSheet.set-after-pass(self.current-index); }
+                                chosen: YearSheet.settings.after-pass;
+                                selected(index) => { YearSheet.set-after-pass(index); }
                             }
                         }
                     }

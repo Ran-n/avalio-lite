@@ -128,10 +128,27 @@ component FilterNote inherits HorizontalLayout {
 
 component Summary inherits VerticalLayout {
     spacing: 4px;
-    HorizontalLayout {
-        spacing: 22px;
-        HorizontalLayout {
-            horizontal-stretch: 0;
+    // The acknowledgement sits at the far right, where it never moves the numbers; in the longer languages
+    // it doesn't fit beside them in the smallest window, and goes under them. Its longest wording decides, so
+    // "Saved" doesn't bring it back up. Placed by hand: a layout can't choose by its own width.
+    Rectangle {
+        property <length> gap: 22px;
+        property <bool> is-tight: figures.preferred-width + self.gap + max(widest.preferred-width, saved.preferred-width) > self.width;
+        property <length> line: figures.preferred-height;
+
+        min-width: 0px;
+        height: self.is-tight ? 2 * self.line + 4px : self.line;
+        widest := Text {
+            text: @tr("Saves as you type");
+            // only measures: neither seen nor read out
+            visible: false;
+            accessible-role: none;
+        }
+        figures := HorizontalLayout {
+            x: 0px;
+            y: 0px;
+            width: self.preferred-width;
+            height: parent.line;
             spacing: 22px;
             alignment: start;
             Text {
@@ -156,11 +173,12 @@ component Summary inherits VerticalLayout {
                 filter: RowFilter.failing;
             }
         }
-        // the acknowledgement sits at the far right, where it never moves the numbers
-        Rectangle {
-            horizontal-stretch: 1;
+        saved := SavedIndicator {
+            x: parent.width - self.width;
+            y: parent.is-tight ? parent.line + 4px : 0px;
+            width: self.preferred-width;
+            height: parent.line;
         }
-        SavedIndicator { }
     }
     // A line of its own: the one above is full in the longer languages at the minimum width. It is
     // there whenever the final grade is rounded, also for nobody: a line that came with the first such

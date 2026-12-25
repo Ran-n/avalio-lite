@@ -10,8 +10,11 @@ export enum KeyboardArea { other, sheet, tabs, classes }
 // knows to give the keyboard back to the window.
 export global Keyboard {
     in-out property <KeyboardArea> area;
-    // counts the times a field was left without another taking the keyboard: the window takes it then
+    // counts the times a field was left without another taking the keyboard: the side panel that is open takes it then,
+    // or the window
     in-out property <int> times-left;
+    // counts the times nothing had the keyboard on a screen whose own field holds it: the field takes it back
+    in-out property <int> times-lost;
 }
 
 // Makes a custom control reachable with Tab and pressable with Enter or Space, like a standard

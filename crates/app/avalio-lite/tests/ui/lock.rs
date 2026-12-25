@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.281265
-+ Revised: 	2026/12/24 13:14:54.244163
++ Revised: 	2026/12/25 03:49:52.563268
 */
 
 //! The lock screen (keypad, wrong PINs, a forgotten PIN), Settings › PIN, and the Ctrl+L
@@ -9,7 +9,7 @@
 
 use crate::common::Ui;
 use crate::driver::{PIN, click, english, error_text, press_enter, shows, type_into, type_text, with_control};
-use crate::fixtures::{encrypted, encrypted_fixture, open_pin_settings, seeded, type_pin_on_keypad, unlock};
+use crate::fixtures::{encrypted, encrypted_fixture, open_pin_settings, seeded, type_pin_on_keypad, unlock, with_keys};
 use avalio_lite_config::DATABASE_FILE_NAME;
 use avalio_lite_db as db;
 use avalio_lite_error::AppError;
@@ -162,6 +162,17 @@ fn the_sidebar_lock_and_ctrl_l_lock_an_encrypted_database() {
     unlock(&ui);
     with_control(&ui, "l");
     assert!(ui.session.window.get_locked(), "Ctrl+L locks too");
+}
+
+/// The sheet's last message can name a pupil ("The file has "Ana Pérez" twice…"), and the lock screen showed it.
+#[test]
+fn regression_locking_takes_the_sheets_message_away() {
+    let ui = encrypted();
+    unlock(&ui);
+    ui.session.window.set_error_message("The file has \"Ana Pérez\" twice".into());
+    with_keys(&ui, false, "l");
+    assert!(ui.session.window.get_locked());
+    assert_eq!(ui.session.window.get_error_message(), "");
 }
 
 #[test]

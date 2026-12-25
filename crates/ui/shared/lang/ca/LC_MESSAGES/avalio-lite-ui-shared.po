@@ -168,7 +168,7 @@ msgid "Each class gets its own sheet: pupils down the side, tests and notes acro
 msgstr "Cada classe té el seu propi full: els alumnes per files i les proves i anotacions per columnes."
 
 msgid "Class name, e.g. 2º ESO A"
-msgstr "Nom de la classe, p. ex. 2º ESO A"
+msgstr "Nom de la classe, p. ex. 2n ESO A"
 
 msgid "Create class"
 msgstr "Crea una classe"
@@ -325,7 +325,7 @@ msgid "Only for this pupil. Empty: as the column, from {}."
 msgstr "Només per a aquest alumne. Buit: com la columna, des de {}."
 
 msgid "Showing {} of {}"
-msgstr "Es mostren {} de {}"
+msgstr "Alumnes a la vista: {} de {}"
 
 msgid "Show all pupils"
 msgstr "Mostra tots els alumnes"
@@ -673,7 +673,7 @@ msgid "Only to go back to the sheet"
 msgstr "Només per tornar al full"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Cada alumne només veu les seves pròpies notes. Tornar al full demana el teu PIN; mostrar un alumne no (Configuració › PIN i xifratge)."
+msgstr "Cada alumne només veu les seves pròpies notes. Tornar al full demana el teu PIN; mostrar les notes a un alumne no (Configuració › PIN i xifratge)."
 
 msgid "Language: {}"
 msgstr "Idioma: {}"
@@ -685,7 +685,7 @@ msgid "Group"
 msgstr "Grup"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Parts qualificades sobre el seu propi màxim, la mitjana de les quals dona una nota que compta com una prova"
+msgstr "Parts puntuades sobre el seu propi màxim, la mitjana de les quals dona una nota que compta com una prova"
 
 msgid "Show the parts of {}"
 msgstr "Mostra les parts de {}"
@@ -795,7 +795,7 @@ msgid "The higher counts, up to a bare pass"
 msgstr "Compta la més alta, fins a un aprovat just"
 
 msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
-msgstr "Una avaluació sense pes s'emporta una part igual del que deixen les altres. Suspendre'n una que cal aprovar suspèn el curs, sigui quina sigui la mitjana."
+msgstr "Una avaluació sense pes s'emporta una part igual del que deixen les altres. Qui en suspèn una que cal aprovar suspèn el curs, sigui quina sigui la mitjana."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
 msgstr "Els pesos escrits ja sumen {} %, de manera que una avaluació sense pes no compta res"

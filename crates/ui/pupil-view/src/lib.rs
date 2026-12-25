@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:12:05.804233
-+ Revised: 	2026/12/24 23:02:32.136552
++ Revised: 	2026/12/25 03:50:02.495404
 */
 
 //! Wires the pupil view: the list of pupils, one pupil's grades over the whole window, and the PIN
@@ -19,7 +19,7 @@ use slint::{ComponentHandle, SharedString};
 
 use avalio_lite_config::PupilViewPin;
 use avalio_lite_lock::AttemptLimiter;
-use avalio_lite_ui_shared::ui::{AppWindow, PinAsked, PupilView, PupilViewStage, Update};
+use avalio_lite_ui_shared::ui::{AppWindow, PinAsked, PupilView, PupilViewStage, Update, UpdateBanner};
 use avalio_lite_ui_texts::{self as i18n, Message, SheetMessage};
 use avalio_lite_ui_workspace::screens::SharedScreens;
 use avalio_lite_ui_workspace::{SharedState, report_failure, view, with_window, with_window1};
@@ -121,13 +121,14 @@ fn say(window: &AppWindow, message: SheetMessage) {
 }
 
 /// Covers the sheet with the list of pupils; no PIN, since the teacher is at the sheet. Not while an
-/// update downloads: it ends in a restart, which without a PIN would open the sheet in front of the
+/// update downloads or goes in: it ends in a restart, which without a PIN would open the sheet in front of the
 /// pupil.
 fn open(window: &AppWindow, at: &Wiring) {
     if !is_at(window, PupilViewStage::Off) {
         return;
     }
-    if window.global::<Update>().get_downloading() {
+    let update = window.global::<Update>();
+    if update.get_downloading() || update.get_banner() == UpdateBanner::Installing {
         say(window, SheetMessage::PupilViewWhileUpdating);
         return;
     }

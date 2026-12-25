@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:40.429773
-+ Revised: 	2026/12/24 23:02:33.396567
++ Revised: 	2026/12/25 03:50:02.838677
 */
 
 //! The error texts in Basque, grouped by what went wrong: the database, files and folders, the
@@ -62,16 +62,16 @@ fn database(error: &AppError) -> String {
         ),
         AppError::IntegrityCheckFailed(path) => format!("{}-ko datu-basea hondatuta dago.", path.display()),
         AppError::NotADatabase(path) => {
-            format!("{} ez da kopia bat ez avalio lite-ren datu-base bat.", path.display())
+            format!("{} ez da avalio lite-ren babeskopia bat, ezta datu-base bat ere.", path.display())
         }
         AppError::OpenDatabaseAsBackup(path) => format!(
-            "{} aplikazioak orain erabiltzen ari den datu-basea da, ez kopia bat. Aukeratu babeskopia-fitxategi bat.",
+            "{} aplikazioa orain erabiltzen ari den datu-basea da, ez kopia bat. Aukeratu babeskopia-fitxategi bat.",
             path.display()
         ),
         AppError::KeptAside { kept, path } => {
             let (kept, path) = (kept.display(), path.display());
             format!(
-                "Ez da funtzionatu, eta zure datuak ezin izan dira berriro jarri. {kept}-n daude gordeta. Aplikazioa itxita, kendu {path}-n dagoena eta gero jarri izen hori gordetako kopiari, berriro erabiltzeko."
+                "Ez du funtzionatu, eta zure datuak ezin izan dira beren lekura itzuli. Seguru daude hemen: {kept}. Aplikazioa itxita, kendu {path}-n dagoena eta gero jarri izen hori gordetako kopiari, berriro erabiltzeko."
             )
         }
         AppError::NoDatabaseOpen => "Ez dago datu-baserik irekita.".to_owned(),
@@ -117,11 +117,11 @@ fn files(error: &AppError) -> String {
         AppError::NotFound(path) => format!("{} ez dago.", path.display()),
         AppError::AlreadyExists(path) => format!("{} dagoeneko existitzen da.", path.display()),
         AppError::SpreadsheetWrite { path, .. } => format!(
-            "Ezin izan da {} gorde. Egiaztatu ez dagoela Excel-en irekita eta han gorde dezakezula.",
+            "Ezin izan da {} gorde. Egiaztatu ez dagoela Excelen irekita eta han gorde dezakezula.",
             path.display()
         ),
         AppError::SpreadsheetRead { path, .. } => format!(
-            "{} ez da irakur daitekeen liburu bat. Egiaztatu Excel-eko .xlsx fitxategi bat dela eta ez dagoela hondatuta.",
+            "{} ez da irakur daitekeen liburu bat. Egiaztatu Exceleko .xlsx fitxategi bat dela eta ez dagoela hondatuta.",
             path.display()
         ),
         AppError::PictureRead { path, .. } => format!(
@@ -139,7 +139,7 @@ fn files(error: &AppError) -> String {
 fn pupils_in_file(error: &AppError) -> String {
     match error {
         AppError::NoPupilsInFile(path) => format!(
-            "{} ez du ikaslerik: lehen lerroak Izena goiburua behar du (edo izenak lehen zutabean), ikasle bat behean lerro bakoitzean.",
+            "{} fitxategiak ez du ikaslerik: lehen lerroak Izena goiburua behar du (edo izenak lehen zutabean), eta beheko lerro bakoitzean ikasle bat.",
             path.display()
         ),
         AppError::DuplicatePupilInFile(name) => {

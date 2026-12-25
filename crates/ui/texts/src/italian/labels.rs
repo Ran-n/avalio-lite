@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:08.565066
-+ Revised: 	2026/12/24 13:15:10.386285
++ Revised: 	2026/12/25 03:50:08.408048
 */
 
 //! The fixed words in Italian: an exported workbook's headers, column kinds, new columns' titles and
@@ -47,7 +47,7 @@ pub(crate) fn kind_name(column_type: ColumnType) -> &'static str {
         ColumnType::Part => "Parte",
         ColumnType::Weighted => "Voto finale",
         ColumnType::Average => "Media",
-        ColumnType::Round => "Arrotondamento",
+        ColumnType::Round => "Arrotondato",
     }
 }
 
@@ -61,7 +61,7 @@ pub(crate) fn new_column_title(column_type: ColumnType, number: usize) -> String
         ColumnType::Part => format!("Parte {number}"),
         ColumnType::Weighted => "Voto finale".to_owned(),
         ColumnType::Average => "Media".to_owned(),
-        ColumnType::Round => "Arrotondamento".to_owned(),
+        ColumnType::Round => "Arrotondato".to_owned(),
     }
 }
 

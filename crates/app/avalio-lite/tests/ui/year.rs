@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:08:39.938192
-+ Revised: 	2026/12/24 23:02:15.683308
++ Revised: 	2026/12/25 03:49:53.178388
 */
 
 //! The Final tab: the evaluations side by side with the year's grade, how it is graded, resits and the
@@ -251,4 +251,30 @@ fn a_pupil_held_back_by_an_evaluation_is_told_so() {
     assert!(shows_text(&ui, "Rounded: 5 / 10 (fails)"));
     let told: Vec<bool> = view.get_grades().iter().map(|grade| grade.fails_anyway).collect();
     assert_eq!(told, [false, false, true, true]);
+}
+
+/// Slint's own list changes its value under the wheel, so scrolling the panel changed how a year is graded.
+#[test]
+fn regression_the_wheel_over_a_rule_changes_nothing() {
+    let ui = two_evaluations();
+    ui.session.window.window().set_size(slint::LogicalSize::new(1280.0, 1400.0));
+    click(&ui, "Final");
+    click(&ui, "Resits and year exam");
+    click(&ui, "After a fail");
+    click(&ui, "The higher mark counts");
+    assert_eq!(sheet(&ui).get_settings().after_fail, 1);
+    let field = find(&ui, "After a fail");
+    assert_eq!(field.accessible_value().as_deref(), Some("The higher mark counts"));
+    let (place, size) = (field.absolute_position(), field.size());
+    let position = slint::LogicalPosition::new(place.x + size.width / 2.0, place.y + size.height / 2.0);
+    for delta_y in [-60.0, 60.0, 60.0] {
+        let turned = slint::platform::WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y };
+        ui.session.window.window().dispatch_event(turned);
+    }
+    assert_eq!(sheet(&ui).get_settings().after_fail, 1);
+    // the list opens with the keyboard on the option in use
+    click(&ui, "After a fail");
+    key(&ui, Key::DownArrow);
+    key(&ui, Key::Return);
+    assert_eq!(sheet(&ui).get_settings().after_fail, 2);
 }

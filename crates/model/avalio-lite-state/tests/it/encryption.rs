@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.184372
-+ Revised: 	2026/12/24 13:15:00.823056
++ Revised: 	2026/12/25 03:49:58.350018
 */
 
 //! The PIN encrypts the database file (SQLCipher). These tests look at the real file on disk.
@@ -334,12 +334,11 @@ fn the_old_file_is_kept_and_named_when_it_cannot_be_put_back() {
         Err(AppError::WrongPin)
     };
     let result = state.replace_using(None, Some("1234"), &failing);
-    let kept = kept_aside(&path);
-    assert!(
-        matches!(&result, Err(AppError::KeptAside { kept: named, path: target }) if *named == kept && *target == path),
-        "the user is told where the data is: {result:?}"
-    );
-    assert!(file_contains(&kept, SECRET), "the old copy is still there, data and all");
+    let Err(AppError::KeptAside { kept, path: target }) = &result else { panic!("where is the data? {result:?}") };
+    assert_eq!(*target, path);
+    // `.previous` goes at the next open, as a leftover of the file that is in the way
+    assert!(kept.to_string_lossy().contains(".kept-") && !kept_aside(&path).exists(), "{}", kept.display());
+    assert!(file_contains(kept, SECRET), "the old copy is still there, data and all");
     let message =
         avalio_lite_ui_texts::error_message(avalio_lite_ui_texts::Language::English, result.as_ref().unwrap_err());
     assert!(
@@ -349,6 +348,23 @@ fn the_old_file_is_kept_and_named_when_it_cannot_be_put_back() {
     let galician =
         avalio_lite_ui_texts::error_message(avalio_lite_ui_texts::Language::Galician, result.as_ref().unwrap_err());
     assert!(galician.contains(&kept.display().to_string()) && galician.starts_with("Non funcionou"), "{galician}");
+}
+
+/// Whole pages of another program's encrypted database look like ours until they are unlocked: unlocking one
+/// must not turn it into an avalio-lite database.
+#[test]
+fn regression_unlocking_another_programs_encrypted_database_leaves_it_alone() {
+    let fixture = Fixture::new();
+    fs::create_dir_all(fixture.path("data")).unwrap();
+    let foreign = rusqlite::Connection::open(fixture.database()).unwrap();
+    foreign.execute_batch("PRAGMA key = '246810'; CREATE TABLE theirs (id INTEGER)").unwrap();
+    drop(foreign);
+    let before = fs::read(fixture.database()).unwrap();
+    let mut state = fixture.state();
+    assert_eq!(state.open_existing(&fixture.database(), &fixture.path("logs")).unwrap(), Opened::Locked);
+    assert!(matches!(state.unlock("246810"), Err(AppError::NotADatabase(path)) if path == fixture.database()));
+    assert!(state.is_locked());
+    assert_eq!(fs::read(fixture.database()).unwrap(), before);
 }
 
 /// The copy kept before an update, made while the database had no PIN, can be read by anyone. If a

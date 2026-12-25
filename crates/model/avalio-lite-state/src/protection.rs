@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/24 23:02:24.408217
++ Revised: 	2026/12/25 03:49:56.935108
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -10,7 +10,7 @@
 mod swap;
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
@@ -25,6 +25,8 @@ const REKEY_SUFFIX: &str = ".rekey";
 const BACKUP_SUFFIX: &str = ".previous";
 /// Followed by the time: a file set aside that a new database took the place of.
 const KEPT_SUFFIX: &str = ".kept-";
+/// A database being moved, until its copy is whole.
+pub(super) const PARTIAL_SUFFIX: &str = ".partial";
 
 /// A crash or power cut in the middle of a PIN change or restore, after the old file was set aside and
 /// before the new one took its place, leaves no database at `path` and the whole old one at
@@ -45,29 +47,30 @@ pub(super) fn put_back_interrupted(path: &Path) {
     }
 }
 
-/// Before a new database is made at `path`: a file still set aside there (`.previous`, which couldn't be put
+/// Before another database goes in at `path`: a file still set aside there (`.previous`, which couldn't be put
 /// back) may be the only copy of the one that went missing, and the new database's clean-up would delete it
-/// as a leftover of its own. It gets a name nothing deletes; when it can't, no database is made.
-pub(super) fn keep_for_good(path: &Path) -> Result<()> {
+/// as a leftover of its own. It gets a name nothing deletes, which is returned; when it can't, no database is
+/// made.
+pub(super) fn keep_for_good(path: &Path) -> Result<Option<PathBuf>> {
     let previous = with_suffix(path, BACKUP_SUFFIX);
     if !previous.exists() {
-        return Ok(());
+        return Ok(None);
     }
     let stamp = jiff::ZonedDateTime::now().strftime("%Y%m%d-%H%M%S%3f");
     let kept = with_suffix(path, &format!("{KEPT_SUFFIX}{stamp}"));
     fs::rename(&previous, &kept).map_err(io_at(&previous))?;
-    log::warn!("a new database is made; the one set aside before it is kept as {}", kept.display());
-    Ok(())
+    log::warn!("the database set aside as {} is kept as {}", previous.display(), kept.display());
+    Ok(Some(kept))
 }
 
 /// Removes what a crash or power cut in the middle of a PIN change or a backup could leave next to
-/// the database at `path`: the half-made copy (`.rekey`), the file set aside (`.previous`) and the
-/// copy of a backup (`.restore`). Any of them may be an unencrypted copy of the data. Only called
+/// the database at `path`: the half-made copy (`.rekey`), the file set aside (`.previous`), the
+/// copy of a backup (`.restore`) and that of a move (`.partial`). Any of them may be an unencrypted copy of the data. Only called
 /// once the database itself is open (unlocked, when it has a PIN): until then `.previous` may be
 /// the one good copy, which the error of the failed change named. A failure is logged; the next
 /// open tries again.
 pub(super) fn clear_leftovers(path: &Path) {
-    let mut leftovers: Vec<_> = [REKEY_SUFFIX, BACKUP_SUFFIX, super::backups::RESTORE_SUFFIX]
+    let mut leftovers: Vec<_> = [REKEY_SUFFIX, BACKUP_SUFFIX, super::backups::RESTORE_SUFFIX, PARTIAL_SUFFIX]
         .iter()
         .map(|suffix| with_suffix(path, suffix))
         .collect();

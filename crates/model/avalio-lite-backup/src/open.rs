@@ -1,19 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.777280
-+ Revised: 	2026/12/24 23:02:17.277689
++ Revised: 	2026/12/25 03:49:53.754001
 */
 
 //! Opening a backup: a checked copy beside the database, never the file itself.
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
 use avalio_lite_db as db;
-use avalio_lite_error::{AppError, Result, io_at};
-use avalio_lite_storage as storage;
+use avalio_lite_error::{AppError, Result};
 
 /// A backup opened for reading: a copy of the chosen file (which is never changed), upgraded by the
 /// migrations if it is older. The copy is deleted when this is dropped, whatever happened.
@@ -63,11 +61,10 @@ pub struct BackupContents {
 /// Copies `file` to `copy` and opens the copy, trying each of `keys` when it is encrypted.
 /// `WrongPin` only when none of them opens it; any error deletes the copy.
 pub fn open_copy(file: &Path, copy: &Path, keys: &[Option<&str>]) -> Result<OpenedBackup> {
-    db::remove_files(copy)?;
-    if let Err(error) = fs::copy(file, copy).and_then(|_| storage::make_writable(copy)) {
+    if let Err(error) = db::copy_files(file, copy) {
         // a copy cut short (a full disk, say) may still hold readable data
         db::discard(copy);
-        return Err(io_at(file)(error));
+        return Err(error);
     }
     // counted here, so an unreadable backup fails while opening, like every other bad file
     let opened = open_checked_copy(file, copy, keys)

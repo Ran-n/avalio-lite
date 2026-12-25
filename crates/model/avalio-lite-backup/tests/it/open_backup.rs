@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.854801
-+ Revised: 	2026/12/24 23:02:17.793277
++ Revised: 	2026/12/25 03:49:53.871925
 */
 
 //! Opening a backup file: its PIN, older and newer versions, and files that are not backups.
@@ -49,6 +49,37 @@ fn regression_the_open_database_is_refused_as_its_own_backup() {
     fs::copy(&own, &copy).unwrap();
     state.start();
     assert_eq!(state.open_backup(&copy, None).unwrap().contents().classes, 3);
+}
+
+/// What was typed last may be only in the log a crash left beside the file; it was left out without a word.
+#[test]
+fn regression_a_database_rescued_from_a_crash_brings_its_latest_changes() {
+    for pin in [None, Some(PIN)] {
+        let crashed = Fixture::new();
+        filled(&crashed).shutdown();
+        let mut state = crashed.state();
+        state.start();
+        if let Some(pin) = pin {
+            state.set_pin(pin, pin).unwrap();
+        }
+        classes::create_class(state.connection().unwrap(), "Typed last").unwrap();
+        // copied while it is open, which is what a crash leaves on the disk
+        let rescued = crashed.path("rescued.db");
+        fs::copy(crashed.database(), &rescued).unwrap();
+        let beside = |file: &Path| format!("{}-wal", file.display());
+        fs::copy(beside(&crashed.database()), beside(&rescued)).unwrap();
+        state.shutdown();
+        let before = fs::read(&rescued).unwrap();
+
+        let fixture = Fixture::new();
+        let mut state = fixture.set_up();
+        let opened = state.open_backup(&rescued, pin).unwrap();
+        assert_eq!(opened.contents().classes, 3);
+        state.restore_backup(opened).unwrap();
+        assert!(class_names(&state).contains(&"Typed last".to_owned()));
+        assert_eq!(fs::read(&rescued).unwrap(), before, "the chosen file is never changed");
+        assert!(!restore_copy(&fixture).exists());
+    }
 }
 
 #[test]

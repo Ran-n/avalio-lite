@@ -270,7 +270,7 @@ msgid "More actions"
 msgstr "Anōn ōmi"
 
 msgid "Move right ›"
-msgstr "Ir dōrōn ›"
+msgstr "Dāvi dōrōn ›"
 
 msgid "New PIN"
 msgstr "Nūvi PIN"
@@ -297,7 +297,7 @@ msgid "The normal tests add up to {}%."
 msgstr "Tēstai ōdi sūmi {} %."
 
 msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
-msgstr "Tēstai ōdi sūmi {} %. Bonus tēstai ōmi {} % īs, ītas maximal nōta."
+msgstr "Tēstai ōdi sūmi {} %. Bonus tēstai ōmi {} % īs, ītas maximal nota."
 
 msgid "Title"
 msgstr "Nōmi"
@@ -522,7 +522,7 @@ msgid "Skip this version"
 msgstr "Ōdi ēs versīa"
 
 msgid "Remove the old copy"
-msgstr "Avalio lite sīr jemagon"
+msgstr "Dōvi uēpa kopia"
 
 msgid "Cancel the update"
 msgstr "Rōsi nūvi"
@@ -615,7 +615,7 @@ msgid "Each pupil sees only their own grades. Showing a pupil and going back to 
 msgstr "Ōmi zȳrāi sōvi ēs notai sōnda. Sōvi zȳrā, pe ōdan ō papyrā, ēkhi ēs PIN."
 
 msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
-msgstr "Ōmi zȳrāi sōvi ēs notai sōnda. Nē PIN, ōmi sōvi kiḫ ir kōmpūtar ōvi kōwā; dōvi PIN ir Tōrhys ō ōdi ēs."
+msgstr "Ōmi zȳrāi sōvi ēs notai sōnda. Nē PIN, ōmi sōvi kiḫ ir kōmpūtar ōvi kōwā; nūvi PIN ir Tōrhys ō ōdi ēs."
 
 msgid "Picture of {}"
 msgstr "Imāj dō {}"
@@ -648,7 +648,7 @@ msgid "No final grades yet"
 msgstr "Nē fīnal notai sōnda"
 
 msgid "Create a class: type its name in the card below."
-msgstr "Nūvi hanōr: tajpis ēs nōma ir ēs kārta ō dōdi."
+msgstr "Nūvi hanōr: tajpis ēs ñoma ir ēs kārta ō dōdi."
 
 msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
 msgstr "Ir ēs papyrā, nūvi zȳrāi ja kolūmnai: tēstai, fīnal nota, anōtai."
@@ -693,7 +693,7 @@ msgid "Show only the mark of {}"
 msgstr "Ūndegon nota: {}"
 
 msgid "Add a part to {}"
-msgstr "Pār kostagon: {}"
+msgstr "Nūvi pār: {}"
 
 msgid "Mark"
 msgstr "Nota"
@@ -720,7 +720,7 @@ msgid "Show the parts"
 msgstr "Ūndegon pāri"
 
 msgid "+ Add part"
-msgstr "+ Pār kostagon"
+msgstr "+ Nūvi pār"
 
 msgid "{n} part"
 msgid_plural "{n} parts"
@@ -728,7 +728,7 @@ msgstr[0] "{n} pār"
 msgstr[1] "{n} pāri"
 
 msgid "OK, add the pupil"
-msgstr "Ōjī, kostagon lēda"
+msgstr "Ōjī, nūvi zȳrā"
 
 msgid "Round up from"
 msgstr "Rōndit bē"

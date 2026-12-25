@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.027042
-+ Revised: 	2026/12/24 23:02:19.272589
++ Revised: 	2026/12/25 03:49:54.375282
 */
 
 //! The year's grade: the mean of a class's evaluations, with resits, the year exam and the
@@ -137,7 +137,7 @@ pub fn year_of(results: &[EvaluationResult], exam: Option<f64>, rules: &YearRule
         _ => Standing::Failing,
     });
     let share = match (mean, exam) {
-        (Some(mean), Some(exam)) => Some(combined((mean, so_far), exam, rules)),
+        (Some(mean), Some(exam)) => Some(combined((mean, so_far), exam, (rules, &measure))),
         (mean, exam) => mean.or(exam),
     };
     // a pupil held back by one evaluation has to pass the exam itself: their mean may be a pass already
@@ -164,14 +164,14 @@ struct Settled {
 fn settle(result: &EvaluationResult, rules: &YearRules) -> Settled {
     let standing = |grade| result.measure.standing(grade);
     let grade = match (result.grade, result.resit) {
-        (Some(grade), Some(resit)) => Some(combined((grade, Some(standing(grade))), resit, rules)),
+        (Some(grade), Some(resit)) => Some(combined((grade, Some(standing(grade))), resit, (rules, &result.measure))),
         (grade, resit) => grade.or(resit),
     };
     Settled { grade, standing: grade.map(standing) }
 }
 
-/// What counts of the grade there was, passed or not, and the new mark.
-fn combined((before, standing): (f64, Option<Standing>), new: f64, rules: &YearRules) -> f64 {
+/// What counts of the grade there was, passed or not, and the new mark, by the rules and what tells a pass.
+fn combined((before, standing): (f64, Option<Standing>), new: f64, (rules, measure): (&YearRules, &Measure)) -> f64 {
     let average = f64::midpoint(before, new);
     if standing == Some(Standing::Passing) {
         match rules.after_pass {
@@ -184,7 +184,7 @@ fn combined((before, standing): (f64, Option<Standing>), new: f64, rules: &YearR
             AfterFail::NewMark => new,
             AfterFail::Higher => before.max(new),
             AfterFail::Average => average,
-            AfterFail::HigherUpToPass => before.max(new.min(PASS_FRACTION)),
+            AfterFail::HigherUpToPass => before.max(new.min(measure.bare_pass())),
         }
     }
 }

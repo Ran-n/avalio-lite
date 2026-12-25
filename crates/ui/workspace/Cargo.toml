@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:56:58.839270
-#+ Revised: 	2026/12/24 23:02:55.987019
+#+ Revised: 	2026/12/24 23:40:54.831720
 # ------------------------------------------------------------------------------
 
 [package]
@@ -31,6 +31,8 @@ avalio-lite-ui-shared.workspace = true
 avalio-lite-ui-texts.workspace = true
 avalio-lite-windows.workspace = true
 blake3.workspace = true
+# tells whether anything in the window has the keyboard (src/keyboard.rs)
+i-slint-core.workspace = true
 log.workspace = true
 rfd.workspace = true
 rusqlite.workspace = true

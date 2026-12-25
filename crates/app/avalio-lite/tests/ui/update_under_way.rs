@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.255451
-+ Revised: 	2026/12/24 23:02:15.470884
++ Revised: 	2026/12/25 03:49:53.057918
 */
 
 //! Update and restart while the download is still under way: Cancel, quit and a second click.
@@ -10,7 +10,7 @@
 use crate::driver::{click, english, shows};
 use crate::screens::{automatic_check, error_on_screen, next_version, release, update};
 use crate::update_restart::{downloads_left, offered};
-use avalio_lite_ui_shared::ui::UpdateBanner;
+use avalio_lite_ui_shared::ui::{PupilViewStage, UpdateBanner};
 use avalio_lite_ui_texts::{Message, UpdateMessage};
 use avalio_lite_update::release::{CheckError, NetworkError};
 use std::fs;
@@ -137,4 +137,22 @@ fn quitting_cancels_the_download_so_nothing_is_replaced() {
     ui.worker.release(&ui.session.window);
     assert_eq!(fs::read(&exe).unwrap(), b"old version");
     assert!(downloads_left(&ui).is_empty());
+}
+
+/// It would end in a restart in front of the pupil.
+#[test]
+fn regression_the_pupil_view_waits_for_a_version_going_in() {
+    let (ui, _exe, _published) = offered(b"the new version", |_| {});
+    ui.worker.holding.set(true);
+    // the reason a PIN was refused hid why an update failed
+    ui.session.window.set_unlock_error("a wrong PIN".into());
+    click(&ui, "Update and restart");
+    assert_eq!(ui.session.window.get_unlock_error(), "");
+    for (done, payload) in ui.worker.take_held() {
+        done(&ui.session.window, payload);
+    }
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Installing);
+    crate::pupil_screens::pupil_view(&ui).invoke_open();
+    assert_eq!(crate::pupil_screens::stage(&ui), PupilViewStage::Off);
+    assert!(!ui.session.window.get_error_message().is_empty(), "and says why");
 }

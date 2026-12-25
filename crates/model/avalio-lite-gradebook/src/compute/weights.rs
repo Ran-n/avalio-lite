@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.380621
-+ Revised: 	2026/12/24 13:14:56.868317
++ Revised: 	2026/12/25 03:49:54.277782
 */
 
 //! The weight rules: what the tests add up to, and when grades are only provisional.
 
+use super::numbers::format_number;
 use crate::model::{Column, ColumnKind};
 
 pub const FULL_WEIGHT: f64 = 100.0;
@@ -51,6 +52,16 @@ pub(super) fn counts_in_the_hundred(column: &Column) -> bool {
 }
 
 pub(super) const WEIGHT_TOLERANCE: f64 = 1e-6;
+
+/// A total of weights as the warnings write it: with two decimals like any number, unless that would say 100
+/// of a total that isn't (three tests of 33.333 %).
+pub fn format_weight_total(total: f64) -> String {
+    let short = format_number(total);
+    if (total - FULL_WEIGHT).abs() < WEIGHT_TOLERANCE || short != format_number(FULL_WEIGHT) {
+        return short;
+    }
+    format!("{total:.6}").trim_end_matches('0').to_owned()
+}
 
 /// Bonus tests are left out: they are meant to take the total past 100 %.
 pub fn weights_add_up(columns: &[Column]) -> bool {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:38.854056
-+ Revised: 	2026/12/24 23:02:38.827237
++ Revised: 	2026/12/25 03:50:07.348356
 */
 
 //! The texts about Excel exports and imports, in Esperanto.
@@ -11,7 +11,7 @@ use crate::messages::{SpreadsheetMessage, plural};
 /// A spreadsheet text in Esperanto.
 pub(super) fn message(message: &SpreadsheetMessage) -> String {
     match message {
-        SpreadsheetMessage::SheetExported { class, path } => format!("Konservis {class} en {path}"),
+        SpreadsheetMessage::SheetExported { class, path } => format!("{class} konserviĝis en {path}"),
         SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Excel-laborlibro".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
@@ -22,7 +22,7 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
             "La jaraj notoj estas provizoraj: ili ankoraŭ povas ŝanĝiĝi.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
-            let what = plural(*count, "noton aŭ komenton", "notojn aŭ komentojn");
+            let what = plural(*count, "noton aŭ rimarkon", "notojn aŭ rimarkojn");
             format!("Importado anstataŭigas {count} {what} jam en {class}. Daŭrigi?")
         }
         SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
@@ -50,26 +50,26 @@ fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> S
     let added =
         if new_pupils > 0 { format!(" ({new_pupils} {})", plural(new_pupils, "nova", "novaj")) } else { String::new() };
     format!(
-        "Importis {pupils} {}{added} kaj {marks} {} en {class}.",
-        plural(pupils, "lernanton", "lernantojn"),
-        plural(marks, "noton aŭ komenton", "notojn aŭ komentojn")
+        "Importiĝis {pupils} {}{added} kaj {marks} {} en {class}.",
+        plural(pupils, "lernanto", "lernantoj"),
+        plural(marks, "noto aŭ rimarko", "notoj aŭ rimarkoj")
     )
 }
 
 /// The cells an import skipped because Excel showed an error in them.
 fn error_cells(count: usize) -> String {
     if count == 1 {
-        "Preterlasis 1 ĉelon kun eraro de Excel.".to_owned()
+        "Preterlasiĝis 1 ĉelo kun eraro de Excel.".to_owned()
     } else {
-        format!("Preterlasis {count} ĉelojn kun eraroj de Excel.")
+        format!("Preterlasiĝis {count} ĉeloj kun eraroj de Excel.")
     }
 }
 
 /// The rows an import skipped because they have no first name.
 fn unnamed_rows(count: usize) -> String {
     if count == 1 {
-        "Preterlasis 1 vicon sen antaŭnomo.".to_owned()
+        "Preterlasiĝis 1 vico sen antaŭnomo.".to_owned()
     } else {
-        format!("Preterlasis {count} vicojn sen antaŭnomo.")
+        format!("Preterlasiĝis {count} vicoj sen antaŭnomo.")
     }
 }

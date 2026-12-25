@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/24 23:02:24.544629
++ Revised: 	2026/12/25 03:49:57.575437
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -145,9 +145,15 @@ impl AppState {
             self.close_connection();
             return Ok(Opened::Locked);
         }
-        let connection = db::open_upgrading(&config.database_path, None)?;
         let path = config.database_path.clone();
-        self.activate(config, connection)?;
+        let opened = db::open_upgrading(&path, None).and_then(|connection| self.activate(config, connection));
+        if let Err(error) = opened {
+            // a new file that didn't get anywhere would be refused as no database at the next try
+            if kind.is_none() {
+                db::discard(&path);
+            }
+            return Err(error);
+        }
         super::protection::clear_leftovers(&path);
         Ok(Opened::Ready)
     }

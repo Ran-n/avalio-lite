@@ -6,7 +6,8 @@ import { YearSheet } from "../year.slint";
 import { TextField } from "../components/fields.slint";
 import { FocusRing, KeyboardArea, KeyboardPress } from "../components/focus.slint";
 import { Icon, IconKind } from "../components/icons.slint";
-import { MenuOption, MenuSurface } from "../components/menu.slint";
+import { MenuOption } from "../components/menu.slint";
+import { PopupSurface } from "../popup.slint";
 
 // One tab. The open one carries a small arrow: another click on it opens its menu.
 component EvaluationTab inherits Rectangle {
@@ -135,9 +136,8 @@ export component EvaluationTabs inherits Rectangle {
 }
 
 // The open evaluation's menu: its name, saved as it is typed, and deleting it.
-export component EvaluationMenuContent inherits MenuSurface {
+export component EvaluationMenuContent inherits PopupSurface {
     in property <EvaluationItem> evaluation;
-    callback close();
 
     VerticalLayout {
         padding: 8px;

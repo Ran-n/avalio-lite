@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.134273
-+ Revised: 	2026/12/24 13:15:10.814313
++ Revised: 	2026/12/25 03:50:09.006512
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Latin.
@@ -13,7 +13,7 @@ pub(super) fn message(message: &DataMessage) -> String {
     match message {
         DataMessage::DatabaseMoved { path } => format!("Tabula datorum mota est ad {path}"),
         DataMessage::DatabaseMovedOldKept { path, old } => format!(
-            "Tabula datorum mota est ad {path}, sed vetus exemplar ad {old} deleri non potuit. Dele tu ipse, cum nullus alius programmatis id utitur."
+            "Tabula datorum mota est ad {path}, sed vetus exemplar ad {old} deleri non potuit. Dele tu ipse, cum nullum aliud programma eo utitur."
         ),
         DataMessage::LogsMoved { path } => format!("Commentarii moti ad {path}"),
         DataMessage::DatabaseFileType => "Tabula datorum avalio lite".to_owned(),
@@ -38,7 +38,7 @@ pub(super) fn message(message: &DataMessage) -> String {
 /// The question before a restore replaces everything in the app.
 fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
     format!(
-        "Substituere omnia in applicatione exemplari {file} ({}, {})?\n\nOmnes classes, discipuli et notae, quae nunc in applicatione sunt, substituentur. Hoc revocari non potest. Exemplar prius exporta, si ea fortasse desideras.",
+        "Exemplar {file} ({}, {}) in locum omnium quae in applicatione sunt ponere?\n\nOmnes classes, discipuli et notae, quae nunc in applicatione sunt, tollentur. Hoc revocari non potest. Exemplar prius exporta, si ea fortasse desideras.",
         counted(classes, "classis", "classes"),
         counted(pupils, "discipulus", "discipuli"),
     )

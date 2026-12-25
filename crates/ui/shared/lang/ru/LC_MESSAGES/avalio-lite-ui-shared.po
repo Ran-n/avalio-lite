@@ -166,7 +166,7 @@ msgid "Start with a class"
 msgstr "Начните с класса"
 
 msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
-msgstr "У каждого класса свой лист: ученики в строках слева, контрольные и заметки в столбцах сверху."
+msgstr "У каждого класса своя таблица: ученики в строках слева, контрольные и заметки в столбцах сверху."
 
 msgid "Class name, e.g. 2º ESO A"
 msgstr "Название класса, например 7 «А»"
@@ -307,7 +307,7 @@ msgid "Type"
 msgstr "Тип"
 
 msgid "avalio lite is locked"
-msgstr "avalio lite заблокирован"
+msgstr "avalio lite заблокирована"
 
 msgid "‹ Move left"
 msgstr "‹ Влево"

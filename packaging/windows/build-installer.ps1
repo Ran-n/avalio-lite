@@ -1,20 +1,22 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.079628
-+ Revised: 	2026/12/24 23:02:56.703143
++ Revised: 	2026/12/25 03:50:27.603204
 #>
 
 # Builds the Windows setup (installer) into a folder, named by avalio-lite-asset-name, with the version
 # from Cargo.toml:
 #   packaging\windows\build-installer.ps1
 #   packaging\windows\build-installer.ps1 -Binary target\release\avalio-lite.exe -OutputDirectory dist
+#   packaging\windows\build-installer.ps1 -Bridge      the setup the updaters of 0.6.0 to 0.10.0 run
 # The setup installs that exe for all users (or for one, when told so), under the name avalio-lite.exe; it is the same binary as the
 # portable release. Needs Inno Setup 6: https://jrsoftware.org/isinfo.php (winget install JRSoftware.InnoSetup).
 # Relative paths are taken from the repository root.
 
 param(
     [string]$Binary = 'target\release\avalio-lite.exe',
-    [string]$OutputDirectory = 'dist'
+    [string]$OutputDirectory = 'dist',
+    [switch]$Bridge
 )
 
 . "$PSScriptRoot\..\..\scripts\release-common.ps1"
@@ -27,7 +29,7 @@ if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
 }
 
 $version = Get-AppVersion
-$name = Get-AssetName -Form setup
+$name = Get-AssetName -Form setup -Bridge:$Bridge
 $outDir = Resolve-FullPath -Root $root -Path $OutputDirectory
 New-Item -ItemType Directory -Force -Path $outDir -ErrorAction Stop | Out-Null
 
@@ -50,7 +52,8 @@ if (-not $iscc) {
 Write-Host "Building $name (avalio-lite $version) with $iscc"
 # ISCC adds .exe itself, so it gets the name without it
 $outputName = [System.IO.Path]::GetFileNameWithoutExtension($name)
-& $iscc /Q "/DAppVersion=$version" "/DOutputName=$outputName" "/DOutputDir=$outDir" "/DSourceExe=$exe" (Join-Path $PSScriptRoot 'avalio-lite.iss')
+$forOldUpdaters = @(if ($Bridge) { '/DForOldUpdaters' })
+& $iscc /Q @forOldUpdaters "/DAppVersion=$version" "/DOutputName=$outputName" "/DOutputDir=$outDir" "/DSourceExe=$exe" (Join-Path $PSScriptRoot 'avalio-lite.iss')
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
 $setup = Join-Path $outDir $name

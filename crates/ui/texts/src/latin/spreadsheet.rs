@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:21.846210
-+ Revised: 	2026/12/24 23:02:48.122069
++ Revised: 	2026/12/25 03:50:09.764015
 */
 
 //! The texts about Excel exports and imports, in Latin.
@@ -21,7 +21,7 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportYearProvisional => "Notae anni provisoriae sunt: adhuc mutari possunt.".to_owned(),
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let what = plural(*count, "notam aut annotationem", "notas aut annotationes");
-            format!("Importatio substituit {count} {what} iam in {class}. Pergere?")
+            format!("Importatio {count} {what} iam in {class} delebit, ut importata ponantur. Pergere?")
         }
         SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
             import_done(*pupils, *new_pupils, *marks, class)
@@ -37,9 +37,9 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
 /// The texts an export cut because a cell of Excel couldn't hold them.
 fn cut_cells(count: usize, first: &str) -> String {
     if count == 1 {
-        format!("1 textus longior erat quam Excel capit et in documento decurtatus est: {first}.")
+        format!("1 textus longior erat quam Excel capit et in fasciculo decurtatus est: {first}.")
     } else {
-        format!("{count} textus longiores erant quam Excel capit et in documento decurtati sunt. Primus: {first}.")
+        format!("{count} textus longiores erant quam Excel capit et in fasciculo decurtati sunt. Primus: {first}.")
     }
 }
 

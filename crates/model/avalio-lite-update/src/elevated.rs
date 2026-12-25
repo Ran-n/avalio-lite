@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:03:30.230376
-+ Revised: 	2026/12/24 23:02:25.264036
++ Revised: 	2026/12/25 03:49:58.741952
 */
 
 //! What needs administrator rights, for a copy installed for all users (`C:\Program Files\...`),
@@ -21,7 +21,7 @@ use ed25519_dalek::VerifyingKey;
 
 use avalio_lite_signature::minisign::{self, Parsed};
 use avalio_lite_signature::{CONTEXT, trusted_keys};
-use avalio_lite_storage::with_suffix;
+use avalio_lite_storage::{self as storage, with_suffix};
 use avalio_lite_windows::elevation::{ERROR_CANCELLED, run_as_administrator};
 
 use super::download::{PREFIX, Verified};
@@ -43,6 +43,9 @@ const HELPER_WAIT: Duration = Duration::from_secs(5 * 60);
 pub const DONE: u8 = 0;
 pub const FAILED: u8 = 1;
 pub const ENTRY_NOT_UPDATED: u8 = 3;
+/// Nothing to do: the program there is as new as the update, or newer. Another user of this computer
+/// updated the copy they share while this one had it open.
+pub const ALREADY_THERE: u8 = 4;
 
 /// Starts `file` with `parameters` and administrator rights. With `wait`, waits for it and gives
 /// its exit code; Windows' question answered no is `PermissionDenied`.
@@ -85,6 +88,10 @@ pub fn helper_outcome(code: Option<u32>) -> io::Result<()> {
             log::warn!("replaced, but the all-users uninstall entry wasn't updated");
             Ok(())
         }
+        Some(Ok(ALREADY_THERE)) => {
+            log::info!("the program there is as new already");
+            Ok(())
+        }
         Some(_) => Err(io::Error::other(format!(
             "the helper with administrator rights failed (exit code {})",
             code.unwrap_or_default()
@@ -115,24 +122,34 @@ impl Trusted {
     }
 }
 
-/// The helper's work: `DONE`, `FAILED` or `ENTRY_NOT_UPDATED`. It has no window and no log: what
+/// The helper's work: `DONE`, `FAILED`, `ENTRY_NOT_UPDATED` or `ALREADY_THERE`. It has no window and no log: what
 /// went wrong is its exit code, which the app logs.
 pub fn replace_helper(trusted: &Trusted, arguments: &[String]) -> u8 {
-    let [download] = arguments else { return FAILED };
-    let Ok(version) = replace_signed(trusted, Path::new(download)) else { return FAILED };
+    let download = match arguments {
+        [download] => Path::new(download),
+        // 0.13.1 to 0.17.0 say which program to replace, the download and its hash. This newer helper is that
+        // program already, and `DONE` is the answer they know: they start it, and that is the update.
+        [program, _, _] if storage::same_location(Path::new(program), &trusted.exe) => return DONE,
+        _ => return FAILED,
+    };
+    let version = match replace_signed(trusted, download) {
+        Ok(version) => version,
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => return ALREADY_THERE,
+        Err(_) => return FAILED,
+    };
     if update_all_users_entry(&trusted.exe, &version).is_ok() { DONE } else { ENTRY_NOT_UPDATED }
 }
 
 /// Puts `download` in place of the trusted program and returns its version, once everything about it
 /// holds: a plain file named as a download, a signature beside it by a trusted key, whose statement
-/// names this build's file and a newer version, and the copy made beside the program (where only
-/// administrators write) matching both the signed hash and the signature.
+/// names this build's file and a newer version, and the bytes that go in matching both the signed hash and
+/// the signature.
 pub fn replace_signed(trusted: &Trusted, download: &Path) -> io::Result<semver::Version> {
     refuse_unless_plain_download(download)?;
     let signature = read_signature(&signature_beside(download))?;
     let statement = Statement::read(&signature.trusted_comment).ok_or_else(|| refused("no release statement"))?;
     if statement.version <= trusted.current {
-        return Err(refused("not a newer version"));
+        return Err(io::Error::new(io::ErrorKind::AlreadyExists, "refused: not a newer version"));
     }
     if trusted.build.asset_name(&statement.version).as_deref() != Some(statement.file.as_str()) {
         return Err(refused("not this build's file"));

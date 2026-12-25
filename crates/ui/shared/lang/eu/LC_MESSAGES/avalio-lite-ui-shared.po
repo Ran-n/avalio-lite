@@ -70,7 +70,7 @@ msgid "The database couldn't be opened ({}). Open another one, or start a new on
 msgstr "Datu-basea ezin izan da ireki ({}). Ireki beste bat, edo sortu berri bat."
 
 msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
-msgstr "Blokeatutako datu-basea {}-n geratzen da, aldaketarik gabe; ireki berriro bere PINarekin noiznahi nahi duzunean. PINik gabe inork ezin du irakurri. Berriro hasteko, sortu datu-base berri bat beste karpeta batean."
+msgstr "Blokeatutako datu-basea {}-n geratzen da, aldaketarik gabe; ireki berriro bere PINarekin nahi duzunean. PINik gabe inork ezin du irakurri. Berriro hasteko, sortu datu-base berri bat beste karpeta batean."
 
 msgid "Back to the lock screen"
 msgstr "Itzuli blokeo-pantailara"
@@ -92,11 +92,11 @@ msgstr "Kendu klase honetatik"
 
 msgid "{n} pupil"
 msgid_plural "{n} pupils"
-msgstr[0] "{n} ikasle"
+msgstr[0] "ikasle {n}"
 msgstr[1] "{n} ikasle"
 
 msgid "Test weights add up to {}%, not 100%"
-msgstr "Proben pisuen batura {} %, ez 100 %"
+msgstr "Proben pisuen batura % {}, ez % 100"
 
 msgid "Bonus test"
 msgstr "Proba gehigarria"
@@ -108,10 +108,10 @@ msgid "Show weights & scales"
 msgstr "Erakutsi pisuak eta eskalak"
 
 msgid "Export to Excel…"
-msgstr "Esportatu Excel-era…"
+msgstr "Esportatu Excelera…"
 
 msgid "Import from Excel…"
-msgstr "Inportatu Excel-etik…"
+msgstr "Inportatu Exceletik…"
 
 msgid "Delete class"
 msgstr "Ezabatu klasea"
@@ -135,7 +135,7 @@ msgid "Test"
 msgstr "Proba"
 
 msgid "A mark out of a maximum that counts towards the final grade"
-msgstr "Gehienezko balio batez emandako nota, azken notan kontatzen dena"
+msgstr "Gehieneko baten gaineko nota, azken notan kontatzen dena"
 
 msgid "Info"
 msgstr "Informazioa"
@@ -153,7 +153,7 @@ msgid "Average"
 msgstr "Batezbestekoa"
 
 msgid "Mean of the marked tests"
-msgstr "Kalifikatutako probena batezbestekoa"
+msgstr "Kalifikatutako proben batezbestekoa"
 
 msgid "Rounded"
 msgstr "Biribildua"
@@ -168,7 +168,7 @@ msgid "Each class gets its own sheet: pupils down the side, tests and notes acro
 msgstr "Klase bakoitzak bere orria du: ikasleak ilaretan, eta probak eta oharrak zutabeetan, goialdean."
 
 msgid "Class name, e.g. 2º ESO A"
-msgstr "Klasearen izena, adib. 2º ESO A"
+msgstr "Klasearen izena, adib. DBH 2. A"
 
 msgid "Create class"
 msgstr "Sortu klasea"
@@ -186,7 +186,7 @@ msgid "+ Add pupil"
 msgstr "+ Gehitu ikaslea"
 
 msgid "+{}% bonus"
-msgstr "+{} % gehigarria"
+msgstr "+% {} gehigarria"
 
 msgid "Add from another class…"
 msgstr "Gehitu beste klase batetik…"
@@ -213,7 +213,7 @@ msgid "Appearance"
 msgstr "Itxura"
 
 msgid "Average: the mean of the marked tests"
-msgstr "Batezbestekoa: kalifikatutako probena batezbestekoa"
+msgstr "Batezbestekoa: kalifikatutako proben batezbestekoa"
 
 msgid "Change PIN"
 msgstr "Aldatu PINa"
@@ -234,7 +234,7 @@ msgid "Close"
 msgstr "Itxi"
 
 msgid "Counts on top of the 100%"
-msgstr "100 %-tik gora kontatzen du"
+msgstr "% 100etik gora kontatzen du"
 
 msgid "Current PIN"
 msgstr "Uneko PINa"
@@ -285,19 +285,19 @@ msgid "Rounded: another column rounded to whole marks or decimals"
 msgstr "Biribildua: beste zutabe bat, osoko edo hamartar zenbakietara biribildua"
 
 msgid "Rounds"
-msgstr "Biribilduz"
+msgstr "Biribiltzen du"
 
 msgid "Test: a mark out of a maximum that counts towards the final grade"
-msgstr "Proba: gehienezko balio batez emandako nota, azken notan kontatzen dena"
+msgstr "Proba: gehieneko baten gaineko nota, azken notan kontatzen dena"
 
 msgid "Text"
 msgstr "Testua"
 
 msgid "The normal tests add up to {}%."
-msgstr "Proba arruntak {} % batzen dira."
+msgstr "Proba arrunten batura % {} da."
 
 msgid "The normal tests add up to {}%. Bonus tests add {}% on top, up to the maximum grade."
-msgstr "Proba arruntak {} % batzen dira. Proba gehigarriek beste {} % gehitzen dute, gehienezko notara arte."
+msgstr "Proba arrunten batura % {} da. Proba gehigarriek beste % {} gehitzen dute, gehienezko notara arte."
 
 msgid "Title"
 msgstr "Izenburua"
@@ -313,7 +313,7 @@ msgstr "‹ Ezkerrera"
 
 msgid "{n} passing"
 msgid_plural "{n} passing"
-msgstr[0] "{n} gainditu"
+msgstr[0] "gainditu {n}"
 msgstr[1] "{n} gainditu"
 
 msgid "{n} passes thanks to rounding"
@@ -332,7 +332,7 @@ msgstr "Erakutsi ikasle guztiak"
 
 msgid "{n} failing"
 msgid_plural "{n} failing"
-msgstr[0] "{n} suspentso"
+msgstr[0] "suspentso {n}"
 msgstr[1] "{n} suspentso"
 
 
@@ -385,7 +385,7 @@ msgid "Keyboard shortcuts"
 msgstr "Teklatuko lasterbideak"
 
 msgid "Shortcuts work anywhere on this screen, even while you type in a cell. Press Change and then the new keys."
-msgstr "Lasterbideak pantaila honetako edozein tokitan funtzionatzen dute, baita gelaxka batean idazten ari zarenean ere. Sakatu Aldatu eta gero tekla berriak."
+msgstr "Lasterbideek pantaila honetako edozein tokitan funtzionatzen dute, baita gelaxka batean idazten ari zarenean ere. Sakatu Aldatu eta gero tekla berriak."
 
 msgid "Change"
 msgstr "Aldatu"
@@ -415,7 +415,7 @@ msgid "Restore from a backup…"
 msgstr "Berreskuratu babeskopia bat…"
 
 msgid "This backup is encrypted. Type the PIN it was made with."
-msgstr "Babeskopia hau zifratuta dago. Idatzi egin zen PINa."
+msgstr "Babeskopia hau zifratuta dago. Idatzi babeskopia egiteko erabili zen PINa."
 
 msgid "Backup PIN"
 msgstr "Babeskopiaren PINa"
@@ -427,7 +427,7 @@ msgid "Add classes from a backup…"
 msgstr "Gehitu klaseak babeskopia batetik…"
 
 msgid "{}%"
-msgstr "{} %"
+msgstr "% {}"
 
 msgid "provisional"
 msgstr "behin-behinekoa"
@@ -532,7 +532,7 @@ msgid "Stop skipping {}"
 msgstr "Utzi {} bertsioa saltatzeari"
 
 msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
-msgstr "avalio lite bertsio berriak bilatzen ditu GitHub eta GitLab-en egunean behin, eta jakinarazten dizu bat argitaratzen denean. Ez du zuri buruzko ezer bidaltzen."
+msgstr "avalio lite-k bertsio berriak bilatzen ditu GitHub eta GitLaben egunean behin, eta jakinarazten dizu bat argitaratzen denean. Ez du zuri buruzko ezer bidaltzen."
 
 msgid "About"
 msgstr "Honi buruz"
@@ -544,10 +544,10 @@ msgid "By {}"
 msgstr "Egilea: {}"
 
 msgid "Made by Breren"
-msgstr "Breren-ek egina"
+msgstr "Brerenek egina"
 
 msgid "Open the Breren website"
-msgstr "Ireki Breren-en webgunea"
+msgstr "Ireki Brerenen webgunea"
 
 msgid "avalio lite is under the PayBack License (PBL) 2.1: free for people, not for profit. It is built with open-source code under its own licences."
 msgstr "avalio lite PayBack License (PBL) 2.1 lizentziapean dago: doakoa pertsonentzat, ez irabazi asmorako. Kode irekiarekin egina dago, bere lizentzia propioen pean."
@@ -610,7 +610,7 @@ msgid "Your PIN, to go back to the sheet"
 msgstr "Zure PINa, orrira itzultzeko"
 
 msgid "Your PIN, to show the grades of {}"
-msgstr "Zure PINa, {}-ren notak erakusteko"
+msgstr "Zure PINa, {}(r)en notak erakusteko"
 
 msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
 msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. Ikasle bati notak erakustean eta orrira itzultzean zure PINa eskatzen da."
@@ -619,7 +619,7 @@ msgid "Each pupil sees only their own grades. With no PIN set, anyone at the com
 msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. PINik ezarri gabe, ordenagailuan dagoen edozeinek besteenak ireki ditzake; ezarri PIN bat Ezarpenetan hori saihesteko."
 
 msgid "Picture of {}"
-msgstr "{}-ren argazkia"
+msgstr "{}(r)en argazkia"
 
 msgid "Number {} in this class, by surname"
 msgstr "{} zenbakia klase honetan, abizenen arabera"
@@ -664,16 +664,16 @@ msgid "Showing pupils their grades"
 msgstr "Ikasleei notak erakustea"
 
 msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
-msgstr "Orrira itzultzeko soilik galdetzea azkarragoa da klasean, baina ordenagailuan dagoenak edozein ikaslearen notak ikus ditzake orduan."
+msgstr "Orrira itzultzeko soilik eskatzea azkarragoa da klasean, baina ordenagailuan dagoenak edozein ikaslearen notak ikus ditzake orduan."
 
 msgid "Ask for the PIN before each pupil"
-msgstr "Galdetu PINa ikasle bakoitzaren aurretik"
+msgstr "Eskatu PINa ikasle bakoitzaren aurretik"
 
 msgid "Only to go back to the sheet"
 msgstr "Orrira itzultzeko soilik"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. Orrira itzultzeak zure PINa eskatzen du; ikasle bat erakustea ez (Ezarpenak › PIN eta zifratzea)."
+msgstr "Ikasle bakoitzak bere notak bakarrik ikusten ditu. Orrira itzultzeak zure PINa eskatzen du; ikasle bati notak erakusteak ez (Ezarpenak › PIN eta zifratzea)."
 
 msgid "Language: {}"
 msgstr "Hizkuntza: {}"
@@ -685,7 +685,7 @@ msgid "Group"
 msgstr "Taldea"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Bakoitza bere gehienekoaren gainean kalifikatutako zatiak, proba baten moduan kontatzen duen nota batean batez bestekotuta"
+msgstr "Bakoitza bere gehienekoaren gainean kalifikatutako zatiak; haien batezbestekoa proba baten moduan kontatzen den nota bat da"
 
 msgid "Show the parts of {}"
 msgstr "Erakutsi {}(r)en zatiak"
@@ -694,7 +694,7 @@ msgid "Show only the mark of {}"
 msgstr "Erakutsi {}(r)en nota soilik"
 
 msgid "Add a part to {}"
-msgstr "Gehitu zati bat {}(e)ri"
+msgstr "Gehitu zati bat {}(r)i"
 
 msgid "Mark"
 msgstr "Nota"
@@ -706,7 +706,7 @@ msgid "Parts hidden"
 msgstr "Ezkutuan"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Taldea: bere zatien batez bestekoa, bakoitza bere gehienekoaren gainean; proba baten moduan kontatzen da"
+msgstr "Taldea: bere zatien batezbestekoa, bakoitza bere gehienekoaren gainean; proba baten moduan kontatzen da"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Zatia: gehieneko baten gaineko nota; ez da inongo talderena, beraz ez da inon kontatzen"
@@ -725,7 +725,7 @@ msgstr "+ Gehitu zatia"
 
 msgid "{n} part"
 msgid_plural "{n} parts"
-msgstr[0] "{n} zati"
+msgstr[0] "zati {n}"
 msgstr[1] "{n} zati"
 
 msgid "OK, add the pupil"
@@ -798,7 +798,7 @@ msgid "An evaluation without a weight takes an equal share of what the others le
 msgstr "Pisurik gabeko ebaluazio batek besteek uzten dutenaren zati berdina hartzen du. Gainditu beharreko bat ez gainditzeak ikasturtea ez gainditzea dakar, batezbestekoa edozein dela ere."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
-msgstr "Idatzitako pisuen batura {} % da jada, beraz, pisurik gabeko ebaluazio batek ez du ezer balio"
+msgstr "Idatzitako pisuen batura % {} da jada, beraz, pisurik gabeko ebaluazio batek ez du ezer balio"
 
 msgid "Evaluation weights add up to {}%, not 100%"
-msgstr "Ebaluazioen pisuen batura {} %, ez 100 %"
+msgstr "Ebaluazioen pisuen batura % {}, ez % 100"

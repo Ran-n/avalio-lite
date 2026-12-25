@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.062570
-+ Revised: 	2026/12/24 23:02:28.191478
++ Revised: 	2026/12/25 03:50:00.403445
 */
 
 //! `config.toml`: where the data lives and the view preferences. `preferences` holds the settings
@@ -48,7 +48,7 @@ pub struct AppConfig {
     #[serde(default)]
     pub preferences: Preferences,
     /// Keyboard shortcuts changed from their defaults, by action name (`lock = "Ctrl+K"`); checked
-    /// by the shortcuts code's `Shortcuts::from_config`. Kept outside `Preferences` so that stays `Copy`.
+    /// by the shortcuts code's `Shortcuts::from_config`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub shortcuts: BTreeMap<String, String>,
     /// The class open when the app last showed this database, opened again at the next start.

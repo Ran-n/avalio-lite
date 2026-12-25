@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:21.470739
-+ Revised: 	2026/12/24 23:02:35.772618
++ Revised: 	2026/12/25 03:50:05.647485
 */
 
 //! The error texts in Chinese, grouped by what went wrong: the database, files and folders, the
@@ -69,7 +69,7 @@ fn database(error: &AppError) -> String {
         AppError::KeptAside { kept, path } => {
             let (kept, path) = (kept.display(), path.display());
             format!(
-                "操作失败，且数据无法放回原处。数据已安全保存在 {kept}。请关闭程序，删除 {path} 中的内容，然后将已保存的副本改回原名，以便再次使用。"
+                "操作失败，且数据无法放回原处。数据已安全保存在 {kept}。请关闭程序，将 {path} 处的文件移到别处，然后将已保存的副本改为该文件名，以便再次使用。"
             )
         }
         AppError::NoDatabaseOpen => "没有打开任何数据库。".to_owned(),
@@ -129,7 +129,7 @@ fn pupils_in_file(error: &AppError) -> String {
             format!("文件中的“{name}”出现了两次；每位学生只能出现一次。")
         }
         AppError::AmbiguousPupilInFile(name) => format!(
-            "本班有不止一位“{name}”，文件无法说明这些分数是谁的。请在表格和文件中使用不同的姓名，或手动输入这些分数。"
+            "本班有不止一位“{name}”，文件无法说明这些成绩是谁的。请在工作表和文件中使用不同的姓名，或手动输入这些成绩。"
         ),
         _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
@@ -166,7 +166,7 @@ fn fields(error: &AppError) -> String {
             format!("“{value}”不是有效的向上取整起点。请输入 0.01 到 0.99 之间的数，例如 0.6。")
         }
         AppError::NotEditable => "此内容无法编辑。".to_owned(),
-        AppError::InvalidRoundSource => "取整列只能对同一班级的一项测验、一个组、总评成绩或平均分取整。".to_owned(),
+        AppError::InvalidRoundSource => "取整列只能对同一班级的一项测验、一个分组、总评成绩或平均分取整。".to_owned(),
         AppError::InvalidPin => "PIN码需为 4 到 128 个字符：数字、字母、空格或符号。".to_owned(),
         AppError::PinMismatch => "两次输入的 PIN码不一致。请输入两次相同的 PIN码。".to_owned(),
         AppError::WrongPin => "PIN码错误。".to_owned(),

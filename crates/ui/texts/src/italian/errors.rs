@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:07.796861
-+ Revised: 	2026/12/24 23:02:45.178698
++ Revised: 	2026/12/25 03:50:08.146676
 */
 
 //! The error texts in Italian, grouped by what went wrong: the database, files and folders, the fields
@@ -190,7 +190,7 @@ fn fields(error: &AppError) -> String {
         }
         AppError::NotEditable => "Quel valore non si può modificare.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Una colonna di arrotondamento può arrotondare solo una verifica, un gruppo, un voto finale o una media della stessa classe."
+            "Una colonna arrotondata può arrotondare solo una verifica, un gruppo, un voto finale o una media della stessa classe."
                 .to_owned()
         }
         AppError::InvalidPin => "Un PIN va da 4 a 128 caratteri: cifre, lettere, spazi o simboli.".to_owned(),

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.224094
-+ Revised: 	2026/12/24 23:02:10.828959
++ Revised: 	2026/12/25 03:49:49.890414
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
@@ -35,7 +35,7 @@ use avalio_lite_ui_texts::Language;
 use avalio_lite_ui_update::{Updater, Updates};
 use avalio_lite_ui_workspace::screens::{Screens, SharedScreens};
 use avalio_lite_ui_workspace::worker::SharedWorker;
-use avalio_lite_ui_workspace::{SharedDialogs, SharedState, language, theme, view};
+use avalio_lite_ui_workspace::{SharedDialogs, SharedState, keyboard, language, theme, view};
 
 /// A window wired to its state and showing the screen startup chose, not yet running.
 pub struct Session {
@@ -73,6 +73,7 @@ pub fn open(
     let state = Rc::new(RefCell::new(AppState::new(store, logger)));
     let window = AppWindow::new().map_err(|error| error.to_string())?;
     dialogs.belong_to(&window);
+    keyboard::wire(&window);
     language::list(&window);
     language::apply(&window, preferences.language.unwrap_or(system_language));
     theme::apply_preference(&window, &preferences, system_dark);

@@ -11,6 +11,7 @@ import { Backup } from "backup.slint";
 import { Update, UpdateBanner } from "update.slint";
 import { UpdateBar } from "update-bar.slint";
 import { Keyboard, KeyboardArea } from "components/focus.slint";
+import { MenuEntry } from "components/menu.slint";
 import { LanguageOption, Languages } from "languages.slint";
 import { About, AboutLink } from "about.slint";
 import { GradeItem, PinAsked, PupilCard, PupilView, PupilViewStage } from "pupil-view.slint";
@@ -18,7 +19,7 @@ import { PupilGradesPage } from "pupil-view/grades-page.slint";
 import { PupilMenuPage } from "pupil-view/menu-page.slint";
 
 export { SetupNotice, Section, AddablePupil, CellItem, ClassItem, ColumnItem, ColumnType, ColumnWidths, DuplicateContents, Gradebook, RowItem, Tone, Theme }
-export { LanguageOption, Languages, Keyboard, KeyboardArea }
+export { LanguageOption, Languages, Keyboard, KeyboardArea, MenuEntry }
 export { YearCell, YearColumn, YearRow, YearSettingsItem, YearSheet, YearWeights }
 export { ShortcutAction, ShortcutItem, Shortcuts, Backup, Licence, Update, UpdateBanner, About, AboutLink, GradeItem, PinAsked, PupilCard, PupilPanelItem, PupilView, PupilViewStage }
 
@@ -106,6 +107,10 @@ export component AppWindow inherits Window {
         if (root.licensed && !root.setup-required && !root.locked && root.stage != PupilViewStage.pin) {
             shortcuts.focus();
         }
+        if (!root.licensed) {
+            // the recorder would take every key typed in the licence key's field
+            Shortcuts.recording = -1;
+        }
     }
     // leaving Settings ends a recording; starting one takes the keyboard, wherever it was
     changed section => {
@@ -175,16 +180,42 @@ export component AppWindow inherits Window {
     }
 
     /// Puts the keyboard on the window itself, so the shortcuts work while no field has it. Not on the
-    /// screens whose own field holds it.
+    /// screens whose own field holds it; the licence screen has none while it only offers to check again.
+    property <bool> takes-keyboard: !root.setup-required && !root.locked
+        && (Licence.licensed ? root.stage != PupilViewStage.pin : !Licence.asks-for-key);
     public function take-keyboard() {
-        if (!root.setup-required && !root.locked && Licence.licensed && root.stage != PupilViewStage.pin) {
+        if (root.takes-keyboard) {
             shortcuts.focus();
         }
     }
 
     // Enter in a name or a last mark leaves the field: without this the next shortcut went nowhere
     property <int> times-left: Keyboard.times-left;
-    changed times-left => { root.take-keyboard(); }
+    changed times-left => {
+        // an open side panel has keys of its own, and takes it instead
+        if (Gradebook.panel-index < 0 && !YearSheet.panel-open) {
+            root.take-keyboard();
+        }
+    }
+
+    /// Whether anything in the window has the keyboard. Asked of the Rust side, since the control that had it
+    /// may be gone without a word.
+    callback keyboard-is-lost() -> bool;
+    // Whatever takes away the control with the keyboard (a row drawn again, a button that goes once pressed)
+    // would leave every shortcut dead until the next click, so the window looks and takes it back.
+    Timer {
+        interval: 200ms;
+        running: true;
+        triggered => {
+            if (root.keyboard-is-lost()) {
+                if (root.setup-required || root.takes-keyboard) {
+                    root.take-keyboard();
+                } else {
+                    Keyboard.times-lost += 1;
+                }
+            }
+        }
+    }
 
     shortcuts := FocusScope {
         capture-key-pressed(event) => {
@@ -234,9 +265,10 @@ export component AppWindow inherits Window {
 
         // A new version: a strip across the very top of the window, above every screen (setup, the
         // lock and licence screens, the sidebar and pages), so a check shows it at once wherever the
-        // user is. Never while a pupil is at the computer: they could restart the app.
+        // user is. Never while a pupil is at the computer: they could restart the app. The licence screen
+        // covers the pupil view too.
         VerticalLayout {
-            if Update.banner != UpdateBanner.hidden && root.stage == PupilViewStage.off: UpdateBar { }
+            if Update.banner != UpdateBanner.hidden && (root.stage == PupilViewStage.off || !Licence.licensed): UpdateBar { }
             Rectangle {
                 vertical-stretch: 1;
                 if root.setup-required: SetupPage {

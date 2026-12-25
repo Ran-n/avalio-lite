@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.139186
-+ Revised: 	2026/12/24 23:02:30.500671
++ Revised: 	2026/12/25 03:50:01.724674
 */
 
 //! Wires the gradebook to the window: one module per part of the screen, and here what they share (running
@@ -25,7 +25,7 @@ mod year;
 
 use avalio_lite_ui_workspace::sheet::{current_class_id, current_evaluation_id};
 use rusqlite::Connection;
-use slint::ComponentHandle;
+use slint::{ComponentHandle, SharedString};
 
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_state::AppState;
@@ -49,6 +49,7 @@ pub fn wire(window: &AppWindow, state: &SharedState, dialogs: &SharedDialogs) {
     wire_preferences(window, state);
     window.global::<Gradebook>().on_field_restored(with_window(window, |window| {
         window_view::clear_error(window);
+        window.global::<Gradebook>().set_own_rounding_error(SharedString::new());
         saved::clear_not_saved(window);
     }));
     // Ctrl+S and a cell's ✓: what is typed is saved already, so this only says so, or that it wasn't

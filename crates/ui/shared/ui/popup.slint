@@ -1,0 +1,40 @@
+// What every popup over the page is made of: its surface, and the keys it hands on.
+
+import { Gradebook } from "gradebook.slint";
+import { ShortcutAction, Shortcuts } from "shortcuts.slint";
+import { MenuSurface } from "components/menu.slint";
+
+// A popup has the keys to itself, so the window's shortcuts never saw one pressed in it: they are handed on
+// from here, and the popup closes. Keys only arrive while something in it has the focus; one whose content
+// doesn't take it by itself asks for it with `take-keys` when it opens.
+export component PopupSurface inherits MenuSurface {
+    callback close();
+
+    public function take-keys() {
+        scope.focus();
+    }
+
+    scope := FocusScope {
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close();
+                return accept;
+            }
+            let action = Shortcuts.find(event.text, event.modifiers.control, event.modifiers.shift, event.modifiers.alt);
+            if (action != ShortcutAction.none) {
+                Shortcuts.requested = action;
+                root.close();
+                return accept;
+            }
+            // Ctrl+S, pressed by habit, as in the window; not over a value that was refused
+            if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && (event.text == "s" || event.text == "S")) {
+                if (Gradebook.own-rounding-error == "") {
+                    Gradebook.confirm-saved();
+                }
+                return accept;
+            }
+            return reject;
+        }
+        @children
+    }
+}

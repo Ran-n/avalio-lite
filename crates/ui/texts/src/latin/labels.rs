@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:18.476431
-+ Revised: 	2026/12/24 13:15:10.907118
++ Revised: 	2026/12/25 03:50:09.368717
 */
 
 //! The fixed words in Latin: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -40,7 +40,7 @@ pub(crate) fn kind_name(column_type: ColumnType) -> &'static str {
     match column_type {
         ColumnType::FirstName => EXPORT.first_name,
         ColumnType::Surname => EXPORT.surname,
-        ColumnType::Info => "Annotatio",
+        ColumnType::Info => "Informatio",
         ColumnType::Test => "Probatio",
         ColumnType::Group => "Coetus",
         ColumnType::Part => "Pars",
@@ -67,7 +67,7 @@ pub(crate) fn new_column_title(column_type: ColumnType, number: usize) -> String
 /// What the shortcut does, as Settings lists it.
 pub(crate) fn action_label(action: Action) -> &'static str {
     match action {
-        Action::Lock => "Obserare",
+        Action::Lock => "Obsera",
         Action::ToggleTheme => "Muta inter lucidum et obscurum",
         Action::ToggleColumnSettings => "Pondera et scalas ostende aut occulta",
         Action::ToggleSidebar => "Contrahe aut expande paginam lateralem",

@@ -42,6 +42,8 @@ export component Sidebar inherits Rectangle {
     callback toggle-theme();
     // the page is about to change, so what the last page said is out of date
     callback navigating();
+    // the page changes for a class typed here, whose field goes on with the next one
+    in-out property <bool> keeps-keyboard;
     // folded to a 64 px rail of icons and short class names (Gradebook.toggle-sidebar, Ctrl+B);
     // the texts go as soon as it starts folding, so nothing wraps while the width animates
     property <bool> collapsed: Gradebook.sidebar-collapsed;
@@ -143,9 +145,10 @@ export component Sidebar inherits Rectangle {
                 placeholder: @tr("New class");
                 accepted(text) => {
                     root.navigating();
-                    root.section = Section.sheet;
                     if (Gradebook.create-class(text)) {
                         self.clear();
+                        root.keeps-keyboard = root.section != Section.sheet;
+                        root.section = Section.sheet;
                     }
                     // ready for the next one, also when a side panel closed with the class that was open
                     self.focus-input();

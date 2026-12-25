@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:39.876805
-+ Revised: 	2026/12/24 23:02:39.110834
++ Revised: 	2026/12/25 03:50:07.500275
 */
 
 //! The update texts in Esperanto: the Settings status lines, the banner and the note after an update.
@@ -58,7 +58,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
 fn check_failed(reasons: &[(String, CheckError)]) -> String {
     let reasons: Vec<String> =
         reasons.iter().map(|(source, error)| format!("{source}: {}", check_reason(error))).collect();
-    format!("Ne povis serĉi ĝisdatigojn: {}.", reasons.join("; "))
+    format!("Ne eblis serĉi ĝisdatigojn: {}.", reasons.join("; "))
 }
 
 /// The banner while the update downloads: a percentage, a size, or nothing when neither is known.
@@ -100,7 +100,7 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
     let reason = match error {
         UpdateError::ChecksumMismatch => {
             return format!(
-                "La elŝuto de avalio lite {version} ne kongruis kun ĝia kontrolsumo, do ĝi ne estis instalita."
+                "La elŝuto de avalio lite {version} ne kongruis kun sia kontrolsumo, do ĝi ne estis instalita."
             );
         }
         UpdateError::NotSigned(_) => {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:07.228225
-+ Revised: 	2026/12/24 23:02:16.529755
++ Revised: 	2026/12/25 03:49:53.496848
 */
 
 //! The version lives in one place, `Cargo.toml`; everything that shows or ships it must follow.
@@ -106,9 +106,18 @@ fn the_installer_tests_look_under_the_app_id_the_app_reads() {
 #[test]
 fn the_installer_speaks_the_apps_languages() {
     let installer = read("packaging/windows/avalio-lite.iss");
-    for (name, file) in
-        [("en", "compiler:Default.isl"), ("gl", "Galician.isl"), ("es", "compiler:Languages\\Spanish.isl")]
-    {
+    let own = [("en", "compiler:Default.isl"), ("gl", "Galician.isl")].map(|(name, file)| (name, file.to_owned()));
+    let shipped = [
+        ("ca", "Catalan"),
+        ("de", "German"),
+        ("es", "Spanish"),
+        ("fr", "French"),
+        ("it", "Italian"),
+        ("pt", "Portuguese"),
+        ("ru", "Russian"),
+    ];
+    let shipped = shipped.map(|(name, language)| (name, format!("compiler:Languages\\{language}.isl")));
+    for (name, file) in own.into_iter().chain(shipped) {
         assert!(installer.contains(&format!("Name: \"{name}\"; MessagesFile: \"{file}\"")), "{name}");
     }
     let galician = read("packaging/windows/Galician.isl");

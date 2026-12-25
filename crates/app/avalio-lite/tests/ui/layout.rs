@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.941290
-+ Revised: 	2026/12/24 23:02:13.804849
++ Revised: 	2026/12/25 03:49:52.074815
 */
 
 //! Layout regressions: each text fits its window at the smallest size and in Galician.
 
 use crate::common::Ui;
-use crate::driver::{click, elements, find};
+use crate::driver::{click, elements, find, gradebook};
 use crate::fixtures::seeded;
 use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_shared::testing::ElementHandle;
@@ -172,6 +172,25 @@ fn regression_the_summary_line_fits_the_smallest_window_in_every_language() {
         let saved = ElementHandle::find_by_element_type_name(&ui.session.window, "SavedIndicator").next().unwrap();
         let right = saved.absolute_position().x + saved.size().width;
         assert!(right <= 968.5, "{language:?}: the line ends at {right}");
+        // a whole class in the smallest window of all: the note goes under the figures where it has no room
+        let window = &ui.session.window;
+        window.set_fit_min_width(910.0);
+        window.set_fit_min_height(470.0);
+        window.window().set_size(slint::LogicalSize::new(910.0, 470.0));
+        let gradebook = gradebook(&ui);
+        gradebook.set_pupil_count(35);
+        gradebook.set_class_average("6,45".into());
+        gradebook.set_passing(18);
+        gradebook.set_failing(17);
+        for saved_already in [false, true] {
+            gradebook.set_saved(saved_already);
+            let note = ElementHandle::find_by_element_type_name(window, "SavedIndicator").next().unwrap();
+            let figures = ElementHandle::find_by_element_id(window, "Summary::figures").next().unwrap();
+            let end = |element: &ElementHandle| element.absolute_position().x + element.size().width;
+            assert!(end(&note) <= 878.5 && end(&figures) <= 878.5, "{language:?}: {} {}", end(&note), end(&figures));
+            let is_under = note.absolute_position().y >= figures.absolute_position().y + figures.size().height;
+            assert!(is_under || end(&figures) <= note.absolute_position().x, "{language:?}: one over the other");
+        }
     }
 }
 

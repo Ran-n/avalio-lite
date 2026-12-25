@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.047841
-+ Revised: 	2026/12/24 23:02:18.966782
++ Revised: 	2026/12/25 03:49:54.024281
 */
 
 //! Grade calculation: the number, the text and the tone of every cell in a row, and a class's summary. Pure
@@ -22,7 +22,8 @@ pub use measure::{Measure, Rounding};
 pub use numbers::{DISPLAY_DECIMALS, format_number, parse_number, round_from, round_to};
 use weights::counts_in_the_hundred;
 pub use weights::{
-    FULL_WEIGHT, bonus_weight_total, depends_on_weights, grades_are_provisional, weight_total, weights_add_up,
+    FULL_WEIGHT, bonus_weight_total, depends_on_weights, format_weight_total, grades_are_provisional, weight_total,
+    weights_add_up,
 };
 pub use year::{
     AfterFail, AfterPass, EvaluationResult, EvaluationWeights, WeightProblem, Year, YearRules, evaluation_weights,

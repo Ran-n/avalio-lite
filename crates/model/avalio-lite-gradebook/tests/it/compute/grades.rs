@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:54.747058
-+ Revised: 	2026/12/24 13:14:57.369439
++ Revised: 	2026/12/25 03:49:54.494002
 */
 
 //! Grade calculation: numbers, weights, bonuses, rounding, tones and a class's summary.
 
 use avalio_lite_gradebook::compute::{
-    Tone, bonus_weight_total, depends_on_weights, evaluate_row, format_number, grade_summary, parse_number, round_to,
-    weight_total, weights_add_up,
+    Tone, bonus_weight_total, depends_on_weights, evaluate_row, format_number, format_weight_total, grade_summary,
+    parse_number, round_to, weight_total, weights_add_up,
 };
 use avalio_lite_gradebook::model::{Column, ColumnKind};
 use proptest::prelude::*;
@@ -137,6 +137,17 @@ fn average_leaves_bonus_tests_out() {
         column(4, ColumnKind::Average { max_score: 10.0 }),
     ];
     assert_eq!(texts(&columns, &["6", "8", "1", ""])[3], "7");
+}
+
+/// The warning said "add up to 100%, not 100%" of three tests of 33.333 %.
+#[test]
+fn regression_a_total_that_is_not_100_never_reads_as_100() {
+    let thirds = [33.333; 3].map(|weight| test(1, weight, 10.0));
+    assert!(!weights_add_up(&thirds));
+    assert_eq!(format_weight_total(weight_total(&thirds)), "99.999");
+    assert_eq!(format_weight_total(100.004), "100.004");
+    assert_eq!(format_weight_total(100.0 + 1e-9), "100", "float noise is still the whole hundred");
+    assert_eq!(format_weight_total(66.666), "66.67");
 }
 
 #[test]

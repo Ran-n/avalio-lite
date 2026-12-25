@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:27.974688
-+ Revised: 	2026/12/24 23:02:55.343731
++ Revised: 	2026/12/25 03:50:22.116932
 */
 
 //! A copy installed for all users that an update left behind: the installers of 0.11.0 to 0.13.0
@@ -15,7 +15,6 @@ use avalio_lite_ui_shared::ui::{AppWindow, Update};
 use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
 use avalio_lite_ui_workspace::{view, with_window};
 use avalio_lite_update::registration::OldCopy;
-use avalio_lite_update::target::current_version;
 
 use super::updater::Updater;
 use super::view::show;
@@ -26,8 +25,7 @@ use super::view::show;
 pub fn find(updater: &Updater, exe_folder: &std::path::Path) {
     use avalio_lite_update::windows::UninstallEntry;
     let own = UninstallEntry::default();
-    let here = (exe_folder, &current_version());
-    let found = avalio_lite_update::registration::old_all_users_copy(&own, &UninstallEntry::all_users(), here);
+    let found = avalio_lite_update::registration::old_all_users_copy(&own, &UninstallEntry::all_users(), exe_folder);
     if let Some(old) = &found {
         log::warn!("an old all-users copy is still in {}", old.location.display());
     }

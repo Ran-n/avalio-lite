@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.784631
-+ Revised: 	2026/12/24 23:02:23.147766
++ Revised: 	2026/12/25 03:49:54.998821
 */
 
 //! Reads pupils and marks from the first tab of a workbook into a class: the names from the columns
@@ -22,7 +22,7 @@ use plan::{PlannedPupil, Target};
 pub use read::read_table;
 
 /// The labels a file's name columns may be headed by: those of every language, so a file made in
-/// either is read the same whatever the interface language is. Both list the languages in the same order.
+/// any of them is read the same whatever the interface language is. Both list the languages in the same order.
 #[derive(Debug, Clone, Copy)]
 pub struct NameHeaders<'a> {
     pub first_name: &'a [&'a str],

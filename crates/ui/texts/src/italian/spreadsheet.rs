@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:12.355628
-+ Revised: 	2026/12/24 23:02:45.969486
++ Revised: 	2026/12/25 03:50:08.572507
 */
 
 //! The texts about Excel exports and imports, in Italian.
@@ -15,7 +15,7 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Cartella di lavoro di Excel".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
-            format!("I pesi delle verifiche sommano {total}%, non 100%: i voti finali sono provvisori.")
+            format!("I pesi delle verifiche sommano a {total}%, non a 100%: i voti finali sono provvisori.")
         }
         SpreadsheetMessage::ExportHeldBack => "Non supera: una valutazione che va superata non lo è.".to_owned(),
         SpreadsheetMessage::ExportYearProvisional => {
@@ -23,11 +23,11 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
             let (verb, what) = if *count == 1 {
-                ("si sostituisce", "voto o osservazione")
+                ("si sostituisce", "voto o nota già presente")
             } else {
-                ("si sostituiscono", "voti o osservazioni")
+                ("si sostituiscono", "voti o note già presenti")
             };
-            format!("Importando {verb} {count} {what} già presenti in {class}. Continuare?")
+            format!("Importando {verb} {count} {what} in {class}. Continuare?")
         }
         SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
             import_done(*pupils, *new_pupils, *marks, class)
@@ -59,7 +59,7 @@ fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> S
     format!(
         "Importati {pupils} {}{added} e {marks} {} in {class}.",
         plural(pupils, "alunno", "alunni"),
-        plural(marks, "voto o osservazione", "voti o osservazioni")
+        plural(marks, "voto o nota", "voti o note")
     )
 }
 

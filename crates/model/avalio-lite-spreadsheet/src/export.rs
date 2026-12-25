@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/29 10:48:30.700090
-+ Revised: 	2026/12/24 23:02:22.559458
++ Revised: 	2026/12/25 03:49:54.882447
 */
 
 //! Saves a class sheet as an .xlsx workbook: the sheet as it shows on screen, then a tab listing
@@ -22,7 +22,8 @@ use rust_xlsxwriter::{ColNum, Format, FormatBorder, Note, RowNum, Workbook, Work
 
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_gradebook::compute::{
-    Evaluated, evaluate_row, format_number, grades_are_provisional, own_round_up_from, parse_number, weight_total,
+    Evaluated, evaluate_row, format_number, format_weight_total, grades_are_provisional, own_round_up_from,
+    parse_number, weight_total,
 };
 use avalio_lite_gradebook::model::{Column, ColumnKind, Sheet};
 use avalio_lite_gradebook::{classes, evaluations, sheet};
@@ -121,7 +122,7 @@ fn write_marks(
     // column to its whole length
     tab.autofit();
     if grades_are_provisional(&sheet.columns) {
-        let total = texts.localize_number(&format_number(weight_total(&sheet.columns)));
+        let total = texts.localize_number(&format_weight_total(weight_total(&sheet.columns)));
         let note = texts.weights_warning(&total);
         tab.write_string_with_format(row_number(sheet.rows.len() + 2)?, 0, note, &Format::new().set_italic())?;
     }

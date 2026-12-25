@@ -325,7 +325,7 @@ msgid "Only for this pupil. Empty: as the column, from {}."
 msgstr "Só para este alumno. Baleiro: coma a columna, desde {}."
 
 msgid "Showing {} of {}"
-msgstr "Amósanse {} de {}"
+msgstr "Alumnos á vista: {} de {}"
 
 msgid "Show all pupils"
 msgstr "Amosar todos os alumnos"
@@ -795,7 +795,7 @@ msgid "The higher counts, up to a bare pass"
 msgstr "Conta a máis alta, ata un aprobado xusto"
 
 msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
-msgstr "Unha avaliación sen peso leva unha parte igual do que deixan as outras. Suspender unha que hai que aprobar suspende o curso, sexa cal sexa a media."
+msgstr "Unha avaliación sen peso leva unha parte igual do que deixan as outras. Quen suspende unha que hai que aprobar suspende o curso, sexa cal sexa a media."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
 msgstr "Os pesos escritos xa suman {} %, así que unha avaliación sen peso non conta nada"

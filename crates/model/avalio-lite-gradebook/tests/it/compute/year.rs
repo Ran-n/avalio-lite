@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.857182
-+ Revised: 	2026/12/24 23:02:20.647632
++ Revised: 	2026/12/25 03:49:54.623046
 */
 
 //! The year's grade: the mean of the evaluations, those that must be passed, resits and the year exam.
@@ -148,17 +148,49 @@ fn regression_a_resit_just_under_half_of_100_fails_as_the_same_grade_does() {
     );
 }
 
+/// Out of 5 and rounded up from .60, half (2.5) rounds down to a 2: a resit capped there failed whatever its mark.
+#[test]
+fn regression_a_resit_up_to_a_bare_pass_passes_where_half_rounds_down() {
+    let measure = Measure { max_score: 5.0, rounding: Some(Rounding { decimals: 0, up_from: 60 }) };
+    let rules = YearRules { max_score: 5.0, up_from: 60, after_fail: AfterFail::HigherUpToPass, ..RULES };
+    let resat = |resit| year_of(&[EvaluationResult { measure, ..with_resit(4.0, resit) }], None, &rules);
+    let passed = resat(10.0);
+    assert_eq!(passed.standings, [Some(Standing::Passing)]);
+    assert!((passed.evaluations[0].unwrap() * 5.0 - 2.6).abs() < 1e-9, "{passed:?}");
+    assert_eq!(resat(5.0).standings, [Some(Standing::Failing)], "a 2.5 is a 2, as on the sheet");
+    let exam = year_of(&[EvaluationResult { measure, ..marked(4.0) }], Some(1.0), &rules);
+    assert_eq!((exam.rounded, exam.standing), (Some(3.0), Some(Standing::Passing)));
+}
+
 proptest! {
+    #[test]
+    fn a_bare_pass_passes_and_a_new_mark_that_passes_reaches_it(
+        max_score in 1.0f64..=100.0,
+        rounding in proptest::option::of((0u8..=3, 1u8..=99)),
+        new in 0.0f64..=1.0,
+    ) {
+        let measure = Measure { max_score, rounding: rounding.map(|(decimals, up_from)| Rounding { decimals, up_from }) };
+        // a whole mark can be more than the maximum itself: out of 1.2 from .30, no grade rounds to a pass
+        prop_assume!(measure.standing(1.0) == Standing::Passing);
+        prop_assert_eq!(measure.standing(measure.bare_pass()), Standing::Passing);
+        if measure.standing(new) == Standing::Passing {
+            prop_assert_eq!(measure.standing(new.min(measure.bare_pass())), Standing::Passing);
+        }
+    }
+
     #[test]
     fn a_higher_resit_never_turns_a_pass_into_a_fail(
         grade in 0.0f64..=10.0,
         better in 0.0f64..=10.0,
         rounding in proptest::option::of((0u8..=3, 1u8..=99)),
-        after_fail in prop_oneof![Just(AfterFail::NewMark), Just(AfterFail::Higher), Just(AfterFail::Average)],
+        max_score in prop_oneof![Just(10.0), Just(5.0), Just(7.0), Just(100.0), Just(2.5)],
+        after_fail in prop_oneof![
+            Just(AfterFail::NewMark), Just(AfterFail::Higher), Just(AfterFail::Average), Just(AfterFail::HigherUpToPass),
+        ],
         after_pass in prop_oneof![Just(AfterPass::Higher), Just(AfterPass::NewMark), Just(AfterPass::Average)],
     ) {
         let rounding = rounding.map(|(decimals, up_from)| Rounding { decimals, up_from });
-        let measure = Measure { max_score: 10.0, rounding };
+        let measure = Measure { max_score, rounding };
         let resit = grade.max(better);
         let judge = |result| year_of(&[result], None, &YearRules { after_fail, after_pass, ..RULES }).standings[0];
         let before = judge(EvaluationResult { measure, ..marked(grade) });

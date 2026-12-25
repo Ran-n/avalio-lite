@@ -37,9 +37,13 @@ export component ScrollingTextInput inherits Rectangle {
         input.select-all();
     }
 
+    // not one that has lost the keyboard already: the box it was in closed on the same Enter, and gave
+    // it back to where it was opened from
     public function leave() {
-        input.clear-focus();
-        Keyboard.times-left += 1;
+        if (input.has-focus) {
+            input.clear-focus();
+            Keyboard.times-left += 1;
+        }
     }
 
     // the window the text slides behind

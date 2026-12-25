@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:09:12.379287
-+ Revised: 	2026/12/24 23:02:58.470724
++ Revised: 	2026/12/25 03:50:01.372044
 */
 
 //! One running app per settings folder. Each running copy keeps the settings in memory and writes the whole
@@ -40,7 +40,10 @@ pub fn claim(dir: &Path) -> io::Result<Claim> {
     let lock = OpenOptions::new().create(true).truncate(false).write(true).open(dir.join(LOCK_FILE_NAME))?;
     match lock.try_lock() {
         Ok(()) => {
-            std::fs::write(&process_file, std::process::id().to_string())?;
+            // the lock is what counts: without this file a second copy only can't find the window
+            if let Err(error) = std::fs::write(&process_file, std::process::id().to_string()) {
+                log::warn!("could not write {}: {error}", process_file.display());
+            }
             Ok(Claim::First(Held { process_file, _lock: lock }))
         }
         Err(TryLockError::WouldBlock) => {
@@ -53,7 +56,9 @@ pub fn claim(dir: &Path) -> io::Result<Claim> {
 
 impl Drop for Held {
     fn drop(&mut self) {
-        if let Err(error) = std::fs::remove_file(&self.process_file) {
+        if let Err(error) = std::fs::remove_file(&self.process_file)
+            && error.kind() != io::ErrorKind::NotFound
+        {
             log::warn!("could not remove {}: {error}", self.process_file.display());
         }
     }
@@ -75,6 +80,15 @@ mod tests {
         drop(first);
         assert!(!settings.join(super::PROCESS_FILE_NAME).exists());
         assert!(matches!(claim(&settings).unwrap(), Claim::First(_)), "free again");
+    }
+
+    #[test]
+    fn a_process_file_that_cannot_be_written_still_leaves_the_folder_claimed() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join(super::PROCESS_FILE_NAME)).unwrap();
+        let first = claim(dir.path()).unwrap();
+        assert!(matches!(first, Claim::First(_)));
+        assert!(matches!(claim(dir.path()).unwrap(), Claim::Taken(None)));
     }
 
     #[test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:19.131159
-+ Revised: 	2026/12/24 23:02:47.810190
++ Revised: 	2026/12/25 03:50:09.544403
 */
 
 //! The licence texts in Latin: the licence screen's notices, the sheet's warnings and the Settings
@@ -29,11 +29,11 @@ pub(super) fn message(message: &LicenceMessage) -> String {
         LicenceMessage::NeedsInternet => needs_internet(),
         LicenceMessage::Wait { minutes } => format!("Nimis multa conamina. Iterum conare post {minutes} min."),
         LicenceMessage::Unreachable => {
-            "Servitor licentiarum attingi non potest. Recognosce conexionem ad interretem et iterum conare.".to_owned()
+            "Servitor licentiarum attingi non potest. Recognosce conexionem ad interrete et iterum conare.".to_owned()
         }
         LicenceMessage::NotSaved => not_saved(),
         LicenceMessage::ConnectBy { date } => {
-            format!("Ad interretem ante {date} conectere, ut avalio lite ut antea uti possis.")
+            format!("Ad interrete ante {date} conectere, ut avalio lite ut antea uti possis.")
         }
         LicenceMessage::EndsOn { date, email } => {
             format!("Licentia tua die {date} finitur. Scribe ad {email} ut eam renoves.")
@@ -47,7 +47,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
 
 /// The licence screen's first notice, with the format of a key.
 fn ask_for_key() -> String {
-    "avalio lite clavem licentiae ad currendum indiget. Eam apud breren.com/avalio-lite pete; talis est:
+    "avalio lite clave licentiae ad currendum indiget. Eam apud breren.com/avalio-lite pete; talis est:
 BRN-XXXX-XXXX-XXXX-XXXX"
         .to_owned()
 }
@@ -62,7 +62,7 @@ fn expired(date: Option<&str>, email: &str) -> String {
 
 /// The notice for a computer that has to connect to the internet to check the licence.
 fn needs_internet() -> String {
-    "Ad interretem conectere, ut avalio lite licentiam tuam confirmare possit. Sine conexione usque ad 30 dies continuos operatur."
+    "Ad interrete conectere, ut avalio lite licentiam tuam confirmare possit. Sine conexione usque ad 30 dies continuos operatur."
         .to_owned()
 }
 

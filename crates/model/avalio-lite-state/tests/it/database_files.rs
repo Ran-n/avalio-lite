@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.096257
-+ Revised: 	2026/12/24 23:02:24.674516
++ Revised: 	2026/12/25 03:49:57.934652
 */
 
 //! The database file: a missing, unreadable or foreign file, and copies kept by an update.
@@ -36,6 +36,21 @@ fn a_new_database_keeps_the_previous_copy_of_one_that_went_missing() {
         .collect();
     assert_eq!(kept, [b"the only good copy"]);
     assert!(!previous.exists());
+}
+
+/// The settings couldn't be saved, so the new database wasn't used; its file, left there, was refused as no
+/// database at the next try.
+#[test]
+fn regression_a_new_database_that_fails_can_be_made_again() {
+    let fixture = Fixture::new();
+    let mut state = fixture.state();
+    let config_dir = fixture.path("config");
+    fs::write(&config_dir, b"in the way").unwrap();
+    assert!(state.create_database(&fixture.path("data"), &fixture.path("logs")).is_err());
+    assert_eq!(fs::read_dir(fixture.path("data")).unwrap().count(), 0, "nothing is left of it");
+    fs::remove_file(&config_dir).unwrap();
+    state.create_database(&fixture.path("data"), &fixture.path("logs")).unwrap();
+    assert_eq!(pupil_count(&state), 0);
 }
 
 /// Asked to make a database where an interrupted change left the old one set aside, the app opens the old one.

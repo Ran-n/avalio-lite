@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.070703
-+ Revised: 	2026/11/23 13:00:31.070703
++ Revised: 	2026/12/25 03:49:51.092050
 */
 
 //! Columns: adding them from the menu, opening their settings, weights and moving them.
@@ -9,6 +9,7 @@
 use crate::driver::{click, click_element, click_menu_option, find, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{header, seeded};
 use crate::screens::{FIRST_MARK, column_titles};
+use avalio_lite_ui_shared::testing::ElementHandle;
 use slint::Model;
 
 // ---------------------------------------------------------------------------------------------
@@ -52,6 +53,22 @@ fn the_panel_edits_a_tests_settings() {
     assert_eq!(exam.max_score, "5");
     assert!(exam.bonus);
     assert!(!gradebook(&ui).get_weights_complete(), "a bonus test leaves the normal tests at 0%");
+}
+
+/// The switch never showed as on, so a second click turned the bonus on again.
+#[test]
+fn regression_the_open_panel_follows_what_is_changed_in_it() {
+    let ui = seeded();
+    click(&ui, "Exam");
+    for wanted in [true, false] {
+        click(&ui, "Bonus test");
+        assert_eq!(gradebook(&ui).get_columns().row_data(FIRST_MARK).unwrap().bonus, wanted);
+        assert_eq!(find(&ui, "Bonus test").accessible_checked(), Some(wanted));
+    }
+    type_into(&ui, "Title", "Oral");
+    let title = ElementHandle::find_by_element_type_name(&ui.session.window, "PanelTitle").next().unwrap();
+    let texts = title.query_descendants().match_type_name("Text").find_all();
+    assert!(texts.iter().any(|text| text.accessible_label().is_some_and(|label| label == "Oral")));
 }
 
 #[test]

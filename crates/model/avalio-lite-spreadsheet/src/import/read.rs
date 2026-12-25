@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.470617
-+ Revised: 	2026/12/24 23:02:23.334823
++ Revised: 	2026/12/25 03:49:55.149334
 */
 
 //! Reading the workbook's first tab into text cells, as the sheet would show them: the headers
@@ -80,8 +80,24 @@ fn shows_percentages(style: &Style) -> bool {
     /// Excel's own `0%` and `0.00%`
     const BUILT_IN: [u32; 2] = [9, 10];
     style.number_format.as_ref().is_some_and(|format| {
-        format.format_code.contains('%') || format.format_id.is_some_and(|id| BUILT_IN.contains(&id))
+        has_percent_sign(&format.format_code) || format.format_id.is_some_and(|id| BUILT_IN.contains(&id))
     })
+}
+
+/// Whether a number format multiplies by 100: only a bare `%` does. One in quotes, or after the marks that
+/// make the next character plain text (`\`) or a space of its width or fill (`_`, `*`), is just shown.
+fn has_percent_sign(format: &str) -> bool {
+    let mut characters = format.chars();
+    let mut is_quoted = false;
+    while let Some(character) = characters.next() {
+        match character {
+            '"' => is_quoted = !is_quoted,
+            '%' if !is_quoted => return true,
+            '\\' | '_' | '*' if !is_quoted => drop(characters.next()),
+            _ => {}
+        }
+    }
+    false
 }
 
 /// The cells of the first tab, from its first row and column to its last column.
@@ -117,6 +133,15 @@ impl Grid<'_> {
         }
         cell_text(data)
     }
+
+    /// Whether a row is the note this app's export puts under the marks while the weights don't add up to
+    /// 100 %, in any language and from any version: a percentage alone in its row. With anything beside it,
+    /// it may be a pupil's.
+    fn is_weights_note(&self, row: u32) -> bool {
+        let mut filled = self.cells.range((row, 0)..=(row, u32::MAX));
+        let (Some((_, only)), None) = (filled.next(), filled.next()) else { return false };
+        cell_text(only).is_some_and(|text| text.contains("100") && text.contains('%'))
+    }
 }
 
 /// The first row's headers: where the names are, the columns of the other headers (as columns of
@@ -139,7 +164,7 @@ fn read_pupils(grid: &mut Grid, span: Span, found: NameColumns, header_columns: 
     let mut filled: Vec<u32> = grid.cells.keys().map(|(row, _)| *row).filter(|row| *row > span.first_row).collect();
     filled.dedup();
     for row in filled {
-        if is_weights_note(&grid.text(row, span.first_column).unwrap_or_default()) {
+        if grid.is_weights_note(row) {
             continue;
         }
         match read_row(grid, row, found, header_columns) {
@@ -149,12 +174,6 @@ fn read_pupils(grid: &mut Grid, span: Span, found: NameColumns, header_columns: 
         }
     }
     (rows, unnamed_rows)
-}
-
-/// Whether a row is the note this app's export puts under the marks while the weights don't add up to
-/// 100 %, in any language and from any version: no name has a percentage in it.
-fn is_weights_note(first_cell: &str) -> bool {
-    first_cell.contains("100") && first_cell.contains('%')
 }
 
 /// What a row under the headers holds.

@@ -10,6 +10,8 @@ avalio lite is built with the open-source crates below, each under the licence n
 
 Slint, the toolkit the window is drawn with, is used under the Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0; Settings › About shows the attribution it asks for.
 
+`openssl-src` and `sqlcipher-src` carry the C code of OpenSSL (Apache-2.0) and of SQLCipher and SQLite, which is built into the app; SQLCipher's licence is at the end.
+
 This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by hand. It may name a crate only the tests use, but never misses one the app is built with.
 
 | Crate | Version | Licence |
@@ -50,8 +52,8 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [cfb](https://crates.io/crates/cfb/0.16.0) | 0.16.0 | MIT |
 | [cfg-if](https://crates.io/crates/cfg-if/1.0.5) | 1.0.5 | MIT OR Apache-2.0 |
 | [chrono](https://crates.io/crates/chrono/0.4.46) | 0.4.46 | MIT OR Apache-2.0 |
-| clavren-client | 0.7.0 | see its licence file |
-| clavren-protocol | 0.7.0 | see its licence file |
+| clavren-client | 0.8.0 | see its licence file |
+| clavren-protocol | 0.8.0 | see its licence file |
 | [clipboard-win](https://crates.io/crates/clipboard-win/5.5.1) | 5.5.1 | BSL-1.0 |
 | [clru](https://crates.io/crates/clru/0.6.3) | 0.6.3 | MIT |
 | [cmov](https://crates.io/crates/cmov/0.5.4) | 0.5.4 | Apache-2.0 OR MIT |
@@ -200,6 +202,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [num_enum](https://crates.io/crates/num_enum/0.7.6) | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | [num_enum_derive](https://crates.io/crates/num_enum_derive/0.7.6) | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | [once_cell](https://crates.io/crates/once_cell/1.21.4) | 1.21.4 | MIT OR Apache-2.0 |
+| [openssl-src](https://crates.io/crates/openssl-src/400.1.0+4.1.0) | 400.1.0+4.1.0 | MIT/Apache-2.0 |
 | [openssl-sys](https://crates.io/crates/openssl-sys/0.9.119) | 0.9.119 | MIT |
 | [option-ext](https://crates.io/crates/option-ext/0.2.0) | 0.2.0 | MPL-2.0 |
 | [ordered-float](https://crates.io/crates/ordered-float/5.5.1) | 5.5.1 | MIT |
@@ -282,6 +285,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [softbuffer](https://crates.io/crates/softbuffer/0.4.8) | 0.4.8 | MIT OR Apache-2.0 |
 | [spin_on](https://crates.io/crates/spin_on/0.1.1) | 0.1.1 | Apache-2.0 OR MIT |
 | [spirv](https://crates.io/crates/spirv/0.4.0+sdk-1.4.341.0) | 0.4.0+sdk-1.4.341.0 | Apache-2.0 |
+| [sqlcipher-src](https://crates.io/crates/sqlcipher-src/420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2) | 420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2 | MIT AND BSD-3-Clause AND blessing AND WTFPL |
 | [stable_deref_trait](https://crates.io/crates/stable_deref_trait/1.2.1) | 1.2.1 | MIT OR Apache-2.0 |
 | [static_assertions](https://crates.io/crates/static_assertions/1.1.0) | 1.1.0 | MIT OR Apache-2.0 |
 | [strict-num](https://crates.io/crates/strict-num/0.1.1) | 0.1.1 | MIT |
@@ -386,3 +390,32 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [zopfli](https://crates.io/crates/zopfli/0.8.4) | 0.8.4 | Apache-2.0 |
 | [zune-core](https://crates.io/crates/zune-core/0.5.6) | 0.5.6 | MIT OR Apache-2.0 OR Zlib |
 | [zune-jpeg](https://crates.io/crates/zune-jpeg/0.5.19) | 0.5.19 | MIT OR Apache-2.0 OR Zlib |
+
+## SQLCipher
+
+```text
+Copyright (c) 2025, ZETETIC LLC
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the ZETETIC LLC nor the
+      names of its contributors may be used to endorse or promote products
+      derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY ZETETIC LLC ''AS IS'' AND ANY
+EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL ZETETIC LLC BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

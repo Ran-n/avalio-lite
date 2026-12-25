@@ -1,7 +1,7 @@
 ; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/24 23:02:56.563945
+;+ Revised: 	2026/12/25 03:50:26.917014
 ; ------------------------------------------------------------------------------
 
 ; Inno Setup script for the avalio-lite setup (installer) for Windows 64-bit.
@@ -10,6 +10,7 @@
 ;   /DOutputName=<name>          the asset name without .exe, from avalio-lite-asset-name
 ;   /DOutputDir=<folder>         where the setup is written
 ;   /DSourceExe=<path>           the exe to install, as a full path
+;   /DForOldUpdaters             only for the bridge file, which the updaters of 0.6.0 to 0.10.0 run
 ; The output name is not built here, so the name rules live only in crates/model/avalio-lite-update/src/target.rs.
 ; Relative paths below are relative to this file, in packaging\windows\.
 
@@ -45,7 +46,14 @@ UsePreviousGroup=no
 ShowLanguageDialog=yes
 ; For all users: {autopf} is Program Files, with administrator rights (UAC). A silent install that says
 ; nothing is this one too.
+#ifndef ForOldUpdaters
 PrivilegesRequired=admin
+#else
+; Those updaters say nothing of the mode. With a copy for one user beside one for all, Inno takes neither as the
+; earlier install and follows this line: it must be the mode those updaters were written for, or the other copy
+; is upgraded and the one that asked is left behind. With one copy, its own mode is kept either way.
+PrivilegesRequired=lowest
+#endif
 ; "dialog" (which allows /ALLUSERS and /CURRENTUSER too): a new install asks "for all users" (the
 ; default) or "for me only", which needs no rights and goes to %LOCALAPPDATA%\Programs. It must stay:
 ; without it Inno ignores UsePreviousPrivileges, and an update of a copy in the other mode (the updater of
@@ -120,13 +128,44 @@ Filename: "{app}\avalio-lite.exe"; Flags: nowait runasoriginaluser; Check: Relau
 
 [UninstallDelete]
 ; what an in-app update set aside and could not delete while the old program ran
-Type: files; Name: "{app}\avalio-lite.exe.old"
+Type: files; Name: "{app}\avalio-lite.exe.old*"
 Type: files; Name: "{app}\avalio-lite.exe.new"
 
 ; The database, logs and settings are deliberately not removed on uninstall:
 ; they live in folders the user chose and hold their students' records.
 
 [Code]
+// Windows won't delete a program while it runs: uninstalling then would leave it behind, with no entry left to
+// remove it by. Nobody can write to a running program's file, whichever user opened it. (Not AppMutex, which
+// the setup would obey too: the updater of 0.10.0 and earlier starts it while the app is still closing.)
+// After an in-app update another user may still run the old program, set aside as avalio-lite.exe.old, .old-2...
+function ProgramIsOpen: Boolean;
+var
+  Found: TFindRec;
+begin
+  Result := False;
+  if FindFirst(ExpandConstant('{app}\avalio-lite.exe*'), Found) then
+    try
+      repeat
+        try
+          TFileStream.Create(ExpandConstant('{app}\') + Found.Name, fmOpenReadWrite or fmShareDenyNone).Free;
+        except
+          Result := True;
+        end;
+      until Result or not FindNext(Found);
+    finally
+      FindClose(Found);
+    end;
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  Result := True;
+  while Result and ProgramIsOpen do
+    Result := SuppressibleMsgBox(FmtMessage(SetupMessage(msgUninstallAppRunningError), ['avalio lite']),
+      mbError, MB_OKCANCEL, IDCANCEL) = IDOK;
+end;
+
 // The in-app updater passes /RELAUNCH=1; a silent install for any other reason doesn't open the app.
 function Relaunch: Boolean;
 begin

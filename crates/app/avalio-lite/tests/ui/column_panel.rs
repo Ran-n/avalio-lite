@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.318860
-+ Revised: 	2026/12/24 13:14:53.263267
++ Revised: 	2026/12/25 03:49:50.913605
 */
 
 //! The column settings panel: Escape, stepping through the columns, moving and deleting them.
 
-use crate::driver::{click, click_element, click_menu_option, english, find, gradebook, key, type_into};
+use crate::driver::{click, click_element, click_menu_option, english, find, gradebook, key, shows, type_into};
 use crate::fixtures::{cell_text, header, saved_preferences, seeded};
 use crate::screens::{FIRST_MARK, column_titles, four_columns, panel_is_closed, with_modifier};
 use avalio_lite_gradebook::{classes, columns};
@@ -265,4 +265,18 @@ fn hiding_weights_and_scales_is_saved() {
     click(&ui, "More actions");
     click(&ui, "Show weights & scales");
     assert!(gradebook(&ui).get_show_column_settings());
+}
+
+/// The panel is made again on the way back from Settings, and showed the column as it was when first opened.
+#[test]
+fn regression_a_panel_shows_what_is_saved_after_a_visit_to_settings() {
+    let ui = four_columns();
+    click(&ui, "Exam");
+    type_into(&ui, "Weight", "60");
+    type_into(&ui, "Title", "Oral");
+    crate::driver::with_control(&ui, ",");
+    assert!(shows(&ui, "Language: English"));
+    crate::driver::with_control(&ui, ",");
+    assert_eq!(crate::screens::field_text(&ui, "Weight"), "60");
+    assert_eq!(crate::screens::field_text(&ui, "Title"), "Oral");
 }

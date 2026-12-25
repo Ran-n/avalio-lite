@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:04:47.089674
-+ Revised: 	2026/12/24 23:02:31.297081
++ Revised: 	2026/12/25 03:50:02.131129
 */
 
 //! Draws the Final tab: every evaluation's final grade side by side with the resits and the year exam,
@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use avalio_lite_config::SheetFilter;
 use avalio_lite_error::Result;
 use avalio_lite_ui_workspace::avatars::{Size, class_avatars};
-use avalio_lite_ui_workspace::sheet::{FINAL_TAB, current_class_id, number, to_ui_tone, ui_id};
+use avalio_lite_ui_workspace::sheet::{FINAL_TAB, current_class_id, number, to_ui_tone, ui_id, weight_total_text};
 use rusqlite::Connection;
 use slint::{ComponentHandle, Model};
 
@@ -40,7 +40,7 @@ pub fn show(window: &AppWindow, connection: &Connection, class_id: i64) -> Resul
     let year = load_year(connection, class_id)?;
     show_class(window, connection, class_id, FINAL_TAB)?;
     let gradebook = window.global::<Gradebook>();
-    let filter = filter::current(window);
+    let filter = applied_filter(&year, filter::current(window));
     gradebook.set_rows_filtered(filter != SheetFilter::All);
     gradebook.set_pupil_count(i32::try_from(year.rows.len()).unwrap_or(i32::MAX));
     let shown: Vec<&YearRow> = year.rows.iter().filter(|row| keeps(filter, &year, row)).collect();
@@ -83,6 +83,12 @@ pub fn refresh(window: &AppWindow, connection: &Connection) -> Result<()> {
     refresh_open_class(window, connection, year.summary())
 }
 
+/// The filter as this year can apply it: `All` while no evaluation has a final grade to go by.
+fn applied_filter(year: &ClassYear, filter: SheetFilter) -> SheetFilter {
+    let is_judged = year.evaluations.iter().any(|evaluation| evaluation.max_score.is_some());
+    if is_judged { filter } else { SheetFilter::All }
+}
+
 fn keeps(filter: SheetFilter, year: &ClassYear, row: &YearRow) -> bool {
     match filter {
         SheetFilter::All => true,
@@ -108,7 +114,7 @@ fn show_settings(window: &AppWindow, year: &ClassYear) {
         Some(WeightProblem::NothingLeft(total)) => (YearWeights::NothingLeft, total),
     };
     sheet.set_weights(weights);
-    sheet.set_weight_total(number(round_to(total, DISPLAY_DECIMALS)).into());
+    sheet.set_weight_total(weight_total_text(total).into());
     show_figures(window, year.summary());
     let gradebook = window.global::<Gradebook>();
     gradebook.set_rounds_final_grade(true);

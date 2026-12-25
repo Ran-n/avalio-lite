@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/24 21:28:08.526764
++ Revised: 	2026/12/25 03:49:48.704695
 -->
 
 # Changelog
@@ -20,15 +20,16 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Changed
 
+- The Excel export's **Columns** tab heads the kinds with **Type**, as the column's panel does
 - The installer installs for all users by default, and *only for me* is the second choice
 - The bar at the top says **Installing…** while a new version goes in place, and the window keeps responding
-- The updater trusts the certificates Windows trusts, so it works on school networks that inspect HTTPS
+- The updater and the licence check trust the certificates Windows trusts, so they work on school networks that inspect HTTPS
 - Tests share one way to know the first evaluation of a class, private functions are private, and the test-only ones are left out of the app. Nothing in it changes
 - Opening the app while it is open brings its window to the front: two copies running at once could point the settings back at a database one of them had moved
 - Columns of one evaluation can no longer be given the same title, which an import and a rounded column couldn't tell apart
 - The license is now PBL v2.1; earlier releases stay under v2.0
-- Upgrades from old releases can be tested before a release, in every way of installing and upgrading, on GitHub's machines (`gh workflow run upgrades.yml`; see the development guide, which names the old releases that fail it for bugs fixed since). Nothing changes in the app
-- The licence check uses Clavren's client 0.7 and the later move to `jiff`, and `chrono`, which is unmaintained (RUSTSEC-2026-0543), is no longer a direct dependency; Slint still brings it in
+- Upgrades from old releases can be tested before a release, in every way of installing and upgrading, on GitHub's machines (`gh workflow run upgrades.yml`, which tests the setup by itself too; see the development guide, which names the old releases that fail it for bugs fixed since). Nothing changes in the app
+- The licence check uses Clavren's client 0.8, which uses `jiff`, and `chrono`, which is unmaintained (RUSTSEC-2026-0543), is no longer a direct dependency; Slint still brings it in
 - The release tools are their own crates under `crates/tools/`, and a test checks the layer rules from the crates' dependencies (D15). Nothing changes in the app
 - The window's wiring is split into one crate per feature under `crates/ui/`, over one crate that compiles the window and a shared window kit (D15). Nothing changes in the app
 - The gradebook, backup, update and other rules are now their own crates under `crates/model/`, and the texts written in Rust one under `crates/ui/texts/` (D15). Nothing changes in the app
@@ -37,15 +38,43 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- In Latin, the question before restoring a backup says that the backup replaces what is in the app; it said the opposite
+- On the lock screen, a failed update says why after a wrong PIN, and the PIN can be typed right after closing the update bar with the keyboard
+- The pupil view doesn't open while an update is being put in place, which ends in a restart
+- The licence key can be typed when the licence screen appears while a shortcut is being changed, and an update can be installed from it after a pupil view
+- Several classes can be typed in a row from the home page and from Settings
+- A column's side panel shows what is saved after a visit to Settings, instead of the values it was opened with
+- Turning the mouse wheel over a list in a side panel no longer changes how the year is graded or which column is rounded; those lists also let the shortcuts through while they are open
+- With a PIN set, the warning that the licence ends soon or needs the internet is shown once the sheet is unlocked; it was only said behind the lock screen
+- An update of a copy several people share no longer fails while one of them still has the version before last open; uninstalling is refused then too
+- A copy installed for one user by 0.6.0 to 0.10.0 updates itself when another is installed for all users beside it, instead of upgrading that one
+- The warning on the weights shows enough decimals to tell a total from 100 %: 99.999, no longer "100 %, not 100 %"
+- Restoring or adding from a database file rescued after a crash brings its latest changes too, which are in the `-wal` file beside it
+- The list of third-party licences names OpenSSL and SQLCipher, which are inside the app, and shows SQLCipher's licence in full
+- The **Bonus test** and **Bonus group** switches show as on once pressed, and a second press turns them off
+- Locking takes the sheet's last message away: the PIN screen showed it, and it could name a pupil
+- A name half typed in the row for new pupils no longer goes along to another class
+- The Final tab of a class with no final grade shows every pupil, whatever filter another class left on
+- The line of figures under the class name fits the smallest window in every language: *Saves as you type* goes under them when there is no room
+- Enter in a field of a settings panel leaves the panel its keys, so Escape closes it
+- With **The higher counts, up to a bare pass**, a resit that passes always lifts the grade to a pass: out of 5 and rounded up from 0.6, it stopped at 2.5, which rounds down to a fail
+- When a PIN change fails and the old database can't be put back, the file the message names is no longer deleted at the next start
+- Moving the database never leaves half a copy under its name after a power cut, nor deletes a database set aside in the new folder
+- Creating a database can be tried again after it failed; the empty file it left was refused as not being a database
+- Another program's encrypted database is left alone when the PIN typed opens it, instead of being turned into avalio lite's
+- An error cell in the first column of an imported file is counted once
+- When someone else on the computer has updated the copy you share, **Update and restart** opens the new version instead of saying the file is in use
+- **Remove the old copy** is no longer offered for a copy installed for all users on purpose, only for those the setups of 0.11.0 to 0.13.0 left behind
+- Uninstalling while the app is open asks to close it first, instead of leaving the program behind
 - The class title shows the open class after a rename; it kept the renamed one's name over the next class, and typing there renamed the wrong class
-- Keyboard shortcuts, locking included, keep working after a side panel closes, a tab is opened by keyboard, a pupil is removed or Enter leaves a field
+- Keyboard shortcuts, locking included, keep working with a menu open, and after a side panel closes, Enter leaves a field or whatever had the keyboard goes away
 - Typing a pupil's name with their panel open no longer moves the keyboard to the panel
 - An evaluation can be deleted with the keyboard
 - The focus outline shows on filled buttons and on switches that are on
 - Windows' questions and file pickers no longer go behind the app's window
 - The bar about an old copy fits the smallest window
 - The first-run, PIN and licence screens scroll on small screens, where their last buttons were cut off
-- Some texts of the light theme, and the dark theme's column tags, had too little contrast
+- Some texts of the light theme, the dark theme's column tags and the small × and ‹ › on coloured bars had too little contrast
 - A PIN typed in Settings no longer stays there after leaving the page
 - A pupil who fails because of an evaluation that must be passed is marked with a ✗ and in words, not only by colour, and with a note in the exported year
 - The Final tab and the pupil's page show an evaluation's grade as provisional while its test weights don't add up to 100 %
@@ -66,7 +95,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Pupils are numbered by surname and then first name, so Pérez, Bea comes before Pérez López, Ana
 - Names typed with any accent as a separate mark (ș, ă, č, å, ễ) match and sort as the same name typed normally
 - Shortcut names in the settings file are read whatever their capitals, as their keys are
-- The log no longer holds the name of a pupil an import found twice in the class
+- The log no longer holds the name of a pupil an import found twice in the class, nor a class name, column title or number that was refused
 - The copy of a database left by an interrupted PIN change is no longer deleted after a new database is created beside it: it is put back, or kept under a name of its own
 - Another program's database is refused as not being avalio lite's, whatever version number it carries
 - A backup file marked read-only can be restored and added from
@@ -86,6 +115,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Security
 
+- The step of an update that runs as administrator checks the download before writing it beside the program, so it can't be led to show a file only administrators may read
 - The step of an update that runs as administrator replaces only avalio lite itself, and only with a newer version whose signature it checks
 - The release script checks which workflow, tag and commit built each file before signing it
 

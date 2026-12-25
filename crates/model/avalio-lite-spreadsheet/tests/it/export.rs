@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.342183
-+ Revised: 	2026/12/24 13:14:59.998791
++ Revised: 	2026/12/25 03:49:55.304181
 */
 
 //! Export: the sheet as written to a file, the columns tab, and the names and file names Excel refuses.
@@ -90,7 +90,7 @@ fn the_columns_tab_lists_every_setting() {
     let exported = scratch.export(class, Language::English);
     assert_eq!(exported.names[1], "Columns");
     let expected = [
-        "Column|Kind|Weight %|Maximum|Bonus|Rounds|Decimals|Rounds up from|Part of",
+        "Column|Type|Weight %|Maximum|Bonus|Rounds|Decimals|Rounds up from|Part of",
         "First name|First name|||||||",
         "Surname|Surname|||||||",
         "Notes|Info|||||||",
@@ -228,7 +228,7 @@ fn class_without_columns_exports_the_names() {
     assert_eq!(
         exported.settings,
         [
-            ["Column", "Kind", "Weight %", "Maximum", "Bonus", "Rounds", "Decimals", "Rounds up from", "Part of"]
+            ["Column", "Type", "Weight %", "Maximum", "Bonus", "Rounds", "Decimals", "Rounds up from", "Part of"]
                 .map(text)
                 .to_vec(),
             names_only("First name"),

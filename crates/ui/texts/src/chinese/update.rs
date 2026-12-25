@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:30.112915
-+ Revised: 	2026/12/24 23:02:36.577393
++ Revised: 	2026/12/25 03:50:06.748787
 */
 
 //! The update texts in Chinese: the Settings status lines, the banner and the note after an update.
@@ -32,7 +32,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Offer { version } => format!("avalio lite {version} 已可用。"),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
         UpdateMessage::Installing { version } => {
-            format!("正在安装 avalio lite {version}… 如果 Windows 请求许可，请选择“是”。")
+            format!("正在安装 avalio lite {version}…… 如果 Windows 请求许可，请选择“是”。")
         }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("avalio lite 已更新到版本 {version}。"),

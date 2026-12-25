@@ -1,18 +1,20 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 11:54:26.875243
-+ Revised: 	2026/12/24 23:02:57.011397
++ Revised: 	2026/12/25 03:50:28.691426
 #>
 
 # Proves that upgrading leaves exactly one working copy, for every way avalio-lite is installed:
 #   packaging\windows\test-upgrades.ps1 -OldVersion 0.9.1 -OldFiles old -NewVersion 0.18.0 -NewFiles new `
-#       [-UpdaterExe patched.exe -UpdateKey <hex>] [-Modes per-user,all-users,portable] [-Paths installer,updater]
+#       [-UpdaterExe patched.exe -UpdateKey <hex>] [-Modes per-user,all-users,portable,beside-all-users] [-Paths installer,updater]
 # It installs and removes avalio-lite for this user and for all users and deletes its settings and data, so
 # it only runs on a machine made to be thrown away: a GitHub-hosted runner (.github/workflows/upgrades.yml,
 # which downloads and builds what it needs) or Windows Sandbox.
 #
-# Modes: the setup for this user, the setup for all users (/ALLUSERS), and the portable exe.
-# Paths: "installer", the new setup run as the updater of 0.6.0 to 0.10.0 runs it; and "updater", the old
+# Modes: the setup for this user, the setup for all users (/ALLUSERS), the portable exe, and the setup for this
+# user with another copy for all users beside it, which must stay as it was.
+# Paths: "installer", the new setup run as the updater of 0.6.0 to 0.10.0 runs it (from those versions, and with
+# two copies, the bridge file they download); and "updater", the old
 # version's own in-app updater, asked by a click on its button, against a server on this machine. The old
 # release trusts only the real key, so that path runs -UpdaterExe in its place: the same version built from
 # its tag to trust the key the new files are signed with here.
@@ -30,7 +32,7 @@ param(
     [Parameter(Mandatory = $true)][string]$NewFiles,
     [string]$UpdaterExe,
     [string]$UpdateKey,
-    [ValidateSet('per-user', 'all-users', 'portable')][string[]]$Modes = @('per-user', 'all-users', 'portable'),
+    [ValidateSet('per-user', 'all-users', 'portable', 'beside-all-users')][string[]]$Modes = @('per-user', 'all-users', 'portable', 'beside-all-users'),
     [ValidateSet('installer', 'updater')][string[]]$Paths = @('installer', 'updater')
 )
 
@@ -225,8 +227,9 @@ function Start-Feed {
 function Install-Old {
     # Puts the old version on the machine in $Mode, makes its database as a new user does, and returns its exe.
     param([string]$Mode, [string]$Path)
+    if ($Mode -eq 'beside-all-users') { Invoke-Setup $OldSetup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS /TASKS=desktopicon' }
     switch ($Mode) {
-        'per-user' { Invoke-Setup $OldSetup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /TASKS=desktopicon'; $exe = Join-Path $PerUserFolder 'avalio-lite.exe' }
+        { $_ -in 'per-user', 'beside-all-users' } { Invoke-Setup $OldSetup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /TASKS=desktopicon'; $exe = Join-Path $PerUserFolder 'avalio-lite.exe' }
         'all-users' { Invoke-Setup $OldSetup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS /TASKS=desktopicon'; $exe = Join-Path $AllUsersFolder 'avalio-lite.exe' }
         'portable' {
             New-Item -ItemType Directory -Path $PortableFolder -Force | Out-Null
@@ -245,10 +248,12 @@ function Install-Old {
 
 function Update-Old {
     # Upgrades the running old version by $Path; the new version is left to open by itself.
-    param([string]$Path)
+    param([string]$Mode, [string]$Path)
     if ($Path -eq 'installer') {
         Stop-App
-        Invoke-Setup $NewSetup '/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELAUNCH=1'
+        $asBridge = $Mode -eq 'beside-all-users' -or ($Mode -ne 'portable' -and [version]$OldVersion -lt [version]'0.11.0')
+        $setup = if ($asBridge) { $BridgeSetup } else { $NewSetup }
+        Invoke-Setup $setup '/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELAUNCH=1'
         return
     }
     # 0.9.1 calls its button "Update now"; the first check comes up to a minute after the start
@@ -261,28 +266,37 @@ function Update-Old {
 function Test-Upgraded {
     param([string]$Mode, [string]$Path, [string]$Exe)
     $stays = $Mode -eq 'portable' -and $Path -eq 'installer'
+    $other = if ($Mode -eq 'beside-all-users') { Join-Path $AllUsersFolder 'avalio-lite.exe' }
     $installed = if ($stays) { Join-Path $AllUsersFolder 'avalio-lite.exe' } else { $Exe }
     $running = Wait-Until { Get-AppProcess | Where-Object { $_.Path -ieq $installed -and (Get-ExeVersion $installed) -eq $NewVersion } } 180
     Check ([bool]$running) "avalio-lite $NewVersion opened by itself from $installed (running: $((Get-AppProcess).Path -join ', '))"
 
     $exes = @($PerUserFolder, $AllUsersFolder, $PortableFolder | ForEach-Object { Join-Path $_ 'avalio-lite.exe' } |
         Where-Object { Test-Path -LiteralPath $_ })
-    $expected = if ($stays) { @($installed, $Exe) } else { @($Exe) }
+    $expected = if ($stays) { @($installed, $Exe) } elseif ($other) { @($Exe, $other) } else { @($Exe) }
     Check (($exes -join '|') -ieq ($expected -join '|')) "the copies are $($expected -join ' and ') (found $($exes -join ' and '))"
     Check ((Get-ExeVersion $installed) -eq $NewVersion) "$installed is $NewVersion (it is $(Get-ExeVersion $installed))"
     if ($stays) { Check ((Get-ExeVersion $Exe) -eq $OldVersion) 'the portable copy is as it was' }
+    if ($other) {
+        Check ((Get-ExeVersion $other) -eq $OldVersion) 'the copy for all users is as it was'
+        Check ((Get-Record 'HKLM').DisplayVersion -eq $OldVersion) 'and so is its uninstall record'
+    }
 
-    $hive = switch ($Mode) { 'per-user' { 'HKCU' } 'all-users' { 'HKLM' } 'portable' { if ($stays) { 'HKLM' } } }
+    $hive = switch ($Mode) { { $_ -in 'per-user', 'beside-all-users' } { 'HKCU' } 'all-users' { 'HKLM' } 'portable' { if ($stays) { 'HKLM' } } }
     foreach ($candidate in 'HKCU', 'HKLM') {
         if ($candidate -eq $hive) {
             $right = Wait-Until { (Get-Record $candidate).DisplayVersion -eq $NewVersion } 60
             Check ([bool]$right) "the $candidate uninstall record says $NewVersion (it says '$((Get-Record $candidate).DisplayVersion)')"
-        } else {
+        } elseif (-not $other) {
             Check ($null -eq (Get-Record $candidate)) "there is no $candidate uninstall record"
         }
     }
 
     $shortcuts = @(Get-Shortcut)
+    if ($other) {
+        Check (@($shortcuts | Where-Object { $_.Target -ieq $other }).Count -gt 0) 'the copy for all users keeps its shortcuts'
+        $shortcuts = @($shortcuts | Where-Object { $_.Target -ine $other })
+    }
     foreach ($shortcut in $shortcuts) { Check ($shortcut.Target -ieq $installed) "$($shortcut.Path) opens $installed (it opens $($shortcut.Target))" }
     if ($hive) { Check ($shortcuts.Count -gt 0) 'the installed copy has a shortcut' }
 
@@ -297,6 +311,7 @@ function Test-Upgraded {
 $OldSetup = Find-File $OldFiles @("avalio-lite-$OldVersion-windows-x86_64-setup.exe", "avalio-lite-$OldVersion-setup.exe")
 $OldPortable = Find-File $OldFiles @("avalio-lite-$OldVersion-windows-x86_64-portable.exe", "avalio-lite-$OldVersion-portable.exe")
 $NewSetup = Find-File $NewFiles @("avalio-lite-$NewVersion-windows-x86_64-setup.exe")
+$BridgeSetup = Find-File $NewFiles @("avalio-lite-$NewVersion-setup.exe")
 $feed = $null
 if ($Paths -contains 'updater') {
     if (-not $UpdaterExe -or -not $UpdateKey) { throw 'the updater path needs -UpdaterExe and -UpdateKey' }
@@ -317,7 +332,7 @@ try {
             try {
                 Remove-Everything
                 $exe = Install-Old -Mode $mode -Path $path
-                Update-Old -Path $path
+                Update-Old -Mode $mode -Path $path
                 Test-Upgraded -Mode $mode -Path $path -Exe $exe
             } catch {
                 Check $false "the case stopped: $($_.Exception.Message)"

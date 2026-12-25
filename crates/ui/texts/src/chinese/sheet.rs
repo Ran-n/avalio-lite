@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:25.076937
-+ Revised: 	2026/12/24 13:15:07.261275
++ Revised: 	2026/12/25 03:50:06.252072
 */
 
 //! The sheet's texts in Chinese: the confirmations and the note on Ctrl+S.
@@ -22,7 +22,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
         }
         SheetMessage::ConfirmDeleteColumn { column } => format!("删除列“{column}”及其中的所有内容？"),
         SheetMessage::ConfirmDeleteGroup { column } => {
-            format!("删除分组“{column}”？\n\n其各部分及其分数会保留，成为权重为 0% 的测验。")
+            format!("删除分组“{column}”？\n\n其各部分及其成绩会保留，成为权重为 0% 的测验。")
         }
         SheetMessage::ConfirmDeletePupil { pupil } => {
             format!("删除 {pupil}？该学生不在任何班级中；此操作无法撤销。")

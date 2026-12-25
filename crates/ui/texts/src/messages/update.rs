@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.486606
-+ Revised: 	2026/12/24 23:02:49.436944
++ Revised: 	2026/12/25 03:50:13.886184
 */
 
-//! The update topic of `Message`. Its texts are in `english/update.rs` and `galician/update.rs`.
+//! The update topic of `Message`. Its texts are in `<language>/update.rs`.
 
 use avalio_lite_update::download::Progress;
 use avalio_lite_update::release::{CheckError, UpdateError};

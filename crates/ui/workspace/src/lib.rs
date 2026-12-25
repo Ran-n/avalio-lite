@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.432066
-+ Revised: 	2026/12/24 23:02:56.265664
++ Revised: 	2026/12/25 03:50:23.871303
 */
 
 //! The UI kit every feature's UI crate uses: the shared state and dialogs handles, the callback
@@ -10,6 +10,7 @@
 
 pub mod avatars;
 pub mod dialogs;
+pub mod keyboard;
 pub mod language;
 pub mod screens;
 pub mod sheet;

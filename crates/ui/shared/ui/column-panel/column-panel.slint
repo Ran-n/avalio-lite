@@ -1,12 +1,15 @@
-import { ComboBox } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 import { ColumnItem, ColumnType, Gradebook } from "../gradebook.slint";
 import { ActionButton, ButtonKind, Toggle } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
+import { Keyboard } from "../components/focus.slint";
+import { OptionList } from "../option-list.slint";
 import { FieldLabel, NumberField } from "fields.slint";
 import { GroupParts, MoveButtons, PanelTitle, WeightsHint } from "parts.slint";
 
 export component ColumnPanel inherits Rectangle {
+    // as it was when the panel opened; what can change in it is read from `Gradebook.columns`, so a panel made
+    // again (after a visit to Settings) shows what is saved
     in property <ColumnItem> column;
     in property <int> index;
     property <bool> is-first: root.index == 0;
@@ -32,6 +35,10 @@ export component ColumnPanel inherits Rectangle {
         width: 1px;
         background: Theme.line;
     }
+
+    // Enter in one of its fields leaves the field, and the keys stay with the panel
+    property <int> times-left: Keyboard.times-left;
+    changed times-left => { scope.focus(); }
 
     // the neighbouring column's settings, as clicking its header does; nothing past either end
     function show-column(index: int) {
@@ -90,7 +97,8 @@ export component ColumnPanel inherits Rectangle {
                     height: self.preferred-height;
                     spacing: 18px;
                     PanelTitle {
-                        title: root.column.title;
+                        // as saved, like the switch below: `column` is as it was when the panel opened
+                        title: Gradebook.columns[root.index].title;
                         is-first: root.is-first;
                         is-last: root.is-last;
                         previous => { root.show-column(root.index - 1); }
@@ -101,7 +109,7 @@ export component ColumnPanel inherits Rectangle {
                         FieldLabel { text: @tr("Title"); }
                         TextField {
                             init => { self.focus-input(); }
-                            text: root.column.title;
+                            text: self.saved;
                             spoken-label: @tr("Title");
                             restores: true;
                             saved: Gradebook.columns[root.index].title;
@@ -140,13 +148,13 @@ export component ColumnPanel inherits Rectangle {
                             NumberField {
                                 label: @tr("Weight");
                                 unit: "%";
-                                value: root.column.weight;
+                                value: self.saved;
                                 saved: Gradebook.columns[root.index].weight;
                                 edited(text) => { Gradebook.set-weight(root.column.id, text); }
                             }
                             NumberField {
                                 label: @tr("Out of");
-                                value: root.column.max-score;
+                                value: self.saved;
                                 saved: Gradebook.columns[root.index].max-score;
                                 edited(text) => { Gradebook.set-max-score(root.column.id, text); }
                             }
@@ -166,7 +174,7 @@ export component ColumnPanel inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 Toggle {
-                                    checked: root.column.bonus;
+                                    checked: Gradebook.columns[root.index].bonus;
                                     label: root.column.kind == ColumnType.group ? @tr("Bonus group") : @tr("Bonus test");
                                     toggled(on) => {
                                         Gradebook.set-bonus(root.column.id, on);
@@ -179,7 +187,7 @@ export component ColumnPanel inherits Rectangle {
                     }
                     if root.column.kind == ColumnType.part || root.column.kind == ColumnType.weighted || root.column.kind == ColumnType.average: NumberField {
                         label: @tr("Out of");
-                        value: root.column.max-score;
+                        value: self.saved;
                         saved: Gradebook.columns[root.index].max-score;
                         edited(text) => { Gradebook.set-max-score(root.column.id, text); }
                     }
@@ -188,11 +196,11 @@ export component ColumnPanel inherits Rectangle {
                         VerticalLayout {
                             spacing: 6px;
                             FieldLabel { text: @tr("Rounds"); }
-                            rounds := ComboBox {
-                                accessible-label: @tr("Rounds");
-                                model: Gradebook.round-sources;
-                                current-index: root.column.source-index;
-                                selected => { Gradebook.set-round-source(root.column.id, self.current-index); }
+                            rounds := OptionList {
+                                label: @tr("Rounds");
+                                options: Gradebook.round-sources;
+                                chosen: Gradebook.columns[root.index].source-index;
+                                selected(index) => { Gradebook.set-round-source(root.column.id, index); }
                             }
                         }
                         VerticalLayout {
@@ -201,13 +209,13 @@ export component ColumnPanel inherits Rectangle {
                                 spacing: 12px;
                                 NumberField {
                                     label: @tr("Decimals");
-                                    value: root.column.decimals;
+                                    value: self.saved;
                                     saved: Gradebook.columns[root.index].decimals;
                                     edited(text) => { Gradebook.set-decimals(root.column.id, text); }
                                 }
                                 NumberField {
                                     label: @tr("Round up from");
-                                    value: root.column.round-up-from;
+                                    value: self.saved;
                                     saved: Gradebook.columns[root.index].round-up-from;
                                     edited(text) => { Gradebook.set-round-up-from(root.column.id, text); }
                                 }

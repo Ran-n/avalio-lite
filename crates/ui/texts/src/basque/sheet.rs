@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:46.383238
-+ Revised: 	2026/12/24 13:15:05.847365
++ Revised: 	2026/12/25 03:50:03.261399
 */
 
 //! The sheet's texts in Basque: the confirmations and the note on Ctrl+S.
@@ -12,7 +12,7 @@ use crate::messages::SheetMessage;
 pub(super) fn message(message: &SheetMessage) -> String {
     match message {
         SheetMessage::ConfirmDeleteClass { class } => format!(
-            "«{class}» klasea eta bere zutabe eta nota guztiak ezabatu?\n\nIkasleak beste klaseetan jarraituko dute."
+            "«{class}» klasea eta bere zutabe eta nota guztiak ezabatu?\n\nIkasleek beste klaseetan jarraituko dute."
         ),
         SheetMessage::ConfirmDeleteEvaluation { evaluation } => format!(
             "«{evaluation}» eta bere zutabe eta nota guztiak ezabatu?\n\nIkasleak klasean geratzen dira, beste ebaluazioetako notekin."
@@ -30,14 +30,14 @@ pub(super) fn message(message: &SheetMessage) -> String {
             format!("{pupil} ezabatu? Ez dago inongo klasetan; ezin da desegin.")
         }
         SheetMessage::UntitledColumn { letter } => format!("{letter} zutabea (izenbururik gabe)"),
-        SheetMessage::EverythingSaved => "Dena gordeta dago. avalio lite aldaketa bakoitza idaztean gordetzen du.".to_owned(),
+        SheetMessage::EverythingSaved => "Dena gordeta dago. avalio lite-k aldaketa bakoitza idaztean gordetzen du.".to_owned(),
         SheetMessage::LastChangeNotSaved => {
             "Azken aldaketa ez da gorde. Idatzi berriro; berriro huts egiten badu, mezuak zergatia esaten du.".to_owned()
         }
-        SheetMessage::ConfirmRemovePicture { name: pupil } => format!("{pupil}-ren argazkia ezabatu?"),
+        SheetMessage::ConfirmRemovePicture { name: pupil } => format!("{pupil}(r)en argazkia ezabatu?"),
         SheetMessage::PictureFileType => "Irudia".to_owned(),
         SheetMessage::PupilViewWhileUpdating => {
-            "Avalio lite berrabiaraziko duen eguneratze bat deskargatzen ari da. Itxaron amaitu arte, edo utzi, ikasle bati notak erakutsi aurretik.".to_owned()
+            "avalio lite berrabiaraziko duen eguneratze bat deskargatzen ari gara. Itxaron amaitu arte, edo utzi, ikasle bati notak erakutsi aurretik.".to_owned()
         }
         SheetMessage::PupilNotInClass => "Ikasle hori ez dago klase honetan jada.".to_owned(),
     }

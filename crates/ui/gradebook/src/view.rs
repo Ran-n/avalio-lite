@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:53.393948
-+ Revised: 	2026/12/24 23:02:31.156877
++ Revised: 	2026/12/25 03:50:01.912842
 */
 
 //! Draws the open class: the sheet's rows and what an action must redraw (`Refresh`). The list of classes is
@@ -27,7 +27,7 @@ use avalio_lite_error::{AppError, Result};
 use avalio_lite_gradebook::compute::{Standing, judges_standing, passes_by_rounding, rounds_final_grade, standing};
 use avalio_lite_gradebook::model::{Column, SheetRow};
 use avalio_lite_gradebook::{classes, evaluations, pupils, sheet};
-use avalio_lite_ui_shared::ui::{AddablePupil, AppWindow, Gradebook, Keyboard, KeyboardArea, RowItem};
+use avalio_lite_ui_shared::ui::{AddablePupil, AppWindow, Gradebook, Keyboard, KeyboardArea, MenuEntry, RowItem};
 use avalio_lite_ui_workspace::view::model;
 use class_list::{show_class_list, show_class_name};
 use headers::{refresh_headers, refresh_widths};
@@ -268,8 +268,10 @@ fn show_pupil_name(window: &AppWindow, connection: &Connection, pupil_id: i64) -
 }
 
 fn show_round_sources(window: &AppWindow, columns: &[Column]) {
-    let titles: Vec<SharedString> = round_sources(columns).map(|column| column.title.as_str().into()).collect();
-    window.global::<Gradebook>().set_round_sources(model(titles));
+    let option =
+        |(id, column): (i32, &Column)| MenuEntry { id, title: column.title.as_str().into(), ..MenuEntry::default() };
+    let options: Vec<MenuEntry> = (0..).zip(round_sources(columns)).map(option).collect();
+    window.global::<Gradebook>().set_round_sources(model(options));
 }
 
 /// The filter as this class can apply it: `All` when it has no final grade to go by, or doesn't

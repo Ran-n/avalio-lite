@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:16.834531
-+ Revised: 	2026/12/24 23:02:47.456738
++ Revised: 	2026/12/25 03:50:09.204298
 */
 
 //! The error texts in Latin, grouped by what went wrong: the database, files and folders, the
@@ -63,7 +63,7 @@ fn database(error: &AppError) -> String {
             format!("{} neque exemplar neque tabula datorum avalio lite est.", path.display())
         }
         AppError::OpenDatabaseAsBackup(path) => format!(
-            "{} est tabula datorum, quam applicatio nunc utitur, non exemplar. Elige fasciculum exempli.",
+            "{} est tabula datorum, qua applicatio nunc utitur, non exemplar. Elige fasciculum exemplaris.",
             path.display()
         ),
         AppError::KeptAside { kept, path } => {
@@ -143,7 +143,7 @@ fn pupils_in_file(error: &AppError) -> String {
             format!("Fasciculus «{name}» bis habet; quisque discipulus in eo semel tantum esse potest.")
         }
         AppError::AmbiguousPupilInFile(name) => format!(
-            "Haec classis plures «{name}» habet, nec fasciculus dicit cuius illae notae sint. Da eis nomina diversa in folio et in fasciculo, aut notas ipse scribe."
+            "Haec classis plures «{name}» habet, nec fasciculus dicit cuius illae notae sint. Da eis nomina diversa in charta et in fasciculo, aut notas ipse scribe."
         ),
         _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
@@ -162,7 +162,9 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
             format!("Non satis spatii liberi est pro {path}. Spatium libera aut alium locum elige.")
         }
         IoProblem::Other => {
-            format!("{path} accedi non potuit. Recognosce num adsit et iterum conare; commentarius rationes continet.")
+            format!(
+                "Ad {path} accedi non potuit. Recognosce num adsit et iterum conare; commentarius rationes continet."
+            )
         }
     }
 }
@@ -185,15 +187,17 @@ fn fields(error: &AppError) -> String {
         AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
             format!("«{value}» limen validum sursum rotundandi non est. Usurpa numerum ab 0,01 ad 0,99, ut 0,6.")
         }
-        AppError::NotEditable => "Id valorem emendari non potest.".to_owned(),
+        AppError::NotEditable => "Is valor emendari non potest.".to_owned(),
         AppError::InvalidRoundSource => {
-            "Columna rotundata tantum probationem, gregem, notam finalem aut medium eiusdem classis rotundare potest."
+            "Columna rotundata tantum probationem, coetum, notam finalem aut mediam eiusdem classis rotundare potest."
                 .to_owned()
         }
-        AppError::InvalidPin => "PIN ex 4 ad 128 notas constat: numeros, litteras, spatia aut signa.".to_owned(),
-        AppError::PinMismatch => "Duo PIN non congruunt. Eundem PIN bis scribe.".to_owned(),
-        AppError::WrongPin => "PIN falsus.".to_owned(),
-        AppError::PinWait { seconds } => format!("Nimis multi PIN falsi. Iterum conare post {seconds} s."),
+        AppError::InvalidPin => {
+            "PIN ex 4 usque ad 128 notis constat: numeris, litteris, spatiis aut signis.".to_owned()
+        }
+        AppError::PinMismatch => "Duo PIN non congruunt. Idem PIN bis scribe.".to_owned(),
+        AppError::WrongPin => "PIN falsum.".to_owned(),
+        AppError::PinWait { seconds } => format!("Nimis multa PIN falsa. Iterum conare post {seconds} s."),
         _ => unreachable!("error() sends only field errors to fields()"),
     }
 }
@@ -205,12 +209,14 @@ pub(crate) fn shortcut_error(error: &ShortcutChangeError) -> String {
             "Quaedam compendia claviaturae in config.toml invalida erant et sua initialia usurpant: {}.",
             entries(problems)
         ),
-        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => "Ea clavis compendio uti non potest.".to_owned(),
+        ShortcutChangeError::Shortcut(ShortcutError::UnknownKey) => {
+            "Ea clavis in compendio adhiberi non potest.".to_owned()
+        }
         ShortcutChangeError::Shortcut(ShortcutError::NeedsCtrlOrAlt) => {
             "Adde Ctrl aut Alt: littera simplex in cellam scriberetur.".to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::CtrlAlt) => {
-            "Ctrl+Alt in multis claviaturis clavis AltGr est, itaque uti non potest.".to_owned()
+            "Ctrl+Alt in multis claviaturis clavis AltGr est, itaque adhiberi non potest.".to_owned()
         }
         ShortcutChangeError::Shortcut(ShortcutError::EditingKey(letter)) => {
             format!("Ctrl+{letter} ad textum emendandum adhibetur.")

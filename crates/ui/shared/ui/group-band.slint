@@ -104,6 +104,7 @@ export component GroupBand inherits Rectangle {
             alignment: center;
             IconButton {
                 area: KeyboardArea.sheet;
+                glyph-color: Theme.muted;
                 glyph: root.group.parts-hidden ? "›" : "‹";
                 tooltip: root.group.parts-hidden ? @tr("Show the parts of {}", root.title) : @tr("Show only the mark of {}", root.title);
                 clicked => { Gradebook.set-parts-hidden(root.group.id, !root.group.parts-hidden); }

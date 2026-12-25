@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.253612
-+ Revised: 	2026/12/24 13:15:04.373340
++ Revised: 	2026/12/25 03:50:02.394806
 */
 
 //! Wires the PIN to the window: the lock screen, forgetting the PIN, and setting, changing or removing it in
@@ -66,6 +66,8 @@ fn wire_lock_now(window: &AppWindow, wiring: &Wiring) {
     let wiring = wiring.clone();
     window.on_lock_now(with_window(window, move |window| {
         if wiring.state.borrow_mut().lock() {
+            // the sheet's last message may name a pupil, and the lock screen shows it
+            view::clear_messages(window);
             wiring.screens.show_locked(window);
         } else {
             view::show_error_text(window, i18n::text(i18n::current(), &Message::Data(DataMessage::LockNeedsPin)));

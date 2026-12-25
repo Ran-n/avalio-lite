@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:35.714627
-+ Revised: 	2026/12/24 23:02:51.510327
++ Revised: 	2026/12/25 03:50:14.238333
 */
 
 //! The error texts in Russian, grouped by what went wrong: the database, files and folders, the
@@ -70,7 +70,7 @@ fn database(error: &AppError) -> String {
         AppError::KeptAside { kept, path } => {
             let (kept, path) = (kept.display(), path.display());
             format!(
-                "Не получилось, и вернуть данные на место не удалось. Они сохранены в {kept}. Закройте программу, уберите всё из {path}, а затем верните сохранённой копии прежнее имя, чтобы снова её использовать."
+                "Не получилось, и вернуть данные на место не удалось. Они сохранены в {kept}. Закройте программу, переместите файл {path} в другое место, а затем верните сохранённой копии прежнее имя, чтобы снова её использовать."
             )
         }
         AppError::NoDatabaseOpen => "Ни одна база данных не открыта.".to_owned(),
@@ -168,7 +168,7 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
 /// The errors about a value typed into a field: a name, a number, a rounding source or a PIN.
 fn fields(error: &AppError) -> String {
     match error {
-        AppError::EmptyName => "Имя не может быть пустым.".to_owned(),
+        AppError::EmptyName => "Это поле не может быть пустым.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Класс с названием «{name}» уже есть."),
         AppError::DuplicateColumnTitle(name) => format!("Столбец с названием «{name}» уже есть."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {

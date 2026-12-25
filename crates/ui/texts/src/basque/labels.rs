@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:44.292856
-+ Revised: 	2026/12/24 13:15:05.675529
++ Revised: 	2026/12/25 03:50:03.044450
 */
 
 //! The fixed words in Basque: an exported workbook's headers, column kinds, new columns' titles and
@@ -25,7 +25,7 @@ pub(crate) const EXPORT: ExportLabels = ExportLabels {
         "Pisua %",
         "Gehienez",
         "Gehigarria",
-        "Biribilduz",
+        "Biribiltzen du",
         "Hamartarrak",
         "Gorantz hemendik",
         "Honen zatia",
@@ -69,7 +69,7 @@ pub(crate) fn new_column_title(column_type: ColumnType, number: usize) -> String
 pub(crate) fn action_label(action: Action) -> &'static str {
     match action {
         Action::Lock => "Blokeatu",
-        Action::ToggleTheme => "Aldatu argi eta iluna artean",
+        Action::ToggleTheme => "Aldatu argiaren eta ilunaren artean",
         Action::ToggleColumnSettings => "Erakutsi edo ezkutatu pisuak eta eskalak",
         Action::ToggleSidebar => "Tolestu edo zabaldu alboko barra",
         Action::OpenSettings => "Ireki ezarpenak",

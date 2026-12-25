@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:38.050199
-+ Revised: 	2026/12/24 13:15:12.177358
++ Revised: 	2026/12/25 03:50:14.783980
 */
 
 //! The sheet's texts in Russian: the confirmations and the note on Ctrl+S.
@@ -18,7 +18,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
             "Удалить «{evaluation}» со всеми столбцами и оценками?\n\nУченики останутся в классе, с оценками в других аттестациях."
         ),
         SheetMessage::ConfirmRemovePupil { pupil, class } => {
-            format!("Убрать {pupil} из класса {class}?\n\nЕго оценки в этом классе будут удалены. Ученик останется в других классах.")
+            format!("Удалить ученика из класса {class}: {pupil}?\n\nЕго оценки в этом классе будут удалены. Ученик останется в других классах.")
         }
         SheetMessage::ConfirmDeleteColumn { column } => {
             format!("Удалить столбец «{column}» и всё, что в нём записано?")
@@ -27,7 +27,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
             "Удалить группу «{column}»?\n\nЕё части останутся со своими оценками как контрольные с весом 0 %."
         ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
-            format!("Удалить {pupil}? Ученик не состоит ни в одном классе; это нельзя отменить.")
+            format!("Удалить ученика: {pupil}? Он не состоит ни в одном классе; это нельзя отменить.")
         }
         SheetMessage::UntitledColumn { letter } => format!("столбец {letter} (без названия)"),
         SheetMessage::EverythingSaved => {

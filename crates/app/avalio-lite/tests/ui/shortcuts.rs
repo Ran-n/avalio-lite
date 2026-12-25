@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.003607
-+ Revised: 	2026/12/24 13:14:55.148387
++ Revised: 	2026/12/25 03:49:52.959774
 */
 
 //! Keyboard shortcuts: the defaults, changing them in Settings, and what each does on each screen.
@@ -286,4 +286,17 @@ fn regression_shortcuts_work_after_the_pupil_being_typed_is_removed() {
     assert_eq!(gradebook(&ui).get_rows().row_count(), 1);
     with_keys(&ui, false, "h");
     assert!(!gradebook(&ui).get_show_column_settings());
+}
+
+/// The recorder went on taking every key, and none reached the field for the licence key.
+#[test]
+fn regression_the_licence_screen_ends_a_recording() {
+    let ui = seeded();
+    open_settings(&ui);
+    press_row(&ui, 0, "Change");
+    let ended = clavren_client::Outcome::Revoked;
+    avalio_lite_ui_licence::show(&ui.session.window, &ui.licence.client(), &Ok(ended));
+    assert!(!shows_text(&ui, "Press the new keys…"));
+    slint::platform::update_timers_and_animations();
+    assert_eq!(recording(&ui), -1);
 }

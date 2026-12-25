@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.731717
-+ Revised: 	2026/12/24 23:02:24.092545
++ Revised: 	2026/12/25 03:49:55.726873
 */
 
 //! Import of rows: pupils matched by name, unchanged values and the error cells.
@@ -175,6 +175,30 @@ fn error_cells_are_counted_and_skipped() {
     let summary = scratch.import(class, &path);
     assert_eq!((summary.error_cells, summary.marks), (2, 0));
     assert_eq!(scratch.rows(class)[0].1[1], "6", "an error cell counts as empty: the mark stays");
+    // one in the first column, which is looked at twice
+    let path = scratch.workbook(
+        "y.xlsx",
+        &[vec![Text("Pupil"), Text("Exam")], vec![Cell::Error("#N/A"), Number(3.0)], vec![Text("Bea"), Number(5.0)]],
+    );
+    assert_eq!(scratch.import(class, &path).error_cells, 1);
+}
+
+/// The export's own note about the weights stands alone in its row. A pupil with a percentage in the first
+/// column was taken for it and left out without a word.
+#[test]
+fn regression_a_pupil_with_a_percentage_in_the_first_column_is_read() {
+    let scratch = Scratch::new();
+    let (class, ..) = small_class(&scratch);
+    let path = scratch.workbook(
+        "x.xlsx",
+        &[
+            vec![Text("Attendance"), Text("First name"), Text("Exam")],
+            vec![Text("100 %"), Text("Ana"), Number(7.0)],
+            vec![Text("The weights add up to 90 %, not 100 %")],
+        ],
+    );
+    let summary = scratch.import(class, &path);
+    assert_eq!((summary.marks, summary.unnamed_rows), (1, 0));
 }
 
 #[test]

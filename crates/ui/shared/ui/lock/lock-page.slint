@@ -1,6 +1,7 @@
 import { Theme } from "../theme.slint";
 import { ActionButton, ButtonKind } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
+import { Keyboard } from "../components/focus.slint";
 import { BrandMark } from "../components/icons.slint";
 import { ScreenCard } from "../components/screen-card.slint";
 import { Key, Keys, LetterKey, NumberPad } from "keypad.slint";
@@ -58,6 +59,8 @@ export component LockPage inherits ScreenCard {
             text <=> root.pin;
             accepted(text) => { root.unlock(text); }
             init => { self.focus-input(); }
+            property <int> times-lost: Keyboard.times-lost;
+            changed times-lost => { self.focus-input(); }
         }
         Key {
             label: "✓";

@@ -1,23 +1,23 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:39.630360
-+ Revised: 	2026/12/24 13:15:05.421396
++ Revised: 	2026/12/25 03:50:02.726976
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Basque.
 
-use crate::messages::{DataMessage, counted, plural, renamings};
+use crate::messages::{DataMessage, renamings};
 
 /// A data text in Basque.
 pub(super) fn message(message: &DataMessage) -> String {
     match message {
         DataMessage::DatabaseMoved { path } => format!("Datu-basea {path}-ra mugitu da"),
         DataMessage::DatabaseMovedOldKept { path, old } => format!(
-            "Datu-basea {path}-ra mugitu da, baina ezin izan da {old}-ko kopia zaharra ezabatu. Ezabatu zuk beste programarik erabiltzen ez duenean."
+            "Datu-basea {path}-ra mugitu da, baina ezin izan da {old}-ko kopia zaharra ezabatu. Ezabatu zuk beste inongo programak erabiltzen ez duenean."
         ),
         DataMessage::LogsMoved { path } => format!("Erregistroak {path}-ra mugitu dira"),
-        DataMessage::DatabaseFileType => "avalio lite-ko datu-basea".to_owned(),
-        DataMessage::BackupFileType => "avalio lite-ko babeskopia".to_owned(),
+        DataMessage::DatabaseFileType => "avalio lite-ren datu-basea".to_owned(),
+        DataMessage::BackupFileType => "avalio lite-ren babeskopia".to_owned(),
         DataMessage::BackupExported { path } => format!("Kopia {path}-n gorde da"),
         DataMessage::ConfirmRestore { file, classes, pupils } => confirm_restore(file, *classes, *pupils),
         DataMessage::BackupRestored { file } => format!("{file} kopia berreskuratu da."),
@@ -35,12 +35,17 @@ pub(super) fn message(message: &DataMessage) -> String {
     }
 }
 
+/// "1 klase" is said "klase 1": the number one goes after its noun, the others before it.
+pub(super) fn numbered(count: usize, noun: &str) -> String {
+    if count == 1 { format!("{noun} 1") } else { format!("{count} {noun}") }
+}
+
 /// The question before a restore replaces everything in the app.
 fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
     format!(
-        "{file} kopiarekin aplikazioan dagoen dena ordezkatu ({}, {})?\n\nOrain dauden klase, ikasle eta nota guztiak ordezkatuko dira. Ezin da desegin. Esportatu aurretik kopia bat, beharko bazenu.",
-        counted(classes, "klase", "klase"),
-        counted(pupils, "ikasle", "ikasle"),
+        "Aplikazioan dagoen dena {file} kopiarekin ({}, {}) ordezkatu?\n\nOrain dauden klase, ikasle eta nota guztiak ordezkatuko dira. Ezin da desegin. Esportatu aurretik kopia bat, beharko bazenu.",
+        numbered(classes, "klase"),
+        numbered(pupils, "ikasle"),
     )
 }
 
@@ -51,10 +56,5 @@ fn classes_added(classes: usize, pupils: usize, existing: usize, file: &str) -> 
         1 => " (1 jada zegoen)".to_owned(),
         _ => format!(" ({existing} jada zeuden)"),
     };
-    let verb = plural(classes, "gehitu da", "gehitu dira");
-    format!(
-        "{} eta {}{already} {verb}, {file}-tik.",
-        counted(classes, "klase", "klase"),
-        counted(pupils, "ikasle", "ikasle")
-    )
+    format!("{} eta {}{already} gehitu dira, {file}-tik.", numbered(classes, "klase"), numbered(pupils, "ikasle"))
 }

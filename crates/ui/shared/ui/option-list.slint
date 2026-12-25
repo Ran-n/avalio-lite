@@ -1,0 +1,103 @@
+// A field that shows the option in use and opens the list of the others.
+
+import { Theme } from "theme.slint";
+import { PopupSurface } from "popup.slint";
+import { FocusRing, KeyboardPress } from "components/focus.slint";
+import { Icon, IconKind } from "components/icons.slint";
+import { Menu, MenuEntry } from "components/menu.slint";
+
+// Not Slint's ComboBox: that one changes its value as the mouse wheel turns over it, which a panel that scrolls
+// does by accident, and its list keeps the window's shortcuts from working.
+export component OptionList inherits Rectangle {
+    in property <string> label;
+    // their ids are their places, from 0
+    in property <[MenuEntry]> options;
+    in property <int> chosen;
+    callback selected(int);
+
+    property <length> row-height: 42px;
+    property <length> list-height: root.options.length * root.row-height + 10px;
+
+    height: Theme.control-height;
+    border-radius: Theme.radius-s;
+    border-width: 1px;
+    border-color: Theme.line-strong;
+    background: touch.has-hover ? Theme.raised : Theme.surface;
+    accessible-role: combobox;
+    accessible-label: root.label;
+    accessible-value: root.options[root.chosen].title;
+    accessible-expandable: true;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        Text {
+            text: root.options[root.chosen].title;
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            overflow: elide;
+            color: Theme.text;
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon {
+                kind: IconKind.chevron-down;
+                width: 16px;
+                height: 16px;
+                color: Theme.muted;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { list.show(); }
+    }
+    accessible-action-default => { list.show(); }
+    accessible-action-expand => { list.show(); }
+    KeyboardPress {
+        pressed => { list.show(); }
+        other-key(event) => {
+            if (event.text == Key.DownArrow || event.text == Key.UpArrow) {
+                list.show();
+                return accept;
+            }
+            return reject;
+        }
+        if self.has-focus: FocusRing {
+            width: root.width;
+            height: root.height;
+            border-radius: root.border-radius;
+        }
+    }
+
+    list := PopupWindow {
+        // wider than the field, for the longest option; it ends where the field does
+        x: root.width - self.width;
+        y: root.height + 4px;
+        width: 400px;
+        height: min(root.list-height, 8 * root.row-height + 10px);
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        PopupSurface {
+            close => { list.close(); }
+            view := Flickable {
+                content-width: self.width;
+                content-height: root.list-height;
+                menu := Menu {
+                    width: view.width;
+                    height: root.list-height;
+                    start: root.chosen;
+                    entries: root.options;
+                    dismissed => { list.close(); }
+                    chosen(index) => {
+                        list.close();
+                        root.selected(index);
+                    }
+                    // the option the arrow keys reach is brought into view
+                    moved(index) => {
+                        view.content-y = clamp(view.content-y, view.height - (index + 1) * root.row-height - 10px, -index * root.row-height);
+                    }
+                }
+            }
+        }
+    }
+}

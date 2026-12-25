@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:57:25.206010
-+ Revised: 	2026/12/24 18:12:14.546843
++ Revised: 	2026/12/25 03:49:48.539132
 -->
 
 # Backlog
@@ -54,7 +54,7 @@ Next backlog number: 2
 ## B1. Choose the language before there is a database
 
 **Added:** 2026-12-24
-**Why:** the interface follows Windows' language until one is picked in **Settings → Appearance**, and Settings opens only once there is a database, unlocked and licensed. Someone whose Windows is in another language can't change it on the first-run, PIN and licence screens, where the texts on a forgotten PIN matter most.
+**Why:** the interface follows Windows' language until one is picked in **Settings → Language**, and Settings opens only once there is a database, unlocked and licensed. Someone whose Windows is in another language can't change it on the first-run, PIN and licence screens, where the texts on a forgotten PIN matter most.
 **Goal:** a small language button on those three screens, with the same list as Settings. The choice is kept once there are settings to keep it in.
 
 ### Notes

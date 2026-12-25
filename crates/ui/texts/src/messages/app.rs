@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:06.763567
-+ Revised: 	2026/12/24 23:02:48.947465
++ Revised: 	2026/12/25 03:50:11.046627
 */
 
-//! The app topic of `Message`. Its texts are in `english/app.rs` and `galician/app.rs`.
+//! The app topic of `Message`. Its texts are in `<language>/app.rs`.
 
 /// The texts the whole app shows when something outside a screen fails.
 #[derive(Debug, Clone, PartialEq, Eq)]

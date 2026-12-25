@@ -4,6 +4,7 @@ import { HomePage } from "home/home-page.slint";
 import { SheetPage } from "sheet/sheet-page.slint";
 import { SettingsPage } from "settings/settings-page.slint";
 import { Section, Sidebar } from "sidebar.slint";
+import { Licence } from "licence/licence-page.slint";
 
 export { Section } from "sidebar.slint";
 
@@ -31,12 +32,20 @@ export component Shell inherits Rectangle {
     // the page changed, so whatever field had focus is gone
     callback navigated();
 
-    changed section => { root.navigated(); }
+    changed section => {
+        if (sidebar.keeps-keyboard) {
+            sidebar.keeps-keyboard = false;
+        } else {
+            root.navigated();
+        }
+    }
+    // the sheet is on screen again, after the PIN or the pupil view
+    init => { Licence.remind(); }
     background: Theme.canvas;
     VerticalLayout {
         HorizontalLayout {
             vertical-stretch: 1;
-            Sidebar {
+            sidebar := Sidebar {
                 section <=> root.section;
                 pin-set: root.pin-set;
                 lock-now => { root.lock-now(); }

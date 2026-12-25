@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.259198
-+ Revised: 	2026/12/24 13:15:00.912775
++ Revised: 	2026/12/25 03:49:58.564431
 */
 
 //! Moving the database and the logs: where they go, what is refused, and what is kept when a move fails.
@@ -53,6 +53,51 @@ fn move_database_refuses_existing_file_and_leaves_both_untouched() {
     assert!(matches!(state.move_database(&fixture.path("taken")), Err(AppError::AlreadyExists(_))));
     assert_eq!(fs::read(&blocker).unwrap(), b"someone else's file");
     assert_eq!(pupil_count(&state), 1);
+}
+
+/// The folder may hold the only copy of a database that went missing there, and half a copy of a move that a
+/// power cut ended.
+#[test]
+fn regression_a_move_keeps_a_database_set_aside_there_and_replaces_half_a_copy() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    let folder = fixture.path("moved");
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(folder.join(format!("{DATABASE_FILE_NAME}.previous")), b"the only copy").unwrap();
+    fs::write(folder.join(format!("{DATABASE_FILE_NAME}.partial")), b"half a co").unwrap();
+    state.move_database(&folder).unwrap();
+    assert_eq!(pupil_count(&state), 1);
+    state.shutdown();
+    let _ = fixture.state().start();
+    let mut names: Vec<String> =
+        fs::read_dir(&folder).unwrap().map(|entry| entry.unwrap().file_name().into_string().unwrap()).collect();
+    names.sort();
+    names.retain(|name| !name.ends_with("-wal") && !name.ends_with("-shm"));
+    assert_eq!(names.len(), 2, "{names:?}");
+    assert_eq!(names[0], DATABASE_FILE_NAME);
+    assert!(names[1].contains(".kept-"));
+    assert_eq!(fs::read(folder.join(&names[1])).unwrap(), b"the only copy");
+}
+
+/// SQLite reads a write-ahead log into whatever database has its name, and the one a crash left in the folder
+/// belonged to another: its old pages went over the ones just moved there.
+#[test]
+fn regression_a_move_ignores_the_log_another_database_left_there() {
+    let old = Fixture::new();
+    let mut old_state = old.set_up();
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    let folder = fixture.path("moved");
+    fs::create_dir_all(&folder).unwrap();
+    // as a crash leaves it: the database is still open, so its log is whole
+    let log = format!("{DATABASE_FILE_NAME}-wal");
+    fs::copy(old.path("data").join(&log), folder.join(&log)).unwrap();
+    assert!(fs::metadata(folder.join(&log)).unwrap().len() > 0);
+    state.move_database(&folder).unwrap();
+    assert_eq!(pupil_count(&state), 1);
+    old_state.shutdown();
 }
 
 #[test]
@@ -132,7 +177,7 @@ fn a_database_move_that_fails_midway_leaves_no_copy_and_keeps_the_original() {
     fs::remove_dir_all(&config_dir).unwrap();
     fs::write(&config_dir, b"in the way").unwrap();
     assert!(state.move_database(&destination).is_err());
-    assert!(!destination.join(DATABASE_FILE_NAME).exists(), "the copy is removed");
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0, "the copy is removed");
     assert!(fixture.database().is_file());
     assert_eq!(pupil_count(&state), 1, "the original stays open and intact");
 }

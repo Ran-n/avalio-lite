@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/24 21:28:08.487757
++ Revised: 	2026/12/25 03:49:48.952066
 -->
 
 <div align="center">
@@ -220,7 +220,7 @@ No. avalio lite is a Windows app only.
 <details>
 <summary><b>Can I use it on two computers?</b></summary>
 
-Yes. Put the portable version and your database folder on a USB stick, or export a backup on one computer and restore it on the other. **Open another database…** in Settings also opens a database file copied from elsewhere.
+Yes. Put the portable version and your database folder on a USB stick, or export a backup on one computer and restore it on the other. **Open another database…** in Settings also opens a database file copied from elsewhere. The data moves freely, but a licence key works on one computer at a time, so each computer needs a key of its own.
 </details>
 
 <details>

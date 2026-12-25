@@ -1,11 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.378811
-+ Revised: 	2026/12/24 23:02:49.215570
++ Revised: 	2026/12/25 03:50:13.684550
 */
 
-//! The spreadsheet topic of `Message`. Its texts are in `english/spreadsheet.rs` and
-//! `galician/spreadsheet.rs`.
+//! The spreadsheet topic of `Message`. Its texts are in `<language>/spreadsheet.rs`.
 
 /// The texts about Excel: exports and imports, and what an import left out.
 #[derive(Debug, Clone, PartialEq, Eq)]

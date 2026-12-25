@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.946786
-+ Revised: 	2026/12/24 23:02:53.848265
++ Revised: 	2026/12/25 03:50:16.974125
 */
 
 //! The error texts in High Valyrian, grouped by what went wrong: the database, files and folders, the
@@ -68,7 +68,7 @@ fn database(error: &AppError) -> String {
         AppError::KeptAside { kept, path } => {
             let (kept, path) = (kept.display(), path.display());
             format!(
-                "Ēs nē ōvi, ja ēs dātāi nē pōte zirāni ō ēs loka. Ir sekūr ir {kept}. Ke aplikāsa ir lōrvi, mōzi ex {path} ōmi ke ir, pe dōn ō sekūr kopia ēs nōma ke lēs dō ōvi."
+                "Ēs nē ōvi, ja ēs dātāi nē pōte zirāni ō ēs loka. Ir sekūr ir {kept}. Ke aplikāsa ir lōrvi, mōzi ex {path} ōmi ke ir, pe dōn ō sekūr kopia ēs ñoma ke lēs dō ōvi."
             )
         }
         AppError::NoDatabaseOpen => "Nēmen databāsa ir ōvi.".to_owned(),
@@ -132,7 +132,7 @@ fn pupils_in_file(error: &AppError) -> String {
             format!("Fayla ir «{name}» du dōvi; ēnu zȳrā pōte ir ēsse nūr ēnu dō.")
         }
         AppError::AmbiguousPupilInFile(name) => format!(
-            "Kesy hanōr ir tolī «{name}», se fayla nē vestras spāre notai ir. Teptas nōmai tolie hen folya se fayla, ja tajpas notai."
+            "Kesy hanōr ir tolī «{name}», se fayla nē vestras spāre notai ir. Teptas ñomai tolie hen papyrā se fayla, ja tajpas notai."
         ),
         _ => unreachable!("files() sends only pupil errors to pupils_in_file()"),
     }
@@ -157,7 +157,7 @@ fn io_problem(path: &std::path::Path, source: &std::io::Error) -> String {
 /// The errors about a value typed into a field: a name, a number, a rounding source or a PIN.
 fn fields(error: &AppError) -> String {
     match error {
-        AppError::EmptyName => "Nōma nē pōte ir vōsi.".to_owned(),
+        AppError::EmptyName => "Ñoma nē pōte ir vōsi.".to_owned(),
         AppError::DuplicateClassName(name) => format!("Ir tōr hanōr nōmi «{name}»."),
         AppError::DuplicateColumnTitle(name) => format!("Ir tōr kolūmna nōmi «{name}»."),
         AppError::InvalidNumber { field: NumberField::Weight, value } => {

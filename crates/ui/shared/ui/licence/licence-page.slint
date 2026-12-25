@@ -4,6 +4,7 @@
 import { Theme } from "../theme.slint";
 import { ActionButton, ButtonKind } from "../components/buttons.slint";
 import { TextField } from "../components/fields.slint";
+import { Keyboard } from "../components/focus.slint";
 import { BrandMark } from "../components/icons.slint";
 import { ScreenCard } from "../components/screen-card.slint";
 import { UpdateLink } from "../update-link.slint";
@@ -28,6 +29,8 @@ export global Licence {
     callback check-again();
     // the Settings card's check; a check that can't decide leaves the app running
     callback check-now();
+    // says again what the licence needs soon, if anything, where the message that said it is gone
+    callback remind();
 }
 
 export component LicencePage inherits ScreenCard {
@@ -65,6 +68,8 @@ export component LicencePage inherits ScreenCard {
             }
         }
         init => { self.focus-input(); }
+        property <int> times-lost: Keyboard.times-lost;
+        changed times-lost => { self.focus-input(); }
     }
     HorizontalLayout {
         alignment: stretch;

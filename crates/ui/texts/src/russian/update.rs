@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:40.865906
-+ Revised: 	2026/12/24 23:02:52.170746
++ Revised: 	2026/12/25 03:50:15.794379
 */
 
 //! The update texts in Russian: the Settings status lines, the banner and the note after an update.
@@ -46,7 +46,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             "Обновление avalio lite установлено, но программу не удалось автоматически запустить снова. Откройте её из меню «Пуск» или из её папки.".to_owned()
         }
         UpdateMessage::OldCopy { location } => {
-            format!("В {location} всё ещё есть старый avalio lite для всех пользователей; его значки открывают старую версию.")
+            format!("В {location} всё ещё есть старая avalio lite для всех пользователей; её значки открывают старую версию.")
         }
         UpdateMessage::OldCopyNotRemoved { reason } => {
             format!("Не удалось удалить старую копию: {reason}. Удалите «avalio-lite» в разделе «Параметры Windows › Приложения».")

@@ -708,10 +708,10 @@ msgid "Group: the mean of its parts, each out of its own maximum; it counts like
 msgstr "Gruppe: der Mittelwert ihrer Teile, jeder mit eigener Höchstpunktzahl; sie zählt wie ein Test"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
-msgstr "Teil: eine Note von einer Höchstpunktzahl; er gehört zu keiner Gruppe und zählt daher nirgends"
+msgstr "Teil: eine Note bis zu einer Höchstpunktzahl; er gehört zu keiner Gruppe und zählt daher nirgends"
 
 msgid "Part of “{}”: a mark out of a maximum that counts only through its group"
-msgstr "Teil von „{}“: eine Note von einer Höchstpunktzahl, die nur über ihre Gruppe zählt"
+msgstr "Teil von „{}“: eine Note bis zu einer Höchstpunktzahl, die nur über ihre Gruppe zählt"
 
 msgid "Bonus group"
 msgstr "Bonusgruppe"

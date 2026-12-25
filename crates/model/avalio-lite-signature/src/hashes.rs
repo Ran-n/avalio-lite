@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/22 21:06:22.997040
-+ Revised: 	2026/12/24 23:02:22.006262
++ Revised: 	2026/12/25 03:49:54.743030
 */
 
 //! The two hashes a release file is checked with, made in one pass: BLAKE3 (the `.b3` line and the
@@ -49,7 +49,6 @@ impl Hasher {
 }
 
 /// The hashes of `bytes`.
-#[cfg(feature = "test-support")]
 pub fn of_bytes(bytes: &[u8]) -> Hashes {
     let mut hasher = Hasher::new();
     hasher.update(bytes);

@@ -1,5 +1,7 @@
 // Data and actions of the classes and their sheets, shared by every screen that needs them.
 
+import { MenuEntry } from "components/menu.slint";
+
 // the pupil's names are columns too, which move and resize like the others
 // a group's mark is the mean of its parts', and it counts like a test; a part counts only through its group
 export enum ColumnType { first-name, surname, info, test, group, part, weighted, average, round }
@@ -150,7 +152,7 @@ export global Gradebook {
     in property <[HeaderBlock]> header-blocks;
     in property <[RowItem]> rows;
     // titles of the columns a rounded column can round, in sheet order
-    in property <[string]> round-sources;
+    in property <[MenuEntry]> round-sources;
     in property <string> weight-total;
     in property <string> bonus-total;
     in property <bool> weights-complete: true;

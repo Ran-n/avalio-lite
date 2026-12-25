@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:15:10.391667
-+ Revised: 	2026/12/24 23:02:27.410763
++ Revised: 	2026/12/25 03:49:59.636072
 */
 
 //! The updater's helper with administrator rights, for a copy installed for all users. Run here
@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 use avalio_lite_signature::test_support::{keys, release_key, signed, stranger, version};
 use avalio_lite_update::download::{PREFIX, Verified};
 use avalio_lite_update::elevated::{
-    DONE, ENTRY_NOT_UPDATED, FAILED, Trusted, helper_outcome, launch_error, replace_elevated, replace_helper,
-    replace_signed,
+    ALREADY_THERE, DONE, ENTRY_NOT_UPDATED, FAILED, Trusted, helper_outcome, launch_error, replace_elevated,
+    replace_helper, replace_signed,
 };
 use avalio_lite_update::install::replace_checked;
 use avalio_lite_update::target::{Form, asset_name};
@@ -139,11 +139,32 @@ fn the_helper_takes_one_argument_and_answers_with_its_exit_code() {
     assert_eq!(fs::read(&scratch.trusted.exe).unwrap(), NEW);
 }
 
+/// Two Windows users share an all-users copy. One updated it while the other had it open, whose update then
+/// failed with "in use or can't be changed": the helper it started was the new version already.
+#[test]
+fn regression_a_copy_another_user_updated_only_has_to_be_started_again() {
+    let mut scratch = Scratch::new();
+    let download = scratch.download.display().to_string();
+    scratch.trusted.current = version("1.1.0");
+    assert_eq!(replace_helper(&scratch.trusted, std::slice::from_ref(&download)), ALREADY_THERE);
+    // as 0.13.1 to 0.17.0 ask
+    let program = scratch.trusted.exe.display().to_string();
+    let asked = |program: String| replace_helper(&scratch.trusted, &[program, download.clone(), "hash".into()]);
+    assert_eq!(asked(program), DONE);
+    assert_eq!(asked(r"C:\another\app.exe".into()), FAILED, "it answers for no other program");
+    assert_eq!(fs::read(&scratch.trusted.exe).unwrap(), b"old version", "and it changes nothing");
+}
+
 #[test]
 fn the_helpers_exit_code_decides_the_update() {
     assert!(helper_outcome(Some(u32::from(DONE))).is_ok());
     assert!(helper_outcome(Some(u32::from(ENTRY_NOT_UPDATED))).is_ok(), "the program is replaced all the same");
-    assert_eq!((DONE, FAILED, ENTRY_NOT_UPDATED), (0, 1, 3), "2 is what programs give for wrong arguments");
+    assert!(helper_outcome(Some(u32::from(ALREADY_THERE))).is_ok(), "it only has to be started again");
+    assert_eq!(
+        (DONE, FAILED, ENTRY_NOT_UPDATED, ALREADY_THERE),
+        (0, 1, 3, 4),
+        "2 is what programs give for wrong arguments"
+    );
     let failed = helper_outcome(Some(u32::from(FAILED))).unwrap_err();
     assert!(failed.to_string().contains("exit code 1"), "{failed}");
     let huge = helper_outcome(Some(70_000)).unwrap_err();
@@ -176,4 +197,16 @@ fn the_elevated_update_of_a_missing_program_fails_without_asking() {
     assert_eq!(error.kind(), io::ErrorKind::NotFound, "{error}");
     let downloads = files_in(scratch.download.parent().unwrap());
     assert_eq!(downloads, [format!("{PREFIX}abc")], "the signature written for the helper is removed");
+}
+
+/// The copy made before the check let anybody read a file only administrators may, linked in the download's place.
+#[test]
+fn regression_nothing_is_written_beside_the_program_before_the_check() {
+    let scratch = Scratch::new();
+    let folder = scratch.trusted.exe.parent().unwrap();
+    let refused = replace_checked(&scratch.trusted.exe, &scratch.download, |_| {
+        assert_eq!(files_in(folder), ["app.exe"]);
+        Err(std::io::Error::other("refused"))
+    });
+    assert_eq!(refused.unwrap_err().to_string(), "refused");
 }

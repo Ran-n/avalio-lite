@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/24 21:28:10.939056
++ Revised: 	2026/12/25 03:50:25.445352
 -->
 
 # Design decisions
@@ -188,14 +188,18 @@ update themselves the same way, whatever they are written in; this is that stand
   An installed copy brings its uninstall entry to the new version at the next
   start. Old download files are cleaned up after 40 minutes. An all-users copy runs itself again as
   administrator to do the swap. Any program can start that helper, so it trusts nothing it is passed:
-  it checks the signature itself and replaces only its own exe, with a newer version. One that doesn't
+  it checks the signature itself and replaces only its own exe, with a newer version. It reads the
+  download once and writes only the bytes it checked, since the folder is the user's to change
+  meanwhile. When another user has updated the shared copy already, it says so and the app just
+  starts again. One that doesn't
   answer in time is reported as unknown, not as failed. Updating installed copies through their setup
   instead is item 85 in `TODO.md`.
 - **When to look again:** an offer isn't recorded as a finished check, so the next start looks again; a
   check dated in the future counts as none; the version a newer database needs is looked for again after
   60 s, doubling up to an hour.
 - **Certificates:** Windows' own store, so the app works on a school's network that inspects HTTPS. The
-  release signature is still what makes a download trusted.
+  release signature is still what makes a download trusted. The licence client does the same: such a
+  network can read the licence key, but can't forge a licence, whose tokens are signed.
 
 Release builds ignore every test override (`AVALIO_LITE_UPDATE_SOURCES`, `AVALIO_LITE_UPDATE_KEY`,
 `AVALIO_LITE_UPDATE_DIR`, a run-time `AVALIO_LITE_RELEASE_TARGET`); debug builds read them, so the
@@ -211,7 +215,10 @@ costs two tiny requests, not a 25 MB download.
 **The bridge from 0.6.0 to 0.10.0:** those copies ask GitHub only, for
 `avalio-lite-<version>-portable.exe` or `-setup.exe` with a `.sig` in their own format (base64url,
 over three lines without the version). Until 2027-05-15 every release also carries those names,
-byte-identical copies of the new files, signed in that format by the same key
+signed in that format by the same key: the portable file is a byte-identical copy, and the setup is the
+same but for its default mode, for one user, which those updaters count on. They don't say which copy
+they update, and where a copy for one user stands beside one for all, a setup that defaults to all users
+would upgrade the other one (`ForOldUpdaters` in `avalio-lite.iss`)
 (`signature::bridge`, written only by `avalio-lite-sign`; the app never accepts it). A release
 therefore has twelve files: four exes, four `.b3`, a `.minisig` for each new name and a `.sig` for
 each bridge name. A test runs 0.10.0's own check against what the tool writes, so the bridge can't
@@ -467,7 +474,7 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 
 - **Passing thanks to the rounding** (2026-12-20): `compute::passes_by_rounding`, a final grade that fails as it shows and a rounding that passes. Its count has a line of its own whenever the final grade is rounded, also at 0: the summary line is full in the longer languages at the minimum width, and a line that came with the first such pupil pushed the sheet down under the mark being typed. It filters like the other two (`by_rounding`), and in a class that doesn't round its final grade it does nothing.
 
-- **Rounding starts from the number shown** (2026-12-20, the user's choice): `rounding_source` rounds the grade to the two decimals the sheet shows before the column's own rounding, when the column keeps fewer. A teacher checks the rounding by eye, and 4.497 shows as 4.50. It never lowers a mark: the larger of the two numbers is rounded.
+- **Rounding starts from the number shown** (2026-12-20, the user's choice): `Rounding::round` rounds the grade to the two decimals the sheet shows before the column's own rounding, when the column keeps fewer. A teacher checks the rounding by eye, and 4.497 shows as 4.50. It never lowers a mark: the larger of the two numbers is rounded.
 
 **Consequences:** the pass rule lives in one place for the pills, the counts and the filter. A class that rounds its final grade can count a pupil as passing whose final grade pill (4.6) is rose; the rounded column's own pill, green, is the one that decides.
 
@@ -481,7 +488,7 @@ for the wiring), and every move changes import paths, log targets (`avalio_lite:
 
 - `ColumnKind::holds_cells` still says no for a rounded column: it means marks and notes typed on the sheet, which an import may fill. `cells::set_own_round_up_from` is the only way to write one; `set_cell` refuses.
 - It is typed in a small box under the mark, not in the cell, because the cell shows the result. "0" and "0." on the way to "0.4" are neither saved nor refused. What is refused is said inside the box, not in the page's banner, which would move the sheet under it.
-- A popup gets the keys to itself, so the box looks them up in the shortcuts and hands the action to the window (`Shortcuts.requested`).
+- A popup gets the keys to itself, so the box, like every popup (`ui/popup.slint`), looks them up in the shortcuts and hands the action to the window (`Shortcuts.requested`).
 - The cell shows it (outline and number), so a special rounding is never unseen. The pupil view says nothing about it, since a pupil may be beside others; the Excel export, which is the teacher's, says it in a note.
 
 **Consequences:** a file with schema 17 can't be opened by older versions, as after every migration.

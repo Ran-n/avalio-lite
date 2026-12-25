@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.190729
-+ Revised: 	2026/12/24 23:02:29.076406
++ Revised: 	2026/12/25 03:50:01.021287
 */
 
 //! The app's one error type, `AppError`: what failed, with the details a person needs. How an error reads
@@ -86,13 +86,15 @@ pub enum AppError {
     #[error("a name can't be empty")]
     EmptyName,
 
-    #[error("there is already a class called \"{0}\"")]
+    /// what was typed is for the user's message only, here and in the next two: a title or a number box can
+    /// hold a pupil's name, and this text goes to the log
+    #[error("there is already a class of that name")]
     DuplicateClassName(String),
 
-    #[error("the evaluation already has a column called \"{0}\"")]
+    #[error("the evaluation already has a column of that title")]
     DuplicateColumnTitle(String),
 
-    #[error("\"{value}\" is not a valid {field:?}")]
+    #[error("what was typed is not a valid {field:?}")]
     InvalidNumber { field: NumberField, value: String },
 
     #[error("that value can't be edited")]
@@ -143,7 +145,7 @@ pub fn io_at(path: &Path) -> impl FnOnce(io::Error) -> AppError + '_ {
 
 #[cfg(test)]
 mod tests {
-    use super::AppError;
+    use super::{AppError, NumberField};
 
     /// The log is a plain text file, also beside an encrypted database.
     #[test]
@@ -152,6 +154,9 @@ mod tests {
         let named = [
             AppError::DuplicatePupilInFile(name()),
             AppError::AmbiguousPupilInFile(name()),
+            AppError::DuplicateClassName(name()),
+            AppError::DuplicateColumnTitle(name()),
+            AppError::InvalidNumber { field: NumberField::Weight, value: name() },
             AppError::PictureRead { path: "Uxía Fernández.jpg".into(), reason: "it is too large".to_owned() },
         ];
         for error in named {

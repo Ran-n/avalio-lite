@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/24 23:02:31.942143
++ Revised: 	2026/12/25 03:50:02.246792
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
@@ -59,6 +59,20 @@ pub fn wire(window: &AppWindow, client: &Arc<Client>, worker: &SharedWorker) {
         let client = shared.clone();
         start(window, &work, job, move |window, answer| checked_now(window, &client, &answer));
     }));
+
+    let client = client.clone();
+    licence.on_remind(with_window(window, move |window| remind(window, &client)));
+}
+
+/// The sheet is on screen again: a warning said while the lock screen or the pupil view was up was never seen.
+/// Not over another message.
+fn remind(window: &AppWindow, client: &Client) {
+    if window.get_error_message().is_empty()
+        && window.get_status_message().is_empty()
+        && let Some(reminder) = reminder(&client.status(), jiff::Timestamp::now())
+    {
+        view::show_status(window, i18n::licence_reminder(i18n::current(), reminder));
+    }
 }
 
 /// Shows the app for a valid licence, or the licence screen saying what is wrong. A request that failed,

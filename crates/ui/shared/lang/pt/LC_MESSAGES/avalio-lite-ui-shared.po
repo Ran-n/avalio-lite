@@ -429,7 +429,7 @@ msgid "{}%"
 msgstr "{}%"
 
 msgid "provisional"
-msgstr "provisório"
+msgstr "provisória"
 
 msgid "fails"
 msgstr "reprova"
@@ -672,7 +672,7 @@ msgid "Only to go back to the sheet"
 msgstr "Só para voltar à folha"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Cada aluno vê apenas as suas notas. Voltar à folha pede o teu PIN; mostrar um aluno não (Definições › PIN e encriptação)."
+msgstr "Cada aluno vê apenas as suas notas. Voltar à folha pede o teu PIN; mostrar as notas a um aluno não (Definições › PIN e encriptação)."
 
 msgid "Language: {}"
 msgstr "Idioma: {}"
@@ -690,16 +690,16 @@ msgid "Show the parts of {}"
 msgstr "Mostrar as partes de {}"
 
 msgid "Show only the mark of {}"
-msgstr "Mostrar só a classificação de {}"
+msgstr "Mostrar só a nota de {}"
 
 msgid "Add a part to {}"
 msgstr "Acrescentar uma parte a {}"
 
 msgid "Mark"
-msgstr "Classificação"
+msgstr "Nota"
 
 msgid "{}: mark"
-msgstr "{}: classificação"
+msgstr "{}: nota"
 
 msgid "Parts hidden"
 msgstr "Ocultas"
@@ -794,7 +794,7 @@ msgid "The higher counts, up to a bare pass"
 msgstr "Conta a mais alta, até uma positiva mínima"
 
 msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
-msgstr "Uma avaliação sem peso fica com uma parte igual do que as outras deixam. Ter negativa numa que exige positiva reprova o ano, seja qual for a média."
+msgstr "Uma avaliação sem peso fica com uma parte igual do que as outras deixam. Quem tiver negativa numa que exige positiva reprova o ano, seja qual for a média."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
 msgstr "Os pesos escritos já somam {}%, por isso uma avaliação sem peso não conta nada"

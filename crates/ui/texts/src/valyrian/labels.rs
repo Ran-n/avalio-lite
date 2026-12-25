@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:55.563383
-+ Revised: 	2026/12/24 13:15:13.588842
++ Revised: 	2026/12/25 03:50:17.562012
 */
 
 //! The fixed words in High Valyrian: an exported workbook's headers, column kinds, new columns' titles and the shortcuts' actions.
@@ -18,7 +18,7 @@ pub(crate) const EXPORT: ExportLabels = ExportLabels {
     columns_tab: "Kolūmnai",
     resit: "Resit",
     year_exam: "Jēdro eksamen",
-    column_headers: ["Kolūmna", "Gēnis", "Pēsa %", "Maximon", "Bonus", "Rōndit", "Desimāli", "Rōndit bē", "Pār hen"],
+    column_headers: ["Kolūmna", "Gēnis", "Pēsa %", "Maximon", "Bonus", "Rōndi", "Desimāli", "Rōndit bē", "Pār hen"],
     yes: "Ōjī",
 };
 

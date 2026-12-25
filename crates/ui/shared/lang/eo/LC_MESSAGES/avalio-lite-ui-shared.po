@@ -129,7 +129,7 @@ msgid "Surname…"
 msgstr "Familinomo…"
 
 msgid "Next, add a column: a test to mark, or an info column for notes."
-msgstr "Nun aldonu kolumnon: teston por taksi, aŭ informan kolumnon por notoj."
+msgstr "Nun aldonu kolumnon: teston por taksi, aŭ informan kolumnon por rimarkoj."
 
 msgid "Test"
 msgstr "Testo"
@@ -141,7 +141,7 @@ msgid "Info"
 msgstr "Informo"
 
 msgid "Free text, such as notes"
-msgstr "Libera teksto, ekzemple notoj"
+msgstr "Libera teksto, ekzemple rimarkoj"
 
 msgid "Final grade"
 msgstr "Fina takso"
@@ -165,7 +165,7 @@ msgid "Start with a class"
 msgstr "Komencu per klaso"
 
 msgid "Each class gets its own sheet: pupils down the side, tests and notes across the top."
-msgstr "Ĉiu klaso havas propran folion: lernantoj laŭ la maldekstra rando, testoj kaj notoj laŭ la supra rando."
+msgstr "Ĉiu klaso havas propran folion: lernantoj laŭ la maldekstra rando, testoj kaj rimarkoj laŭ la supra rando."
 
 msgid "Class name, e.g. 2º ESO A"
 msgstr "Klasnomo, ekz. 2º ESO A"
@@ -255,7 +255,7 @@ msgid "Final grade: adds up the tests by their weights"
 msgstr "Fina takso: sumigas la testojn laŭ iliaj pezoj"
 
 msgid "Info: free text, such as notes"
-msgstr "Informo: libera teksto, ekzemple notoj"
+msgstr "Informo: libera teksto, ekzemple rimarkoj"
 
 msgid "Light"
 msgstr "Hela"
@@ -270,7 +270,7 @@ msgid "More actions"
 msgstr "Pliaj agoj"
 
 msgid "Move right ›"
-msgstr "Al dekstre ›"
+msgstr "Dekstren ›"
 
 msgid "New PIN"
 msgstr "Nova PIN"
@@ -309,7 +309,7 @@ msgid "avalio lite is locked"
 msgstr "avalio lite estas ŝlosita"
 
 msgid "‹ Move left"
-msgstr "‹ Al maldekstre"
+msgstr "‹ Maldekstren"
 
 msgid "{n} passing"
 msgid_plural "{n} passing"
@@ -339,10 +339,10 @@ msgid "PIN and encryption"
 msgstr "PIN kaj ĉifrado"
 
 msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
-msgstr "La datumbaza dosiero estas ĉifrita per via PIN. La aplikaĵo ĝin demandas kiam ĝi malfermiĝas; ŝlosu ĝin iam ajn per la butono Ŝlosi aŭ per {}."
+msgstr "La datumbaza dosiero estas ĉifrita per via PIN. La aplikaĵo ĝin petas kiam ĝi malfermiĝas; ŝlosu ĝin iam ajn per la butono Ŝlosi aŭ per {}."
 
 msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
-msgstr "Ĉifru la datumbazan dosieron per PIN de 4 aŭ pli da signoj, ciferoj aŭ literoj. Iu, kiu havas kopion de la dosiero, povas provi diveni senlime: mallonga PIN nur haltigas rapidan rigardon, longa pasvorto kun literoj haltigas ĉiujn. Se vi ĝin forgesas, neniu povas restarigi la datumojn, do konservu ĝin en sekura loko."
+msgstr "Ĉifru la datumbazan dosieron per PIN de 4 aŭ pli da signoj, ciferoj aŭ literoj. Iu, kiu havas kopion de la dosiero, povas provi diveni senlime: mallonga PIN haltigas nur rapidan rigardon, longa pasvorto kun literoj haltigas ĉiujn. Se vi ĝin forgesas, neniu povas restarigi la datumojn, do konservu ĝin en sekura loko."
 
 msgid "Encrypt with this PIN"
 msgstr "Ĉifri per ĉi tiu PIN"
@@ -465,7 +465,7 @@ msgid "Licence key"
 msgstr "Licenca ŝlosilo"
 
 msgid "Checking the key…"
-msgstr "Kontrolas la ŝlosilon…"
+msgstr "La ŝlosilo kontroliĝas…"
 
 msgid "Activate"
 msgstr "Aktivigi"
@@ -489,7 +489,7 @@ msgid "Licensed"
 msgstr "Licencita"
 
 msgid "Checking…"
-msgstr "Kontrolas…"
+msgstr "Kontrolado…"
 
 msgid "Check now"
 msgstr "Kontroli nun"
@@ -612,7 +612,7 @@ msgid "Your PIN, to show the grades of {}"
 msgstr "Via PIN, por montri la notojn de {}"
 
 msgid "Each pupil sees only their own grades. Showing a pupil and going back to the sheet ask for your PIN."
-msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Montri lernanton kaj reveni al la folio demandas vian PIN."
+msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Montri lernanton kaj reveni al la folio petas vian PIN."
 
 msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
 msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Sen PIN, ĉiu ĉe la komputilo povas malfermi la aliajn; agordu PIN en Agordoj por malhelpi tion."
@@ -651,7 +651,7 @@ msgid "Create a class: type its name in the card below."
 msgstr "Kreu klason: tajpu ĝian nomon en la kartaĵo malsupre."
 
 msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
-msgstr "En ĝia folio aldonu lernantojn kaj kolumnojn: testojn, finan takson, notojn."
+msgstr "En ĝia folio aldonu lernantojn kaj kolumnojn: testojn, finan takson, rimarkojn."
 
 msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
 msgstr "Tajpu la notojn. Ĉio konserviĝas dum vi tajpas; revenu ĉi tien de Hejmo en la flanka panelo."
@@ -663,7 +663,7 @@ msgid "Showing pupils their grades"
 msgstr "Montri al lernantoj iliajn notojn"
 
 msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
-msgstr "Peti nur por reveni al la folio estas pli rapida en la klaso, sed kiu ajn estas ĉe la komputilo povas tiam vidi la notojn de ĉiu lernanto."
+msgstr "Peti la PIN nur por reveni al la folio estas pli rapide en la klaso, sed kiu ajn estas ĉe la komputilo povas tiam vidi la notojn de ĉiu lernanto."
 
 msgid "Ask for the PIN before each pupil"
 msgstr "Peti la PIN antaŭ ĉiu lernanto"
@@ -672,40 +672,40 @@ msgid "Only to go back to the sheet"
 msgstr "Nur por reveni al la folio"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Reveni al la folio demandas vian PIN; montri lernanton ne (Agordoj › PIN kaj ĉifrado)."
+msgstr "Ĉiu lernanto vidas nur siajn proprajn notojn. Reveni al la folio petas vian PIN; montri lernanton ne (Agordoj › PIN kaj ĉifrado)."
 
 msgid "Language: {}"
 msgstr "Lingvo: {}"
 
 msgid "Class picture"
-msgstr "Foto de la klaso"
+msgstr "Bildo de la klaso"
 
 msgid "Group"
 msgstr "Grupo"
 
 msgid "Parts marked out of their own maximums, averaged into one mark that counts like a test"
-msgstr "Partoj taksitaj ĉiu laŭ sia propra maksimumo, averaĝitaj en unu noton, kiu kalkuliĝas kiel testo"
+msgstr "Partoj taksitaj ĉiu laŭ sia propra maksimumo, kies meznombro donas unu noton, kiu kalkuliĝas kiel testo"
 
 msgid "Show the parts of {}"
 msgstr "Montri la partojn de {}"
 
 msgid "Show only the mark of {}"
-msgstr "Montri nur la takson de {}"
+msgstr "Montri nur la noton de {}"
 
 msgid "Add a part to {}"
 msgstr "Aldoni parton al {}"
 
 msgid "Mark"
-msgstr "Takso"
+msgstr "Noto"
 
 msgid "{}: mark"
-msgstr "{}: takso"
+msgstr "{}: noto"
 
 msgid "Parts hidden"
 msgstr "Kaŝitaj"
 
 msgid "Group: the mean of its parts, each out of its own maximum; it counts like a test"
-msgstr "Grupo: la averaĝo de ĝiaj partoj, ĉiu laŭ sia propra maksimumo; ĝi kalkuliĝas kiel testo"
+msgstr "Grupo: la meznombro de ĝiaj partoj, ĉiu laŭ sia propra maksimumo; ĝi kalkuliĝas kiel testo"
 
 msgid "Part: a mark out of a maximum; it belongs to no group, so it counts nowhere"
 msgstr "Parto: noto el maksimumo; ĝi apartenas al neniu grupo, do ĝi nenie kalkuliĝas"
@@ -714,7 +714,7 @@ msgid "Part of “{}”: a mark out of a maximum that counts only through its gr
 msgstr "Parto de «{}»: noto el maksimumo, kiu kalkuliĝas nur per sia grupo"
 
 msgid "Bonus group"
-msgstr "Kroma grupo"
+msgstr "Bonusa grupo"
 
 msgid "Show the parts"
 msgstr "Montri la partojn"
@@ -752,7 +752,7 @@ msgid "Evaluations"
 msgstr "Taksadoj"
 
 msgid "Final"
-msgstr "Fino"
+msgstr "Fina"
 
 msgid "Resit"
 msgstr "Reekzameno"

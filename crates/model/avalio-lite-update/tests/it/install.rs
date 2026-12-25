@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/24 23:02:27.522561
++ Revised: 	2026/12/25 03:49:59.897921
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
@@ -10,7 +10,7 @@ use crate::support::files_in;
 use avalio_lite_config::DISPLAY_NAME;
 use avalio_lite_signature::test_support::version;
 use avalio_lite_update::download::{PREFIX, Verified};
-use avalio_lite_update::install::{LEFTOVER_AGE, Leftovers, clean_leftovers, relaunch, replace};
+use avalio_lite_update::install::{LEFTOVER_AGE, Leftovers, clean_leftovers, relaunch, replace, replace_checked};
 use avalio_lite_update::registration::{self, APP_ID, Outcome, Record, Value};
 use avalio_lite_update::release::UpdateError;
 use std::collections::HashMap;
@@ -29,14 +29,53 @@ fn clean(folder: &Path, exe: Option<&Path>) {
     clean_leftovers(&Leftovers { downloads: folder, exe, bridge: &folder.join("bridge") }, SystemTime::now());
 }
 
+/// Another user of the computer updated the copy they share: no swap, and no administrator rights asked for.
+#[test]
+fn a_program_that_is_the_download_already_is_left_as_it_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let (exe, new) = (dir.path().join("app.exe"), dir.path().join("new.exe"));
+    fs::write(&exe, b"new version").unwrap();
+    fs::write(&new, b"new version").unwrap();
+    replace(&exe, &verified(&new)).unwrap();
+    assert_eq!(files_in(dir.path()), ["app.exe"], "nothing set aside, and the download is gone");
+}
+
+/// Another user still runs the version before last, set aside by the last update: nothing can take its place,
+/// so every update failed until they closed it.
+#[test]
+fn regression_an_old_program_still_open_does_not_stop_the_next_update() {
+    let dir = tempfile::tempdir().unwrap();
+    let exe = dir.path().join("app.exe");
+    let open = dir.path().join("app.exe.old");
+    fs::write(&open, b"version before last").unwrap();
+    fs::write(&exe, b"old version").unwrap();
+    let held = avalio_lite_storage::test_support::hold_against_removal(&open);
+    let new = dir.path().join("new.exe");
+    fs::write(&new, b"new version").unwrap();
+    replace_checked(&exe, &new, |_| Ok(())).unwrap();
+    assert_eq!(fs::read(&exe).unwrap(), b"new version");
+    assert_eq!(fs::read(dir.path().join("app.exe.old-2")).unwrap(), b"old version");
+    assert_eq!(fs::read(&open).unwrap(), b"version before last");
+    // once it is closed, the next update deletes both
+    drop(held);
+    fs::write(&new, b"newer version").unwrap();
+    replace_checked(&exe, &new, |_| Ok(())).unwrap();
+    let mut files = files_in(dir.path());
+    files.sort();
+    assert_eq!(files, ["app.exe", "app.exe.old", "new.exe"]);
+}
+
 /// Something in the way of moving it aside: the program is left as it was.
 #[test]
 fn a_program_that_cannot_move_aside_stays_in_place() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, new, aside) = (dir.path().join("app.exe"), dir.path().join("new.exe"), dir.path().join("app.exe.old"));
+    let (exe, new) = (dir.path().join("app.exe"), dir.path().join("new.exe"));
     fs::write(&exe, b"old version").unwrap();
     fs::write(&new, b"new version").unwrap();
-    fs::create_dir(&aside).unwrap();
+    fs::create_dir(dir.path().join("app.exe.old")).unwrap();
+    for number in 2..=9 {
+        fs::create_dir(dir.path().join(format!("app.exe.old-{number}"))).unwrap();
+    }
     let error = replace(&exe, &verified(&new)).unwrap_err();
     assert!(matches!(&error, UpdateError::Replace { path, .. } if path.ends_with("app.exe")), "{error:?}");
     assert_eq!(fs::read(&exe).unwrap(), b"old version");

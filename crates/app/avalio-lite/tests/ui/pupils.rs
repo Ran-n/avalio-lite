@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.566425
-+ Revised: 	2026/12/24 13:14:54.782947
++ Revised: 	2026/12/25 03:49:52.875975
 */
 
 //! Pupils: adding, renaming and removing them, and pupils from other classes or with no class.
@@ -32,6 +32,17 @@ fn add_pupil_focuses_the_new_pupil_field() {
     press_enter(&ui);
     assert_eq!(gradebook(&ui).get_rows().row_count(), 3);
     assert!(gradebook(&ui).get_rows().iter().any(|row| row.full_name == "Carmen"));
+}
+
+/// "Dora" typed in 1A was still there in 2B, one click from being added to it.
+#[test]
+fn regression_a_name_half_typed_stays_behind_with_its_class() {
+    let ui = with_second_class();
+    type_into(&ui, "First name…", "Dora");
+    type_into(&ui, "Surname…", "Paz");
+    click(&ui, "2B");
+    slint::platform::update_timers_and_animations();
+    assert!(!shows(&ui, "OK, add the pupil"), "nothing is typed");
 }
 
 #[test]

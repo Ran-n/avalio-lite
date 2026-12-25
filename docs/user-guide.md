@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/24 21:28:08.566697
++ Revised: 	2026/12/25 03:50:26.533193
 -->
 
 # avalio lite user guide
@@ -167,9 +167,9 @@ On first launch the app asks where to keep:
 
 Both default to `Documents\avalio-lite`, and a folder must be given in full, with its drive. Either can be moved later from **Settings**: the app copies the file, checks the copy, switches to it, and only then deletes the original (if another program keeps the original from being deleted, the app says where it is, to delete by hand).
 
-The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting or changing the PIN deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`) are deleted the next time the database opens. If the database itself is gone and only `.previous` is left, the app puts it back; one it can't put back is kept as `.kept-` and the date when you create a new database there. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
+The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting, changing or removing the PIN or restoring a backup deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`), or the database moved (`.partial`), are deleted the next time the database opens. If the database itself is gone and only `.previous` is left, the app puts it back; one it can't put back is kept as `.kept-` and the date, which nothing deletes. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
 
-Only two files are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.dat` (see [Licence](#licence)) and `config.toml`, which holds those two locations (0.10.0 and earlier kept `config.toml` in `%APPDATA%\avalio-lite`; the first start of a newer version moves it). If `config.toml` can't be read, the app keeps it as `config.toml.bad`, asks for the locations again, and writes a new one. If a database file is empty, cut short or not an avalio-lite database, the app reports it and never sets up a new database over it. Uninstalling never deletes your database or logs.
+Two files of yours are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.dat` (see [Licence](#licence)) and `config.toml`, which holds those two locations (0.10.0 and earlier kept `config.toml` in `%APPDATA%\avalio-lite`; the first start of a newer version moves it). If `config.toml` can't be read, the app keeps it as `config.toml.bad`, asks for the locations again, and writes a new one. `avalio-lite.lock` and `avalio-lite.pid`, beside them, only tell a second start that the app is already open. If a database file is empty, cut short or not an avalio-lite database, the app reports it and never sets up a new database over it. Uninstalling never deletes your database or logs, and asks to close the app first if it is open.
 
 ### Backups
 
@@ -178,7 +178,7 @@ Only two files are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.da
 - **Restore from a backup…** replaces everything in the app with the backup. It asks first, and keeps your current PIN.
 - **Add classes from a backup…** copies a backup's classes, pupils and marks into the app without changing what's already there. A backup pupil joins the pupil here with the same full name (first name and surname) when there is exactly one; with none, or with several of that name here or in the backup, a new pupil is made, so two people are never merged by guess.
 
-A backup is an `.avalio` file or a copy of an `avalio-lite.db` made while the app was closed. The database the app is using right now isn't one, and choosing it is refused: its latest changes may not be in the file yet.
+A backup is an `.avalio` file or a copy of an `avalio-lite.db` made while the app was closed. If a crash left an `avalio-lite.db-wal` beside that file, copy both together: the latest changes may be only there, and the app takes them in. The database the app is using right now isn't one, and choosing it is refused: its latest changes may not be in the file yet.
 
 ### PIN and encryption
 
@@ -231,7 +231,7 @@ What the licence screen can say:
 - **Skip this version** hides the bar until a newer version is out. **Hide** (×, at the bar's right end) hides it until you open the app again. When there is more than one thing to say, the bar shows the most pressing (a download, then a new version, then an old copy to remove, then *Updated to*), and × uncovers the next.
 - **Settings → Updates** shows the version you are running and what the last check found (*avalio lite is up to date (checked 14:02).*). **Check for updates automatically** turns the daily check on or off (it starts on). **Check now** looks straight away. **Stop skipping X.Y.Z** offers a version you skipped again. **Update and restart** is there too.
 - **What it sends:** only the request for the latest release, with the app's name and version. Nothing about you, this computer or your marks. Turning off the automatic check stops it.
-- If the check or the download fails, the app says why in plain words (for example *Couldn't check for updates: GitHub: the request timed out; GitLab: the server answered 503.*) and stays as it was; a download that failed or didn't verify is deleted, never run. Try again later, or download the new version by hand from the release page the message names. A check that runs by itself and fails only changes the line in Settings; it tries again an hour later.
+- If the check or the download fails, the app says why in plain words (for example *Couldn't check for updates: GitHub: the request timed out; GitLab: the server answered 503.*) and stays as it was; a download that failed or didn't verify is deleted, never run. Try again later, or download the new version by hand from the releases page on [GitHub](https://github.com/Ran-n/avalio-lite/releases) or [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/releases). A check that runs by itself and fails only changes the line in Settings; it tries again an hour later.
 - **An old copy for all users:** if avalio lite was once installed *for all users*, the updates of 0.11.0 to 0.13.0 put a second copy beside it instead of upgrading it, and the old one's icons kept opening the old version. The newer copy finds the old one when it starts and says where it is; **Remove the old copy** runs its uninstaller (Windows asks for administrator rights first). Your classes and marks stay as they are.
 - **A database from a newer version:** if the app says a database was made by a newer version (on the PIN screen, for example), it looks for that version at once, even with the automatic check off or the version skipped, and the bar at the top offers **Update and restart**. You don't need to get past the PIN screen to update.
 - The PIN, licence and first-run screens have **Check for updates now**, which also offers a version you skipped.
@@ -254,7 +254,7 @@ What the licence screen can say:
 | *Connect to the internet so avalio lite can confirm your licence.* | The app has gone 30 days without a check, or the computer's clock was set back. Connect to the internet and press **Check again**. |
 | Windows shows *"Windows protected your PC"* | The files aren't code-signed for Windows. Click **More info**, then **Run anyway**; or right-click the file, choose **Properties** and tick **Unblock**. |
 | It asks where to keep your data although you set it up long ago, then says *This database was made by a newer version of avalio lite* | You opened an old copy, usually from an old icon. Open avalio lite from the Start menu instead; it offers to remove the old copy. Your data is fine. |
-| *The download of avalio lite … didn't match its checksum* or *isn't signed with avalio lite's release key* | The update was refused and nothing was installed. Download the new version by hand from the release page the message names. |
+| *The download of avalio lite … didn't match its checksum* or *isn't signed with avalio lite's release key* | The update was refused and nothing was installed. Download the new version by hand from the releases page on [GitHub](https://github.com/Ran-n/avalio-lite/releases) or [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/releases). |
 | *Left out: …* or *… rows with no first name were skipped.* (Excel import) | Give each pupil a first name in the file and import again, or add them by hand. Cells with Excel errors are skipped too; type those marks again. |
 | *This class has more than one …* (Excel import) | Nothing was imported, since the file doesn't say whose marks those are. Give them different names, in the class and in the file, and import again, or type those marks in. |
 | *This backup is encrypted. Type the PIN it was made with.* | A backup of this database opens with the app's PIN. A backup made with another PIN asks for that one; if you no longer have it, the backup can't be opened. |

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.299626
-+ Revised: 	2026/12/24 13:15:00.646070
++ Revised: 	2026/12/25 03:49:57.262986
 */
 
 //! The file swap behind every PIN change and backup restore: the new file is made beside the
@@ -13,7 +13,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
-use super::{BACKUP_SUFFIX, REKEY_SUFFIX};
+use super::{BACKUP_SUFFIX, REKEY_SUFFIX, keep_for_good};
 use crate::AppState;
 use avalio_lite_db as db;
 use avalio_lite_error::{AppError, Result, io_at};
@@ -67,7 +67,7 @@ impl AppState {
 
     /// Puts the old file (kept aside as `.previous`) back at `path` and opens it, so the only
     /// intact copy is never lost. Returns `cause`, the reason the swap failed; if even the old file
-    /// can't be put back, it stays as `.previous` and the error (`KeptAside`) says where.
+    /// can't be put back, it stays set aside and the error (`KeptAside`) says where.
     fn put_back(&mut self, path: &Path, old_key: Option<&Pin>, cause: AppError) -> AppError {
         if let Err(error) = fs::rename(with_suffix(path, BACKUP_SUFFIX), path).map_err(io_at(path)) {
             return kept_aside(path, &cause, &error);
@@ -124,9 +124,17 @@ fn remove_after_change(path: &Path) {
     }
 }
 
-/// The old file couldn't go back to `path`: it stays at `.previous`, which the error names.
+/// The old file couldn't go back to `path`: it stays set aside, where the error says. With nothing at `path`
+/// that is `.previous`, which the next start puts back; with something there, the next open would delete
+/// `.previous` as a leftover, so it gets a name nothing deletes.
 fn kept_aside(path: &Path, cause: &AppError, error: &AppError) -> AppError {
-    let kept = with_suffix(path, BACKUP_SUFFIX);
+    let previous = with_suffix(path, BACKUP_SUFFIX);
+    let renamed = if path.exists() { keep_for_good(path) } else { Ok(None) };
+    let kept = renamed.unwrap_or_else(|error| {
+        log::error!("could not rename {}: {error}", previous.display());
+        None
+    });
+    let kept = kept.unwrap_or(previous);
     log::error!("could not put the previous database back after {cause}, it is kept as {}: {error}", kept.display());
     AppError::KeptAside { kept, path: path.to_path_buf() }
 }

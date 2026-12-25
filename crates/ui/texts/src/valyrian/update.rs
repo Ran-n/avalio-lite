@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:58.865637
-+ Revised: 	2026/12/24 23:02:54.305354
++ Revised: 	2026/12/25 03:50:19.001345
 */
 
 //! The update texts in High Valyrian: the Settings status lines, the banner and the note after an update.
@@ -46,10 +46,10 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             "avalio lite nūvi ir, pe nē ōvi anōn ir kiḫ. Ōvi anōn ex Start-mēnu pe ēs ōrdi.".to_owned()
         }
         UpdateMessage::OldCopy { location } => {
-            format!("Avalio lite sīr ēza ēlī ēngos ir {location}; ēzi ēngōz avalio lite sīr ōvis.")
+            format!("Uēpa kopia dō avalio lite ir {location}; ēzi ēngōz avalio lite sīr ōvis.")
         }
         UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("Avalio lite sīr nē jemagon ir: {reason}. Jemagon «avalio-lite» ex Windows Settings › Apps.")
+            format!("Uēpa kopia nē pōte dōvi: {reason}. Dōvi «avalio-lite» ex Windows Settings › Apps.")
         }
     }
 }

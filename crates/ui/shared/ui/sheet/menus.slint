@@ -3,15 +3,14 @@ import { ColumnType, DuplicateContents, Gradebook } from "../gradebook.slint";
 import { PupilView } from "../pupil-view.slint";
 import { YearSheet } from "../year.slint";
 import { IconButton } from "../components/buttons.slint";
-import { Menu, MenuSurface } from "../components/menu.slint";
+import { Menu } from "../components/menu.slint";
+import { PopupSurface } from "../popup.slint";
 import { NavItem } from "../components/navigation.slint";
 
 // What the sheet's pop-up menus hold; the page opens and places them.
 
 // The add-column menu: the column types, each with what it is for.
-export component ColumnMenuContent inherits MenuSurface {
-    callback close();
-
+export component ColumnMenuContent inherits PopupSurface {
     Menu {
         entries: [
             { id: 0, title: @tr("Test"), hint: @tr("A mark out of a maximum that counts towards the final grade") },
@@ -32,8 +31,7 @@ export component ColumnMenuContent inherits MenuSurface {
 }
 
 // The sheet's ⋯ menu.
-export component MoreMenuContent inherits MenuSurface {
-    callback close();
+export component MoreMenuContent inherits PopupSurface {
     callback add-from-another-class();
 
     Menu {
@@ -97,8 +95,8 @@ export component MoreMenuContent inherits MenuSurface {
 }
 
 // The pupils that can be added from another class, or deleted when they are in none.
-export component PupilMenuContent inherits MenuSurface {
-    callback close();
+export component PupilMenuContent inherits PopupSurface {
+    init => { self.take-keys(); }
 
     ListView {
         x: 6px;
@@ -134,9 +132,7 @@ export component PupilMenuContent inherits MenuSurface {
 }
 
 // The open class's picture: choose or change it, and remove it when there is one.
-export component ClassPictureMenuContent inherits MenuSurface {
-    callback close();
-
+export component ClassPictureMenuContent inherits PopupSurface {
     Menu {
         entries: Gradebook.class-picture.width > 0 ? [
             { id: 0, title: @tr("Change the picture…") },

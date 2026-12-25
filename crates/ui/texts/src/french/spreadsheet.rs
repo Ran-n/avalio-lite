@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:52.393631
-+ Revised: 	2026/12/24 23:02:40.127315
++ Revised: 	2026/12/25 03:50:07.752187
 */
 
 //! The texts about Excel exports and imports, in French.
@@ -25,8 +25,7 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
             "Les notes de l'année sont provisoires : elles peuvent encore changer.".to_owned()
         }
         SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
-            let what =
-                if *count > 1 { "notes ou observations déjà saisies" } else { "note ou observation déjà saisie" };
+            let what = if *count > 1 { "notes ou remarques déjà saisies" } else { "note ou remarque déjà saisie" };
             format!("Importer remplacera {count} {what} dans {class}. Continuer ?")
         }
         SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
@@ -59,7 +58,7 @@ fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> S
     format!(
         "Import terminé : {pupils} {}{added} et {marks} {} dans {class}.",
         plural(pupils, "élève", "élèves"),
-        plural(marks, "note ou observation", "notes ou observations")
+        plural(marks, "note ou remarque", "notes ou remarques")
     )
 }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/20 15:46:34.178549
-+ Revised: 	2026/12/21 00:42:31.149450
++ Revised: 	2026/12/25 03:49:52.749374
 */
 
 //! A pupil's own rounding on the sheet: a click on their rounded mark opens a small box where it is
@@ -134,4 +134,15 @@ fn regression_the_first_pupil_lifted_does_not_move_the_sheet() {
     key(&ui, Key::Escape);
     assert!(shows(&ui, "1 passes thanks to rounding"));
     assert_eq!(find(&ui, "Bea, Exam").absolute_position().y, before);
+}
+
+/// Leaving the window puts the saved value back in the field; the reason the other was refused stayed.
+#[test]
+fn regression_the_box_forgets_a_refused_value_with_it() {
+    let ui = both_at_four_point_four();
+    click(&ui, "Ana, Rounded: 4");
+    type_into(&ui, FIELD, "5");
+    assert_ne!(gradebook(&ui).get_own_rounding_error(), "");
+    gradebook(&ui).invoke_field_restored();
+    assert_eq!(gradebook(&ui).get_own_rounding_error(), "");
 }

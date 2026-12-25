@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:06.881387
-+ Revised: 	2026/11/23 16:34:35.750781
++ Revised: 	2026/12/25 03:50:11.878583
 */
 
-//! The data topic of `Message`. Its texts are in `english/data.rs` and `galician/data.rs`.
+//! The data topic of `Message`. Its texts are in `<language>/data.rs`.
 
 /// The texts about the database, the logs, backups, the PIN and the lock.
 #[derive(Debug, Clone, PartialEq, Eq)]

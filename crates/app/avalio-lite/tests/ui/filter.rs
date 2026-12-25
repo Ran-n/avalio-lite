@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 20:13:12.509164
-+ Revised: 	2026/12/24 13:14:53.747472
++ Revised: 	2026/12/25 03:49:51.496123
 */
 
 //! The sheet's filter: a click on the summary's "passing" or "failing" count shows only those
@@ -107,6 +107,16 @@ fn a_class_without_a_final_grade_shows_everyone_whatever_the_filter() {
     assert_eq!(shown_names(&ui), ["Ana"]);
     assert!(!gradebook(&ui).get_rows_filtered(), "nothing to filter by, so nothing is said");
     assert!(!shows(&ui, "Show all pupils"));
+}
+
+#[test]
+fn regression_the_final_tab_of_a_class_without_a_final_grade_shows_everyone_too() {
+    let ui = with_second_class();
+    click(&ui, "+ Evaluation");
+    gradebook(&ui).invoke_filter_rows(RowFilter::Failing);
+    click(&ui, "Final");
+    assert_eq!(shown_names(&ui), ["Ana"]);
+    assert!(!gradebook(&ui).get_rows_filtered());
 }
 
 #[test]

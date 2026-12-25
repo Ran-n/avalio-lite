@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:54.218078
-+ Revised: 	2026/12/24 13:15:06.240621
++ Revised: 	2026/12/25 03:50:04.139788
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in Catalan.
@@ -38,7 +38,7 @@ pub(super) fn message(message: &DataMessage) -> String {
 /// The question before a restore replaces everything in the app.
 fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
     format!(
-        "Substituir tot el que hi ha a l'aplicació per la còpia {file} ({}, {})?\n\nS'substitueixen totes les classes, alumnes i notes que hi ha ara. No es pot desfer. Exporta abans una còpia si la pots necessitar.",
+        "Substituir tot el que hi ha a l'aplicació per la còpia {file} ({}, {})?\n\nSe substitueixen totes les classes, alumnes i notes que hi ha ara. No es pot desfer. Exporta abans una còpia si la pots necessitar.",
         counted(classes, "classe", "classes"),
         counted(pupils, "alumne", "alumnes"),
     )

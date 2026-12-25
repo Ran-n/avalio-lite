@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:30.409968
-+ Revised: 	2026/12/24 23:02:50.876835
++ Revised: 	2026/12/25 03:50:14.036633
 */
 
 //! The texts about Excel exports and imports, in Portuguese.
@@ -72,5 +72,9 @@ fn error_cells(count: usize) -> String {
 
 /// The rows an import skipped because they have no first name.
 fn unnamed_rows(count: usize) -> String {
-    if count == 1 { "Saltou-se 1 linha sem nome.".to_owned() } else { format!("Saltaram-se {count} linhas sem nome.") }
+    if count == 1 {
+        "Saltou-se 1 linha sem primeiro nome.".to_owned()
+    } else {
+        format!("Saltaram-se {count} linhas sem primeiro nome.")
+    }
 }

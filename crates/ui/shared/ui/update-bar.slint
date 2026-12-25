@@ -59,6 +59,7 @@ export component UpdateBar inherits Rectangle {
                 alignment: center;
                 IconButton {
                     glyph: "×";
+                    glyph-color: Theme.muted;
                     tooltip: @tr("Hide");
                     clicked => {
                         if Update.banner == UpdateBanner.old-copy {

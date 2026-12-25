@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.812550
-+ Revised: 	2026/12/24 23:02:28.610317
++ Revised: 	2026/12/25 03:50:00.727189
 */
 
 //! The database file. SQLite through SQLCipher: without a key it is a plain SQLite file;
@@ -23,7 +23,8 @@ use zeroize::Zeroizing;
 use avalio_lite_error::{AppError, Result, io_at};
 use avalio_lite_storage as storage;
 
-const SIDECAR_SUFFIXES: &[&str] = &["-wal", "-shm"];
+const WAL_SUFFIX: &str = "-wal";
+const SIDECAR_SUFFIXES: &[&str] = &[WAL_SUFFIX, "-shm"];
 /// Every unencrypted SQLite file starts with these 16 bytes; an encrypted one starts with random salt.
 const PLAINTEXT_HEADER: &[u8; 16] = b"SQLite format 3\0";
 /// SQLCipher's name for "no encryption" when attaching another database.
@@ -45,9 +46,15 @@ pub fn open(path: &Path, key: Option<&str>) -> Result<Connection> {
 /// first start after an update), it first keeps a copy as it was, at `<path>.before-update`
 /// (encrypted like the database; replacing the copy an earlier update left). A migration that
 /// rewrites data (008 splits names) can then be undone by hand. Backups and scratch copies don't
-/// need one: the file they were copied from is left as it was.
+/// need one: the file they were copied from is left as it was. A file already there must have the app's own
+/// tables, or it is another program's (an encrypted one can only be told once it is unlocked) and is left
+/// alone.
 pub fn open_upgrading(path: &Path, key: Option<&str>) -> Result<Connection> {
+    let is_new = !path.exists();
     let connection = connect(path, key)?;
+    if !is_new && !has_own_tables(&connection)? {
+        return Err(AppError::NotADatabase(path.to_path_buf()));
+    }
     let version = migrations::schema_version(&connection)?;
     if version > 0 && version < migrations::latest_version() {
         let copy = storage::with_suffix(path, BEFORE_UPDATE_SUFFIX);
@@ -182,6 +189,19 @@ pub fn discard(path: &Path) {
     if let Err(error) = remove_files(path) {
         log::error!("could not remove {}: {error}", path.display());
     }
+}
+
+/// Copies a closed database file with its write-ahead log, if a crash left one beside it: the latest changes
+/// may be only there, and SQLite takes them in when the copy opens.
+pub fn copy_files(from: &Path, to: &Path) -> Result<()> {
+    remove_files(to)?;
+    copy_writable(from, to)?;
+    let log = storage::with_suffix(from, WAL_SUFFIX);
+    if log.is_file() { copy_writable(&log, &storage::with_suffix(to, WAL_SUFFIX)) } else { Ok(()) }
+}
+
+fn copy_writable(from: &Path, to: &Path) -> Result<()> {
+    fs::copy(from, to).and_then(|_| storage::make_writable(to)).map_err(io_at(from))
 }
 
 /// Deletes only the WAL sidecar files (`-wal`, `-shm`) of a closed database.

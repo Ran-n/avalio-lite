@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.111885
-+ Revised: 	2026/12/24 23:02:25.546034
++ Revised: 	2026/12/25 03:49:59.244410
 */
 
 //! The system's record of the installed app (Windows: the installer's uninstall entry, under `HKLM`
@@ -78,6 +78,9 @@ pub fn bring_up_to_date(
     Ok(Outcome::Updated)
 }
 
+/// The first version whose installer upgrades an all-users copy in place.
+const IN_PLACE_SINCE: semver::Version = semver::Version::new(0, 13, 1);
+
 /// A copy installed for all users that this user's copy has left behind: the installers of 0.11.0
 /// to 0.13.0 couldn't upgrade one, so they added a per-user copy beside it, and the old one's icons
 /// still opened the old version.
@@ -90,14 +93,11 @@ pub struct OldCopy {
 }
 
 /// The all-users copy left behind, when this copy, in `exe_folder`, is this user's installed one
-/// (`own`, the `HKCU` record) and `all_users` (the `HKLM` record) is an older copy in another folder with
-/// an uninstaller. A portable copy, or the all-users copy itself, finds none: those are on purpose. So is
-/// an all-users copy at `current` or newer, which someone installed for everybody since.
-pub fn old_all_users_copy(
-    own: &dyn Record,
-    all_users: &dyn Record,
-    (exe_folder, current): (&Path, &semver::Version),
-) -> Option<OldCopy> {
+/// (`own`, the `HKCU` record) and `all_users` (the `HKLM` record) is a copy from one of those versions, or
+/// from before them, in another folder with an uninstaller. A portable copy, or the all-users copy itself,
+/// finds none: those are on purpose. So is a newer all-users copy, which someone installed for everybody:
+/// removing it would take the app from the others.
+pub fn old_all_users_copy(own: &dyn Record, all_users: &dyn Record, exe_folder: &Path) -> Option<OldCopy> {
     let own_location = own.text("InstallLocation")?;
     if comparable(Path::new(&own_location)) != comparable(exe_folder) {
         return None;
@@ -106,8 +106,8 @@ pub fn old_all_users_copy(
     if comparable(Path::new(&location)) == comparable(exe_folder) {
         return None;
     }
-    let theirs = all_users.text("DisplayVersion").and_then(|version| semver::Version::parse(&version).ok());
-    if theirs.is_some_and(|version| version >= *current) {
+    let theirs = semver::Version::parse(&all_users.text("DisplayVersion")?).ok()?;
+    if theirs >= IN_PLACE_SINCE {
         return None;
     }
     let uninstaller = all_users.text("UninstallString")?;

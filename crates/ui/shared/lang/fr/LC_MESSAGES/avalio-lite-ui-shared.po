@@ -313,8 +313,8 @@ msgstr "‹ Vers la gauche"
 
 msgid "{n} passing"
 msgid_plural "{n} passing"
-msgstr[0] "{n} réussi"
-msgstr[1] "{n} réussis"
+msgstr[0] "{n} reçu"
+msgstr[1] "{n} reçus"
 
 msgid "{n} passes thanks to rounding"
 msgid_plural "{n} pass thanks to rounding"
@@ -791,7 +791,7 @@ msgid "The average counts"
 msgstr "La moyenne compte"
 
 msgid "The higher counts, up to a bare pass"
-msgstr "La meilleure compte, jusqu'à la moyenne tout juste"
+msgstr "La meilleure compte, jusqu'au minimum pour réussir"
 
 msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
 msgstr "Une évaluation sans poids prend une part égale de ce que laissent les autres. Échouer à une évaluation qui doit être réussie fait échouer l'année, quelle que soit la moyenne."

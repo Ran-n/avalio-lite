@@ -1,10 +1,10 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 11:54:26.961454
-#+ Revised: 	2026/12/24 13:14:49.562141
+#+ Revised: 	2026/12/25 03:49:48.369720
 # ------------------------------------------------------------------------------
 
-# Upgrades old releases in every install mode and checks that one working copy is left
+# Tests the setup by itself, then upgrades old releases in every install mode and checks that one working copy is left
 # (packaging/windows/test-upgrades.ps1), on hosted Windows machines: the test installs for all users and
 # deletes the app's settings, so it never runs on a computer someone uses. Started by hand, or by
 # scripts/release-check.ps1 -Upgrades:
@@ -25,7 +25,7 @@ on:
         default: ""
       modes:
         description: "Install modes, with commas between them"
-        default: "per-user,all-users,portable"
+        default: "per-user,all-users,portable,beside-all-users"
       paths:
         description: "Upgrade paths, with commas between them"
         default: "installer,updater"
@@ -100,9 +100,8 @@ jobs:
           New-Item -ItemType Directory -Force new | Out-Null
           Copy-Item -LiteralPath $exe -Destination (Join-Path new (Get-AssetName -Form portable)) -ErrorAction Stop
           .\packaging\windows\build-installer.ps1 -Binary $exe -OutputDirectory new
-          foreach ($form in 'portable', 'setup') {
-            Copy-Item -LiteralPath (Join-Path new (Get-AssetName -Form $form)) -Destination (Join-Path new (Get-AssetName -Form $form -Bridge)) -ErrorAction Stop
-          }
+          .\packaging\windows\build-installer.ps1 -Binary $exe -OutputDirectory new -Bridge
+          Copy-Item -LiteralPath $exe -Destination (Join-Path new (Get-AssetName -Form portable -Bridge)) -ErrorAction Stop
           cargo install b3sum --version 1.8.5 --locked
           if ($LASTEXITCODE -ne 0) { throw 'b3sum could not be installed' }
           Get-ChildItem new -Filter *.exe | ForEach-Object {
@@ -132,6 +131,32 @@ jobs:
           path: new/*
           retention-days: 1
           if-no-files-found: error
+
+  installer:
+    name: the setup by itself
+    # its checks are this checkout's: an older release's setup behaves otherwise
+    if: inputs.new == ''
+    needs: new
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: new
+          path: new
+
+      # as release.yml does, but before there is a tag
+      - name: Install, reinstall and uninstall in both modes
+        shell: pwsh
+        env:
+          NEW: ${{ needs.new.outputs.new }}
+        run: |
+          $setup = "new\avalio-lite-$env:NEW-windows-x86_64-setup.exe"
+          .\packaging\windows\test-installer.ps1 -Installer $setup -BuildDirectory $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { throw "test-installer.ps1 failed with exit code $LASTEXITCODE" }
 
   upgrade:
     name: from ${{ matrix.old == 'last' && needs.new.outputs.last || matrix.old }}

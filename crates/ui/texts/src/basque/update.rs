@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:48.719604
-+ Revised: 	2026/12/24 23:02:34.013739
++ Revised: 	2026/12/25 03:50:03.685661
 */
 
 //! The update texts in Basque: the Settings status lines, the banner and the note after an update.
@@ -64,7 +64,7 @@ fn check_failed(reasons: &[(String, CheckError)]) -> String {
 /// The banner while the update downloads: a percentage, a size, or nothing when neither is known.
 fn downloading(version: &str, progress: &Option<Progress>) -> String {
     match progress {
-        Some(Progress::Percent(percent)) => format!("avalio lite {version} deskargatzen… {percent} %"),
+        Some(Progress::Percent(percent)) => format!("avalio lite {version} deskargatzen… % {percent}"),
         Some(Progress::Bytes(bytes)) => {
             format!("avalio lite {version} deskargatzen… {} MiB", mebibytes(*bytes, ','))
         }
@@ -89,7 +89,7 @@ fn network_reason(reason: NetworkError) -> String {
         NetworkError::ConnectionFailed => "konexioak huts egin du".to_owned(),
         NetworkError::TooLarge => "erantzuna handiegia zen".to_owned(),
         NetworkError::NotHttps => "zerbitzariak ez zuen HTTPS erabili".to_owned(),
-        NetworkError::Tls => "konexio segurua huts egin du".to_owned(),
+        NetworkError::Tls => "konexio seguruak huts egin du".to_owned(),
         NetworkError::Status(status) => format!("zerbitzariak {status} erantzun du"),
     }
 }
@@ -109,8 +109,11 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
             );
         }
         UpdateError::Replace { path, denied } => {
-            let reason =
-                if *denied { "ezin da bere karpetan idatzi" } else { "fitxategia erabilita dago edo ezin da aldatu" };
+            let reason = if *denied {
+                "ezin da bere karpetan idatzi"
+            } else {
+                "fitxategia erabiltzen ari dira edo ezin da aldatu"
+            };
             return format!(
                 "avalio lite ezin izan da {path}-n ordezkatu: {reason}. Deskargatu bertsioaren orritik: {page}"
             );

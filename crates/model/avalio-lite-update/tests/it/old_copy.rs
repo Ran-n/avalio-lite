@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:28.007065
-+ Revised: 	2026/12/24 23:02:27.673626
++ Revised: 	2026/12/25 03:50:00.145284
 */
 
 //! An all-users copy left behind: the installers of 0.11.0 to 0.13.0 couldn't upgrade one (Inno
@@ -10,7 +10,6 @@
 //! nothing else does.
 
 use crate::install::{FakeRecord, installed_at};
-use avalio_lite_signature::test_support::version;
 use avalio_lite_update::registration::{OldCopy, Value, old_all_users_copy};
 use std::path::{Path, PathBuf};
 
@@ -26,7 +25,7 @@ fn all_users_at(folder: &str) -> FakeRecord {
 
 /// What this version, running in `folder`, finds.
 fn left_behind(own: &FakeRecord, all_users: &FakeRecord, folder: &Path) -> Option<OldCopy> {
-    old_all_users_copy(own, all_users, (folder, &version("0.18.0")))
+    old_all_users_copy(own, all_users, folder)
 }
 
 #[test]
@@ -66,9 +65,9 @@ fn no_all_users_record_or_one_for_this_folder_or_without_an_uninstaller_finds_no
 
 /// The setup installs for all users by default: that copy, made for everybody since, is no leftover.
 #[test]
-fn an_all_users_copy_as_new_as_this_one_is_left_alone() {
+fn regression_an_all_users_copy_installed_for_everybody_since_is_left_alone() {
     let own = installed_at(PER_USER);
-    for (theirs, found) in [("0.17.0", true), ("0.18.0", false), ("0.19.0", false)] {
+    for (theirs, found) in [("0.9.1", true), ("0.13.0", true), ("0.13.1", false), ("0.18.0", false), ("?", false)] {
         let mut record = all_users_at(ALL_USERS);
         record.values.insert("DisplayVersion".into(), Value::Text(theirs.into()));
         assert_eq!(left_behind(&own, &record, Path::new(PER_USER)).is_some(), found, "{theirs}");

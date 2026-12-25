@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/24 22:59:39.144009
++ Revised: 	2026/12/25 03:49:49.411269
 -->
 
 # TODO
@@ -90,7 +90,7 @@ Next item number: 86
 **Goal:** after **Update and restart**, an installed copy is exactly what a fresh install of the new version makes. Portable copies go on swapping their exe.
 
 ### Behaviour
-- A copy is installed when the folder in its setup's uninstall record is the folder of the running exe, ignoring case and a trailing separator. It is offered `avalio-lite-setup-<version>-windows-x86_64.exe`; any other copy, the portable file as today.
+- A copy is installed when the folder in its setup's uninstall record is the folder of the running exe, ignoring case and a trailing separator. It is offered `avalio-lite-<version>-windows-x86_64-setup.exe`; any other copy, the portable file as today.
 - The setup is verified as every download is (the signed statement before one byte is asked for, then its BLAKE3 hash and signature), and its hash is checked again just before it runs.
 - The app closes, then the setup runs with no window: silent switches, `/DIR` of this copy, a log in the download folder. It waits for the closing copy to end, at most 60 s, by the lock the app holds on its settings (`avalio-lite.lock`); past that it stops before changing anything. When it ends, finished or not, the app opens again.
 - The app leaves a note file before the setup starts, which the setup deletes only when it finishes. A note still there at the next start means it stopped part-way: the banner says so, with the log's path and the release page, and the note is deleted.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:53.513140
-+ Revised: 	2026/12/24 23:02:40.517931
++ Revised: 	2026/12/25 03:50:07.936136
 */
 
 //! The update texts in French: the Settings status lines, the banner and the note after an update.
@@ -58,7 +58,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
 fn check_failed(reasons: &[(String, CheckError)]) -> String {
     let reasons: Vec<String> =
         reasons.iter().map(|(source, error)| format!("{source} : {}", check_reason(error))).collect();
-    format!("Impossible de rechercher les mises à jour : {}.", reasons.join(" ; "))
+    format!("Impossible de rechercher les mises à jour : {}.", reasons.join("\u{a0}; "))
 }
 
 /// The banner while the update downloads: a percentage, a size, or nothing when neither is known.

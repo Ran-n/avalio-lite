@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.543974
-+ Revised: 	2026/12/24 23:02:23.818753
++ Revised: 	2026/12/25 03:49:55.496405
 */
 
 //! Import of whole files: a sheet not at A1, a file with the wrong extension, a failure
@@ -171,13 +171,17 @@ fn regression_a_percentage_is_the_number_it_shows() {
     let path = scratch.path("percent.xlsx");
     let mut workbook = rust_xlsxwriter::Workbook::new();
     let tab = workbook.add_worksheet();
-    tab.write_row(0, 0, ["First name", "Exam", "Lab", "Oral"]).unwrap();
+    tab.write_row(0, 0, ["First name", "Exam", "Lab", "Oral", "Quoted", "Escaped", "Spaced"]).unwrap();
     tab.write_string(1, 0, "Ana").unwrap();
-    for (column, format) in [(1, "0%"), (2, "0.0%"), (3, "0.00")] {
+    for (column, format) in [(1, "0%"), (2, "0.0%"), (3, "0.00"), (4, "0\"%\""), (5, "0\\%"), (6, "0_%")] {
+        // a percent sign that is only text multiplies nothing
         let format = rust_xlsxwriter::Format::new().set_num_format(format);
         tab.write_number_with_format(1, column, 0.855, &format).unwrap();
     }
     workbook.save(&path).unwrap();
     let values = &read(&path).unwrap().rows[0].values;
-    assert_eq!(values.iter().map(|value| value.as_deref().unwrap()).collect::<Vec<_>>(), ["85.5", "85.5", "0.855"]);
+    assert_eq!(
+        values.iter().map(|value| value.as_deref().unwrap()).collect::<Vec<_>>(),
+        ["85.5", "85.5", "0.855", "0.855", "0.855", "0.855"]
+    );
 }

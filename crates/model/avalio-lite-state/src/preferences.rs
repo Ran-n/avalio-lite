@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/24 23:02:24.244200
++ Revised: 	2026/12/25 03:49:56.481944
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -207,7 +207,7 @@ impl AppState {
         self.update_preferences(|preferences| preferences.window = Some(place))
     }
 
-    /// Applies `change` to the view preferences and saves them; refused while no database is open.
+    /// Applies `change` to the view preferences and saves them; refused until a database has been chosen.
     pub(super) fn update_preferences(&mut self, change: impl FnOnce(&mut Preferences)) -> Result<()> {
         self.update_config(|config| change(&mut config.preferences))
     }

@@ -70,7 +70,7 @@ msgid "The database couldn't be opened ({}). Open another one, or start a new on
 msgstr "Tabula datorum aperiri non potuit ({}). Alteram aperi, aut novam incipe."
 
 msgid "The locked database stays at {}, unchanged; open it again with its PIN whenever you like. Without the PIN nobody can read it. To start over, create a new database in a different folder."
-msgstr "Tabula datorum obserata in {} manet, immutata; eam cum suo PIN quando vis iterum aperi. Sine PIN nemo eam legere potest. Ut de novo incipias, novam tabulam datorum in alio scrinio crea."
+msgstr "Tabula datorum obserata in {} manet, immutata; eam suo PIN quando vis iterum aperi. Sine PIN nemo eam legere potest. Ut de novo incipias, novam tabulam datorum in alio scrinio crea."
 
 msgid "Back to the lock screen"
 msgstr "Ad paginam obserationis redi"
@@ -135,7 +135,7 @@ msgid "Test"
 msgstr "Probatio"
 
 msgid "A mark out of a maximum that counts towards the final grade"
-msgstr "Nota ex maximo, quae ad summam notam confertur"
+msgstr "Nota ex maximo, quae ad notam finalem confertur"
 
 msgid "Info"
 msgstr "Informatio"
@@ -288,7 +288,7 @@ msgid "Rounds"
 msgstr "Rotundat"
 
 msgid "Test: a mark out of a maximum that counts towards the final grade"
-msgstr "Probatio: nota ex maximo, quae ad summam notam confertur"
+msgstr "Probatio: nota ex maximo, quae ad notam finalem confertur"
 
 msgid "Text"
 msgstr "Textus"
@@ -339,10 +339,10 @@ msgid "PIN and encryption"
 msgstr "PIN et cryptatio"
 
 msgid "The database file is encrypted with your PIN. The app asks for it when it opens; lock it any time with the Lock button or {}."
-msgstr "Fasciculus tabulae datorum PIN tuo cryptatur. Applicatio id petit cum aperitur; obsera id quovis tempore per «Obsera» aut {}."
+msgstr "Fasciculus tabulae datorum PIN tuo cryptatur. Applicatio id petit cum aperitur; obsera eam quovis tempore per «Obsera» aut {}."
 
 msgid "Encrypt the database file with a PIN of 4 or more characters, digits or letters. Someone with a copy of the file can try guesses without limit: a short PIN only stops a quick look, a long password with letters stops everyone. If you forget it, nobody can recover the data, so keep it somewhere safe."
-msgstr "Fasciculum tabulae datorum cum PIN quattuor vel plurium notarum, numerorum vel litterarum crypta. Qui fasciculi exemplar habet, sine fine coniecturas facere potest: PIN breve solum oculos cursores arcet, longum symbolum secretum cum litteris omnes arcet. Si oblitus es, nemo data restituere potest; itaque in loco tuto serva."
+msgstr "Fasciculum tabulae datorum PIN quattuor vel plurium notarum, numerorum vel litterarum crypta. Qui fasciculi exemplar habet, sine fine coniecturas facere potest: PIN breve solum oculos cursores arcet, longum symbolum secretum cum litteris omnes arcet. Si oblitus es, nemo data restituere potest; itaque in loco tuto serva."
 
 msgid "Encrypt with this PIN"
 msgstr "Crypta hoc PIN"
@@ -417,7 +417,7 @@ msgid "This backup is encrypted. Type the PIN it was made with."
 msgstr "Hoc exemplar cryptatum est. Scribe PIN quo factum est."
 
 msgid "Backup PIN"
-msgstr "PIN exempli"
+msgstr "PIN exemplaris"
 
 msgid "Continue"
 msgstr "Perge"
@@ -477,7 +477,7 @@ msgid "Your marks stay safe on this computer while the app is locked."
 msgstr "Notae tuae in hoc computatro tutae manent dum applicatio obserata est."
 
 msgid "Back up my data"
-msgstr "Data mea exempla"
+msgstr "Exemplar datorum meorum fac"
 
 msgid "Licence"
 msgstr "Licentia"
@@ -486,7 +486,7 @@ msgid "avalio lite checks its licence once a day when this computer is online."
 msgstr "avalio lite licentiam suam semel in die probat, cum hoc computatrum in interrete est."
 
 msgid "Licensed"
-msgstr "Licentiatum"
+msgstr "Licentiata"
 
 msgid "Checking…"
 msgstr "Probatur…"
@@ -594,7 +594,7 @@ msgid "no mark yet"
 msgstr "nondum nota"
 
 msgid "Grades marked with ! are provisional: they can still change."
-msgstr "Notae cum ! notatae provisoriae sunt: adhuc mutari possunt."
+msgstr "Notae signo ! notatae provisoriae sunt: adhuc mutari possunt."
 
 msgid "Back to the list"
 msgstr "Ad indicem redi"
@@ -606,7 +606,7 @@ msgid "Number {}"
 msgstr "Numerus {}"
 
 msgid "Your PIN, to go back to the sheet"
-msgstr "PIN tuum, ad chartam redeundi"
+msgstr "PIN tuum, ut ad chartam redeas"
 
 msgid "Your PIN, to show the grades of {}"
 msgstr "PIN tuum, ad notas {} ostendendas"
@@ -615,7 +615,7 @@ msgid "Each pupil sees only their own grades. Showing a pupil and going back to 
 msgstr "Quisque discipulus solas suas notas videt. Discipulum ostendere et ad chartam redire PIN tuum petunt."
 
 msgid "Each pupil sees only their own grades. With no PIN set, anyone at the computer can open the others; set a PIN in Settings to prevent it."
-msgstr "Quisque discipulus solas suas notas videt. Sine PIN, quisque ad computatrum alios aperire potest; pone PIN in Optionibus ut id arceatur."
+msgstr "Quisque discipulus solas suas notas videt. Sine PIN, quivis ad computatrum notas aliorum aperire potest; pone PIN in Optionibus ut id arceatur."
 
 msgid "Picture of {}"
 msgstr "Imago {}"
@@ -654,7 +654,7 @@ msgid "On its sheet, add pupils and columns: tests, a final grade, notes."
 msgstr "In eius charta discipulos et columnas adde: probationes, notam finalem, annotationes."
 
 msgid "Type the marks. Everything is saved as you type; come back here from Home in the sidebar."
-msgstr "Notas scribe. Omnia servantur dum scribis; hic redi a Domo in pagina laterali."
+msgstr "Notas scribe. Omnia servantur dum scribis; huc redi a Domo in pagina laterali."
 
 msgid "OK, saved"
 msgstr "Bene, servatum"
@@ -663,13 +663,13 @@ msgid "Showing pupils their grades"
 msgstr "Discipulis notas suas ostendere"
 
 msgid "Asking only to go back to the sheet is quicker in class, but whoever is at the computer can then look at any pupil's grades."
-msgstr "Rogare tantum ut ad chartam redeas in classe celerius est, sed quisquis ad computatrum est tum notas cuiusvis discipuli spectare potest."
+msgstr "PIN rogare tantum cum ad chartam redis in classe celerius est, sed quisquis ad computatrum est tum notas cuiusvis discipuli spectare potest."
 
 msgid "Ask for the PIN before each pupil"
 msgstr "PIN rogare ante quemque discipulum"
 
 msgid "Only to go back to the sheet"
-msgstr "Tantum ad chartam redire"
+msgstr "Tantum cum ad chartam redis"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
 msgstr "Quisque discipulus solas suas notas videt. Ad chartam redire PIN tuum petit; discipulum ostendere non petit (Optiones › PIN et cryptatio)."
@@ -752,7 +752,7 @@ msgid "Evaluations"
 msgstr "Aestimationes"
 
 msgid "Final"
-msgstr "Finis"
+msgstr "Finalis"
 
 msgid "Resit"
 msgstr "Probatio iterata"
@@ -791,7 +791,7 @@ msgid "The average counts"
 msgstr "Media valet"
 
 msgid "The higher counts, up to a bare pass"
-msgstr "Altior valet, usque ad minimam probationem"
+msgstr "Altior valet, usque ad minimam notam sufficientem"
 
 msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
 msgstr "Aestimatio sine pondere partem aequam capit eius quod ceterae relinquunt. Qui aestimationem superandam non superat, annum non superat, quaecumque est media."

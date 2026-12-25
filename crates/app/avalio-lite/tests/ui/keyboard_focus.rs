@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:12:32.553558
-+ Revised: 	2026/12/24 23:02:57.567098
++ Revised: 	2026/12/25 03:49:51.790295
 */
 
 //! The keyboard is never left without a holder: whatever closes or is drawn again, the shortcuts go on
@@ -73,6 +73,104 @@ fn regression_shortcuts_work_after_enter_leaves_a_field() {
     press_enter(&ui);
     settle();
     assert_shortcuts_work(&ui, "Enter in the last mark");
+}
+
+/// The window looks for a lost keyboard a few times a second.
+fn wait_a_moment() {
+    crate::update_schedule::pass(std::time::Duration::from_millis(250));
+    settle();
+}
+
+/// Each of these took the control with the keyboard away, and every shortcut was dead until the next click.
+#[test]
+fn regression_shortcuts_work_after_the_control_with_the_keyboard_goes() {
+    let ui = with_second_class();
+    click(&ui, "+ Add pupil");
+    settle();
+    click(&ui, "2B");
+    wait_a_moment();
+    assert_shortcuts_work(&ui, "a class was opened from the add row");
+
+    // only one window at a time: a second waits for the first to close
+    drop(ui);
+    let ui = seeded();
+    crate::driver::type_into(&ui, "Ana, Exam", "8");
+    click(&ui, "1 passing");
+    tab_until(&ui, |ui| focus_ring_in(ui, "Show all pupils"));
+    press_enter(&ui);
+    wait_a_moment();
+    assert_shortcuts_work(&ui, "Show all pupils went with its line");
+
+    for _ in 0..2 {
+        // the arrow that folds the sidebar, then the one that unfolds it
+        gradebook(&ui).invoke_toggle_sidebar();
+        wait_a_moment();
+        assert_shortcuts_work(&ui, "the sidebar was folded or unfolded");
+    }
+}
+
+/// Ctrl+L was dead right after the PIN was set, changed or removed.
+#[test]
+fn regression_shortcuts_work_after_the_pin_card_changes() {
+    let ui = seeded();
+    crate::fixtures::open_pin_settings(&ui);
+    crate::driver::type_into(&ui, "PIN", "246810");
+    crate::driver::type_into(&ui, "Repeat PIN", "246810");
+    tab_until(&ui, |ui| focus_ring_in(ui, "Encrypt with this PIN"));
+    press_enter(&ui);
+    wait_a_moment();
+    with_keys(&ui, false, "l");
+    assert!(ui.session.window.get_locked());
+}
+
+/// A popup gets its own keys, and the window's shortcuts went no further than it.
+#[test]
+fn regression_shortcuts_work_with_a_menu_open() {
+    let ui = seeded();
+    for menu in ["More actions", "+ Add column", "Class picture"] {
+        click(&ui, menu);
+        assert_shortcuts_work(&ui, menu);
+        settle();
+    }
+    // the open evaluation's own menu, while its name is typed
+    click(&ui, "+ Evaluation");
+    click(&ui, "2nd evaluation");
+    type_text(&ui, "B");
+    assert_shortcuts_work(&ui, "a letter typed in the evaluation's menu");
+    settle();
+    assert!(!shows(&ui, "Delete evaluation"), "the menu closed");
+
+    drop(ui);
+    let ui = with_second_class();
+    click(&ui, "More actions");
+    click(&ui, "Add from another class…");
+    assert_shortcuts_work(&ui, "the list of pupils of other classes");
+    settle();
+    crate::fixtures::open_settings(&ui);
+    click(&ui, "Language: English");
+    assert_shortcuts_work(&ui, "the list of languages");
+}
+
+/// Enter in one of a panel's fields left the panel without keys: Escape no longer closed it, nor Alt+→ went on.
+#[test]
+fn regression_a_panels_keys_work_after_enter_in_one_of_its_fields() {
+    let ui = seeded();
+    click(&ui, "Exam");
+    crate::driver::type_into(&ui, "Weight", "60");
+    press_enter(&ui);
+    settle();
+    key(&ui, Key::Escape);
+    assert_eq!(gradebook(&ui).get_panel_index(), -1);
+
+    drop(ui);
+    let ui = two_classes_two_evaluations();
+    click(&ui, "Final");
+    click(&ui, "Final");
+    crate::driver::type_into(&ui, "Decimals", "1");
+    press_enter(&ui);
+    settle();
+    key(&ui, Key::Escape);
+    assert!(!ui.session.window.global::<YearSheet>().get_panel_open());
 }
 
 /// The event loop's next turn, which the headless window doesn't take by itself after a key.
@@ -213,4 +311,32 @@ fn several_classes_are_typed_in_a_row_with_a_panel_open() {
     press_enter(&ui);
     let names: Vec<_> = gradebook(&ui).get_classes().iter().map(|class| class.name.to_string()).collect();
     assert_eq!(names, ["1A", "2B", "3C"]);
+}
+
+/// Going from Home to the class that was made took the keyboard from the field.
+#[test]
+fn regression_several_classes_are_typed_in_a_row_from_home() {
+    let ui = seeded();
+    click(&ui, "Home");
+    settle();
+    crate::driver::type_into(&ui, "New class", "2B");
+    press_enter(&ui);
+    settle();
+    type_text(&ui, "3C");
+    press_enter(&ui);
+    let names: Vec<_> = gradebook(&ui).get_classes().iter().map(|class| class.name.to_string()).collect();
+    assert_eq!(names, ["1A", "2B", "3C"]);
+}
+
+/// The button pressed goes, and the PIN then went nowhere.
+#[test]
+fn regression_the_pin_is_typed_after_the_update_bar_is_closed_with_the_keyboard() {
+    let ui = crate::fixtures::encrypted();
+    ui.releases.set(Ok(crate::screens::release(&crate::screens::next_version())));
+    crate::screens::automatic_check(&ui);
+    tab_until(&ui, |ui| focus_ring_in(ui, "Hide"));
+    press_enter(&ui);
+    wait_a_moment();
+    type_text(&ui, "24");
+    assert_eq!(ui.session.window.get_unlock_pin(), "24");
 }

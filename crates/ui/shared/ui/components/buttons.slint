@@ -126,6 +126,8 @@ export component IconButton inherits Rectangle {
     in property <string> tooltip;
     in property <bool> enabled: true;
     in property <bool> destructive;
+    // muted on a coloured background, where the faint colour is too close to it
+    in property <color> glyph-color: Theme.faint;
     in property <KeyboardArea> area: KeyboardArea.other;
     callback clicked();
 
@@ -141,7 +143,7 @@ export component IconButton inherits Rectangle {
         font-size: Theme.text-m;
         color: !root.enabled ? Theme.line-strong
             : touch.has-hover ? (root.destructive ? Theme.fail : Theme.text)
-            : Theme.faint;
+            : root.glyph-color;
         horizontal-alignment: center;
         vertical-alignment: center;
     }

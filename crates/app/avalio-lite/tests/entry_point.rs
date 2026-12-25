@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 15:53:06.842742
-+ Revised: 	2026/12/24 23:02:13.026576
++ Revised: 	2026/12/25 03:49:50.251164
 */
 
 //! `app::run_with`, the whole app as `main` starts it: on Slint's headless backend with a real
@@ -21,6 +21,7 @@ use avalio_lite_config::{self as config, CONFIG_DIR_ENV};
 use avalio_lite_logging::LOG_FILE_NAME;
 use avalio_lite_state::test_support::Fixture;
 use avalio_lite_storage::instance::{Claim, claim};
+use avalio_lite_ui_texts::{self as i18n, AppMessage, Message};
 use avalio_lite_update::download::PREFIX;
 use avalio_lite_update::install::{bridge_folder, download_folder};
 use common::FakeDialogs;
@@ -90,4 +91,16 @@ fn the_app_starts_on_the_saved_database_and_quits_cleanly() {
     assert!(!old_download.exists() && !bridge.exists(), "the start cleaned up in the scratch folder");
     // the quit path released the database: Windows refuses to delete a file that is still open
     fs::remove_file(fixture.database()).expect("the database is closed after quitting");
+    a_start_with_the_settings_taken_ends_and_says_why(&fixture);
+}
+
+/// A copy that holds the settings and never shows a window to bring forward: the new one waits for it a while,
+/// then says so and opens nothing. Called by the one test here, since the app starts from the environment.
+fn a_start_with_the_settings_taken_ends_and_says_why(fixture: &Fixture) {
+    let _held = claim(&fixture.path("config")).unwrap();
+    let dialogs = Rc::new(FakeDialogs::default());
+    assert_eq!(app::run_with(dialogs.clone()), ExitCode::SUCCESS);
+    let said = i18n::text(i18n::current(), &Message::App(AppMessage::AlreadyOpen));
+    assert_eq!(*dialogs.fatal.borrow(), [said]);
+    assert!(!fixture.database().exists(), "it never got as far as the database");
 }

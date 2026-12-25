@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:17.721797
-+ Revised: 	2026/12/24 13:15:11.238894
++ Revised: 	2026/12/25 03:50:10.267986
 */
 
 //! The texts Rust code shows, one enum per topic; `Message` joins the topics, so a translation
@@ -97,7 +97,7 @@ pub(crate) fn plural(count: usize, singular: &'static str, plural: &'static str)
     if count == 1 { singular } else { plural }
 }
 
-/// "1 class", "4 classes": both languages here add the plural form for anything but one.
+/// "1 class", "4 classes": for the languages that use the plural form for anything but one.
 pub(crate) fn counted(count: usize, one: &str, many: &str) -> String {
     format!("{count} {}", if count == 1 { one } else { many })
 }

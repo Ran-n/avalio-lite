@@ -758,7 +758,6 @@ dependencies = [
  "avalio-lite-ui-shared",
  "avalio-lite-ui-texts",
  "avalio-lite-ui-workspace",
- "log",
  "rusqlite",
  "slint",
 ]
@@ -896,6 +895,7 @@ dependencies = [
  "avalio-lite-ui-texts",
  "avalio-lite-windows",
  "blake3",
+ "i-slint-core",
  "image",
  "log",
  "rfd",
@@ -1324,8 +1324,8 @@ dependencies = [
 
 [[package]]
 name = "clavren-client"
-version = "0.7.0"
-source = "git+https://github.com/Ran-n/clavren?rev=3b59cbe218a112540a783ac44a01b1b9b04b9953#3b59cbe218a112540a783ac44a01b1b9b04b9953"
+version = "0.8.0"
+source = "git+https://github.com/Ran-n/clavren?rev=0af1d4511ea9b9386fea864099b540483dbd6683#0af1d4511ea9b9386fea864099b540483dbd6683"
 dependencies = [
  "clavren-protocol",
  "ed25519-dalek",
@@ -1343,8 +1343,8 @@ dependencies = [
 
 [[package]]
 name = "clavren-protocol"
-version = "0.7.0"
-source = "git+https://github.com/Ran-n/clavren?rev=3b59cbe218a112540a783ac44a01b1b9b04b9953#3b59cbe218a112540a783ac44a01b1b9b04b9953"
+version = "0.8.0"
+source = "git+https://github.com/Ran-n/clavren?rev=0af1d4511ea9b9386fea864099b540483dbd6683#0af1d4511ea9b9386fea864099b540483dbd6683"
 dependencies = [
  "base64",
  "blake3",

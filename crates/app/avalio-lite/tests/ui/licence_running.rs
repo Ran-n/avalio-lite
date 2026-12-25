@@ -1,15 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.027769
-+ Revised: 	2026/12/24 23:02:14.032934
++ Revised: 	2026/12/25 03:49:52.288994
 */
 
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
 
 use crate::common::Ui;
 use crate::driver::{click, count, english, gradebook, shows, shows_text, type_into};
-use crate::fixtures::{cell_text, scroll_settings_to};
-use crate::screens::{error_on_screen, licence, licence_calls, licence_text, open_licence_settings, seeded_with};
+use crate::fixtures::{cell_text, encrypted_fixture, scroll_settings_to, unlock};
+use crate::screens::{
+    automatic_check, error_on_screen, licence, licence_calls, licence_text, next_version, open_licence_settings,
+    release, seeded_with,
+};
 use crate::update_schedule::pass;
 use avalio_lite_licence::test_support::{FakeLicence, Mode, days, local_day};
 use avalio_lite_licence::{Notice, SUPPORT_EMAIL};
@@ -197,4 +200,41 @@ fn the_licence_card_and_warning_are_in_galician() {
     assert!(shows_text(&ui, &crate::common::galician("Licensed")));
     assert_eq!(licence(&ui).get_term(), "Permanente");
     assert!(licence(&ui).get_offline_until().starts_with("Funciona sen conexión ata o "));
+}
+
+/// Said while the lock screen was up, or the pupil view, the warning was gone when the sheet came back.
+#[test]
+fn regression_the_warning_is_seen_after_the_pin_and_after_the_pupil_view() {
+    let ending = || {
+        let now = Timestamp::now();
+        let computer = FakeLicence::at(now);
+        computer.ends_at(Some(now + days(10)));
+        computer.activate()
+    };
+    let licence = ending();
+    let client = licence.client();
+    let ui = Ui::open_licensed(encrypted_fixture(), Language::English, licence, client);
+    unlock(&ui);
+    assert!(shows(&ui, "Settings"));
+    let warned = |ui: &Ui| ui.session.window.get_status_message().starts_with("Your licence ends on ");
+    assert!(warned(&ui), "{}", ui.session.window.get_status_message());
+
+    drop(ui);
+    let ui = seeded_with(ending(), Language::English);
+    crate::pupil_screens::open(&ui);
+    assert!(!warned(&ui));
+    crate::pupil_screens::pupil_view(&ui).invoke_leave();
+    assert!(shows(&ui, "Settings"));
+    assert!(warned(&ui), "{}", ui.session.window.get_status_message());
+}
+
+/// The bar stayed away as if a pupil were still at the screen, so the version it said was there couldn't go in.
+#[test]
+fn regression_an_update_can_go_in_from_the_licence_screen_that_ended_a_pupil_view() {
+    let ui = seeded_with(FakeLicence::activated(), Language::English);
+    crate::pupil_screens::open(&ui);
+    deliver(&ui, Outcome::Revoked);
+    ui.releases.set(Ok(release(&next_version())));
+    automatic_check(&ui);
+    assert!(shows(&ui, "Update and restart"));
 }

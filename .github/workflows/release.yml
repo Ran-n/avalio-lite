@@ -1,10 +1,10 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/02 09:12:17.888520
-#+ Revised: 	2026/12/02 09:12:17.888520
+#+ Revised: 	2026/12/25 03:49:48.121768
 # ------------------------------------------------------------------------------
 
-# Builds the release for a version tag (v<version>): the Windows exe and installer, the bridge copies
+# Builds the release for a version tag (v<version>): the Windows exe and installer, the bridge files
 # for the 0.6.0 to 0.10.0 updaters, their BLAKE3 sums, and a DRAFT GitHub release. The release key is
 # never here: the maintainer signs the exes afterwards with scripts/release.ps1, then publishes.
 # Asset names come from avalio-lite-asset-name; this file spells none out.
@@ -88,15 +88,13 @@ jobs:
           .\packaging\windows\test-installer.ps1 -Installer $setup -BuildDirectory $env:CARGO_TARGET_DIR
           if ($LASTEXITCODE -ne 0) { throw "test-installer.ps1 failed with exit code $LASTEXITCODE" }
 
-      - name: Make the bridge copies
+      - name: Make the bridge files
         shell: pwsh
         run: |
           . .\scripts\release-common.ps1
-          foreach ($form in 'portable', 'setup') {
-            $from = Join-Path dist (Get-AssetName -Form $form)
-            $to = Join-Path dist (Get-AssetName -Form $form -Bridge)
-            Copy-Item -LiteralPath $from -Destination $to -ErrorAction Stop
-          }
+          Copy-Item -LiteralPath (Join-Path dist (Get-AssetName -Form portable)) -Destination (Join-Path dist (Get-AssetName -Form portable -Bridge)) -ErrorAction Stop
+          .\packaging\windows\build-installer.ps1 -Binary (Join-Path $env:CARGO_TARGET_DIR 'release\avalio-lite.exe') -OutputDirectory dist -Bridge
+          if ($LASTEXITCODE -ne 0) { throw "build-installer.ps1 failed with exit code $LASTEXITCODE" }
 
       - name: Install the pinned b3sum
         run: cargo install b3sum --version 1.8.5 --locked
@@ -189,7 +187,7 @@ jobs:
           fi
           {
             printf '%s\n\n' "$section"
-            echo 'Windows 64-bit. Download the installer to install avalio lite, or the portable file to run it from any folder. Each file has a `.b3` checksum and a `.minisig` signature (`.sig` on the two older-named copies), which the app uses to check its updates; `minisign -Vm <file> -P <key>` checks one by hand with a key from the README.'
+            echo 'Windows 64-bit. Download the installer to install avalio lite, or the portable file to run it from any folder. Each file has a `.b3` checksum and a `.minisig` signature (`.sig` on the two older-named files), which the app uses to check its updates; `minisign -Vm <file> -P <key>` checks one by hand with a key from the README.'
           } > release-notes.md
       - name: Create the draft release
         env:

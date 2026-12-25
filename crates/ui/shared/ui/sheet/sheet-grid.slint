@@ -33,6 +33,12 @@ export component SheetGrid inherits Rectangle {
     // redraws the sheet, columns and all).
     property <string> new-first-name;
     property <string> new-surname;
+    // a name half typed was for the class that is left
+    property <int> class-id: Gradebook.current-class-id;
+    changed class-id => {
+        root.new-first-name = "";
+        root.new-surname = "";
+    }
     property <bool> first-name-wanted: false;
     property <bool> surname-wanted: false;
     property <bool> first-name-focused;

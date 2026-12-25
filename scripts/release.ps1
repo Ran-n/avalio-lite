@@ -1,12 +1,12 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.621895
-+ Revised: 	2026/12/24 23:02:57.233546
++ Revised: 	2026/12/25 03:50:29.285607
 #>
 
 # The maintainer's half of a release, run after the release workflow (.github/workflows/release.yml)
 # has built the DRAFT GitHub release for the tag. In order:
-#   1 downloads the draft's files            2 checks each .b3 and that the bridge copies match
+#   1 downloads the draft's files            2 checks each .b3 and the bridge's portable copy
 #   3 checks each exe's build attestation    4 signs the four exes with the release key
 #   5 verifies the four signatures           6 uploads the four signature files to the draft
 #   7 creates the GitLab release with all twelve files
@@ -188,12 +188,11 @@ try {
 } finally {
     Pop-Location
 }
-foreach ($pair in @(@($portableBridge, $portable), @($setupBridge, $setup))) {
-    $bridgeHash = Read-B3Hash -Path (Join-Path $work "$($pair[0]).b3")
-    $primaryHash = Read-B3Hash -Path (Join-Path $work "$($pair[1]).b3")
-    if ($bridgeHash -ne $primaryHash) { throw "$($pair[0]) isn't a copy of $($pair[1]); nothing is signed" }
-}
-Write-Host '  the sums match, and the bridge copies are copies of the current files'
+# the bridge's setup is a build of its own (avalio-lite.iss, ForOldUpdaters), so only its attestation vouches for it
+$bridgeHash = Read-B3Hash -Path (Join-Path $work "$portableBridge.b3")
+$primaryHash = Read-B3Hash -Path (Join-Path $work "$portable.b3")
+if ($bridgeHash -ne $primaryHash) { throw "$portableBridge isn't a copy of $portable; nothing is signed" }
+Write-Host '  the sums match, and the bridge portable is a copy of the current one'
 
 # --- 3 attestations ------------------------------------------------------------------------------
 

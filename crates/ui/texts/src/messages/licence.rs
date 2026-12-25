@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:06.976695
-+ Revised: 	2026/11/23 16:34:35.814258
++ Revised: 	2026/12/25 03:50:12.360219
 */
 
-//! The licence topic of `Message`. Its texts are in `english/licence.rs` and `galician/licence.rs`.
+//! The licence topic of `Message`. Its texts are in `<language>/licence.rs`.
 
 /// The licence texts: the licence screen's notices, the sheet's warnings and the Settings card.
 /// The variants are named without their `Licence` prefix, which the enum's name already gives.

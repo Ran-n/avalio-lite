@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:36.783637
-+ Revised: 	2026/12/24 17:55:08.991566
++ Revised: 	2026/12/25 03:50:07.144833
 */
 
 //! The sheet's texts in Esperanto: the confirmations and the note on Ctrl+S.
@@ -27,7 +27,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
             "Ĉu forigi la grupon «{column}»?\n\nĜiaj partoj restas, kun siaj notoj, kiel testoj kun pezo de 0 %."
         ),
         SheetMessage::ConfirmDeletePupil { pupil } => {
-            format!("Ĉu forigi la lernanton {pupil}? Tiu lernanto estas en neniu klaso; tio ne eblas malfari.")
+            format!("Ĉu forigi la lernanton {pupil}? Tiu lernanto estas en neniu klaso; ne eblas malfari tion.")
         }
         SheetMessage::UntitledColumn { letter } => format!("kolumno {letter} (sen titolo)"),
         SheetMessage::EverythingSaved => "Ĉio estas konservita. avalio lite konservas ĉiun ŝanĝon dum vi tajpas.".to_owned(),

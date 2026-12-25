@@ -168,7 +168,7 @@ msgid "Each class gets its own sheet: pupils down the side, tests and notes acro
 msgstr "Cada clase tiene su propia hoja: los alumnos en filas y las pruebas y anotaciones en columnas."
 
 msgid "Class name, e.g. 2º ESO A"
-msgstr "Nombre de la clase, p. ej. 2º ESO A"
+msgstr "Nombre de la clase, p. ej. 2.º ESO A"
 
 msgid "Create class"
 msgstr "Crear clase"
@@ -325,7 +325,7 @@ msgid "Only for this pupil. Empty: as the column, from {}."
 msgstr "Solo para este alumno. Vacío: como la columna, desde {}."
 
 msgid "Showing {} of {}"
-msgstr "Se muestran {} de {}"
+msgstr "Alumnos a la vista: {} de {}"
 
 msgid "Show all pupils"
 msgstr "Mostrar todos los alumnos"
@@ -673,7 +673,7 @@ msgid "Only to go back to the sheet"
 msgstr "Solo para volver a la hoja"
 
 msgid "Each pupil sees only their own grades. Going back to the sheet asks for your PIN; showing a pupil doesn't (Settings › PIN and encryption)."
-msgstr "Cada alumno solo ve sus propias notas. Volver a la hoja pide tu PIN; mostrar un alumno no (Ajustes › PIN y cifrado)."
+msgstr "Cada alumno solo ve sus propias notas. Volver a la hoja pide tu PIN; mostrar las notas a un alumno no (Ajustes › PIN y cifrado)."
 
 msgid "Language: {}"
 msgstr "Idioma: {}"
@@ -795,7 +795,7 @@ msgid "The higher counts, up to a bare pass"
 msgstr "Cuenta la más alta, hasta un aprobado justo"
 
 msgid "An evaluation without a weight takes an equal share of what the others leave. Failing one that must be passed fails the year, whatever the mean."
-msgstr "Una evaluación sin peso se lleva una parte igual de lo que dejan las demás. Suspender una que hay que aprobar suspende el curso, sea cual sea la media."
+msgstr "Una evaluación sin peso se lleva una parte igual de lo que dejan las demás. Quien suspende una que hay que aprobar suspende el curso, sea cual sea la media."
 
 msgid "The weights typed already add up to {}%, so an evaluation without one counts nothing"
 msgstr "Los pesos escritos ya suman {} %, así que una evaluación sin peso no cuenta nada"

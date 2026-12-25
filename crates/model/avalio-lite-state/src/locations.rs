@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.689707
-+ Revised: 	2026/12/24 13:15:00.503236
++ Revised: 	2026/12/25 03:49:55.942746
 */
 
 //! Moving the database or the log file to another folder, never leaving the settings pointing
 //! at something that isn't there.
 
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
@@ -14,7 +15,7 @@ use rusqlite::Connection;
 use super::AppState;
 use avalio_lite_config::{AppConfig, DATABASE_FILE_NAME};
 use avalio_lite_db as db;
-use avalio_lite_error::{AppError, Result};
+use avalio_lite_error::{AppError, Result, io_at};
 use avalio_lite_lock::Pin;
 use avalio_lite_logging as logging;
 use avalio_lite_logging::LOG_FILE_NAME;
@@ -40,6 +41,7 @@ impl AppState {
         if destination.exists() {
             return Err(AppError::AlreadyExists(destination));
         }
+        super::protection::keep_for_good(&destination)?;
         let new_connection = self.copy_and_switch(&current, &destination)?;
         self.replace_connection(new_connection);
         log::info!("moved database from {} to {}", current.database_path.display(), destination.display());
@@ -48,27 +50,29 @@ impl AppState {
         Ok(Moved { path: destination, left_behind })
     }
 
-    /// The copy step of a move: exports the open database to `destination`, checks that it opens,
-    /// and saves the settings to point at it, returning the connection to the copy. A failure
-    /// discards the copy and leaves the settings as they were.
+    /// The copy step of a move: exports the open database beside `destination`, checks that it opens, gives
+    /// it its name (so a power cut never leaves half a database there) and saves the settings to point at
+    /// it, returning the connection to the copy. A failure discards the copy and leaves the settings as they
+    /// were.
     fn copy_and_switch(&mut self, current: &AppConfig, destination: &Path) -> Result<Connection> {
         let connection = self.open_connection()?;
         let pin = self.key.clone();
         let key = pin.as_ref().map(Pin::as_str);
-        let switched = db::export(connection, destination, key)
-            .and_then(|()| db::verify(destination, key))
-            .and_then(|()| db::open(destination, key))
-            .and_then(|new_connection| {
-                self.save_config(AppConfig { database_path: destination.to_path_buf(), ..current.clone() })?;
-                Ok(new_connection)
-            });
-        match switched {
-            Ok(new_connection) => Ok(new_connection),
-            Err(error) => {
-                db::discard(destination);
-                Err(error)
-            }
+        let partial = storage::with_suffix(destination, super::protection::PARTIAL_SUFFIX);
+        db::remove_files(&partial)?;
+        // a log left there by a database that has gone would be read into this one as soon as it opens
+        let copied = db::export(connection, &partial, key)
+            .and_then(|()| db::verify(&partial, key))
+            .and_then(|()| db::remove_sidecars(destination))
+            .and_then(|()| fs::rename(&partial, destination).map_err(io_at(&partial)));
+        if let Err(error) = copied {
+            db::discard(&partial);
+            return Err(error);
         }
+        let config = AppConfig { database_path: destination.to_path_buf(), ..current.clone() };
+        db::open(destination, key)
+            .and_then(|new_connection| self.save_config(config).map(|()| new_connection))
+            .inspect_err(|_| db::discard(destination))
     }
 
     pub fn move_logs(&mut self, destination_dir: &Path) -> Result<()> {

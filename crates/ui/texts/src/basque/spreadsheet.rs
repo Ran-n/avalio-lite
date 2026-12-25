@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:47.678810
-+ Revised: 	2026/12/24 23:02:33.855401
++ Revised: 	2026/12/25 03:50:03.428109
 */
 
 //! The texts about Excel exports and imports, in Basque.
 
+use super::data::numbered;
 use crate::messages::{SpreadsheetMessage, plural};
 
 /// A spreadsheet text in Basque.
@@ -15,20 +16,13 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         SpreadsheetMessage::ExportCutCells { count, first } => cut_cells(*count, first),
         SpreadsheetMessage::SpreadsheetFileType => "Excel liburua".to_owned(),
         SpreadsheetMessage::ExportWeightsWarning { total } => {
-            format!("Proben pisuen batura {total} %, ez 100 %: azken notak behin-behinekoak dira.")
+            format!("Proben pisuen batura % {total}, ez % 100: azken notak behin-behinekoak dira.")
         }
         SpreadsheetMessage::ExportHeldBack => "Ez du gainditu: gainditu beharreko ebaluazio bat falta zaio.".to_owned(),
         SpreadsheetMessage::ExportYearProvisional => {
-            "Urteko notak behin-behinekoak dira: oraindik alda daitezke.".to_owned()
+            "Ikasturteko notak behin-behinekoak dira: oraindik alda daitezke.".to_owned()
         }
-        SpreadsheetMessage::ConfirmImportOverwrite { count, class } => {
-            let (verb, what) = if *count == 1 {
-                ("ordezkatuko da", "nota edo oharra")
-            } else {
-                ("ordezkatuko dira", "nota edo oharrak")
-            };
-            format!("Inportatzean, {class}-n jada dauden {count} {what} {verb}. Jarraitu?")
-        }
+        SpreadsheetMessage::ConfirmImportOverwrite { count, class } => confirm_overwrite(*count, class),
         SpreadsheetMessage::ImportDone { pupils, new_pupils, marks, class } => {
             import_done(*pupils, *new_pupils, *marks, class)
         }
@@ -37,6 +31,15 @@ pub(super) fn message(message: &SpreadsheetMessage) -> String {
         }
         SpreadsheetMessage::ImportErrorCells { count } => error_cells(*count),
         SpreadsheetMessage::ImportUnnamedRows { count } => unnamed_rows(*count),
+    }
+}
+
+/// The question before an import replaces marks already in the class.
+fn confirm_overwrite(count: usize, class: &str) -> String {
+    if count == 1 {
+        format!("Inportatzean, {class}-n jada dagoen nota edo ohar bat ordezkatuko da. Jarraitu?")
+    } else {
+        format!("Inportatzean, {class}-n jada dauden {count} nota edo oharrak ordezkatuko dira. Jarraitu?")
     }
 }
 
@@ -51,17 +54,17 @@ fn cut_cells(count: usize, first: &str) -> String {
 
 /// The summary after an import: the pupils and marks it brought in.
 fn import_done(pupils: usize, new_pupils: usize, marks: usize, class: &str) -> String {
-    let added = if new_pupils > 0 { format!(" ({new_pupils} berri)") } else { String::new() };
-    let verb = plural(pupils, "inportatu da", "inportatu dira");
-    format!("{pupils} ikasle{added} eta {marks} nota edo ohar {class}-n {verb}.")
+    let added = if new_pupils > 0 { format!(" ({})", numbered(new_pupils, "berri")) } else { String::new() };
+    let (pupils, marks) = (numbered(pupils, "ikasle"), numbered(marks, "nota edo ohar"));
+    format!("{class}-n {pupils}{added} eta {marks} inportatu dira.")
 }
 
 /// The cells an import skipped because Excel showed an error in them.
 fn error_cells(count: usize) -> String {
     if count == 1 {
-        "Excel-en errore bat zuen gelaxka bat saltatu da.".to_owned()
+        "Excelen errore bat zuen gelaxka bat saltatu da.".to_owned()
     } else {
-        format!("Excel-en errore bat zuten {count} gelaxka saltatu dira.")
+        format!("Excelen errore bat zuten {count} gelaxka saltatu dira.")
     }
 }
 

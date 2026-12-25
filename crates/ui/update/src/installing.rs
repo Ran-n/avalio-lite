@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.464308
-+ Revised: 	2026/12/24 23:02:55.053076
++ Revised: 	2026/12/25 03:50:19.660891
 */
 
 //! Update and restart: the download on its own thread, the verified file put in place of the
@@ -14,7 +14,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use slint::ComponentHandle;
+use slint::{ComponentHandle, SharedString};
 
 use avalio_lite_ui_shared::ui::{AppWindow, Update, UpdateBanner};
 use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
@@ -49,6 +49,8 @@ pub(super) fn install(window: &AppWindow, updater: &Updater) {
         return;
     };
     view::clear_messages(window);
+    // the lock screen shows it instead of why the update failed
+    window.set_unlock_error(SharedString::new());
     let placing = Placing { offer, exe, cancel: Arc::new(AtomicBool::new(false)) };
     let finished = Arc::new(AtomicBool::new(false));
     let running = Running {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:54.325726
-+ Revised: 	2026/12/24 13:15:13.457863
++ Revised: 	2026/12/25 03:50:16.303513
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in High Valyrian.
@@ -25,7 +25,7 @@ pub(super) fn message(message: &DataMessage) -> String {
             classes_added(*classes, *pupils, *existing, file)
         }
         DataMessage::BackupClassesRenamed { pairs } => {
-            format!("Nūvi nōma dō ñoma ōdi ir tōr: {}.", renamings(pairs))
+            format!("Nūvi ñoma dō ñoma ōdi ir tōr: {}.", renamings(pairs))
         }
         DataMessage::BackupHasNoClasses => "Kopia nē hanōri ōmi; nēmen ir ēs nūvi.".to_owned(),
         DataMessage::LockNeedsPin => "Nūvi PIN ir Tōrhys ke lōrvi aplikāsa.".to_owned(),

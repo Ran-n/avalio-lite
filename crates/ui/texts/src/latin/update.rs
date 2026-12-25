@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:22.565809
-+ Revised: 	2026/12/24 23:02:48.622325
++ Revised: 	2026/12/25 03:50:09.909492
 */
 
 //! The update texts in Latin: the Settings status lines, the banner and the note after an update.
@@ -18,10 +18,10 @@ pub(super) fn message(message: &UpdateMessage) -> String {
             format!("Versio {version} · compositio edita pro {target}")
         }
         UpdateMessage::Version { version, target: None } => {
-            format!("Versio {version} · ex fonte compositum")
+            format!("Versio {version} · ex fonte composita")
         }
         UpdateMessage::SourceBuild => {
-            "Haec exemplaria ex fonte composita sunt. Renova ea per git pull et novam compositionem.".to_owned()
+            "Hoc exemplar ex fonte compositum est. Renova id per git pull et novam compositionem.".to_owned()
         }
         UpdateMessage::NotChecked => "Renovationes nondum quaesitae sunt.".to_owned(),
         UpdateMessage::UpToDate { time } => format!("avalio lite recens est (quaesitum {time})."),
@@ -43,7 +43,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Renovatum ad avalio lite {version}."),
         UpdateMessage::NotRestarted => {
-            "avalio lite renovatus est, sed per se iterum aperiri non potuit. Aperi eum iterum ex ordine Initii aut ex scrinio suo.".to_owned()
+            "avalio lite renovata est, sed per se iterum aperiri non potuit. Aperi eam iterum ex ordine Initii aut ex scrinio suo.".to_owned()
         }
         UpdateMessage::OldCopy { location } => {
             format!("Vetus avalio lite omnibus usoribus adhuc est in {location}; icones eius veterem versionem aperiunt.")
@@ -64,11 +64,11 @@ fn check_failed(reasons: &[(String, CheckError)]) -> String {
 /// The banner while the update downloads: a percentage, a size, or nothing when neither is known.
 fn downloading(version: &str, progress: &Option<Progress>) -> String {
     match progress {
-        Some(Progress::Percent(percent)) => format!("Descensio avalio lite {version}… {percent} %"),
+        Some(Progress::Percent(percent)) => format!("avalio lite {version} deponitur… {percent} %"),
         Some(Progress::Bytes(bytes)) => {
-            format!("Descensio avalio lite {version}… {} MiB", mebibytes(*bytes, ','))
+            format!("avalio lite {version} deponitur… {} MiB", mebibytes(*bytes, ','))
         }
-        None => format!("Descensio avalio lite {version}…"),
+        None => format!("avalio lite {version} deponitur…"),
     }
 }
 
@@ -100,12 +100,12 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
     let reason = match error {
         UpdateError::ChecksumMismatch => {
             return format!(
-                "Descensio avalio lite {version} cum sua summa probationis non congruebat, itaque non insitum est."
+                "Fasciculus depositus avalio lite {version} cum sua summa probationis non congruebat, itaque institutus non est."
             );
         }
         UpdateError::NotSigned(_) => {
             return format!(
-                "Descensio avalio lite {version} non signata est clave publicationis avalio lite, itaque non insitum est."
+                "Fasciculus depositus avalio lite {version} non signatus est clave publicationis avalio lite, itaque institutus non est."
             );
         }
         UpdateError::Replace { path, denied } => {
@@ -115,19 +115,19 @@ fn update_failed(version: &str, error: &UpdateError, page: &str) -> String {
                 "fasciculus in usu est aut mutari non potest"
             };
             return format!(
-                "avalio lite se in {path} substituere non potuit: {reason}. Descende eum ex pagina dimissionis: {page}"
+                "avalio lite se in {path} substituere non potuit: {reason}. Depone eam ex pagina dimissionis: {page}"
             );
         }
         UpdateError::ReplaceUnknown { path } => {
             return format!(
-                "Nondum constat utrum avalio lite in {path} substitutus sit. Aperi eum iterum post paucas minutas; si adhuc vetus versio est, novam descende ex {page}"
+                "Nondum constat utrum avalio lite in {path} substituta sit. Aperi eam iterum post paucas minutas; si adhuc vetus versio est, novam depone ex {page}"
             );
         }
         UpdateError::Network(reason) | UpdateError::TooLarge(reason) | UpdateError::TooSlow(reason) => {
             network_reason(*reason)
         }
         UpdateError::Disk(_) => "in hoc computatro servari non potuit".to_owned(),
-        UpdateError::BrokeOff | UpdateError::Cancelled => "descensio interrupta est".to_owned(),
+        UpdateError::BrokeOff | UpdateError::Cancelled => "depositio interrupta est".to_owned(),
     };
-    format!("avalio lite {version} descendi non potuit: {reason}. Iterum conare, aut descende ex {page}")
+    format!("avalio lite {version} deponi non potuit: {reason}. Iterum conare, aut depone ex {page}")
 }

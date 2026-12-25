@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:26:45.242761
-+ Revised: 	2026/12/24 23:02:33.692074
++ Revised: 	2026/12/25 03:50:03.162535
 */
 
 //! The licence texts in Basque: the licence screen's notices, the sheet's warnings and the Settings
@@ -18,7 +18,7 @@ pub(super) fn message(message: &LicenceMessage) -> String {
         }
         LicenceMessage::InUseElsewhere { email } => {
             format!(
-                "Gako hau dagoeneko beste ordenagailu batean erabiltzen ari da. Hona pasatzeko, idatzi {email} helbidera."
+                "Gako hau dagoeneko beste ordenagailu batean erabiltzen da. Hona pasatzeko, idatzi {email} helbidera."
             )
         }
         LicenceMessage::Revoked { email } => {
@@ -65,7 +65,7 @@ fn expired(date: Option<&str>, email: &str) -> String {
 
 /// The notice for a computer that has to connect to the internet to check the licence.
 fn needs_internet() -> String {
-    "Konektatu internetera avalio lite-k zure lizentzia baieztatu dezan. Konexiorik gabe funtzionatzen du 30 egun jarraian arte."
+    "Konektatu internetera avalio lite-k zure lizentzia baieztatu dezan. Konexiorik gabe funtzionatzen du gehienez 30 egunez jarraian."
         .to_owned()
 }
 
