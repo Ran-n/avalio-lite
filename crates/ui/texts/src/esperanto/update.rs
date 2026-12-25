@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:39.876805
-+ Revised: 	2026/12/25 03:50:07.500275
++ Revised: 	2026/12/25 10:33:03.382207
 */
 
 //! The update texts in Esperanto: the Settings status lines, the banner and the note after an update.
@@ -48,8 +48,8 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::OldCopy { location } => {
             format!("Malnova avalio lite por ĉiuj uzantoj ankoraŭ estas en {location}; ĝiaj piktogramoj malfermas la malnovan version.")
         }
-        UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("Ne eblis forigi la malnovan kopion: {reason}. Malinstalu «avalio-lite» en Agordoj › Aplikaĵoj de Windows.")
+        UpdateMessage::OldCopyNotRemoved => {
+            "Ne eblis forigi la malnovan kopion. Malinstalu «avalio-lite» en Agordoj › Aplikaĵoj de Windows.".to_owned()
         }
     }
 }

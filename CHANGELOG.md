@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/25 03:49:48.704695
++ Revised: 	2026/12/25 11:55:40.322078
 -->
 
 # Changelog
@@ -38,6 +38,14 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- On a screen with another scale than the main one (150 % beside 100 %, say), the window opened too large, past the edge of the screen
+- In Chinese, the maximums were called proportions, and rounding to decimals was called rounding to whole numbers. A few wrong sentences in Latin and High Valyrian
+- Saying no to Windows when removing an old copy showed a technical message in English in every language
+- The sheet went on saying "Not saved" after the panel with the refused value had gone
+- A power cut while the database was being moved left a copy in the new folder, or the original in the old one, for good, readable by anyone when there was no PIN. It is now deleted the next time the database opens
+- A warning that the licence ends soon replaced the message about a wrong keyboard shortcut in the settings file
+- A drop-down list with many options opened at the top instead of at the one in use
+- Adding several pupils in a row while a column's panel was open put the second name in the column's title
 - In Latin, the question before restoring a backup says that the backup replaces what is in the app; it said the opposite
 - On the lock screen, a failed update says why after a wrong PIN, and the PIN can be typed right after closing the update bar with the keyboard
 - The pupil view doesn't open while an update is being put in place, which ends in a restart

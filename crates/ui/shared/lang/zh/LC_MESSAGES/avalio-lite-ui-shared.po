@@ -101,10 +101,10 @@ msgid "Bonus test"
 msgstr "加分测验"
 
 msgid "Hide weights & scales"
-msgstr "隐藏权重和比例"
+msgstr "隐藏权重和满分"
 
 msgid "Show weights & scales"
-msgstr "显示权重和比例"
+msgstr "显示权重和满分"
 
 msgid "Export to Excel…"
 msgstr "导出到 Excel……"
@@ -155,10 +155,10 @@ msgid "Mean of the marked tests"
 msgstr "已打分测验的平均分"
 
 msgid "Rounded"
-msgstr "取整"
+msgstr "舍入"
 
 msgid "Another column rounded to whole marks or decimals"
-msgstr "另一列，按整数或小数取整"
+msgstr "另一列，按整数或小数舍入"
 
 msgid "Start with a class"
 msgstr "从一个班级开始"
@@ -281,10 +281,10 @@ msgid "Repeat PIN"
 msgstr "再次输入 PIN码"
 
 msgid "Rounded: another column rounded to whole marks or decimals"
-msgstr "取整：另一列，按整数或小数取整"
+msgstr "舍入：另一列，按整数或小数舍入"
 
 msgid "Rounds"
-msgstr "取整"
+msgstr "舍入"
 
 msgid "Test: a mark out of a maximum that counts towards the final grade"
 msgstr "测验：按满分计的成绩，计入总评成绩"
@@ -316,7 +316,7 @@ msgstr[0] "{n} 人及格"
 
 msgid "{n} passes thanks to rounding"
 msgid_plural "{n} pass thanks to rounding"
-msgstr[0] "{n} 人因取整而及格"
+msgstr[0] "{n} 人因舍入而及格"
 
 msgid "Only for this pupil. Empty: as the column, from {}."
 msgstr "仅适用于该学生。留空：与该列相同，起点为 {}。"
@@ -726,7 +726,7 @@ msgid "OK, add the pupil"
 msgstr "好，添加学生"
 
 msgid "Round up from"
-msgstr "向上取整起点"
+msgstr "向上舍入起点"
 
 msgid "From 0.5 up, 4.5 becomes 5. From 0.6 up, 4.5 becomes 4 and 4.6 becomes 5."
 msgstr "起点为 0.5 时，4.5 变为 5；起点为 0.6 时，4.5 变为 4，4.6 变为 5。"

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/25 03:49:56.935108
++ Revised: 	2026/12/25 10:33:02.857240
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -111,6 +111,7 @@ impl AppState {
         self.key = Some(Pin::new(pin));
         log::info!("database unlocked");
         clear_leftovers(&path);
+        self.clear_cut_off_move();
         Ok(())
     }
 

@@ -60,7 +60,7 @@
 "The download of avalio lite 0.12.0 isn't signed with avalio lite's release key, so it wasn't installed."
 "The licence couldn't be saved on this computer. Check that there is free space and try again; the log has the details."
 "The licence server can't be reached. Check the internet connection and try again."
-"The old copy couldn't be removed: the operation was cancelled by the user. Remove “avalio-lite” in Windows Settings › Apps instead."
+"The old copy couldn't be removed. Remove “avalio-lite” in Windows Settings › Apps instead."
 "The year's grades are provisional: they can still change."
 "This copy was built from source. Update it with git pull and a new build."
 "This key is already in use on another computer. To move it here, write to a@b.c."

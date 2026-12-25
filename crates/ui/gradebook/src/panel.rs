@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:43.679671
-+ Revised: 	2026/12/24 23:02:30.624947
++ Revised: 	2026/12/25 10:33:10.596749
 */
 
 //! The column panel: opening it on a column, and keeping it showing that column as the sheet changes. What
@@ -32,6 +32,8 @@ pub fn wire(window: &AppWindow, state: &SharedState) {
             let shown = shown_columns(&columns);
             if let Some(column) = usize::try_from(index).ok().and_then(|index| shown.get(index)) {
                 super::pupil_panel::close(window);
+                // a value refused in the panel it replaces goes with it
+                super::saved::clear_not_saved(window);
                 show(window, column, &columns, index);
             }
             Ok(Refresh::Nothing)
@@ -39,9 +41,8 @@ pub fn wire(window: &AppWindow, state: &SharedState) {
     }));
 
     gradebook.on_close_column_panel(with_window(window, |window| {
-        // a value refused in one of its fields goes with the panel, and so do its error and "Not saved"
+        // a value refused in one of its fields goes with the panel, and so does its error
         avalio_lite_ui_workspace::view::clear_error(window);
-        super::saved::clear_not_saved(window);
         close(window);
     }));
 }
@@ -63,19 +64,24 @@ pub fn close(window: &AppWindow) {
     gradebook.set_panel_column(model(Vec::<ColumnItem>::new()));
     window.global::<YearSheet>().set_panel_open(false);
     if was_open {
+        // a value refused in it goes with it, and so does "Not saved"
+        super::saved::clear_not_saved(window);
         window.invoke_take_keyboard();
     }
 }
 
 /// After the sheet is reloaded (a column moved, added or deleted, a group's parts shown or hidden),
 /// keeps the panel on the same column at its new position, or closes it when that column is gone
-/// or hidden.
+/// or hidden. The panel isn't made anew: it would take the keyboard from a name being typed in the sheet.
 pub fn keep_in_sync(window: &AppWindow, columns: &[Column]) {
     let gradebook = window.global::<Gradebook>();
     let Some(open) = gradebook.get_panel_column().row_data(0) else { return };
     let shown = shown_columns(columns);
     match shown.iter().position(|column| ui_id(column.id) == open.id) {
-        Some(index) => show(window, shown[index], columns, i32::try_from(index).unwrap_or(CLOSED)),
+        Some(index) => {
+            gradebook.set_panel_index(i32::try_from(index).unwrap_or(CLOSED));
+            gradebook.get_panel_column().set_row_data(0, column_item(shown[index], columns));
+        }
         None => close(window),
     }
 }

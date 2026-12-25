@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:22.398565
-+ Revised: 	2026/12/24 13:15:07.133881
++ Revised: 	2026/12/25 10:33:03.274940
 */
 
 //! The fixed words in Chinese: an exported workbook's headers, column kinds, new columns' titles
@@ -19,7 +19,7 @@ pub(crate) const EXPORT: ExportLabels = ExportLabels {
     columns_tab: "列",
     resit: "补考",
     year_exam: "学年考试",
-    column_headers: ["列", "类型", "权重 %", "满分", "加分", "取整", "小数位数", "向上取整起点", "所属分组"],
+    column_headers: ["列", "类型", "权重 %", "满分", "加分", "舍入", "小数位数", "向上舍入起点", "所属分组"],
     yes: "是",
 };
 
@@ -37,7 +37,7 @@ pub(crate) fn kind_name(column_type: ColumnType) -> &'static str {
         ColumnType::Part => "部分",
         ColumnType::Weighted => "总评成绩",
         ColumnType::Average => "平均分",
-        ColumnType::Round => "取整",
+        ColumnType::Round => "舍入",
     }
 }
 
@@ -51,7 +51,7 @@ pub(crate) fn new_column_title(column_type: ColumnType, number: usize) -> String
         ColumnType::Part => format!("部分 {number}"),
         ColumnType::Weighted => "总评成绩".to_owned(),
         ColumnType::Average => "平均分".to_owned(),
-        ColumnType::Round => "取整".to_owned(),
+        ColumnType::Round => "舍入".to_owned(),
     }
 }
 
@@ -60,7 +60,7 @@ pub(crate) fn action_label(action: Action) -> &'static str {
     match action {
         Action::Lock => "锁定",
         Action::ToggleTheme => "切换浅色和深色",
-        Action::ToggleColumnSettings => "显示或隐藏权重和比例",
+        Action::ToggleColumnSettings => "显示或隐藏权重和满分",
         Action::ToggleSidebar => "收起或展开侧边栏",
         Action::OpenSettings => "打开设置",
         Action::NextClass => "下一个班级",

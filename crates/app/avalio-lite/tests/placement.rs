@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.540835
-+ Revised: 	2026/12/24 13:14:52.564711
++ Revised: 	2026/12/25 11:45:04.604361
 */
 
 //! Where the window opens (`app::placement::place`): the size and place rules on screens of every
@@ -330,6 +330,28 @@ fn a_window_saved_on_a_screen_that_is_gone_is_placed_afresh() {
     placement::apply(window, Some(&saved(-30_000, -30_000, 1100, 700)));
     let position = window.window().position();
     assert_ne!((position.x, position.y), (-30_000, -30_000), "not off every screen");
+}
+
+/// Opened on a 150 % screen beside a main one at 100 %, the window was enlarged by half, past the screen's edge:
+/// Windows makes it at the main screen's scale and enlarges it on its way to the other.
+#[test]
+fn regression_a_window_opened_on_a_screen_of_another_scale_keeps_its_size() {
+    let ui = Ui::with_database();
+    let window = ui.session.window.window();
+    placement::apply_with(&ui.session.window, Ok((area(5120, -588, 2160, 3780, 1.5), FRAME_100)));
+    let placed = window.size();
+    assert_eq!((placed.width, placed.height), (1920, 1200));
+    slint::platform::update_timers_and_animations();
+    window.dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged { scale_factor: 1.5 });
+    window.set_size(slint::PhysicalSize::new(2880, 1800));
+    slint::platform::update_timers_and_animations();
+    assert_eq!(window.size(), placed);
+
+    // on a screen of yet another scale, it is the user who moved it
+    window.dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged { scale_factor: 1.25 });
+    window.set_size(slint::PhysicalSize::new(1600, 1000));
+    slint::platform::update_timers_and_animations();
+    assert_eq!(window.size(), slint::PhysicalSize::new(1600, 1000));
 }
 
 #[test]

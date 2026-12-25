@@ -1,17 +1,22 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.318860
-+ Revised: 	2026/12/25 03:49:50.913605
++ Revised: 	2026/12/25 11:30:24.576105
 */
 
 //! The column settings panel: Escape, stepping through the columns, moving and deleting them.
 
-use crate::driver::{click, click_element, click_menu_option, english, find, gradebook, key, shows, type_into};
+use crate::common::Ui;
+use crate::driver::{
+    click, click_element, click_menu_option, english, find, gradebook, key, press_enter, shows, type_into, type_text,
+};
 use crate::fixtures::{cell_text, header, saved_preferences, seeded};
 use crate::screens::{FIRST_MARK, column_titles, four_columns, panel_is_closed, with_modifier};
-use avalio_lite_gradebook::{classes, columns};
+use avalio_lite_gradebook::model::ColumnType;
+use avalio_lite_gradebook::{classes, columns, pupils};
+use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_shared::testing::ElementHandle;
-use avalio_lite_ui_texts::{Message, SheetMessage};
+use avalio_lite_ui_texts::{Language, Message, SheetMessage, Wording};
 use slint::Model;
 use slint::platform::Key;
 
@@ -279,4 +284,111 @@ fn regression_a_panel_shows_what_is_saved_after_a_visit_to_settings() {
     crate::driver::with_control(&ui, ",");
     assert_eq!(crate::screens::field_text(&ui, "Weight"), "60");
     assert_eq!(crate::screens::field_text(&ui, "Title"), "Oral");
+}
+
+/// Adding a pupil draws the sheet again, and the panel made anew with it took the keyboard: the next pupil's name
+/// went into the column's title.
+#[test]
+fn regression_pupils_are_typed_in_a_row_with_a_column_panel_open() {
+    let ui = four_columns();
+    click(&ui, "Exam");
+    type_into(&ui, "First name…", "Carme");
+    press_enter(&ui);
+    press_enter(&ui);
+    type_text(&ui, "Dora");
+    press_enter(&ui);
+    press_enter(&ui);
+    let names: Vec<_> = gradebook(&ui).get_rows().iter().map(|row| row.full_name.to_string()).collect();
+    assert_eq!(names, ["Ana", "Bea", "Carme", "Dora"]);
+    assert_eq!(column_titles(&ui)[0], "Exam");
+    assert_eq!(crate::screens::field_text(&ui, "Title"), "Exam");
+}
+
+/// With more columns than the list shows at once, it opened at the top, the one in use out of sight.
+#[test]
+fn regression_a_long_list_opens_on_the_option_in_use() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    {
+        let connection = state.connection().unwrap();
+        let class = classes::create_class(connection, "1A").unwrap();
+        pupils::add_new_pupil(connection, class, "Ana", "").unwrap();
+        for _ in 0..12 {
+            columns::add_column(connection, class, ColumnType::Test, Wording(Language::English)).unwrap();
+        }
+        columns::add_column(connection, class, ColumnType::Round, Wording(Language::English)).unwrap();
+    }
+    state.shutdown();
+    let ui = Ui::open(fixture);
+    let rounded = i32::try_from(FIRST_MARK + 12).unwrap();
+    gradebook(&ui).invoke_open_column_panel(rounded);
+    let window = &ui.session.window;
+    click_element(&ElementHandle::find_by_element_id(window, "ColumnPanel::rounds").next().unwrap());
+    slint::platform::update_timers_and_animations();
+    let view = ElementHandle::find_by_element_id(window, "OptionList::view").next().unwrap();
+    let (top, bottom) = (view.absolute_position().y, view.absolute_position().y + view.size().height);
+    let in_sight = |title: &str| {
+        let option = ElementHandle::find_by_element_type_name(window, "MenuOption")
+            .find(|option| option.accessible_label().as_deref() == Some(title));
+        // one scrolled out of the list isn't found at all
+        option.is_some_and(|option| {
+            let at = option.absolute_position().y;
+            at >= top && at + option.size().height <= bottom
+        })
+    };
+    assert!(in_sight("Test 12"), "the list opens on the last test, the one rounded");
+    assert!(!in_sight("Test 1"), "the list is too long to show whole");
+    key(&ui, Key::Home);
+    slint::platform::update_timers_and_animations();
+    assert!(in_sight("Test 1"), "the arrow keys bring the first one into view");
+}
+
+/// The move cleared the error and said "Saved" while the field went on showing the refused title. Each letter
+/// is saved as it is typed, so the title is the last one that wasn't taken.
+#[test]
+fn regression_moving_a_column_puts_a_refused_title_back() {
+    let ui = four_columns();
+    click(&ui, "Exam");
+    type_into(&ui, "Title", "Quiz");
+    assert!(gradebook(&ui).get_save_failed(), "the title is taken");
+    with_modifier(&ui, Key::Control, Key::RightArrow);
+    slint::platform::update_timers_and_animations();
+    assert_eq!(column_titles(&ui)[..2], ["Quiz", "Qui"]);
+    assert_eq!(crate::screens::field_text(&ui, "Title"), "Qui");
+    assert!(!gradebook(&ui).get_save_failed());
+}
+
+#[test]
+fn regression_a_refused_value_is_forgotten_when_another_column_opens() {
+    let ui = four_columns();
+    click(&ui, "Exam");
+    type_into(&ui, "Weight", "x");
+    assert!(gradebook(&ui).get_save_failed());
+    click(&ui, "Next column (Alt+→)");
+    assert!(!gradebook(&ui).get_save_failed(), "nothing refused is on screen");
+    type_into(&ui, "Weight", "x");
+    assert!(gradebook(&ui).get_save_failed());
+    click(&ui, "Picture of Ana");
+    assert!(!gradebook(&ui).get_save_failed(), "nor once a pupil's panel takes its place");
+}
+
+/// The button the move disables kept its focus ring.
+#[test]
+fn regression_a_move_button_that_a_move_disables_lets_go_of_the_keyboard() {
+    let ui = four_columns();
+    click_element(&header(&ui, "Surname"));
+    let ring_in_panel = || {
+        let panel = ElementHandle::find_by_element_type_name(&ui.session.window, "MoveButtons").next().unwrap();
+        let (at, size) = (panel.absolute_position(), panel.size());
+        ElementHandle::find_by_element_type_name(&ui.session.window, "FocusRing").any(|ring| {
+            let ring = ring.absolute_position();
+            ring.x >= at.x - 8.0 && ring.y >= at.y - 8.0 && ring.y <= at.y + size.height
+        })
+    };
+    key(&ui, Key::Tab);
+    with_modifier(&ui, Key::Shift, Key::Tab);
+    assert!(ring_in_panel(), "the keyboard is on a Move button");
+    with_modifier(&ui, Key::Control, Key::LeftArrow);
+    slint::platform::update_timers_and_animations();
+    assert!(!ring_in_panel());
 }

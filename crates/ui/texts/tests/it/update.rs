@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:10.003580
-+ Revised: 	2026/12/24 23:02:54.903676
++ Revised: 	2026/12/25 10:33:04.658216
 */
 
 //! The update texts: one of each, every way a check or a download can fail included, checked in both
@@ -40,7 +40,7 @@ pub fn every_update_message() -> Vec<Message<'static>> {
         UpdateMessage::Updated { version: "0.6.0" },
         UpdateMessage::NotRestarted,
         UpdateMessage::OldCopy { location: r"C:\Program Files\avalio-lite" },
-        UpdateMessage::OldCopyNotRemoved { reason: "the operation was cancelled by the user" },
+        UpdateMessage::OldCopyNotRemoved,
     ]);
     all.iter().for_each(listed_here);
     all.into_iter().map(Message::Update).collect()
@@ -64,7 +64,7 @@ fn listed_here(message: &UpdateMessage<'_>) {
         | UpdateMessage::Updated { .. }
         | UpdateMessage::NotRestarted
         | UpdateMessage::OldCopy { .. }
-        | UpdateMessage::OldCopyNotRemoved { .. } => {}
+        | UpdateMessage::OldCopyNotRemoved => {}
     }
 }
 

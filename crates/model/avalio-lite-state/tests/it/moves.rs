@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.259198
-+ Revised: 	2026/12/25 03:49:58.564431
++ Revised: 	2026/12/25 10:33:02.927179
 */
 
 //! Moving the database and the logs: where they go, what is refused, and what is kept when a move fails.
@@ -78,6 +78,160 @@ fn regression_a_move_keeps_a_database_set_aside_there_and_replaces_half_a_copy()
     assert_eq!(names[0], DATABASE_FILE_NAME);
     assert!(names[1].contains(".kept-"));
     assert_eq!(fs::read(folder.join(&names[1])).unwrap(), b"the only copy");
+}
+
+/// A power cut during a move left half a copy, readable by anyone, in the folder the database was going to,
+/// and nothing looked there again. One on a drive that isn't plugged in is still remembered.
+#[test]
+fn regression_what_a_move_cut_off_left_is_deleted_at_the_next_open() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    let original = state.config().unwrap().database_path.clone();
+    state.shutdown();
+    let folder = fixture.path("moved");
+    let store = fixture.store();
+    let mut config = store.load().unwrap().unwrap();
+    config.unfinished_move = Some(folder.join(DATABASE_FILE_NAME));
+    store.save(&config).unwrap();
+
+    let mut unplugged = fixture.state();
+    assert!(matches!(unplugged.start(), Startup::Ready));
+    unplugged.shutdown();
+    assert_eq!(store.load().unwrap().unwrap().unfinished_move, config.unfinished_move, "looked for next time");
+
+    fs::create_dir_all(&folder).unwrap();
+    fs::write(folder.join(format!("{DATABASE_FILE_NAME}.partial")), b"half a co").unwrap();
+    let mut restarted = fixture.state();
+    assert!(matches!(restarted.start(), Startup::Ready));
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 0, "the half-made copy is gone");
+    assert_eq!(store.load().unwrap().unwrap().unfinished_move, None);
+    assert_eq!(restarted.config().unwrap().database_path, original);
+    assert_eq!(pupil_count(&restarted), 1);
+    restarted.shutdown();
+}
+
+/// The same with a PIN, where the database opens later, from the lock screen.
+#[test]
+fn what_a_move_cut_off_left_is_deleted_once_a_locked_database_opens() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    state.set_pin("2468", "2468").unwrap();
+    state.shutdown();
+    let folder = fixture.path("moved");
+    fs::create_dir_all(&folder).unwrap();
+    let half = folder.join(format!("{DATABASE_FILE_NAME}.partial"));
+    fs::write(&half, b"half a co").unwrap();
+    let store = fixture.store();
+    let mut config = store.load().unwrap().unwrap();
+    config.unfinished_move = Some(folder.join(DATABASE_FILE_NAME));
+    store.save(&config).unwrap();
+
+    let mut restarted = fixture.state();
+    assert!(matches!(restarted.start(), Startup::Locked));
+    assert!(half.exists());
+    restarted.unlock("2468").unwrap();
+    assert!(!half.exists());
+    assert_eq!(store.load().unwrap().unwrap().unfinished_move, None);
+    restarted.shutdown();
+}
+
+/// The power went once the settings named the new place, before the copy there got its name.
+#[test]
+fn a_move_cut_off_before_the_copy_has_its_name_goes_back_to_the_original() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    let original = state.config().unwrap().database_path.clone();
+    state.shutdown();
+    let folder = fixture.path("moved");
+    fs::create_dir_all(&folder).unwrap();
+    let destination = folder.join(DATABASE_FILE_NAME);
+    let store = fixture.store();
+    let mut config = store.load().unwrap().unwrap();
+    config.database_path = destination.clone();
+    config.moved_from = Some(original.clone());
+    store.save(&config).unwrap();
+    assert!(matches!(fixture.state().start(), Startup::NeedsSetup(_)), "a missing database is still reported");
+
+    fs::copy(&original, folder.join(format!("{DATABASE_FILE_NAME}.partial"))).unwrap();
+    let mut restarted = fixture.state();
+    assert!(matches!(restarted.start(), Startup::Ready));
+    assert_eq!(pupil_count(&restarted), 1);
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 0, "the copy is gone");
+    let saved = store.load().unwrap().unwrap();
+    assert_eq!((saved.database_path, saved.moved_from, saved.unfinished_move), (original, None, None));
+    restarted.shutdown();
+}
+
+/// With a PIN the copy goes only once the database is unlocked, and the drive it is on may be gone by then: the
+/// settings must name the original already, or the next start finds no database.
+#[test]
+fn a_move_undone_at_the_lock_screen_is_saved_at_once() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    state.set_pin("2468", "2468").unwrap();
+    let original = state.config().unwrap().database_path.clone();
+    state.shutdown();
+    let folder = fixture.path("moved");
+    fs::create_dir_all(&folder).unwrap();
+    fs::copy(&original, folder.join(format!("{DATABASE_FILE_NAME}.partial"))).unwrap();
+    let store = fixture.store();
+    let mut config = store.load().unwrap().unwrap();
+    config.database_path = folder.join(DATABASE_FILE_NAME);
+    config.moved_from = Some(original.clone());
+    store.save(&config).unwrap();
+
+    assert!(matches!(fixture.state().start(), Startup::Locked));
+    assert_eq!(store.load().unwrap().unwrap().database_path, original);
+    fs::remove_dir_all(&folder).unwrap();
+    let mut later = fixture.state();
+    assert!(matches!(later.start(), Startup::Locked));
+    later.unlock("2468").unwrap();
+    later.shutdown();
+}
+
+/// The power went between the switch and the deletion of the original, which stayed for ever, whole and readable.
+#[test]
+fn regression_the_original_of_a_move_cut_off_is_deleted_at_the_next_open() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    add_pupil(&state);
+    let original = state.config().unwrap().database_path.clone();
+    state.shutdown();
+    let folder = fixture.path("moved");
+    fs::create_dir_all(&folder).unwrap();
+    let destination = folder.join(DATABASE_FILE_NAME);
+    fs::copy(&original, &destination).unwrap();
+    let kept = |database: &std::path::Path| database.with_file_name(format!("{DATABASE_FILE_NAME}.before-update"));
+    fs::write(kept(&original), b"as it was").unwrap();
+    fs::write(kept(&destination), b"as i").unwrap();
+    let store = fixture.store();
+    let mut config = store.load().unwrap().unwrap();
+    config.database_path = destination.clone();
+    config.moved_from = Some(original.clone());
+    store.save(&config).unwrap();
+
+    let mut restarted = fixture.state();
+    assert!(matches!(restarted.start(), Startup::Ready));
+    assert_eq!(pupil_count(&restarted), 1);
+    assert!(!original.exists() && !kept(&original).exists(), "nothing is left in the old folder");
+    assert_eq!(fs::read(kept(&destination)).unwrap(), b"as it was");
+    assert_eq!(store.load().unwrap().unwrap().moved_from, None);
+    restarted.shutdown();
+}
+
+#[test]
+fn a_finished_or_failed_move_is_not_remembered_as_cut_off() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    // a file where the folder should be
+    fs::write(fixture.path("file"), b"").unwrap();
+    assert!(state.move_database(&fixture.path("file")).is_err());
+    assert_eq!(fixture.store().load().unwrap().unwrap().unfinished_move, None);
+    state.move_database(&fixture.path("moved")).unwrap();
+    let saved = fixture.store().load().unwrap().unwrap();
+    assert_eq!((saved.unfinished_move, saved.moved_from), (None, None));
 }
 
 /// SQLite reads a write-ahead log into whatever database has its name, and the one a crash left in the folder
@@ -167,17 +321,17 @@ fn moving_logs_to_the_same_folder_does_nothing() {
 }
 
 #[test]
-fn a_database_move_that_fails_midway_leaves_no_copy_and_keeps_the_original() {
+fn a_database_move_whose_settings_cannot_be_saved_leaves_no_copy_and_keeps_the_original() {
     let fixture = Fixture::new();
     let mut state = fixture.set_up();
     add_pupil(&state);
     let destination = fixture.path("moved");
-    // the settings can't be saved, so the move fails after the copy was made and checked
     let config_dir = fixture.path("config");
     fs::remove_dir_all(&config_dir).unwrap();
     fs::write(&config_dir, b"in the way").unwrap();
     assert!(state.move_database(&destination).is_err());
-    assert_eq!(fs::read_dir(&destination).unwrap().count(), 0, "the copy is removed");
+    assert!(!destination.join(DATABASE_FILE_NAME).exists());
+    assert!(!destination.join(format!("{DATABASE_FILE_NAME}.partial")).exists());
     assert!(fixture.database().is_file());
     assert_eq!(pupil_count(&state), 1, "the original stays open and intact");
 }

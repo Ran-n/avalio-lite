@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:21.470739
-+ Revised: 	2026/12/25 03:50:05.647485
++ Revised: 	2026/12/25 10:33:03.240833
 */
 
 //! The error texts in Chinese, grouped by what went wrong: the database, files and folders, the
@@ -163,10 +163,10 @@ fn fields(error: &AppError) -> String {
             format!("“{value}”不是有效的小数位数。请输入 0、1、2 或 3。")
         }
         AppError::InvalidNumber { field: NumberField::RoundUpFrom, value } => {
-            format!("“{value}”不是有效的向上取整起点。请输入 0.01 到 0.99 之间的数，例如 0.6。")
+            format!("“{value}”不是有效的向上舍入起点。请输入 0.01 到 0.99 之间的数，例如 0.6。")
         }
         AppError::NotEditable => "此内容无法编辑。".to_owned(),
-        AppError::InvalidRoundSource => "取整列只能对同一班级的一项测验、一个分组、总评成绩或平均分取整。".to_owned(),
+        AppError::InvalidRoundSource => "舍入列只能对同一班级的一项测验、一个分组、总评成绩或平均分舍入。".to_owned(),
         AppError::InvalidPin => "PIN码需为 4 到 128 个字符：数字、字母、空格或符号。".to_owned(),
         AppError::PinMismatch => "两次输入的 PIN码不一致。请输入两次相同的 PIN码。".to_owned(),
         AppError::WrongPin => "PIN码错误。".to_owned(),

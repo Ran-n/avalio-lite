@@ -94,7 +94,7 @@ export component OptionList inherits Rectangle {
                     }
                     // the option the arrow keys reach is brought into view
                     moved(index) => {
-                        view.content-y = clamp(view.content-y, view.height - (index + 1) * root.row-height - 10px, -index * root.row-height);
+                        view.content-y = clamp(view.content-y, -index * root.row-height, view.height - (index + 1) * root.row-height - 10px);
                     }
                 }
             }

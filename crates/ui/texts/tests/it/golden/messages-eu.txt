@@ -42,7 +42,7 @@
 "Ezin izan da avalio lite hasi. Itxi eta berriro ireki; jarraitzen badu, erregistroak xehetasunak ditu."
 "Ezin izan da hasi. Saiatu berriro; erregistroak xehetasunak ditu."
 "Ezin izan da https://breren.com ireki. Kopiatu nabigatzailean."
-"Ezin izan da kopia zaharra kendu: the operation was cancelled by the user. Desinstalatu «avalio-lite» Windowsen Ezarpenak › Aplikazioak atalean."
+"Ezin izan da kopia zaharra kendu. Desinstalatu «avalio-lite» Windowsen Ezarpenak › Aplikazioak atalean."
 "Ezin izan da lizentzia ordenagailu honetan gorde. Egiaztatu leku libre badagoela eta saiatu berriro; erregistroak xehetasunak ditu."
 "Ezin izan dira eguneratzeak bilatu: GitHub: denbora-muga agortu da; GitHub: ez da zerbitzaria aurkitu; GitHub: konexioak huts egin du; GitHub: erantzuna handiegia zen; GitHub: zerbitzariak ez zuen HTTPS erabili; GitHub: konexio seguruak huts egin du; GitHub: zerbitzariak 503 erantzun du; GitHub: ez da erantzuna ulertu; GitHub: egiaztapena eten da."
 "Gako hau dagoeneko beste ordenagailu batean erabiltzen da. Hona pasatzeko, idatzi a@b.c helbidera."

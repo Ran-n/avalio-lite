@@ -87,6 +87,11 @@ export component AppWindow inherits Window {
     preferred-width: 1280px;
     preferred-height: 800px;
 
+    // changes with the scale of the screen the window is on: placement.rs then gives a window just opened its size again
+    property <length> device-pixel: 1phx;
+    callback screen-scale-changed();
+    changed device-pixel => { root.screen-scale-changed(); }
+
     // The keyboard shortcuts (Ctrl+L to lock and the others; see shortcuts.slint) work anywhere on
     // the main screen, even while typing in a cell: the key is caught before the focused field sees
     // it. On the first-run and lock screens they do nothing and the key goes on to the field, so a

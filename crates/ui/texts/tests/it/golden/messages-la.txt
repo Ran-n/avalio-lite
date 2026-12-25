@@ -72,7 +72,7 @@
 "Versio 0.11.0 · compositio edita pro windows-x86_64"
 "Versio 0.11.0 · ex fonte composita"
 "Vetus avalio lite omnibus usoribus adhuc est in C:\\Program Files\\avalio-lite; icones eius veterem versionem aperiunt."
-"Vetus exemplar removeri non potuit: the operation was cancelled by the user. Remove «avalio-lite» in Optionibus Windows › Applicationibus."
+"Vetus exemplar removeri non potuit. Remove «avalio-lite» in Optionibus Windows › Applicationibus."
 "avalio lite 0.12.0 deponi non potuit: conexio defecit. Iterum conare, aut depone ex https://example.org/release"
 "avalio lite 0.12.0 deponi non potuit: conexio tuta defecit. Iterum conare, aut depone ex https://example.org/release"
 "avalio lite 0.12.0 deponi non potuit: depositio interrupta est. Iterum conare, aut depone ex https://example.org/release"

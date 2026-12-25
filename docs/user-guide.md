@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/25 03:50:26.533193
++ Revised: 	2026/12/25 10:33:04.733231
 -->
 
 # avalio lite user guide
@@ -167,7 +167,7 @@ On first launch the app asks where to keep:
 
 Both default to `Documents\avalio-lite`, and a folder must be given in full, with its drive. Either can be moved later from **Settings**: the app copies the file, checks the copy, switches to it, and only then deletes the original (if another program keeps the original from being deleted, the app says where it is, to delete by hand).
 
-The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting, changing or removing the PIN or restoring a backup deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`), or the database moved (`.partial`), are deleted the next time the database opens. If the database itself is gone and only `.previous` is left, the app puts it back; one it can't put back is kept as `.kept-` and the date, which nothing deletes. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
+The first start after an update that changes how the database is stored keeps a copy of it as it was, `avalio-lite.db.before-update`, next to it (with the same PIN, if it has one); the next such update replaces it, and setting, changing or removing the PIN or restoring a backup deletes it. Copies a crash could leave while a PIN was being changed or a backup restored (`.rekey`, `.previous`, `.restore`), or the database moved (`.partial`, or the original in the old folder), are deleted the next time the database opens. If the database itself is gone and only `.previous` is left, the app puts it back; one it can't put back is kept as `.kept-` and the date, which nothing deletes. **Open another database…** switches to an existing database file (one from another PC, say). To bring a backup's data into the app, use [Backups](#backups) instead.
 
 Two files of yours are in a fixed place, `%APPDATA%\Breren\avalio-lite`: `licence.dat` (see [Licence](#licence)) and `config.toml`, which holds those two locations (0.10.0 and earlier kept `config.toml` in `%APPDATA%\avalio-lite`; the first start of a newer version moves it). If `config.toml` can't be read, the app keeps it as `config.toml.bad`, asks for the locations again, and writes a new one. `avalio-lite.lock` and `avalio-lite.pid`, beside them, only tell a second start that the app is already open. If a database file is empty, cut short or not an avalio-lite database, the app reports it and never sets up a new database over it. Uninstalling never deletes your database or logs, and asks to close the app first if it is open.
 

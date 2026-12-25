@@ -5,6 +5,7 @@ import { Keyboard } from "../components/focus.slint";
 import { BrandMark } from "../components/icons.slint";
 import { ScreenCard } from "../components/screen-card.slint";
 import { Key, Keys, LetterKey, NumberPad } from "keypad.slint";
+import { Update } from "../update.slint";
 import { UpdateLink } from "../update-link.slint";
 
 // Covers the whole app until the right PIN is typed: with the keyboard, or by clicking the
@@ -185,5 +186,5 @@ export component LockPage inherits ScreenCard {
         }
     }
     // not while a pupil is at the screen
-    if root.way-back == "": UpdateLink { }
+    if root.way-back == "" && !Update.source-build: UpdateLink { }
 }

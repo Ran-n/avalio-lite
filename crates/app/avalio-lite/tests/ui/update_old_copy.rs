@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:28.039392
-+ Revised: 	2026/12/24 13:14:55.397339
++ Revised: 	2026/12/25 10:33:02.797666
 */
 
 //! The banner about an all-users copy an update left behind: what it says, that a new version comes
@@ -60,7 +60,7 @@ fn an_uninstaller_that_cannot_start_is_reported_and_the_banner_stays() {
     let ui = with_an_old_copy();
     click(&ui, "Remove the old copy");
     let error = error_on_screen(&ui);
-    assert!(error.starts_with("The old copy couldn't be removed: "), "{error}");
+    assert!(error.starts_with("The old copy couldn't be removed. "), "{error}");
     assert!(error.contains("Windows Settings › Apps"), "{error}");
     assert_eq!(update(&ui).get_banner(), UpdateBanner::OldCopy, "so it can be tried again");
 }

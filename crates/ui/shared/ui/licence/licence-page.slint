@@ -7,6 +7,7 @@ import { TextField } from "../components/fields.slint";
 import { Keyboard } from "../components/focus.slint";
 import { BrandMark } from "../components/icons.slint";
 import { ScreenCard } from "../components/screen-card.slint";
+import { Update } from "../update.slint";
 import { UpdateLink } from "../update-link.slint";
 
 export global Licence {
@@ -125,5 +126,5 @@ export component LicencePage inherits ScreenCard {
             clicked => { root.back-up(); }
         }
     }
-    UpdateLink { }
+    if !Update.source-build: UpdateLink { }
 }

@@ -67,7 +67,7 @@
 "Non si sa ancora se avalio lite è stato sostituito in C:\\Program Files\\avalio-lite\\avalio-lite.exe. Riaprilo tra qualche minuto; se è ancora la vecchia versione, scarica la nuova da https://example.org/release"
 "Non sono ancora stati cercati aggiornamenti."
 "Non supera: una valutazione che va superata non lo è."
-"Non è stato possibile rimuovere la vecchia copia: the operation was cancelled by the user. Disinstalla «avalio-lite» da Impostazioni › App di Windows."
+"Non è stato possibile rimuovere la vecchia copia. Disinstalla «avalio-lite» da Impostazioni › App di Windows."
 "PIN cambiato; il database è stato cifrato di nuovo con il nuovo PIN."
 "PIN rimosso; il database non è più cifrato."
 "Permanente"

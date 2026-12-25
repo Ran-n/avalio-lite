@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:05.327359
-+ Revised: 	2026/12/24 23:02:12.603823
++ Revised: 	2026/12/25 12:39:27.662898
 */
 
 //! The app as users run it: the shipped exe, with no driver, so its real Windows dialogs open and
@@ -29,6 +29,9 @@ const DIALOG_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long the picture must stay the same to count as drawn, and how often it is looked at.
 const SETTLED_FOR: Duration = Duration::from_millis(400);
 const LOOK_EVERY: Duration = Duration::from_millis(100);
+/// Rustyfiles, a file manager that can stand in for Windows' file dialogs, leaves them alone while this is set:
+/// its picker opens in its own process, where the test wouldn't find it.
+const WINDOWS_OWN_DIALOGS: (&str, &str) = ("RUSTYFILES_DIALOG_OFF", "1");
 /// How often a closing dialog is told to close again: one that has only just appeared can miss a
 /// close message, so the close is repeated now and then until it is gone.
 const DIALOG_CLOSE_AGAIN: Duration = Duration::from_secs(2);
@@ -47,6 +50,7 @@ impl RealApp {
     pub fn start(config_dir: &Path, working_dir: &Path) -> Self {
         let child = Command::new(app_exe())
             .env(CONFIG_DIR_ENV, config_dir)
+            .env(WINDOWS_OWN_DIALOGS.0, WINDOWS_OWN_DIALOGS.1)
             .current_dir(working_dir)
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -63,6 +67,7 @@ impl RealApp {
     pub fn start_watched(config_dir: &Path, working_dir: &Path, watch: Duration) -> (Self, Vec<(bool, Image)>) {
         let child = Command::new(app_exe())
             .env(CONFIG_DIR_ENV, config_dir)
+            .env(WINDOWS_OWN_DIALOGS.0, WINDOWS_OWN_DIALOGS.1)
             .current_dir(working_dir)
             .stdout(Stdio::null())
             .stderr(Stdio::null())

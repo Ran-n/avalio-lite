@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 21:43:27.974688
-+ Revised: 	2026/12/25 03:50:22.116932
++ Revised: 	2026/12/25 10:33:04.692702
 */
 
 //! A copy installed for all users that an update left behind: the installers of 0.11.0 to 0.13.0
@@ -44,8 +44,7 @@ pub fn wire(window: &AppWindow, updater: &Updater) {
             }
             Err(error) => {
                 log::warn!("couldn't remove {}: {error}", old.location.display());
-                let reason = error.to_string();
-                let message = Message::Update(UpdateMessage::OldCopyNotRemoved { reason: &reason });
+                let message = Message::Update(UpdateMessage::OldCopyNotRemoved);
                 view::show_error_text(window, i18n::text(i18n::current(), &message));
             }
         }

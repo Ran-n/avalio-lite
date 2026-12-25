@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:07.486606
-+ Revised: 	2026/12/25 03:50:13.886184
++ Revised: 	2026/12/25 10:33:04.406861
 */
 
 //! The update topic of `Message`. Its texts are in `<language>/update.rs`.
@@ -75,7 +75,5 @@ pub enum UpdateMessage<'a> {
         location: &'a str,
     },
     /// Remove the old copy couldn't start its uninstaller (or the user said no to Windows)
-    OldCopyNotRemoved {
-        reason: &'a str,
-    },
+    OldCopyNotRemoved,
 }

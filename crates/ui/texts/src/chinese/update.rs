@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:30.112915
-+ Revised: 	2026/12/25 03:50:06.748787
++ Revised: 	2026/12/25 10:33:03.310891
 */
 
 //! The update texts in Chinese: the Settings status lines, the banner and the note after an update.
@@ -42,9 +42,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::OldCopy { location } => {
             format!("{location} 中仍有为所有用户安装的旧版 avalio lite；它的图标会打开旧版本。")
         }
-        UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("无法删除旧副本：{reason}。请在 Windows 设置 › 应用 中卸载“avalio-lite”。")
-        }
+        UpdateMessage::OldCopyNotRemoved => "无法删除旧副本。请在 Windows 设置 › 应用 中卸载“avalio-lite”。".to_owned(),
     }
 }
 

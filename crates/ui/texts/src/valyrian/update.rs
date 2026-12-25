@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:58.865637
-+ Revised: 	2026/12/25 03:50:19.001345
++ Revised: 	2026/12/25 10:33:04.623434
 */
 
 //! The update texts in High Valyrian: the Settings status lines, the banner and the note after an update.
@@ -38,7 +38,7 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::Offer { version } => format!("avalio lite {version} ir ōvi."),
         UpdateMessage::Downloading { version, progress } => downloading(version, progress),
         UpdateMessage::Installing { version } => {
-            format!("Insitat avalio lite {version}… Se Windows permīs ōdi, dōvi kessa.")
+            format!("Insitat avalio lite {version}… Se Windows permīs ōdi, Ōjī.")
         }
         UpdateMessage::Failed { version, error, page } => update_failed(version, error, page),
         UpdateMessage::Updated { version } => format!("Nūvi ō avalio lite {version}."),
@@ -48,8 +48,8 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::OldCopy { location } => {
             format!("Uēpa kopia dō avalio lite ir {location}; ēzi ēngōz avalio lite sīr ōvis.")
         }
-        UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("Uēpa kopia nē pōte dōvi: {reason}. Dōvi «avalio-lite» ex Windows Settings › Apps.")
+        UpdateMessage::OldCopyNotRemoved => {
+            "Uēpa kopia nē pōte dōvi. Dōvi «avalio-lite» ex Windows Settings › Apps.".to_owned()
         }
     }
 }

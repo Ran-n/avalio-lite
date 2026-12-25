@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:13.802761
-+ Revised: 	2026/12/24 23:02:46.160689
++ Revised: 	2026/12/25 10:33:03.531866
 */
 
 //! The update texts in Italian: the Settings status lines, the banner and the note after an update.
@@ -48,8 +48,8 @@ pub(super) fn message(message: &UpdateMessage) -> String {
         UpdateMessage::OldCopy { location } => {
             format!("C'è ancora un vecchio avalio lite per tutti gli utenti in {location}; le sue icone aprono la vecchia versione.")
         }
-        UpdateMessage::OldCopyNotRemoved { reason } => {
-            format!("Non è stato possibile rimuovere la vecchia copia: {reason}. Disinstalla «avalio-lite» da Impostazioni › App di Windows.")
+        UpdateMessage::OldCopyNotRemoved => {
+            "Non è stato possibile rimuovere la vecchia copia. Disinstalla «avalio-lite» da Impostazioni › App di Windows.".to_owned()
         }
     }
 }

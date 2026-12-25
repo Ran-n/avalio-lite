@@ -693,7 +693,7 @@ msgid "Show only the mark of {}"
 msgstr "Notam {} solam ostende"
 
 msgid "Add a part to {}"
-msgstr "Partem {} adde"
+msgstr "Partem coetui «{}» adde"
 
 msgid "Mark"
 msgstr "Nota"

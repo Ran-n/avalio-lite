@@ -71,7 +71,7 @@
 "Non se puido gardar a licenza neste ordenador. Comproba que hai espazo libre e téntao de novo; o rexistro ten os detalles."
 "Non se puido iniciar avalio lite. Péchao e ábreo de novo; se segue pasando, o rexistro ten os detalles."
 "Non se puido iniciar. Téntao de novo; o rexistro ten os detalles."
-"Non se puido quitar a copia vella: the operation was cancelled by the user. Desinstala «avalio-lite» en Configuración › Aplicacións de Windows."
+"Non se puido quitar a copia vella. Desinstala «avalio-lite» en Configuración › Aplicacións de Windows."
 "O teu último cambio non se gardou. Escríbeo de novo; se volve fallar, a mensaxe di por que."
 "Os pesos das probas suman boom %, non 100 %: as notas finais son provisionais."
 "PIN cambiado; a base de datos cifrouse de novo con el."

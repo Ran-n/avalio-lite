@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.961496
-+ Revised: 	2026/12/23 17:19:48.888163
++ Revised: 	2026/12/25 10:33:03.052221
 */
 
 //! The settings file: what it keeps, its format, older versions, and the folder it lives in; the
@@ -28,6 +28,8 @@ fn sample() -> AppConfig {
         shortcuts: BTreeMap::new(),
         last_class: None,
         open_evaluations: BTreeMap::new(),
+        unfinished_move: None,
+        moved_from: None,
     }
 }
 
@@ -318,6 +320,7 @@ proptest::proptest! {
         sheet_filter in proptest::sample::select(vec![SheetFilter::All, SheetFilter::Passing, SheetFilter::Failing, SheetFilter::ByRounding]),
         shortcuts in proptest::collection::btree_map("[a-z-]{1,22}", "[ -~]{0,16}", 0..4),
         last_class in proptest::option::of(1i64..1_000_000),
+        unfinished_move in proptest::option::of("[A-Z]:\\\\[a-z]{1,8}"),
         open_evaluations in proptest::collection::btree_map("[0-9]{1,6}", 1i64..1_000_000, 0..4),
         window in proptest::option::of((proptest::prelude::any::<i32>(), proptest::prelude::any::<i32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<u32>(), proptest::prelude::any::<bool>())),
     ) {
@@ -343,6 +346,8 @@ proptest::proptest! {
             shortcuts,
             last_class,
             open_evaluations,
+            moved_from: unfinished_move.clone().map(PathBuf::from),
+            unfinished_move: unfinished_move.map(PathBuf::from),
         };
         store.save(&config).unwrap();
         proptest::prop_assert_eq!(store.load().unwrap(), Some(config));

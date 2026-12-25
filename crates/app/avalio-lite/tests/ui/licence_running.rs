@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.027769
-+ Revised: 	2026/12/25 03:49:52.288994
++ Revised: 	2026/12/25 10:33:02.759350
 */
 
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
 
 use crate::common::Ui;
 use crate::driver::{click, count, english, gradebook, shows, shows_text, type_into};
-use crate::fixtures::{cell_text, encrypted_fixture, scroll_settings_to, unlock};
+use crate::fixtures::{cell_text, encrypted_fixture, scroll_settings_to, unlock, with_shortcut_config};
 use crate::screens::{
     automatic_check, error_on_screen, licence, licence_calls, licence_text, next_version, open_licence_settings,
     release, seeded_with,
@@ -16,6 +16,7 @@ use crate::screens::{
 use crate::update_schedule::pass;
 use avalio_lite_licence::test_support::{FakeLicence, Mode, days, local_day};
 use avalio_lite_licence::{Notice, SUPPORT_EMAIL};
+use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_licence::REFRESH;
 use avalio_lite_ui_texts::{self as i18n, Language, LicenceMessage, Message};
 use clavren_client::Outcome;
@@ -237,4 +238,20 @@ fn regression_an_update_can_go_in_from_the_licence_screen_that_ended_a_pupil_vie
     ui.releases.set(Ok(release(&next_version())));
     automatic_check(&ui);
     assert!(shows(&ui, "Update and restart"));
+}
+
+/// A licence about to end put its warning over the start's error about the settings file, which is said only once.
+#[test]
+fn regression_a_licence_warning_at_the_start_leaves_an_error_on_screen() {
+    let fixture = Fixture::new();
+    fixture.set_up().shutdown();
+    with_shortcut_config(&fixture, &[("lock", "Ctrl+")]);
+    let now = Timestamp::now();
+    let computer = FakeLicence::at(now);
+    computer.ends_at(Some(now + days(10)));
+    let computer = computer.activate();
+    let client = computer.client();
+    let ui = Ui::open_licensed(fixture, Language::English, computer, client);
+    let error = ui.session.window.get_error_message().to_string();
+    assert!(error.contains("lock = \"Ctrl+\""), "{error}");
 }

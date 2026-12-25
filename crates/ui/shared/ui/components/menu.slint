@@ -83,6 +83,8 @@ export component Menu inherits FocusScope {
     public function focus-first() {
         root.active = max(0, root.start);
         root.focus();
+        // `changed` doesn't see a value set while the menu is made
+        root.moved(root.active);
     }
 
     key-pressed(event) => {

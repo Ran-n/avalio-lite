@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/25 03:50:02.246792
++ Revised: 	2026/12/25 10:33:03.125409
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
@@ -61,15 +61,14 @@ pub fn wire(window: &AppWindow, client: &Arc<Client>, worker: &SharedWorker) {
     }));
 
     let client = client.clone();
-    licence.on_remind(with_window(window, move |window| remind(window, &client)));
+    licence.on_remind(with_window(window, move |window| remind(window, &client.status())));
 }
 
 /// The sheet is on screen again: a warning said while the lock screen or the pupil view was up was never seen.
-/// Not over another message.
-fn remind(window: &AppWindow, client: &Client) {
+/// Not over an error, which is said only once.
+fn remind(window: &AppWindow, outcome: &Outcome) {
     if window.get_error_message().is_empty()
-        && window.get_status_message().is_empty()
-        && let Some(reminder) = reminder(&client.status(), jiff::Timestamp::now())
+        && let Some(reminder) = reminder(outcome, jiff::Timestamp::now())
     {
         view::show_status(window, i18n::licence_reminder(i18n::current(), reminder));
     }
@@ -216,9 +215,7 @@ fn checked_now(window: &AppWindow, client: &Client, answer: &Answer) {
 /// The Settings card's lines and the sheet's warning for a valid licence.
 fn show_standing(window: &AppWindow, outcome: &Outcome) {
     show_card(window, outcome);
-    if let Some(reminder) = reminder(outcome, jiff::Timestamp::now()) {
-        view::show_status(window, i18n::licence_reminder(i18n::current(), reminder));
-    }
+    remind(window, outcome);
 }
 
 /// The Settings card's lines for a valid licence.

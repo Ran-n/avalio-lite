@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/25 03:49:57.575437
++ Revised: 	2026/12/25 10:33:02.887995
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -64,7 +64,7 @@ impl AppState {
     /// is the answer `start` gives at once, when there are no usable settings.
     fn read_settings(&mut self) -> std::result::Result<AppConfig, Startup> {
         let config = match self.store.load() {
-            Ok(Some(config)) => config,
+            Ok(Some(config)) => super::locations::undo_unfinished_switch(config, &self.store),
             Ok(None) => return Err(Startup::NeedsSetup(SetupReason::FirstRun)),
             Err(error) => {
                 log::warn!("settings file unreadable: {error}");
@@ -87,6 +87,7 @@ impl AppState {
                 super::protection::clear_leftovers(&config.database_path);
                 self.connection = Some(connection);
                 self.config = Some(config);
+                self.clear_cut_off_move();
                 Startup::Ready
             }
             Err(error) => {
@@ -107,6 +108,8 @@ impl AppState {
             shortcuts: self.shortcut_overrides(),
             last_class: None,
             open_evaluations: BTreeMap::new(),
+            unfinished_move: self.unfinished_move(),
+            moved_from: None,
         };
         self.choose(config)
     }
@@ -123,6 +126,8 @@ impl AppState {
             shortcuts: self.shortcut_overrides(),
             last_class: None,
             open_evaluations: BTreeMap::new(),
+            unfinished_move: self.unfinished_move(),
+            moved_from: None,
         };
         self.choose(config)
     }
@@ -155,6 +160,7 @@ impl AppState {
             return Err(error);
         }
         super::protection::clear_leftovers(&path);
+        self.clear_cut_off_move();
         Ok(Opened::Ready)
     }
 }

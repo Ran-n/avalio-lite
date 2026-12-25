@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/07 15:08:10.272016
-+ Revised: 	2026/12/24 13:14:52.387404
++ Revised: 	2026/12/25 10:33:02.683389
 */
 
 //! The settings file: the current one is written byte for byte as its sample, and every older one
@@ -37,6 +37,8 @@ fn current_config() -> AppConfig {
         shortcuts: [("lock".to_owned(), "Ctrl+K".to_owned())].into(),
         last_class: Some(3),
         open_evaluations: BTreeMap::from([("3".to_owned(), 5)]),
+        unfinished_move: None,
+        moved_from: None,
     }
 }
 

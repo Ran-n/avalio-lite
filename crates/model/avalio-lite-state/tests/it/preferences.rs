@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.339413
-+ Revised: 	2026/12/24 13:15:00.959003
++ Revised: 	2026/12/25 10:33:02.964433
 */
 
 //! Setup and the remembered preferences: folders, columns, the sidebar, language and theme.
@@ -32,6 +32,8 @@ fn create_database_saves_choice_and_next_start_is_ready() {
         shortcuts: Default::default(),
         last_class: None,
         open_evaluations: BTreeMap::new(),
+        unfinished_move: None,
+        moved_from: None,
     };
     assert_eq!(state.config(), Some(&expected));
     assert_eq!(fixture.store().load().unwrap(), Some(expected));

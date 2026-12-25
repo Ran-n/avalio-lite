@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.396112
-+ Revised: 	2026/12/24 13:14:50.514880
++ Revised: 	2026/12/25 11:45:04.126546
 */
 
 //! Where the window opens: where it was when the app last closed, when that is still on a screen;
@@ -23,7 +23,14 @@ pub use fit::{
 pub use remember::{Shown, remember, remembered, shown};
 pub use work_area::{PRIMARY_SCREEN, work_area, work_area_at, work_area_of};
 
+use std::rc::Rc;
+use std::time::Duration;
+
 use avalio_lite_ui_shared::ui::AppWindow;
+
+/// How long after the placing the window may still be made and go to its screen; a change of scale after that is
+/// the user moving it to another.
+const OPENING: Duration = Duration::from_secs(5);
 
 /// Places the window before it is shown: where it was (`saved`) when that is on a screen, else as
 /// on a first start. When the screen can't be read, Slint's defaults stay.
@@ -53,8 +60,25 @@ pub fn apply_with(window: &AppWindow, work_area: Result<(WorkArea, Frame), Strin
     set(window, place(&area, frame), &area);
 }
 
-/// Shows `window` as `placement` says, on the screen `area`.
+/// Shows `window` as `placement` says, on the screen `area`, and again when that screen's scale reaches it:
+/// Windows makes the window at the main screen's scale, and enlarges it by the difference on its way to one of
+/// another, though it had its right size already.
 fn set(window: &AppWindow, placement: Placement, area: &WorkArea) {
+    use slint::ComponentHandle;
+
+    set_once(window, placement, area);
+    let (weak, area) = (window.as_weak(), *area);
+    let opening = Rc::new(slint::Timer::default());
+    opening.start(slint::TimerMode::SingleShot, OPENING, || {});
+    window.on_screen_scale_changed(move || {
+        let Some(window) = weak.upgrade() else { return };
+        if opening.running() && window.window().scale_factor() == area.scale {
+            set_once(&window, placement, &area);
+        }
+    });
+}
+
+fn set_once(window: &AppWindow, placement: Placement, area: &WorkArea) {
     use slint::ComponentHandle;
 
     let screen = format!("a {}×{} work area at {}", area.width, area.height, area.scale);

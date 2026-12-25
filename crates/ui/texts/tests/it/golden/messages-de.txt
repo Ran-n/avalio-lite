@@ -25,7 +25,7 @@
 "Die Jahresnoten sind vorläufig: Sie können sich noch ändern."
 "Die Lizenz konnte auf diesem Computer nicht gespeichert werden. Prüfen Sie, ob genug Speicherplatz frei ist, und versuchen Sie es erneut; das Protokoll enthält die Details."
 "Die Sicherungskopie enthält keine Klassen; es wurde nichts hinzugefügt."
-"Die alte Kopie konnte nicht entfernt werden: the operation was cancelled by the user. Deinstallieren Sie „avalio-lite“ unter Windows-Einstellungen › Apps."
+"Die alte Kopie konnte nicht entfernt werden. Deinstallieren Sie „avalio-lite“ unter Windows-Einstellungen › Apps."
 "Diese Kopie wurde aus dem Quellcode erstellt. Aktualisieren Sie sie mit git pull und einem neuen Build."
 "Diese Lizenz wurde widerrufen. Schreiben Sie an a@b.c, wenn Sie glauben, dass dies ein Fehler ist."
 "Dieser Schlüssel ist für avalio lite nicht gültig. Prüfen Sie ihn und versuchen Sie es erneut."

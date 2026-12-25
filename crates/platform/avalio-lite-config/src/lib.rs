@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:30.062570
-+ Revised: 	2026/12/25 03:50:00.403445
++ Revised: 	2026/12/25 10:33:03.009928
 */
 
 //! `config.toml`: where the data lives and the view preferences. `preferences` holds the settings
@@ -59,6 +59,14 @@ pub struct AppConfig {
     /// where it was left. Belongs to `database_path`, as `last_class` does.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub open_evaluations: BTreeMap<String, i64>,
+    /// Where the database is being moved to, while it is: a power cut leaves half a copy there,
+    /// readable when the database has no PIN, and this is how the next open finds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unfinished_move: Option<PathBuf>,
+    /// The original of a database that has just moved to `database_path`, until it is deleted: a power cut
+    /// between the two leaves it whole, and this is how the next open finds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moved_from: Option<PathBuf>,
 }
 
 /// A run-time override, read in debug builds only: a release build ignores every one of them.

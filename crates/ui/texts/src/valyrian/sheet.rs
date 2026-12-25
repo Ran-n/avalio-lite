@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:28:56.934347
-+ Revised: 	2026/12/24 13:15:13.682643
++ Revised: 	2026/12/25 10:33:04.548876
 */
 
 //! The sheet's texts in High Valyrian: the confirmations and the note on Ctrl+S.
@@ -37,7 +37,7 @@ pub(super) fn message(message: &SheetMessage) -> String {
         SheetMessage::ConfirmRemovePicture { name: pupil } => format!("Dōvi imāj dō {pupil}?"),
         SheetMessage::PictureFileType => "Imāj".to_owned(),
         SheetMessage::PupilViewWhileUpdating => {
-            "Nūvis ir elōdōn ke avalio lite zirāni. Jaqi ō ēs, pe ōvi ō ēs; ōdan ō, ēnkor sōvi notai zȳrā.".to_owned()
+            "Nūvis ir elōdōn ke avalio lite zirāni. Jaqi ō ēs, pe rōsi ēs; ōdan ō, ēnkor sōvi notai zȳrā.".to_owned()
         }
         SheetMessage::PupilNotInClass => "Ēs zȳrā nē ir ēsse hanōr nūn.".to_owned(),
     }

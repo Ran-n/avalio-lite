@@ -8,8 +8,8 @@ import { FieldLabel, NumberField } from "fields.slint";
 import { GroupParts, MoveButtons, PanelTitle, WeightsHint } from "parts.slint";
 
 export component ColumnPanel inherits Rectangle {
-    // as it was when the panel opened; what can change in it is read from `Gradebook.columns`, so a panel made
-    // again (after a visit to Settings) shows what is saved
+    // as it was when the sheet was last drawn; what its fields change is read from `Gradebook.columns`, so a panel
+    // made again (after a visit to Settings) shows what is saved
     in property <ColumnItem> column;
     in property <int> index;
     property <bool> is-first: root.index == 0;
@@ -48,9 +48,11 @@ export component ColumnPanel inherits Rectangle {
     }
 
     // moves the column one place, as the Move buttons do; nothing past either end (of its group's
-    // parts, for a part)
+    // parts, for a part). The panel takes the keyboard first: a field left with a refused value shows the saved
+    // one again, and a Move button that the move disables would keep its focus ring
     function move(step: int) {
         if ((step < 0 && root.column.can-move-left) || (step > 0 && root.column.can-move-right)) {
+            scope.focus();
             Gradebook.move-column(root.column.id, step);
         }
     }

@@ -4,6 +4,7 @@ import { FolderField } from "components/fields.slint";
 import { BrandMark } from "components/icons.slint";
 import { ScreenCard } from "components/screen-card.slint";
 import { MessageBanner } from "components/surfaces.slint";
+import { Update } from "update.slint";
 import { UpdateLink } from "update-link.slint";
 
 // left-locked: the user left the lock screen ("Forgot the PIN?"); the locked file stays as it is
@@ -76,7 +77,7 @@ export component SetupPage inherits ScreenCard {
         }
         Rectangle { horizontal-stretch: 1; }
     }
-    UpdateLink {
+    if !Update.source-build: UpdateLink {
         alignment-in-row: start;
     }
 }
