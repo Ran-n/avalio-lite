@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.658046
-+ Revised: 	2026/12/24 13:14:50.582486
++ Revised: 	2026/12/25 16:05:20.934601
 */
 
 //! What the window's place keeps for the next start: how the window is shown as the app closes,
@@ -9,6 +9,7 @@
 //! its normal size, so a restart returns to it.
 
 use super::fit::{PREFERRED_HEIGHT, PREFERRED_WIDTH};
+use super::work_area::{work_area_at, work_area_of};
 use avalio_lite_config::WindowPlace;
 use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_workspace::SharedState;
@@ -53,6 +54,20 @@ pub fn remembered(shown: Shown, before: Option<WindowPlace>) -> Option<WindowPla
     }
 }
 
+/// How far inside its screen a point next to a maximised window's corner is taken: the corner itself lies a
+/// frame's width outside, which may be on the next screen.
+const INSIDE: i32 = 40;
+
+/// The place kept before, for a window closed as `shown`: with its size but on the screen the window is on now, when
+/// it was moved to another one and maximised there. As it was when the screens can't be read.
+pub fn on_the_screen_of(shown: Shown, before: WindowPlace) -> WindowPlace {
+    let Shown::Maximized { x, y } = shown else { return before };
+    match (work_area_at((x.saturating_add(INSIDE), y.saturating_add(INSIDE))), work_area_of(&before)) {
+        (Ok(now), Ok(then)) if then != Some(now) => WindowPlace { x: now.0.left, y: now.0.top, ..before },
+        _ => before,
+    }
+}
+
 /// How `window` is shown now.
 pub fn shown(window: &AppWindow) -> Shown {
     use slint::ComponentHandle;
@@ -77,7 +92,9 @@ pub fn remember(window: &AppWindow, state: &SharedState) {
         log::info!("no settings yet, so the window's place isn't kept");
         return;
     }
-    let Some(place) = remembered(shown(window), state.preferences().window) else {
+    let shown = shown(window);
+    let before = state.preferences().window.map(|before| on_the_screen_of(shown, before));
+    let Some(place) = remembered(shown, before) else {
         log::info!("the window closed minimised; its last place is kept");
         return;
     };

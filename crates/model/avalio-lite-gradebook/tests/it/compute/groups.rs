@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:58.819254
-+ Revised: 	2026/12/24 13:14:57.412273
++ Revised: 	2026/12/25 16:05:21.192742
 */
 
 //! Grouped tests: a group's mark is the mean of its marked parts, each measured against its own
@@ -48,6 +48,14 @@ fn a_group_is_the_mean_of_its_parts_each_on_its_own_scale() {
     // 8/10 = 0.8, 50/100 = 0.5, 4.5/5 = 0.9: mean 0.7333 → 7.33 out of 10
     // final: 40 % × 0.7333 + 60 % × 0.6 = 0.6533 → 6.53
     assert_eq!(texts(&columns, &["8", "50", "4,5", "", "6", ""]), ["8", "50", "4,5", "7.33", "6", "6.53"]);
+}
+
+/// A test or group that weighs nothing, and a bonus group, aren't waited for: the final grade stands without them.
+#[test]
+fn what_is_outside_the_hundred_is_not_missing_from_the_final_grade() {
+    let bonus = ColumnKind::Group { weight: 10.0, max_score: 10.0, bonus: true, parts_hidden: false };
+    let columns = [test(1, 100.0, 10.0), test(2, 0.0, 10.0), group(3, 0.0, 10.0), column(4, bonus), weighted(5)];
+    assert_eq!(texts(&columns, &["6", "", "", "", ""])[4], "6");
 }
 
 /// The teacher's question: three drawings marked 10 out of 10, in a group out of 5, make full

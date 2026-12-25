@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/25 11:55:40.322078
++ Revised: 	2026/12/25 12:51:28.317975
 -->
 
 # Changelog
@@ -38,6 +38,10 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 
+- The box for a pupil's own rounding kept saying a number was wrong after it was put right
+- The licence screen shown after 30 days without internet goes away by itself once the licence is renewed, instead of waiting for **Check again**
+- A cancelled update whose connection then failed still showed that failure
+- A window moved to another screen and maximised there opened maximised on the first one the next time
 - On a screen with another scale than the main one (150 % beside 100 %, say), the window opened too large, past the edge of the screen
 - In Chinese, the maximums were called proportions, and rounding to decimals was called rounding to whole numbers. A few wrong sentences in Latin and High Valyrian
 - Saying no to Windows when removing an old copy showed a technical message in English in every language

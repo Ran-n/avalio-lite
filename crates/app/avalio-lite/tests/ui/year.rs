@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:08:39.938192
-+ Revised: 	2026/12/25 03:49:53.178388
++ Revised: 	2026/12/25 16:05:21.157467
 */
 
 //! The Final tab: the evaluations side by side with the year's grade, how it is graded, resits and the
@@ -127,6 +127,16 @@ fn a_resit_and_the_year_exam_are_typed_in_place() {
     sheet(&ui).invoke_set_after_fail(1);
     assert_eq!(row(&ui, 0).cells.row_data(0).unwrap().resit, "3");
     assert_eq!(row(&ui, 0).grade, "6");
+}
+
+#[test]
+fn the_rule_after_a_pass_is_chosen_and_weights_that_leave_nothing_are_said() {
+    let ui = two_evaluations();
+    sheet(&ui).invoke_set_after_pass(1);
+    assert_eq!(sheet(&ui).get_settings().after_pass, 1);
+    let first = sheet(&ui).get_columns().row_data(0).unwrap();
+    sheet(&ui).invoke_set_weight(first.evaluation_id, "100".into());
+    assert_eq!(sheet(&ui).get_weights(), YearWeights::NothingLeft);
 }
 
 #[test]

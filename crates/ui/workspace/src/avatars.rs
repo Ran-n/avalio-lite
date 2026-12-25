@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/25 09:47:16.443698
-+ Revised: 	2026/12/24 13:15:14.818910
++ Revised: 	2026/12/25 16:05:21.607498
 */
 
 //! Pupils' and classes' pictures as Slint images, and the initials shown where there is none. A picture
@@ -143,7 +143,6 @@ pub fn class_initials(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use std::cell::Cell;
-    use std::time::Instant;
 
     use rusqlite::Connection;
     use slint::Image;
@@ -244,18 +243,5 @@ mod tests {
         KEPT.set(Kept { bytes: KEPT_BYTES, ..Kept::default() });
         rows();
         assert_eq!(KEPT.with_borrow(|kept| (kept.images.len(), kept.bytes)), (2, 2 * 64 * 64 * 4), "started over");
-    }
-
-    /// Not a check: prints what a redraw of a large class costs with nothing kept, and after.
-    /// `cargo test --lib avatars -- --ignored --nocapture`
-    #[test]
-    #[ignore = "a measurement, not a check"]
-    fn time_the_avatars_of_a_large_class() {
-        let (_folder, connection, class, _) = class_with_pictures(200);
-        for run in ["nothing kept", "kept"] {
-            let start = Instant::now();
-            let avatars = class_avatars(&connection, class, Size::Row).unwrap();
-            println!("{run}: {} avatars in {:?}", avatars.len(), start.elapsed());
-        }
     }
 }

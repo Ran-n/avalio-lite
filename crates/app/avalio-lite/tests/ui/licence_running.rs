@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.027769
-+ Revised: 	2026/12/25 10:33:02.759350
++ Revised: 	2026/12/25 16:05:21.064499
 */
 
 //! Licence while the app runs: revocation, the warnings before it ends, and Check now.
@@ -17,7 +17,7 @@ use crate::update_schedule::pass;
 use avalio_lite_licence::test_support::{FakeLicence, Mode, days, local_day};
 use avalio_lite_licence::{Notice, SUPPORT_EMAIL};
 use avalio_lite_state::test_support::Fixture;
-use avalio_lite_ui_licence::REFRESH;
+use avalio_lite_ui_licence::{REFRESH, UNLOCK};
 use avalio_lite_ui_texts::{self as i18n, Language, LicenceMessage, Message};
 use clavren_client::Outcome;
 use clavren_client::clock::Clock;
@@ -170,7 +170,8 @@ fn regression_the_warning_comes_while_the_app_stays_open_and_is_said_once() {
 #[test]
 fn a_licence_that_runs_out_while_the_app_is_open_shows_the_licence_page() {
     let ui = seeded_with(FakeLicence::activated(), Language::English);
-    let _lines = avalio_lite_ui_licence::keep_current(&ui.session.window, &ui.licence.client());
+    let client = ui.licence.client();
+    let _lines = avalio_lite_ui_licence::keep_current(&ui.session.window, &client);
     ui.licence.advance(days(31));
     pass(REFRESH + Duration::from_secs(1));
     assert!(!licence(&ui).get_licensed());
@@ -178,6 +179,14 @@ fn a_licence_that_runs_out_while_the_app_is_open_shows_the_licence_page() {
     licence(&ui).set_notice("the last answer".into());
     pass(REFRESH);
     assert_eq!(licence(&ui).get_notice(), "the last answer", "the page itself is left alone");
+    // the internet is back, and the check in the background renews it without a word to the window
+    assert!(client.check().unwrap().is_licensed());
+    licence(&ui).set_busy(true);
+    pass(UNLOCK + Duration::from_secs(1));
+    assert!(!licence(&ui).get_licensed(), "a request under way gives its own answer");
+    licence(&ui).set_busy(false);
+    pass(UNLOCK);
+    assert!(licence(&ui).get_licensed(), "the app opens again by itself");
 }
 
 #[test]

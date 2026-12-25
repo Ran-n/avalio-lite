@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.464308
-+ Revised: 	2026/12/25 03:50:19.660891
++ Revised: 	2026/12/25 16:05:21.568505
 */
 
 //! Update and restart: the download on its own thread, the verified file put in place of the
@@ -125,6 +125,10 @@ fn downloaded(window: &AppWindow, updater: &Updater, placing: Placing, fetched: 
     match fetched {
         Ok(verified) if placing.cancel.load(Ordering::SeqCst) => {
             remove(&verified);
+            ended(window, updater, &placing, Err(UpdateError::Cancelled));
+        }
+        // whatever stopped it after Cancel, nobody is waiting for it any more
+        Err(_) if placing.cancel.load(Ordering::SeqCst) => {
             ended(window, updater, &placing, Err(UpdateError::Cancelled));
         }
         Ok(verified) => place(window, updater, placing, verified),

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:23:36.516512
-+ Revised: 	2026/12/24 23:02:23.506213
++ Revised: 	2026/12/25 16:05:21.256054
 */
 
 //! The Final tab as a workbook: what its columns are, and the marks as numbers.
@@ -77,7 +77,17 @@ fn a_year_that_can_still_change_says_so_on_its_grade() {
     let (class, ..) = two_evaluations(&scratch);
     assert!(!has_notes(&scratch, class), "both evaluations are marked");
     evaluations::add_evaluation(&scratch.connection, class).unwrap();
+    // one with no grade, which can't change, comes first
+    pupils::add_new_pupil(&scratch.connection, class, "Aaron", "Abad").unwrap();
     assert!(has_notes(&scratch, class), "the third isn't");
+}
+
+#[test]
+fn shown_resits_go_out_before_any_is_typed() {
+    let scratch = Scratch::new();
+    let (class, ..) = two_evaluations(&scratch);
+    year::set_resits_shown(&scratch.connection, class, true).unwrap();
+    assert_eq!(exported(&scratch, class)[0][3], text("1st evaluation: Resit"));
 }
 
 #[test]

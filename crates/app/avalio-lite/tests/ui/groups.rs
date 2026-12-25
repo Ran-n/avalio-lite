@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 08:20:59.055183
-+ Revised: 	2026/12/24 13:14:53.860164
++ Revised: 	2026/12/25 17:08:46.496988
 */
 
 //! Grouped tests on the sheet: adding a group from the menu, adding parts from its panel, typing
@@ -101,6 +101,19 @@ fn deleting_a_group_says_its_parts_stay() {
     );
     assert_eq!(column_titles(&ui), ["Exam", "Final grade", "Group 1"]);
     assert_eq!(count(&ui, "SELECT COUNT(*) FROM sheet_columns WHERE kind = 'test' AND weight = 0"), 1);
+}
+
+#[test]
+fn deleting_a_group_with_no_parts_left_asks_as_for_any_column() {
+    let ui = with_group();
+    for title in ["Group 1", "Group"] {
+        open_header(&ui, title);
+        ui.dialogs.answer_next(true);
+        click(&ui, "Delete");
+        let question = english(&Message::Sheet(SheetMessage::ConfirmDeleteColumn { column: title }));
+        assert_eq!(ui.dialogs.questions.borrow().last(), Some(&question));
+    }
+    assert_eq!(column_titles(&ui), ["Exam", "Final grade"]);
 }
 
 /// Opens the settings of the column whose header is titled `title`.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/25 10:33:03.125409
++ Revised: 	2026/12/25 16:05:21.504121
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
@@ -165,9 +165,21 @@ impl Stopping {
 /// has to give its warnings too, and nobody needs a day to the minute.
 pub const REFRESH: Duration = Duration::from_secs(60 * 60);
 
+/// How often the licence screen looks whether a check in the background has renewed the licence.
+pub const UNLOCK: Duration = Duration::from_secs(60);
+
 /// Keeps the Settings card and the sheet's warning right while the app stays open, from the saved state
-/// (offline); the timer stops when dropped. A warning is said when it begins, not again every hour.
-pub fn keep_current(window: &AppWindow, client: &Arc<Client>) -> slint::Timer {
+/// (offline), and takes the licence screen away once the licence holds again: the background check only tells
+/// of a change from its own last answer, not of a lock made here. The timers stop when dropped. A warning is
+/// said when it begins, not again every hour.
+pub fn keep_current(window: &AppWindow, client: &Arc<Client>) -> [slint::Timer; 2] {
+    let (weak, shared) = (window.as_weak(), client.clone());
+    let unlock = slint::Timer::default();
+    unlock.start(slint::TimerMode::Repeated, UNLOCK, move || {
+        if let Some(window) = avalio_lite_ui_workspace::alive(&weak) {
+            unlock_renewed(&window, &shared);
+        }
+    });
     let (weak, client) = (window.as_weak(), client.clone());
     // the start already said this one
     let said = Cell::new(reminder(&client.status(), jiff::Timestamp::now()));
@@ -177,7 +189,20 @@ pub fn keep_current(window: &AppWindow, client: &Arc<Client>) -> slint::Timer {
             refresh(&window, &client, &said);
         }
     });
-    timer
+    [timer, unlock]
+}
+
+/// Opens the app again when it shows the licence screen and the saved licence holds. Not during a request, whose
+/// own answer comes next.
+fn unlock_renewed(window: &AppWindow, client: &Client) {
+    let licence = window.global::<Licence>();
+    if licence.get_licensed() || licence.get_busy() {
+        return;
+    }
+    let status = client.status();
+    if status.is_licensed() {
+        show(window, client, &Ok(status));
+    }
 }
 
 /// One look at the saved licence: locks an app whose licence ran out meanwhile. The licence screen itself

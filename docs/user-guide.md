@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.661079
-+ Revised: 	2026/12/25 10:33:04.733231
++ Revised: 	2026/12/25 17:02:39.516336
 -->
 
 # avalio lite user guide
@@ -219,7 +219,7 @@ What the licence screen can say:
 | This licence has been cancelled | The licence was revoked | Write to support.avalio.lite@breren.com |
 | Your licence ended on … | A licence for a set period has run out | Write to support.avalio.lite@breren.com to renew it, then press **Check again** |
 | avalio lite can't be licensed at the moment | Licensing for avalio lite is paused | Write to support.avalio.lite@breren.com |
-| Connect to the internet so avalio lite can confirm your licence | 30 days without a check, or the computer's clock was set back | Connect and press **Check again** |
+| Connect to the internet so avalio lite can confirm your licence | 30 days without a check, or the computer's clock was set back | Connect; the screen goes away by itself once the licence is confirmed, or press **Check again** |
 | Too many attempts | The server asks to wait | Try again after the minutes shown |
 | The licence server can't be reached | No internet, or the server is down | Check the connection and try again |
 | The licence couldn't be saved on this computer | The licence file couldn't be written | Check that there is free space and try again; the log has the details |
@@ -251,7 +251,7 @@ What the licence screen can say:
 | The app doesn't open a second time | Only one copy runs at once, so that two can't write over each other's settings: opening it again brings its window to the front. If it says *avalio lite is already open, but its window couldn't be found*, end it in Windows' Task Manager and open it again. |
 | *Too many wrong PINs. Try again in 30 s.* | Wait the time shown, then type the PIN again. After five wrong PINs, each further try waits 30 seconds. |
 | *This key is already in use on another computer.* | A key works on one computer at a time. Write to support.avalio.lite@breren.com to move it here. |
-| *Connect to the internet so avalio lite can confirm your licence.* | The app has gone 30 days without a check, or the computer's clock was set back. Connect to the internet and press **Check again**. |
+| *Connect to the internet so avalio lite can confirm your licence.* | The app has gone 30 days without a check, or the computer's clock was set back. Connect to the internet; the screen goes away by itself once the licence is confirmed, or press **Check again**. |
 | Windows shows *"Windows protected your PC"* | The files aren't code-signed for Windows. Click **More info**, then **Run anyway**; or right-click the file, choose **Properties** and tick **Unblock**. |
 | It asks where to keep your data although you set it up long ago, then says *This database was made by a newer version of avalio lite* | You opened an old copy, usually from an old icon. Open avalio lite from the Start menu instead; it offers to remove the old copy. Your data is fine. |
 | *The download of avalio lite … didn't match its checksum* or *isn't signed with avalio lite's release key* | The update was refused and nothing was installed. Download the new version by hand from the releases page on [GitHub](https://github.com/Ran-n/avalio-lite/releases) or [GitLab](https://gitlab.com/Ran-n/avalio-lite/-/releases). |

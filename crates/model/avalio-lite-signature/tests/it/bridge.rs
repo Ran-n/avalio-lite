@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.458681
-+ Revised: 	2026/12/24 13:14:59.368222
++ Revised: 	2026/12/25 16:05:21.224036
 */
 
 //! The bridge from 0.6.0 to 0.10.0: the old file names and the first built-in key.
@@ -36,5 +36,11 @@ fn bridge_signatures_pass_the_check_0_10_0_runs() {
         assert_eq!(bridge::verify(&key.verifying_key(), &name, &hash, &text), Ok(()));
         let renamed = bridge::verify(&key.verifying_key(), "another.exe", &hash, &text);
         assert_eq!(renamed, Err(SigError::NotSigned), "it signs its own name only");
+        // 0.10.0 refuses the same, and whatever isn't a signature
+        let refused = |name: &str, text: &str| !as_0_10_0::verify(&key.verifying_key(), name, &hash, text);
+        assert!(refused("another.exe", &text));
+        for damaged in ["one word", "not/base64  x.exe", "AAAA  x.exe"] {
+            assert!(refused("x.exe", damaged), "{damaged}");
+        }
     }
 }

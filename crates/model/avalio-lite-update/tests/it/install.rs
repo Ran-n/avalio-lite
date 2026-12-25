@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.831411
-+ Revised: 	2026/12/25 03:49:59.897921
++ Revised: 	2026/12/25 16:05:21.409350
 */
 
 //! Installing: replacing the running program, relaunching it, leftover cleanup and the uninstall entry.
@@ -81,6 +81,20 @@ fn a_program_that_cannot_move_aside_stays_in_place() {
     assert_eq!(fs::read(&exe).unwrap(), b"old version");
     assert!(!new.exists(), "the download is removed either way");
     assert!(!dir.path().join("app.exe.new").exists(), "and so is its copy");
+}
+
+/// As the helper with administrator rights replaces it: nothing it made stays behind.
+#[test]
+fn a_checked_program_that_cannot_go_in_place_leaves_nothing_behind() {
+    let dir = tempfile::tempdir().unwrap();
+    let (exe, new) = (dir.path().join("app.exe"), dir.path().join("new.exe"));
+    fs::write(&exe, b"old version").unwrap();
+    fs::write(&new, b"new version").unwrap();
+    let held = avalio_lite_storage::test_support::hold_against_removal(&exe);
+    replace_checked(&exe, &new, |_| Ok(())).unwrap_err();
+    drop(held);
+    assert_eq!(fs::read(&exe).unwrap(), b"old version");
+    assert!(!dir.path().join("app.exe.new").exists());
 }
 
 #[test]

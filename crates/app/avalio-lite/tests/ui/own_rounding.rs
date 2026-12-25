@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/20 15:46:34.178549
-+ Revised: 	2026/12/25 03:49:52.749374
++ Revised: 	2026/12/25 16:05:21.095865
 */
 
 //! A pupil's own rounding on the sheet: a click on their rounded mark opens a small box where it is
@@ -69,6 +69,11 @@ fn on_the_way_to_a_number_nothing_is_refused_but_a_wrong_one_is() {
         type_into(&ui, FIELD, typed);
         assert_eq!(gradebook(&ui).get_own_rounding_error(), "", "{typed:?}");
     }
+    // back on the way after a refused one: nothing is wrong any more
+    type_into(&ui, FIELD, "0.00");
+    assert_ne!(gradebook(&ui).get_own_rounding_error(), "");
+    key(&ui, Key::Backspace);
+    assert_eq!(gradebook(&ui).get_own_rounding_error(), "");
     type_into(&ui, FIELD, "4");
     let refused = AppError::InvalidNumber { field: NumberField::RoundUpFrom, value: "4".into() };
     assert!(shows_text(&ui, &error_text(&refused)), "said in the box");

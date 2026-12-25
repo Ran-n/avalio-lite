@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 20:13:12.509164
-+ Revised: 	2026/12/25 03:49:51.496123
++ Revised: 	2026/12/25 17:08:46.468990
 */
 
 //! The sheet's filter: a click on the summary's "passing" or "failing" count shows only those
@@ -10,7 +10,7 @@
 use crate::common::Ui;
 use crate::driver::{click, gradebook, shows, shows_text, type_into};
 use crate::fixtures::{saved_preferences, seeded, with_second_class};
-use crate::screens::FIRST_MARK;
+use crate::screens::{FIRST_MARK, error_on_screen};
 use avalio_lite_config::SheetFilter;
 use avalio_lite_gradebook::model::ColumnType;
 use avalio_lite_gradebook::{classes, columns, pupils};
@@ -75,6 +75,20 @@ fn the_filter_is_remembered_after_a_restart() {
     assert_eq!(gradebook(&ui).get_row_filter(), RowFilter::Failing);
     assert_eq!(shown_names(&ui), ["Bea"]);
     assert!(shows_text(&ui, "Showing 1 of 2"), "a remembered filter says so at once");
+    click(&ui, "1 passing");
+    let ui = ui.restart();
+    assert_eq!(gradebook(&ui).get_row_filter(), RowFilter::Passing);
+    assert_eq!(shown_names(&ui), ["Ana"]);
+}
+
+#[test]
+fn a_filter_that_cannot_be_kept_says_so_and_still_applies() {
+    let ui = marked();
+    let held = avalio_lite_storage::test_support::hold_against_removal(ui.fixture.store().path());
+    click(&ui, "1 failing");
+    assert_ne!(ui.session.window.get_error_message(), "");
+    assert_eq!(shown_names(&ui), ["Bea"]);
+    drop(held);
 }
 
 #[test]
@@ -201,4 +215,21 @@ fn regression_a_pupil_that_isn_t_added_leaves_the_filter_on() {
     assert_eq!(shown_names(&ui), ["Ana"]);
     assert_eq!(gradebook(&ui).get_row_filter(), RowFilter::Passing);
     assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::Passing);
+}
+
+#[test]
+fn a_filter_the_sheet_cannot_be_drawn_with_is_said_and_not_remembered() {
+    let ui = marked();
+    ui.session.state.borrow().connection().unwrap().execute_batch("DROP TABLE cells").unwrap();
+    click(&ui, "1 passing");
+    error_on_screen(&ui);
+    assert_eq!(saved_preferences(&ui.fixture).sheet_filter, SheetFilter::All);
+}
+
+#[test]
+fn classes_whose_figures_cannot_be_worked_out_are_reported() {
+    let ui = marked();
+    ui.session.state.borrow().connection().unwrap().execute_batch("DROP TABLE cells").unwrap();
+    gradebook(&ui).invoke_refresh_classes();
+    error_on_screen(&ui);
 }

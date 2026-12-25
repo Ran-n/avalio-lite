@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 23:00:52.749638
-+ Revised: 	2026/12/24 13:15:03.148601
++ Revised: 	2026/12/25 16:05:21.474048
 */
 
 //! Typing a mark in the sheet, or a pupil's own rounding in the box under their rounded mark. Storing
@@ -37,6 +37,7 @@ pub fn wire(window: &AppWindow, state: &SharedState) {
         move |window, row, column, text: SharedString| {
             // on its way to "0.4": nothing to save yet, and nothing wrong with it either
             if matches!(text.trim(), "0" | "0." | "0," | "." | "," | "0.0" | "0,0" | ".0" | ",0") {
+                window.global::<Gradebook>().set_own_rounding_error("".into());
                 return;
             }
             // said in the box, beside the field, so it goes with the box however that is closed

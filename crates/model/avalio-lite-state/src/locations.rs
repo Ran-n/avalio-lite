@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.689707
-+ Revised: 	2026/12/25 10:34:19.781804
++ Revised: 	2026/12/25 16:05:21.348364
 */
 
 //! Moving the database or the log file to another folder, never leaving the settings pointing
@@ -262,6 +262,47 @@ fn remove_original(original: PathBuf) -> Option<PathBuf> {
         Err(error) => {
             log::error!("the moved database's original {} couldn't be deleted: {error}", original.display());
             Some(original)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::Fixture;
+    use avalio_lite_storage::test_support::hold_against_removal;
+
+    /// A move that failed once the settings named the new place, which can't be put back: the next start must
+    /// know that the original, in use until then, is the database.
+    #[test]
+    fn a_failed_move_whose_settings_stay_keeps_the_copy_as_half_made() {
+        for given_its_name in [true, false] {
+            let fixture = Fixture::new();
+            let mut state = fixture.set_up();
+            let current = state.config().unwrap().clone();
+            let destination = fixture.path("moved").join(DATABASE_FILE_NAME);
+            let partial = partial_of(&destination);
+            fs::create_dir_all(fixture.path("moved")).unwrap();
+            fs::write(if given_its_name { &destination } else { &partial }, b"a copy").unwrap();
+            let switched = AppConfig {
+                database_path: destination.clone(),
+                moved_from: Some(current.database_path.clone()),
+                ..current.clone()
+            };
+            state.save_config(switched).unwrap();
+
+            let held = hold_against_removal(fixture.store().path());
+            state.undo_failed_move(current.clone(), &destination);
+            assert_eq!(state.config().unwrap().database_path, current.database_path);
+            assert!(partial.exists() && !destination.exists());
+            state.shutdown();
+            drop(held);
+
+            let mut restarted = fixture.state();
+            assert!(matches!(restarted.start(), crate::Startup::Ready));
+            assert_eq!(restarted.config(), Some(&current));
+            assert!(!partial.exists());
+            restarted.shutdown();
         }
     }
 }

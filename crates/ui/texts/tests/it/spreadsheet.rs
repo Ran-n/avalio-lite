@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 00:26:09.903872
-+ Revised: 	2026/12/24 23:02:54.730652
++ Revised: 	2026/12/25 16:05:21.535218
 */
 
 //! The spreadsheet texts: exports, imports and what an import left out; one of each (and the
@@ -88,6 +88,9 @@ fn import_messages_count_in_every_language() {
         "Quedaron fóra: Teléfono, columna D (sen título)."
     );
     assert_eq!(english(&left_out("Phone, column D (no title)", 2)), "Left out: Phone, column D (no title).");
+    let russian = |message: &Message| text(Language::Russian, message);
+    assert_eq!(russian(&left_out("Телефон", 1)), "Пропущен столбец: Телефон.");
+    assert_eq!(russian(&left_out("Телефон, D", 2)), "Пропущены столбцы: Телефон, D.");
     let errors = |count| Message::Spreadsheet(SpreadsheetMessage::ImportErrorCells { count });
     assert_eq!(english(&errors(1)), "1 cell with an Excel error was skipped.");
     assert_eq!(english(&errors(2)), "2 cells with Excel errors were skipped.");

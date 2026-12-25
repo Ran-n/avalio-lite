@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:36.268631
-+ Revised: 	2026/12/24 23:02:28.940892
++ Revised: 	2026/12/25 17:08:46.575438
 */
 
 //! Opening and creating a database: the schema, WAL and foreign keys, a locked or unreadable file,
@@ -204,4 +204,17 @@ fn regression_another_programs_database_has_no_version_of_ours() {
     drop(avalio_lite_db::open(&own, None).unwrap());
     let latest = avalio_lite_db::migrations::latest_version();
     assert_eq!(avalio_lite_db::stored_version(&own, None).unwrap(), latest);
+}
+
+/// Another program holding the file: said as such, never taken for a database without a PIN.
+#[test]
+fn a_file_that_cannot_be_read_is_not_called_unencrypted() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("held.db");
+    std::fs::write(&path, [7u8; 64]).unwrap();
+    let held = std::fs::File::options().read(true).write(true).open(&path).unwrap();
+    held.lock().unwrap();
+    assert!(matches!(db::is_encrypted(&path), Err(AppError::Io { .. })));
+    held.unlock().unwrap();
+    assert!(db::is_encrypted(&path).unwrap());
 }

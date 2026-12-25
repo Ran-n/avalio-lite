@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 14:27:49.944470
-+ Revised: 	2026/12/24 13:14:53.528080
++ Revised: 	2026/12/25 16:05:20.999305
 */
 
 //! The tabs of a class's evaluations: adding, opening, naming and deleting one, and which is open again.
@@ -75,6 +75,14 @@ fn deleting_an_evaluation_asks_first() {
 
 /// Each class opens on the evaluation it was left on, also after a restart; one never opened shows
 /// its newest.
+#[test]
+fn deleting_an_evaluation_the_tabs_no_longer_show_is_refused() {
+    let ui = seeded();
+    gradebook(&ui).invoke_delete_evaluation(9_999);
+    assert_ne!(ui.session.window.get_error_message(), "");
+    assert_eq!(tabs(&ui).len(), 1);
+}
+
 #[test]
 fn a_class_opens_on_the_evaluation_it_was_left_on() {
     let ui = with_second_class();

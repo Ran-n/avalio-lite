@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.731717
-+ Revised: 	2026/12/25 03:49:55.726873
++ Revised: 	2026/12/25 16:05:21.315540
 */
 
 //! Import of rows: pupils matched by name, unchanged values and the error cells.
@@ -181,6 +181,22 @@ fn error_cells_are_counted_and_skipped() {
         &[vec![Text("Pupil"), Text("Exam")], vec![Cell::Error("#N/A"), Number(3.0)], vec![Text("Bea"), Number(5.0)]],
     );
     assert_eq!(scratch.import(class, &path).error_cells, 1);
+}
+
+#[test]
+fn a_row_of_nothing_but_errors_is_no_pupil_left_out() {
+    let scratch = Scratch::new();
+    let (class, ..) = small_class(&scratch);
+    let path = scratch.workbook(
+        "x.xlsx",
+        &[
+            vec![Text("Pupil"), Text("Exam")],
+            vec![Cell::Error("#N/A"), Cell::Error("#N/A")],
+            vec![Text("Bea"), Number(5.0)],
+        ],
+    );
+    let summary = scratch.import(class, &path);
+    assert_eq!((summary.error_cells, summary.unnamed_rows, summary.marks), (2, 0, 1));
 }
 
 /// The export's own note about the weights stands alone in its row. A pupil with a percentage in the first

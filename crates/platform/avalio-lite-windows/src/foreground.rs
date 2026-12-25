@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:09:12.422399
-+ Revised: 	2026/12/25 03:50:01.572535
++ Revised: 	2026/12/25 16:05:21.439000
 */
 
 //! Bringing another process's window to the front: what a second start of the app does instead of opening.
@@ -65,39 +65,68 @@ fn is_main(window: HWND) -> bool {
 mod tests {
     use std::ptr::{null, null_mut};
 
+    use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DestroyWindow, WS_EX_TOOLWINDOW, WS_POPUP, WS_VISIBLE,
+        CreateWindowExW, DestroyWindow, IsIconic, WS_EX_TOOLWINDOW, WS_MINIMIZE, WS_POPUP, WS_VISIBLE,
     };
     use windows_sys::w;
+
+    /// A window with no size, so nothing shows, destroyed when dropped.
+    struct TestWindow(HWND);
+
+    impl TestWindow {
+        fn new(extended: u32, style: u32, owner: HWND) -> Self {
+            let (menu, instance, data) = (null_mut(), null_mut(), null());
+            // SAFETY: a system window class, no menu or data; the thread that makes it destroys it.
+            let window = unsafe {
+                CreateWindowExW(
+                    extended,
+                    w!("STATIC"),
+                    null(),
+                    WS_POPUP | style,
+                    0,
+                    0,
+                    0,
+                    0,
+                    owner,
+                    menu,
+                    instance,
+                    data,
+                )
+            };
+            assert!(!window.is_null(), "the window was made");
+            Self(window)
+        }
+    }
+
+    impl Drop for TestWindow {
+        fn drop(&mut self) {
+            // SAFETY: made by this thread in `new`.
+            unsafe { DestroyWindow(self.0) };
+        }
+    }
 
     /// The helper window of the window library, which stays while the app closes with its own window hidden: a
     /// second start took it for the app, brought it "forward" and ended, and then the first one did too.
     #[test]
     fn regression_a_helper_window_is_not_the_apps() {
-        for (style, main) in [(0, true), (WS_EX_TOOLWINDOW, false)] {
-            // SAFETY: a system window class, no parent, menu or data; this thread makes and destroys it.
-            let found = unsafe {
-                let window = CreateWindowExW(
-                    style,
-                    w!("STATIC"),
-                    null(),
-                    WS_POPUP | WS_VISIBLE,
-                    0,
-                    0,
-                    0,
-                    0,
-                    null_mut(),
-                    null_mut(),
-                    null_mut(),
-                    null(),
-                );
-                assert!(!window.is_null(), "the window was made");
-                let found = super::is_main(window);
-                DestroyWindow(window);
-                found
-            };
-            assert_eq!(found, main, "extended style {style:#x}");
+        let main = TestWindow::new(0, WS_VISIBLE, null_mut());
+        assert!(super::is_main(main.0));
+        assert!(!super::is_main(TestWindow::new(WS_EX_TOOLWINDOW, WS_VISIBLE, null_mut()).0), "a helper window");
+        assert!(!super::is_main(TestWindow::new(0, WS_VISIBLE, main.0).0), "a dialog of another window");
+        assert!(!super::is_main(TestWindow::new(0, 0, null_mut()).0), "a hidden one");
+    }
+
+    #[test]
+    fn a_window_of_the_process_comes_forward_minimised_or_not() {
+        for style in [WS_VISIBLE, WS_VISIBLE | WS_MINIMIZE] {
+            let _window = TestWindow::new(0, style, null_mut());
+            // another test's window may be the one found, but never none
+            assert!(super::bring_forward(std::process::id()));
         }
+        let minimised = TestWindow::new(0, WS_VISIBLE | WS_MINIMIZE, null_mut());
+        // SAFETY: only reads the state of a window made above.
+        assert!(unsafe { IsIconic(minimised.0) } != 0);
     }
 
     #[test]

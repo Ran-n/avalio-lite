@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.540835
-+ Revised: 	2026/12/25 11:45:04.604361
++ Revised: 	2026/12/25 16:05:20.964778
 */
 
 //! Where the window opens (`app::placement::place`): the size and place rules on screens of every
@@ -288,6 +288,19 @@ fn what_is_kept_as_the_window_closes() {
     assert_eq!(remembered(Shown::Minimized, before), None);
 }
 
+/// Dragged to a projector and maximised there, the window opened maximised on the first screen the next time.
+#[test]
+fn regression_a_window_maximised_on_another_screen_is_kept_on_that_one() {
+    let (primary, _) = placement::work_area_at(placement::PRIMARY_SCREEN).unwrap();
+    // its corner, a frame's width outside the screen
+    let maximized = Shown::Maximized { x: primary.left - 8, y: primary.top - 8 };
+    let elsewhere = saved(-1_000_000, -1_000_000, 1100, 700);
+    assert_eq!(placement::on_the_screen_of(maximized, elsewhere), saved(primary.left, primary.top, 1100, 700));
+    let here = saved(primary.left + 10, primary.top + 10, 1100, 700);
+    assert_eq!(placement::on_the_screen_of(maximized, here), here, "maximised where it was: it returns there");
+    assert_eq!(placement::on_the_screen_of(Shown::Minimized, elsewhere), elsewhere);
+}
+
 #[test]
 fn a_saved_place_off_every_screen_is_found_on_none() {
     assert_eq!(placement::work_area_of(&saved(-1_000_000, -1_000_000, 1100, 700)), Ok(None));
@@ -352,6 +365,15 @@ fn regression_a_window_opened_on_a_screen_of_another_scale_keeps_its_size() {
     window.set_size(slint::PhysicalSize::new(1600, 1000));
     slint::platform::update_timers_and_animations();
     assert_eq!(window.size(), slint::PhysicalSize::new(1600, 1000));
+}
+
+#[test]
+fn a_window_closed_maximised_opens_maximised() {
+    let ui = Ui::with_database();
+    let (primary, _) = placement::work_area_at(placement::PRIMARY_SCREEN).unwrap();
+    let place = saved(primary.left + 10, primary.top + 10, 1000, 600);
+    placement::apply(&ui.session.window, Some(&WindowPlace { maximized: true, ..place }));
+    assert!(ui.session.window.window().is_maximized());
 }
 
 #[test]

@@ -1,20 +1,22 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.259198
-+ Revised: 	2026/12/25 10:33:02.927179
++ Revised: 	2026/12/25 16:05:21.378925
 */
 
 //! Moving the database and the logs: where they go, what is refused, and what is kept when a move fails.
 
 use crate::support::{add_pupil, pupil_count};
-use avalio_lite_config::{DATABASE_FILE_NAME, ThemeChoice};
+use avalio_lite_config::{AppConfig, DATABASE_FILE_NAME, ThemeChoice};
 use avalio_lite_error::AppError;
 use avalio_lite_logging::LOG_FILE_NAME;
 use avalio_lite_shortcuts::{Action, ShortcutChangeError};
 use avalio_lite_state::Startup;
 use avalio_lite_state::test_support::Fixture;
+use avalio_lite_storage::test_support::hold_against_removal;
 use avalio_lite_ui_texts::Language;
 use std::fs;
+use std::path::{Path, PathBuf};
 
 #[test]
 fn move_database_keeps_data_updates_settings_and_removes_original() {
@@ -219,6 +221,137 @@ fn regression_the_original_of_a_move_cut_off_is_deleted_at_the_next_open() {
     assert_eq!(fs::read(kept(&destination)).unwrap(), b"as it was");
     assert_eq!(store.load().unwrap().unwrap().moved_from, None);
     restarted.shutdown();
+}
+
+/// A database in its folder, and the folder it was being moved to when the power went.
+struct CutOff {
+    fixture: Fixture,
+    original: PathBuf,
+    destination: PathBuf,
+    settings: AppConfig,
+}
+
+impl CutOff {
+    fn new() -> Self {
+        let fixture = Fixture::new();
+        let mut state = fixture.set_up();
+        add_pupil(&state);
+        let settings = state.config().unwrap().clone();
+        state.shutdown();
+        fs::create_dir_all(fixture.path("moved")).unwrap();
+        let destination = fixture.path("moved").join(DATABASE_FILE_NAME);
+        Self { fixture, original: settings.database_path.clone(), destination, settings }
+    }
+
+    fn partial(&self) -> PathBuf {
+        self.destination.with_file_name(format!("{DATABASE_FILE_NAME}.partial"))
+    }
+
+    fn save(&self, settings: &AppConfig) {
+        self.fixture.store().save(settings).unwrap();
+    }
+
+    fn saved(&self) -> AppConfig {
+        self.fixture.store().load().unwrap().unwrap()
+    }
+
+    /// The next start, which must show the pupil, while `held` can be neither replaced nor deleted.
+    fn open_holding(&self, held: &Path) {
+        let held = hold_against_removal(held);
+        self.open();
+        drop(held);
+    }
+
+    fn open(&self) {
+        let mut state = self.fixture.state();
+        assert!(matches!(state.start(), Startup::Ready));
+        assert_eq!(pupil_count(&state), 1);
+        state.shutdown();
+    }
+}
+
+/// Nothing the next start needs may go while the settings can't be written.
+#[test]
+fn a_move_cut_off_is_left_as_it_is_while_the_settings_cannot_be_saved() {
+    let cut_off = CutOff::new();
+    fs::copy(&cut_off.original, cut_off.partial()).unwrap();
+    let switched = AppConfig {
+        database_path: cut_off.destination.clone(),
+        moved_from: Some(cut_off.original.clone()),
+        ..cut_off.settings.clone()
+    };
+    let unfinished = AppConfig { unfinished_move: Some(cut_off.destination.clone()), ..cut_off.settings.clone() };
+    for settings in [switched, unfinished] {
+        cut_off.save(&settings);
+        cut_off.open_holding(cut_off.fixture.store().path());
+        assert!(cut_off.partial().exists() && cut_off.original.exists());
+        assert_eq!(cut_off.saved(), settings);
+    }
+}
+
+/// With the original gone too, the copy isn't taken for the database: it was never finished.
+#[test]
+fn a_move_cut_off_without_its_original_asks_for_setup() {
+    let cut_off = CutOff::new();
+    fs::rename(&cut_off.original, cut_off.partial()).unwrap();
+    cut_off.save(&AppConfig {
+        database_path: cut_off.destination.clone(),
+        moved_from: Some(cut_off.original.clone()),
+        ..cut_off.settings.clone()
+    });
+    assert!(matches!(cut_off.fixture.state().start(), Startup::NeedsSetup(_)));
+    assert!(cut_off.partial().exists(), "and it stays");
+}
+
+/// Settings changed by hand, say: the database in use is never taken for an original to delete.
+#[test]
+fn the_database_in_use_is_never_deleted_as_the_original_of_a_move() {
+    let cut_off = CutOff::new();
+    cut_off.save(&AppConfig { moved_from: Some(cut_off.original.clone()), ..cut_off.settings.clone() });
+    cut_off.open();
+    assert!(cut_off.original.exists());
+    assert_eq!(cut_off.saved().moved_from, None);
+}
+
+/// Something in the way of the copy once it is made: a folder where its log would go.
+#[test]
+fn a_move_that_fails_after_the_copy_is_made_removes_it() {
+    let fixture = Fixture::new();
+    let mut state = fixture.set_up();
+    let before = state.config().unwrap().clone();
+    let folder = fixture.path("moved");
+    fs::create_dir_all(folder.join(format!("{DATABASE_FILE_NAME}-wal"))).unwrap();
+    assert!(state.move_database(&folder).is_err());
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 1, "only the folder that was there");
+    assert_eq!(fixture.store().load().unwrap(), Some(before));
+}
+
+#[test]
+fn a_half_made_copy_in_use_goes_at_a_later_open() {
+    let cut_off = CutOff::new();
+    fs::copy(&cut_off.original, cut_off.partial()).unwrap();
+    let unfinished = AppConfig { unfinished_move: Some(cut_off.destination.clone()), ..cut_off.settings.clone() };
+    cut_off.save(&unfinished);
+    cut_off.open_holding(&cut_off.partial());
+    assert_eq!(cut_off.saved(), unfinished, "still named");
+    cut_off.open();
+    assert!(!cut_off.partial().exists());
+}
+
+#[test]
+fn the_original_of_a_move_cut_off_goes_at_a_later_open_when_it_is_in_use() {
+    let cut_off = CutOff::new();
+    fs::copy(&cut_off.original, &cut_off.destination).unwrap();
+    let switched = AppConfig {
+        database_path: cut_off.destination.clone(),
+        moved_from: Some(cut_off.original.clone()),
+        ..cut_off.settings.clone()
+    };
+    cut_off.save(&switched);
+    cut_off.open_holding(&cut_off.original);
+    assert_eq!(cut_off.saved(), switched, "still named");
+    cut_off.open();
+    assert!(!cut_off.original.exists());
 }
 
 #[test]

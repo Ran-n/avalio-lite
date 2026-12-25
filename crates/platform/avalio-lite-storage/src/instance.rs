@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:09:12.379287
-+ Revised: 	2026/12/25 03:50:01.372044
++ Revised: 	2026/12/25 17:08:46.526122
 */
 
 //! One running app per settings folder. Each running copy keeps the settings in memory and writes the whole
@@ -97,5 +97,14 @@ mod tests {
         let _first = claim(dir.path()).unwrap();
         std::fs::write(dir.path().join(super::PROCESS_FILE_NAME), "?").unwrap();
         assert!(matches!(claim(dir.path()).unwrap(), Claim::Taken(None)));
+    }
+
+    #[test]
+    fn a_folder_is_free_again_though_its_process_file_went_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let Claim::First(held) = claim(dir.path()).unwrap() else { panic!("nobody else has it") };
+        std::fs::remove_file(&held.process_file).unwrap();
+        drop(held);
+        assert!(matches!(claim(dir.path()).unwrap(), Claim::First(_)));
     }
 }

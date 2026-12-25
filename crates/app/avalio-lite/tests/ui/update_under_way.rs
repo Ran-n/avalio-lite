@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.255451
-+ Revised: 	2026/12/25 03:49:53.057918
++ Revised: 	2026/12/25 16:05:21.128315
 */
 
 //! Update and restart while the download is still under way: Cancel, quit and a second click.
@@ -41,6 +41,24 @@ fn cancelling_a_verified_download_replaces_nothing_and_deletes_it() {
     assert_eq!(ui.session.updater.restart(), None);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "it can be tried again");
     assert!(ui.session.window.get_error_message().is_empty(), "a Cancel is no error");
+}
+
+/// The connection fails a while after Cancel, and the failure was shown on whatever was open by then.
+#[test]
+fn regression_a_cancelled_download_that_then_fails_says_nothing() {
+    let (ui, exe, _published) = offered(b"the new version", |published| {
+        published.serve(
+            &published.asset_path(),
+            avalio_lite_update::test_support::http::answer("503 Service Unavailable", b""),
+        );
+    });
+    ui.worker.holding.set(true);
+    click(&ui, "Update and restart");
+    update(&ui).invoke_cancel();
+    ui.worker.release(&ui.session.window);
+    assert_eq!(ui.session.window.get_error_message(), "");
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "it can be tried again");
+    assert_eq!(fs::read(&exe).unwrap(), b"old version");
 }
 
 /// An all-users copy waits for the answer to Windows' question here: the window must stay alive, and

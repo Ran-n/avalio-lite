@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:48:11.396112
-+ Revised: 	2026/12/25 11:45:04.126546
++ Revised: 	2026/12/25 16:05:20.904109
 */
 
 //! Where the window opens: where it was when the app last closed, when that is still on a screen;
@@ -20,7 +20,7 @@ pub use avalio_lite_config::WindowPlace;
 pub use fit::{
     Frame, MARGIN, MIN_HEIGHT, MIN_WIDTH, PREFERRED_HEIGHT, PREFERRED_WIDTH, Placement, WorkArea, place, restore,
 };
-pub use remember::{Shown, remember, remembered, shown};
+pub use remember::{Shown, on_the_screen_of, remember, remembered, shown};
 pub use work_area::{PRIMARY_SCREEN, work_area, work_area_at, work_area_of};
 
 use std::rc::Rc;
