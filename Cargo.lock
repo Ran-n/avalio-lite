@@ -452,7 +452,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "avalio-lite"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-backup",
  "avalio-lite-config",
@@ -507,7 +507,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-asset-name"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-update",
  "semver",
@@ -515,7 +515,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-backup"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-db",
  "avalio-lite-error",
@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-config"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-storage",
@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-db"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-db",
  "avalio-lite-error",
@@ -562,7 +562,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-error"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "rusqlite",
  "thiserror 2.0.24",
@@ -571,7 +571,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-gradebook"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-backup",
  "avalio-lite-db",
@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-licence"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-licence",
  "avalio-lite-ui-texts",
@@ -602,7 +602,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-lock"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-error",
  "log",
@@ -612,7 +612,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-logging"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-storage",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-pupil-view"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-gradebook",
  "proptest",
@@ -631,7 +631,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-shortcuts"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-error",
  "proptest",
@@ -640,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-sign"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-signature",
  "avalio-lite-update",
@@ -654,7 +654,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-signature"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-signature",
@@ -673,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-spreadsheet"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-db",
  "avalio-lite-error",
@@ -690,7 +690,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-state"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-backup",
  "avalio-lite-config",
@@ -711,7 +711,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-storage"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-storage",
@@ -722,7 +722,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-about"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-licence",
  "avalio-lite-ui-shared",
@@ -734,7 +734,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-backup"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-backup",
  "avalio-lite-config",
@@ -749,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-gradebook"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-error",
@@ -764,7 +764,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-licence"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-licence",
  "avalio-lite-ui-shared",
@@ -778,7 +778,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-lock"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-error",
  "avalio-lite-lock",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-pupil-view"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-error",
@@ -809,7 +809,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-shared"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-ui-shared",
  "avalio-lite-ui-texts",
@@ -821,7 +821,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-shortcuts"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-shortcuts",
  "avalio-lite-ui-shared",
@@ -833,7 +833,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-spreadsheet"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-gradebook",
@@ -847,7 +847,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-texts"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-error",
@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-update"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-db",
  "avalio-lite-ui-shared",
@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-ui-workspace"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-backup",
  "avalio-lite-config",
@@ -906,7 +906,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-update"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "avalio-lite-config",
  "avalio-lite-signature",
@@ -930,7 +930,7 @@ dependencies = [
 
 [[package]]
 name = "avalio-lite-windows"
-version = "0.17.0"
+version = "0.18.0"
 dependencies = [
  "windows-sys 0.61.2",
 ]
