@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.368093
-+ Revised: 	2026/12/27 20:41:27.858411
++ Revised: 	2026/12/27 21:12:16.412793
 */
 
 //! The Settings screen: language, theme, moving the data, switching database.
@@ -94,8 +94,8 @@ fn wire_language(window: &AppWindow, state: &SharedState, reword: Reword) {
             return;
         }
         language::apply(window, language);
-        // on the setup screen the error may be the only place that says where the data was left
-        if !window.get_setup_required() {
+        // on the setup and PIN screens the error may be the only place that says where the data was left
+        if !window.get_setup_required() && !window.get_locked() {
             view::clear_messages(window);
         }
         window.set_unlock_error(SharedString::new());

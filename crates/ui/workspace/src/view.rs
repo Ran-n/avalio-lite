@@ -1,14 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.516106
-+ Revised: 	2026/12/27 20:41:29.257686
++ Revised: 	2026/12/27 21:12:16.688292
 */
 
 //! The parts of the window every feature shows: the setup screen, the folders in Settings, and the error and
 //! status lines. The sheet itself is the gradebook crate's.
 
 use std::cell::RefCell;
-use std::io;
 use std::path::Path;
 use std::rc::Rc;
 
@@ -41,10 +40,8 @@ pub fn show_setup(window: &AppWindow, reason: SetupReason) {
 /// A change that failed (a PIN, a restored backup) can leave the database closed: does what the next start would.
 /// The file there now decides, since a PIN may just have gone: it is opened, its PIN is asked for, or the setup
 /// screen gives the reason it can't be. Does nothing while the database is open. Returns the change's `error`, to be shown afterwards since the screens
-/// clear the last one: `KeptAside` no longer holds once opening put that file back.
+/// clear the last one, and as it stands by then (`AppState::settled`).
 pub fn show_closed(window: &AppWindow, state: &SharedState, screens: &SharedScreens, error: AppError) -> AppError {
-    /// `ERROR_SHARING_VIOLATION`: another program has the file open
-    const IN_USE: i32 = 32;
     if !state.borrow().is_locked() {
         return error;
     }
@@ -58,12 +55,7 @@ pub fn show_closed(window: &AppWindow, state: &SharedState, screens: &SharedScre
         Startup::Locked => screens.show_locked(window),
         Startup::NeedsSetup(reason) => show_setup(window, reason),
     }
-    match error {
-        AppError::KeptAside { kept, path } if !kept.exists() => {
-            AppError::Io { path, source: io::Error::from_raw_os_error(IN_USE) }
-        }
-        error => error,
-    }
+    state.borrow().settled(error)
 }
 
 /// What the setup screen says about why it is there, in the current language.

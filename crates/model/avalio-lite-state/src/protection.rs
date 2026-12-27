@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/25 10:33:02.857240
++ Revised: 	2026/12/27 21:12:16.498879
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -69,7 +69,7 @@ pub(super) fn keep_for_good(path: &Path) -> Result<Option<PathBuf>> {
 /// once the database itself is open (unlocked, when it has a PIN): until then `.previous` may be
 /// the one good copy, which the error of the failed change named. A failure is logged; the next
 /// open tries again.
-pub(super) fn clear_leftovers(path: &Path) {
+fn clear_leftovers(path: &Path) {
     let mut leftovers: Vec<_> = [REKEY_SUFFIX, BACKUP_SUFFIX, super::backups::RESTORE_SUFFIX, PARTIAL_SUFFIX]
         .iter()
         .map(|suffix| with_suffix(path, suffix))
@@ -90,6 +90,42 @@ pub(super) fn clear_leftovers(path: &Path) {
 }
 
 impl AppState {
+    /// `clear_leftovers`, unless a failed change left the only copy of the data as `.previous` and it can't get a
+    /// name nothing deletes yet.
+    pub(super) fn clear_leftovers(&mut self, path: &Path) {
+        self.keep_what_is_aside();
+        if self.aside_of.as_deref() != Some(path) {
+            clear_leftovers(path);
+        }
+    }
+
+    /// Tries again to give the only copy of the data, left as `.previous` by a failed change, a name nothing
+    /// deletes. Not while nothing is in its place: it can go back there.
+    pub(super) fn keep_what_is_aside(&mut self) {
+        let Some(path) = self.aside_of.clone().filter(|path| path.exists()) else { return };
+        match keep_for_good(&path) {
+            Ok(kept) => {
+                self.aside_of = None;
+                self.kept_as = kept;
+            }
+            Err(error) => log::error!("the database set aside can't be renamed yet, so it stays: {error}"),
+        }
+    }
+
+    /// The change's `error` as it stands once the database was opened again. `KeptAside` names the file's new
+    /// name if it got one, and is an ordinary failure if the file went back in its place.
+    pub fn settled(&self, error: AppError) -> AppError {
+        /// `ERROR_SHARING_VIOLATION`: another program had the file open
+        const IN_USE: i32 = 32;
+        match error {
+            AppError::KeptAside { kept, path } if !kept.exists() => match &self.kept_as {
+                Some(kept) => AppError::KeptAside { kept: kept.clone(), path },
+                None => AppError::Io { path, source: std::io::Error::from_raw_os_error(IN_USE) },
+            },
+            error => error,
+        }
+    }
+
     /// The database is encrypted with a PIN (whether it is open or locked right now).
     pub fn is_protected(&self) -> bool {
         self.key.is_some() || self.is_locked()
@@ -110,7 +146,7 @@ impl AppState {
         self.connection = Some(connection);
         self.key = Some(Pin::new(pin));
         log::info!("database unlocked");
-        clear_leftovers(&path);
+        self.clear_leftovers(&path);
         self.clear_cut_off_move();
         Ok(())
     }

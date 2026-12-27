@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.184372
-+ Revised: 	2026/12/25 03:49:58.350018
++ Revised: 	2026/12/27 21:12:16.581325
 */
 
 //! The PIN encrypts the database file (SQLCipher). These tests look at the real file on disk.
@@ -348,6 +348,34 @@ fn the_old_file_is_kept_and_named_when_it_cannot_be_put_back() {
     let galician =
         avalio_lite_ui_texts::error_message(avalio_lite_ui_texts::Language::Galician, result.as_ref().unwrap_err());
     assert!(galician.contains(&kept.display().to_string()) && galician.starts_with("Non funcionou"), "{galician}");
+}
+
+/// Another program holds both files, so neither goes back nor gets a lasting name. The next open deleted the
+/// old one as a leftover, though it was the only copy of the data.
+#[test]
+fn regression_the_only_copy_left_aside_is_never_deleted_as_a_leftover() {
+    for held_until_the_end in [false, true] {
+        let fixture = Fixture::new();
+        let mut state = set_up(&fixture);
+        let path = fixture.path("data").join(DATABASE_FILE_NAME);
+        let holds = std::cell::RefCell::new(Vec::new());
+        let failing = |path: &Path, _: Option<&str>| {
+            let hold = avalio_lite_storage::test_support::hold_against_removal;
+            holds.borrow_mut().extend([hold(path), hold(&kept_aside(path))]);
+            Err(AppError::WrongPin)
+        };
+        let error = state.replace_using(None, None, &failing).unwrap_err();
+        let first = matches!(&error, AppError::KeptAside { kept, .. } if *kept == kept_aside(&path));
+        assert!(first, "{error:?}");
+        if !held_until_the_end {
+            holds.borrow_mut().clear();
+        }
+        assert!(matches!(state.open_again(), Startup::Ready));
+        holds.borrow_mut().clear();
+        state.shutdown();
+        let AppError::KeptAside { kept, .. } = state.settled(error) else { panic!("where is the data?") };
+        assert!(kept.to_string_lossy().contains(".kept-") && file_contains(&kept, SECRET), "{}", kept.display());
+    }
 }
 
 /// Whole pages of another program's encrypted database look like ours until they are unlocked: unlocking one

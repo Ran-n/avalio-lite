@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.299626
-+ Revised: 	2026/12/27 20:41:28.215567
++ Revised: 	2026/12/27 21:12:16.527426
 */
 
 //! The file swap behind every PIN change and backup restore: the new file is made beside the
@@ -38,6 +38,7 @@ impl AppState {
         prepare_copy(source, &fresh, new_key)?;
         let old_key = self.key.clone();
         self.close_connection();
+        self.kept_as = None;
         if let Err(error) = set_aside(&path) {
             db::discard(&fresh);
             // the old file is still at `path`; a failure to open it is already logged
@@ -61,8 +62,18 @@ impl AppState {
     fn roll_back(&mut self, path: &Path, old_key: Option<&Pin>, cause: AppError) -> AppError {
         match db::remove_files(path) {
             Ok(()) => self.put_back(path, old_key, cause),
-            Err(error) => kept_aside(path, &cause, &error),
+            Err(error) => self.keep_aside(path, &cause, &error),
         }
+    }
+
+    /// The old file couldn't go back: `kept_aside`, noting a file that stays under a name the next open would
+    /// delete (`clear_leftovers`).
+    fn keep_aside(&mut self, path: &Path, cause: &AppError, error: &AppError) -> AppError {
+        let kept = kept_aside(path, cause, error);
+        if with_suffix(path, BACKUP_SUFFIX).exists() {
+            self.aside_of = Some(path.to_path_buf());
+        }
+        kept
     }
 
     /// Puts the old file (kept aside as `.previous`) back at `path` and opens it, so the only
@@ -70,7 +81,7 @@ impl AppState {
     /// can't be put back, it stays set aside and the error (`KeptAside`) says where.
     fn put_back(&mut self, path: &Path, old_key: Option<&Pin>, cause: AppError) -> AppError {
         if let Err(error) = fs::rename(with_suffix(path, BACKUP_SUFFIX), path).map_err(io_at(path)) {
-            return kept_aside(path, &cause, &error);
+            return self.keep_aside(path, &cause, &error);
         }
         log::warn!("the new database did not go in or open ({cause}); the previous one was put back");
         // a failure to open it is logged, and the screens deal with a database left closed (`open_again`)

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/27 20:52:31.139907
++ Revised: 	2026/12/27 21:12:16.608746
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -47,17 +47,6 @@ impl Asked {
     /// Whoever can't get past a screen may need just the version that was skipped.
     fn looks_at_skipped_versions(self) -> bool {
         matches!(self, Self::ForNewerData | Self::FromAnyScreen | Self::BeforeSettings)
-    }
-
-    /// Whether what it finds is offered past a skip only until the app is reached. Newer data can also be met
-    /// in Settings, where its version stays on offer.
-    #[expect(clippy::fn_params_excessive_bools, reason = "where the window is as the answer comes")]
-    fn before_settings(self, in_the_app: bool) -> bool {
-        match self {
-            Self::BeforeSettings | Self::FromAnyScreen => true,
-            Self::ForNewerData => !in_the_app,
-            Self::Automatically | Self::ByTheUser => false,
-        }
     }
 }
 
@@ -151,7 +140,8 @@ pub fn look_for_newer_data(window: &AppWindow, updater: &Updater) {
     if avalio_lite_db::migrations::take_newer_schema_seen() && updater.updates.build != Build::Source {
         log::warn!("a database from a newer version: checking for it now");
         updater.inner.borrow_mut().dismissed = None;
-        updater.inner.borrow_mut().newer_data = NewerData::ToFind(0);
+        let met = NewerData { to_find: Some(0), in_the_app: settings_reachable(window) };
+        updater.inner.borrow_mut().newer_data = Some(met);
         check_now(window, updater, Asked::ForNewerData);
     }
 }
@@ -165,14 +155,14 @@ const NEWER_DATA_LONGEST: Duration = Duration::from_secs(60 * 60);
 /// saying: one that failed, or an automatic one, which leaves a skipped version out.
 fn retry_for_newer_data(window: &AppWindow, updater: &Updater, asked: Asked, ended: Ended) {
     let mut inner = updater.inner.borrow_mut();
-    let NewerData::ToFind(tries) = inner.newer_data else { return };
+    let Some(NewerData { to_find: Some(tries), in_the_app }) = inner.newer_data else { return };
     if ended == Ended::Answered && asked.looks_at_skipped_versions() {
-        inner.newer_data = NewerData::Answered;
+        inner.newer_data = Some(NewerData { to_find: None, in_the_app });
         inner.newer_data_retry = None;
         return;
     }
     let wait = NEWER_DATA_RETRY.saturating_mul(2u32.saturating_pow(tries)).min(NEWER_DATA_LONGEST);
-    inner.newer_data = NewerData::ToFind(tries.saturating_add(1));
+    inner.newer_data = Some(NewerData { to_find: Some(tries.saturating_add(1)), in_the_app });
     let (weak, shared) = (window.as_weak(), updater.clone());
     let timer = slint::Timer::default();
     timer.start(slint::TimerMode::SingleShot, wait, move || {
@@ -259,7 +249,7 @@ pub(super) fn app_reached(window: &AppWindow, updater: &Updater) {
     let version = inner.offer.as_ref().map(|offer| offer.version().clone());
     let Some(version) = version.filter(|version| skipped.is_some_and(|skipped| *version <= skipped)) else { return };
     inner.skip_offer(version);
-    inner.newer_data = NewerData::NotMet;
+    inner.forget_newer_data();
     drop(inner);
     show(window, updater);
 }
@@ -297,7 +287,9 @@ pub(super) fn check_now(window: &AppWindow, updater: &Updater, asked: Asked) {
 /// Whether a skipped version is offered all the same: by how the check was asked for, or because a database met
 /// in this run needs it.
 fn looks_past_skips(updater: &Updater, asked: Asked) -> bool {
-    asked.looks_at_skipped_versions() || updater.inner.borrow().newer_data != NewerData::NotMet
+    let is_needed = updater.inner.borrow().newer_data.is_some();
+    // the version can be skipped while the check for newer data runs, which forgets that data
+    is_needed || (asked != Asked::ForNewerData && asked.looks_at_skipped_versions())
 }
 
 /// The version saved as skipped.
@@ -325,7 +317,10 @@ fn checked(window: &AppWindow, updater: &Updater, asked: Asked, status: Result<S
     let ended = if matches!(status, Status::Failed(_)) { Ended::Failed } else { Ended::Answered };
     let in_the_app = settings_reachable(window);
     if ended == Ended::Answered {
-        updater.inner.borrow_mut().offered_before_settings = asked.before_settings(in_the_app);
+        // offered past a skip only until the app is reached, unless a database met in the app needs it
+        let mut inner = updater.inner.borrow_mut();
+        inner.offered_before_settings =
+            asked.looks_at_skipped_versions() && !inner.newer_data.is_some_and(|newer| newer.in_the_app);
     }
     record(updater, &status);
     if matches!(status, Status::Skipped(_)) && skipped_version(updater).is_none() {

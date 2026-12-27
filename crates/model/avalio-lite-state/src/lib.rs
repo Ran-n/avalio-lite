@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.365284
-+ Revised: 	2026/12/27 13:26:50.037680
++ Revised: 	2026/12/27 21:24:52.659262
 */
 
 //! The app's core: the settings, the open database and its PIN, data moves and backups. No UI
@@ -19,7 +19,7 @@ pub mod test_support;
 pub use locations::Moved;
 pub use startup::{Opened, SetupReason, Startup};
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use rusqlite::Connection;
 
@@ -49,6 +49,11 @@ pub struct AppState {
     pending_skip: Option<Option<String>>,
     /// The language picked on the first-run screen, kept the same way.
     pending_language: Option<Language>,
+    /// The database whose only copy a failed change left as `.previous`, which the next open would delete as a
+    /// leftover, because it couldn't get a lasting name either.
+    aside_of: Option<PathBuf>,
+    /// The lasting name that copy got since.
+    kept_as: Option<PathBuf>,
     shortcuts: Shortcuts,
     /// Shortcut entries from the settings file that were ignored, until they have been shown.
     shortcut_problems: Vec<ShortcutProblem>,
@@ -65,6 +70,8 @@ impl AppState {
             read: None,
             pending_skip: None,
             pending_language: None,
+            aside_of: None,
+            kept_as: None,
             shortcuts: Shortcuts::defaults(),
             shortcut_problems: Vec::new(),
         }
@@ -81,6 +88,7 @@ impl AppState {
     /// Closes the database and the log file; called on every quit path.
     pub fn shutdown(&mut self) {
         self.close_connection();
+        self.keep_what_is_aside();
         log::info!("shut down");
         self.logger.close();
     }

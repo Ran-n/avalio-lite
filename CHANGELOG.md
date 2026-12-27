@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/27 20:41:27.671208
++ Revised: 	2026/12/27 21:12:16.382369
 -->
 
 # Changelog
@@ -32,6 +32,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Changing the language while the licence was being checked let a second check start
 - **Skip this version** and **Stop skipping**, pressed while a check for updates was running, were undone by its answer
 - When setting a PIN or restoring a backup failed because another program held the database's file, a database without a PIN could end behind the lock screen, which called every PIN wrong until a restart
+- When a restore or a PIN change failed and another program held both files, the next open could delete the only copy of the data, set aside as `.previous`
 - Importing an Excel file with a space above or beside its table took the wrong row for the headers, so it added a pupil called "First name" and left out the marks
 - A skipped version offered because a database needs it went away again at the next automatic check
 - The first run logged false warnings about the last check for updates and the version that ran

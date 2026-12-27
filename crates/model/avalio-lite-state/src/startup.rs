@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/27 20:41:28.259705
++ Revised: 	2026/12/27 21:12:16.554521
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -59,6 +59,7 @@ impl AppState {
         if self.connection.is_some() {
             return Startup::Ready;
         }
+        self.keep_what_is_aside();
         match self.config.clone() {
             Some(config) => self.open_chosen(config),
             None => Startup::NeedsSetup(SetupReason::FirstRun),
@@ -100,7 +101,7 @@ impl AppState {
     fn open_plain(&mut self, config: AppConfig) -> Startup {
         match db::open_upgrading(&config.database_path, None) {
             Ok(connection) => {
-                super::protection::clear_leftovers(&config.database_path);
+                self.clear_leftovers(&config.database_path);
                 self.connection = Some(connection);
                 self.config = Some(config);
                 self.clear_cut_off_move();
@@ -175,7 +176,7 @@ impl AppState {
             }
             return Err(error);
         }
-        super::protection::clear_leftovers(&path);
+        self.clear_leftovers(&path);
         self.clear_cut_off_move();
         Ok(Opened::Ready)
     }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/27 20:52:31.218990
++ Revised: 	2026/12/27 21:12:16.634889
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -73,15 +73,14 @@ pub(super) struct Running {
     pub(super) finished: Arc<AtomicBool>,
 }
 
-/// Whether a database from a newer version was met in this run. Once it was, a skipped version is offered all
-/// the same, until it is skipped again.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub(super) enum NewerData {
-    #[default]
-    NotMet,
+/// A database from a newer version met in this run. Once there is one, a skipped version is offered all the
+/// same, until it is skipped again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct NewerData {
     /// the version that reads it is still to be found: how many checks have ended without an answer about it
-    ToFind(u32),
-    Answered,
+    pub(super) to_find: Option<u32>,
+    /// met past the screens before the app, so its version stays on offer there
+    pub(super) in_the_app: bool,
 }
 
 /// Everything the updater remembers while the window is open.
@@ -111,7 +110,7 @@ pub(super) struct Inner {
     pub(super) updated: bool,
     /// the timer that looks for a database from a newer version (`schedule::look_for_newer_data`)
     pub(super) newer_data_watch: Option<slint::Timer>,
-    pub(super) newer_data: NewerData,
+    pub(super) newer_data: Option<NewerData>,
     /// the timer for the next check for the version that reads such a database
     pub(super) newer_data_retry: Option<slint::Timer>,
 }
@@ -122,6 +121,12 @@ impl Inner {
         let checked = self.status.as_ref().map_or_else(ZonedDateTime::now, |(_, at)| at.clone());
         self.status = Some((Status::Skipped(version), checked));
         self.offer = None;
+    }
+
+    /// The version that newer data needs was skipped: it isn't looked for any more.
+    pub(super) fn forget_newer_data(&mut self) {
+        self.newer_data = None;
+        self.newer_data_retry = None;
     }
 }
 
