@@ -1,12 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.516106
-+ Revised: 	2026/12/27 13:26:50.826023
++ Revised: 	2026/12/27 20:41:29.257686
 */
 
 //! The parts of the window every feature shows: the setup screen, the folders in Settings, and the error and
 //! status lines. The sheet itself is the gradebook crate's.
 
+use std::cell::RefCell;
+use std::io;
 use std::path::Path;
 use std::rc::Rc;
 
@@ -14,17 +16,54 @@ use slint::{ModelRc, SharedString, VecModel};
 
 use avalio_lite_config::{self as config, AppConfig};
 use avalio_lite_error::AppError;
-use avalio_lite_state::SetupReason;
+use avalio_lite_state::{SetupReason, Startup};
 use avalio_lite_ui_shared::ui::{AppWindow, SetupNotice};
 use avalio_lite_ui_texts as i18n;
 
-pub fn show_setup(window: &AppWindow, reason: &SetupReason) {
+use crate::SharedState;
+use crate::screens::SharedScreens;
+
+thread_local! {
+    /// Why the setup screen was last shown, to say it again in another language; only the UI thread uses it.
+    static SETUP_REASON: RefCell<Option<SetupReason>> = const { RefCell::new(None) };
+}
+
+pub fn show_setup(window: &AppWindow, reason: SetupReason) {
     let default_folder = display(&config::default_data_dir());
-    show_setup_reason(window, reason);
+    show_setup_reason(window, &reason);
+    SETUP_REASON.set(Some(reason));
     window.set_setup_database_folder(default_folder.clone());
     window.set_setup_log_folder(default_folder);
     window.set_error_message(SharedString::new());
     window.set_setup_required(true);
+}
+
+/// A change that failed (a PIN, a restored backup) can leave the database closed: does what the next start would.
+/// The file there now decides, since a PIN may just have gone: it is opened, its PIN is asked for, or the setup
+/// screen gives the reason it can't be. Does nothing while the database is open. Returns the change's `error`, to be shown afterwards since the screens
+/// clear the last one: `KeptAside` no longer holds once opening put that file back.
+pub fn show_closed(window: &AppWindow, state: &SharedState, screens: &SharedScreens, error: AppError) -> AppError {
+    /// `ERROR_SHARING_VIOLATION`: another program has the file open
+    const IN_USE: i32 = 32;
+    if !state.borrow().is_locked() {
+        return error;
+    }
+    let startup = state.borrow_mut().open_again();
+    match startup {
+        // what opened may be the backup, which couldn't be taken away again, and not what is on screen
+        Startup::Ready => {
+            window.set_pin_set(false);
+            screens.show_database(window);
+        }
+        Startup::Locked => screens.show_locked(window),
+        Startup::NeedsSetup(reason) => show_setup(window, reason),
+    }
+    match error {
+        AppError::KeptAside { kept, path } if !kept.exists() => {
+            AppError::Io { path, source: io::Error::from_raw_os_error(IN_USE) }
+        }
+        error => error,
+    }
 }
 
 /// What the setup screen says about why it is there, in the current language.
@@ -41,14 +80,16 @@ fn show_setup_reason(window: &AppWindow, reason: &SetupReason) {
     window.set_setup_notice_detail(detail.into());
 }
 
-/// Says again, in the language just chosen, the error the app started with, while the setup screen is still
-/// about it; the folders typed there stay.
-pub fn reword_setup(window: &AppWindow, start: &SetupReason) {
-    let about_an_error =
-        matches!(window.get_setup_notice(), SetupNotice::ConfigUnreadable | SetupNotice::DatabaseUnusable);
-    if window.get_setup_required() && about_an_error {
-        show_setup_reason(window, start);
+/// Says again, in the language just chosen, why the setup screen is there; the folders typed there stay.
+pub fn reword_setup(window: &AppWindow) {
+    if !window.get_setup_required() {
+        return;
     }
+    SETUP_REASON.with_borrow(|reason| {
+        if let Some(reason) = reason {
+            show_setup_reason(window, reason);
+        }
+    });
 }
 
 pub fn show_main(window: &AppWindow, config: &AppConfig) {

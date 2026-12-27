@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/27 13:26:49.139355
++ Revised: 	2026/12/27 20:41:27.724098
 -->
 
 <div align="center">
@@ -182,7 +182,7 @@ The **[user guide](docs/user-guide.md)** explains every feature in detail: colum
 ## Your data stays with you
 
 - Everything is kept in **one file, in a folder you choose**. You can move it later from Settings.
-- The app connects to the internet **only to check its licence** (with Clavren, Breren's licence server) **and to look for a new version on GitHub and GitLab**, which you can turn off. Your marks never leave your computer, and there is no tracking.
+- The app connects to the internet **only to check its licence** (with Clavren, Breren's licence server) **and to look for a new version on GitHub and GitLab**. You can turn that look off in Settings; the first-run, PIN and licence screens always do it, since Settings can't be opened there. Your marks never leave your computer, and there is no tracking.
 - With a **PIN**, the file is encrypted with AES-256 (via [SQLCipher](https://www.zetetic.net/sqlcipher/)). Without the PIN, nobody can read it.
 - **Uninstalling never deletes your marks.**
 

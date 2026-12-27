@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/27 19:57:12.864966
++ Revised: 	2026/12/27 20:41:27.671208
 -->
 
 # Changelog
@@ -25,10 +25,17 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The flags in the list of languages have a clearer edge, so the white ones stand out on a light page
 - The README picture of the backup settings shows the new text about updates
 - Tests cover a version newer than the skipped one on the lock screen, a language chosen after a start with an error, and newer data met by a build from source. Nothing in the app changes
+- The upgrade tests start from 0.6.0 too, the oldest release with an updater
 
 ### Fixed
 
 - Changing the language while the licence was being checked let a second check start
+- **Skip this version** and **Stop skipping**, pressed while a check for updates was running, were undone by its answer
+- When setting a PIN or restoring a backup failed because another program held the database's file, a database without a PIN could end behind the lock screen, which called every PIN wrong until a restart
+- Importing an Excel file with a space above or beside its table took the wrong row for the headers, so it added a pupil called "First name" and left out the marks
+- A skipped version offered because a database needs it went away again at the next automatic check
+- The first run logged false warnings about the last check for updates and the version that ran
+- The README said the check for updates can be turned off, though the first-run, PIN and licence screens always make it
 
 ## [0.18.0] - 2026-12-25
 

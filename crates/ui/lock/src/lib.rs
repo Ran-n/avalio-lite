@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:42.253612
-+ Revised: 	2026/12/25 03:50:02.394806
++ Revised: 	2026/12/27 20:41:28.426738
 */
 
 //! Wires the PIN to the window: the lock screen, forgetting the PIN, and setting, changing or removing it in
@@ -92,7 +92,7 @@ fn wire_unlock(window: &AppWindow, wiring: &Wiring, limiter: &Rc<RefCell<Attempt
             // offer what a restart would, the setup screen saying it is missing
             Err(AppError::NotFound(path)) => {
                 log::error!("the locked database is gone: {}", path.display());
-                view::show_setup(window, &SetupReason::DatabaseMissing(path));
+                view::show_setup(window, SetupReason::DatabaseMissing(path));
             }
             Err(error) => {
                 // a wrong PIN is already logged by the limiter, as a warning
@@ -116,7 +116,7 @@ fn wire_forgot_pin(window: &AppWindow, state: &SharedState) {
             return;
         };
         log::info!("left the lock screen to choose another database");
-        view::show_setup(window, &SetupReason::LeftLocked(path));
+        view::show_setup(window, SetupReason::LeftLocked(path));
     }));
 }
 
@@ -176,20 +176,13 @@ fn wire_erase_last(window: &AppWindow) {
 
 fn after_pin_change(window: &AppWindow, wiring: &Wiring, result: Result<()>, done: Message) {
     clear_pin_fields(window);
-    let (protected, locked) = {
-        let state = wiring.state.borrow();
-        (state.is_protected(), state.is_locked())
-    };
-    window.set_pin_set(protected);
+    let result = result.map_err(|error| view::show_closed(window, &wiring.state, &wiring.screens, error));
+    window.set_pin_set(wiring.state.borrow().is_protected());
     match result {
         Ok(()) => view::show_status(window, i18n::text(i18n::current(), &done)),
         Err(error) => {
             report_failure!(window, "PIN change", &error);
         }
-    }
-    // a failed re-key that couldn't reopen the file leaves it closed: ask for the PIN again
-    if locked {
-        wiring.screens.show_locked(window);
     }
 }
 

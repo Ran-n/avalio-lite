@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/27 13:26:50.323161
++ Revised: 	2026/12/27 20:41:28.388632
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
 //! key or checking again on the worker, so the window never waits for the network, the Settings
 //! card, the sheet's warnings, and the daily check while the app runs.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
@@ -24,6 +24,12 @@ use avalio_lite_ui_shared::ui::{AppWindow, Licence};
 use avalio_lite_ui_texts::{self as i18n, AppMessage, LicenceMessage, Message};
 use avalio_lite_ui_workspace::worker::{self, Ending, SharedWorker};
 use avalio_lite_ui_workspace::{view, with_window, with_window1};
+
+thread_local! {
+    /// What the licence screen says, to say it again in another language: a refused key isn't in the saved state.
+    /// Only the UI thread uses it.
+    static NOTICE: RefCell<Option<Notice>> = const { RefCell::new(None) };
+}
 
 /// What an activation or check came back with: the client's answer, or why there was none.
 pub type Answer = Result<Outcome, Notice>;
@@ -108,6 +114,7 @@ pub fn show(window: &AppWindow, client: &Client, answer: &Answer) {
             let notice = notice.unwrap_or(Notice::Unreachable);
             log::info!("licence screen: {notice:?}");
             licence.set_notice(i18n::licence_notice(i18n::current(), &notice).into());
+            NOTICE.set(Some(notice));
             licence.set_asks_for_key(asks_for_key(&status));
             licence.set_can_check_again(can_check_again(&status));
             licence.set_licensed(false);
@@ -116,15 +123,18 @@ pub fn show(window: &AppWindow, client: &Client, answer: &Answer) {
 }
 
 /// Says again what the licence screen, or the Settings card and the sheet, say about the licence, in the
-/// language just chosen and from the saved state. A key being typed and a check under way stay as they are.
+/// language just chosen. A key being typed and a check under way stay as they are.
 pub fn reword(window: &AppWindow, client: &Client) {
-    let status = client.status();
     let licence = window.global::<Licence>();
     if licence.get_licensed() {
-        show_standing(window, &status);
-    } else if let Some(notice) = notice_for(&status) {
-        licence.set_notice(i18n::licence_notice(i18n::current(), &notice).into());
+        show_standing(window, &client.status());
+        return;
     }
+    NOTICE.with_borrow(|notice| {
+        if let Some(notice) = notice {
+            licence.set_notice(i18n::licence_notice(i18n::current(), notice).into());
+        }
+    });
 }
 
 /// The daily check while the app runs: whenever the last successful one is a day old, on the

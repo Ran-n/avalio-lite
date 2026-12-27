@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/27 13:26:50.855599
++ Revised: 	2026/12/27 20:41:29.336079
 -->
 
 # Design decisions
@@ -199,7 +199,8 @@ update themselves the same way, whatever they are written in; this is that stand
 - **Before the app:** on the setup, PIN and licence screens Settings can't be opened, so the automatic
   check runs there even when it is switched off, and offers a skipped version: it may be what gets the user
   further. Once the app is reached the skip counts again and the offer goes; skipping it on such a screen
-  hides it for that run.
+  hides it for that run. The licence screen has no Settings button: this app has no network route to
+  repair there, and the language, the backup and the update are on the screen itself.
 - **When to look again for newer data:** the version a newer database needs is looked for again after
   60 s, doubling up to an hour.
 - **Certificates:** Windows' own store, so the app works on a school's network that inspects HTTPS. The

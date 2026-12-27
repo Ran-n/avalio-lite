@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/27 13:26:50.677787
++ Revised: 	2026/12/27 20:52:31.139907
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
@@ -22,7 +22,7 @@ use avalio_lite_update::install::{Leftovers, clean_leftovers};
 use avalio_lite_update::release::CheckError;
 use avalio_lite_update::target::{Build, current_version};
 
-use super::updater::Updater;
+use super::updater::{NewerData, Updater};
 use super::view::show;
 
 /// Whether a check was asked for by the user or by the timer.
@@ -83,6 +83,15 @@ pub fn after_start(window: &AppWindow, updater: &Updater) {
             log::warn!("couldn't clear the note of the failed restart: {error}");
         }
     }
+    note_version(window, updater);
+}
+
+/// Notes the version that runs, once there are settings to note it in, and says "Updated to …" when the last
+/// run was another.
+fn note_version(window: &AppWindow, updater: &Updater) {
+    if updater.state.borrow().config().is_none() {
+        return;
+    }
     let version = current_version().to_string();
     let noted = updater.state.borrow_mut().note_version(&version);
     match noted {
@@ -142,7 +151,7 @@ pub fn look_for_newer_data(window: &AppWindow, updater: &Updater) {
     if avalio_lite_db::migrations::take_newer_schema_seen() && updater.updates.build != Build::Source {
         log::warn!("a database from a newer version: checking for it now");
         updater.inner.borrow_mut().dismissed = None;
-        updater.inner.borrow_mut().newer_data_tries = Some(0);
+        updater.inner.borrow_mut().newer_data = NewerData::ToFind(0);
         check_now(window, updater, Asked::ForNewerData);
     }
 }
@@ -156,14 +165,14 @@ const NEWER_DATA_LONGEST: Duration = Duration::from_secs(60 * 60);
 /// saying: one that failed, or an automatic one, which leaves a skipped version out.
 fn retry_for_newer_data(window: &AppWindow, updater: &Updater, asked: Asked, ended: Ended) {
     let mut inner = updater.inner.borrow_mut();
-    let Some(tries) = inner.newer_data_tries else { return };
+    let NewerData::ToFind(tries) = inner.newer_data else { return };
     if ended == Ended::Answered && asked.looks_at_skipped_versions() {
-        inner.newer_data_tries = None;
+        inner.newer_data = NewerData::Answered;
         inner.newer_data_retry = None;
         return;
     }
     let wait = NEWER_DATA_RETRY.saturating_mul(2u32.saturating_pow(tries)).min(NEWER_DATA_LONGEST);
-    inner.newer_data_tries = Some(tries.saturating_add(1));
+    inner.newer_data = NewerData::ToFind(tries.saturating_add(1));
     let (weak, shared) = (window.as_weak(), updater.clone());
     let timer = slint::Timer::default();
     timer.start(slint::TimerMode::SingleShot, wait, move || {
@@ -242,8 +251,7 @@ pub(super) fn app_left(window: &AppWindow, updater: &Updater) {
 /// The app is reached: a version offered on a screen before it although it was skipped goes back to being
 /// skipped, as in Settings. Not once its download has begun.
 pub(super) fn app_reached(window: &AppWindow, updater: &Updater) {
-    let skipped = updater.state.borrow().preferences().skipped_version;
-    let skipped = skipped.and_then(|text| semver::Version::parse(&text).ok());
+    let skipped = skipped_version(updater);
     let mut inner = updater.inner.borrow_mut();
     if !std::mem::take(&mut inner.offered_before_settings) || inner.download.is_some() {
         return;
@@ -251,6 +259,7 @@ pub(super) fn app_reached(window: &AppWindow, updater: &Updater) {
     let version = inner.offer.as_ref().map(|offer| offer.version().clone());
     let Some(version) = version.filter(|version| skipped.is_some_and(|skipped| *version <= skipped)) else { return };
     inner.skip_offer(version);
+    inner.newer_data = NewerData::NotMet;
     drop(inner);
     show(window, updater);
 }
@@ -267,10 +276,7 @@ pub(super) fn check_now(window: &AppWindow, updater: &Updater, asked: Asked) {
     show(window, updater);
     let sources = updater.updates.sources.clone();
     let build = updater.updates.build;
-    let skipped = (!asked.looks_at_skipped_versions())
-        .then(|| updater.state.borrow().preferences().skipped_version)
-        .flatten()
-        .and_then(|text| semver::Version::parse(&text).ok());
+    let skipped = if looks_past_skips(updater, asked) { None } else { skipped_version(updater) };
     let shared = updater.clone();
     let on = Background {
         worker: updater.updates.worker.as_ref(),
@@ -288,16 +294,45 @@ pub(super) fn check_now(window: &AppWindow, updater: &Updater, asked: Asked) {
     }
 }
 
+/// Whether a skipped version is offered all the same: by how the check was asked for, or because a database met
+/// in this run needs it.
+fn looks_past_skips(updater: &Updater, asked: Asked) -> bool {
+    asked.looks_at_skipped_versions() || updater.inner.borrow().newer_data != NewerData::NotMet
+}
+
+/// The version saved as skipped.
+fn skipped_version(updater: &Updater) -> Option<semver::Version> {
+    updater.state.borrow().preferences().skipped_version.and_then(|text| semver::Version::parse(&text).ok())
+}
+
+/// The answer as the skip saved by now has it, since a version can be skipped while the check runs.
+fn heed_skip(updater: &Updater, asked: Asked, status: Status) -> Status {
+    match status {
+        Status::Available(offer)
+            if !looks_past_skips(updater, asked)
+                && skipped_version(updater).is_some_and(|skipped| *offer.version() <= skipped) =>
+        {
+            Status::Skipped(offer.version().clone())
+        }
+        status => status,
+    }
+}
+
 /// A check's result: recorded, reported, the next check planned and the view redrawn.
 fn checked(window: &AppWindow, updater: &Updater, asked: Asked, status: Result<Status, Panicked>) {
     // a check whose thread broke off counts as failed everywhere
-    let status = status.unwrap_or_else(|Panicked| broke_off(updater));
+    let status = heed_skip(updater, asked, status.unwrap_or_else(|Panicked| broke_off(updater)));
     let ended = if matches!(status, Status::Failed(_)) { Ended::Failed } else { Ended::Answered };
     let in_the_app = settings_reachable(window);
     if ended == Ended::Answered {
         updater.inner.borrow_mut().offered_before_settings = asked.before_settings(in_the_app);
     }
     record(updater, &status);
+    if matches!(status, Status::Skipped(_)) && skipped_version(updater).is_none() {
+        // Stop skipping, pressed while the check ran, asked for a check that couldn't start then
+        check_now(window, updater, Asked::ByTheUser);
+        return;
+    }
     let mut wait = next_check_in(&status);
     if in_the_app {
         // the user got past the screens before the app while it was under way, if it was asked there
@@ -334,7 +369,7 @@ fn record(updater: &Updater, status: &Status) {
 }
 
 /// Logs the result; a failure is said when the user asked for the check in Settings, and a successful
-/// check's time is saved as the last check.
+/// check's time is saved as the last check, once there are settings to save it in.
 fn report(window: &AppWindow, updater: &Updater, asked: Asked, status: &Status) {
     match status {
         Status::Failed(reasons) => {
@@ -348,7 +383,10 @@ fn report(window: &AppWindow, updater: &Updater, asked: Asked, status: &Status) 
         }
         other => {
             log::info!("check finished: {other:?}");
-            if let Err(error) = updater.state.borrow_mut().set_last_check(Timestamp::now()) {
+            let mut state = updater.state.borrow_mut();
+            if state.config().is_some()
+                && let Err(error) = state.set_last_check(Timestamp::now())
+            {
                 log::warn!("couldn't note when updates were last checked: {error}");
             }
         }

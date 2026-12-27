@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/02 09:12:32.390966
-+ Revised: 	2026/12/24 23:02:57.129734
++ Revised: 	2026/12/27 20:41:29.503476
 #>
 
 # Runs the default test suite under coverage and fails when line coverage drops below the gate.
@@ -77,9 +77,6 @@
 #       reading the first bytes of a file that was just opened only fails on a failing disk.
 #   crates\model\avalio-lite-spreadsheet\src\import\read.rs read_table, the reader panicking
 #       no file is known to make the workbook reader panic; the guard is for one that would.
-#   crates\ui\lock\src\lib.rs and crates\ui\backup\src\restore.rs, asking for the PIN again after a failed swap
-#       the swapped-in file passed its check a moment earlier; only another program grabbing it in
-#       between can make reopening fail.
 #   crates\model\avalio-lite-update\src\download.rs: cancelled during the hash check, a body cut short or over the limit that
 #   ureq itself let through
 #       a moment no test can hit on purpose (the same Cancel is tested in installing.rs place), and

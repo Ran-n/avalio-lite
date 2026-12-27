@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.490512
-+ Revised: 	2026/12/25 10:33:02.887995
++ Revised: 	2026/12/27 20:41:28.259705
 */
 
 //! Starting up and choosing a database: the settings file read at start, the first-run choice,
@@ -50,6 +50,22 @@ impl AppState {
             Ok(config) => config,
             Err(startup) => return startup,
         };
+        self.open_chosen(config)
+    }
+
+    /// Opens the chosen database again, as the next start would, after a change that failed and left it
+    /// closed.
+    pub fn open_again(&mut self) -> Startup {
+        if self.connection.is_some() {
+            return Startup::Ready;
+        }
+        match self.config.clone() {
+            Some(config) => self.open_chosen(config),
+            None => Startup::NeedsSetup(SetupReason::FirstRun),
+        }
+    }
+
+    fn open_chosen(&mut self, config: AppConfig) -> Startup {
         match check_database(&config) {
             Ok(FileKind::Encrypted) => {
                 self.config = Some(config);

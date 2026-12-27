@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/12/27 13:26:50.773729
++ Revised: 	2026/12/27 20:52:31.301973
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
@@ -18,7 +18,7 @@ use avalio_lite_update::check::FIRST_CHECK_DELAY;
 use super::installing::install;
 use super::old_copy;
 use super::schedule::{Asked, app_left, app_reached, check_now, schedule, settings_reachable};
-use super::updater::{Step, Updater};
+use super::updater::{NewerData, Step, Updater};
 use super::view::show;
 
 /// Wires every callback of the Update global to the updater.
@@ -125,6 +125,7 @@ fn wire_skip(window: &AppWindow, updater: &Updater) {
             inner.dismissed = Some(version.clone());
         }
         inner.skip_offer(version);
+        inner.newer_data = NewerData::NotMet;
         drop(inner);
         show(window, &shared);
     });

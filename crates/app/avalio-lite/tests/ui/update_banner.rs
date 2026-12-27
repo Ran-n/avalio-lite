@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.279437
-+ Revised: 	2026/12/27 13:26:49.649056
++ Revised: 	2026/12/27 20:41:27.966938
 */
 
 //! The update banner and Settings › Updates: what each check result shows.
@@ -172,6 +172,38 @@ fn stop_skipping_offers_the_version_again_at_once() {
     assert_eq!(saved_preferences(&ui.fixture).skipped_version, None);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
     assert!(!shows(&ui, &label));
+}
+
+/// The check under way had started with the skip, answered "skipped", and the one asked for never ran.
+#[test]
+fn regression_stop_skipping_during_a_check_offers_the_version() {
+    let ui = seeded();
+    ui.releases.set(Ok(release(&next_version())));
+    automatic_check(&ui);
+    click(&ui, "Skip this version");
+    ui.worker.holding.set(true);
+    automatic_check(&ui);
+    ui.worker.holding.set(false);
+    update(&ui).invoke_stop_skipping();
+    ui.worker.release(&ui.session.window);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    assert!(!update(&ui).get_checking());
+}
+
+/// The check under way had started without the skip and put the version back on offer.
+#[test]
+fn regression_a_version_skipped_during_a_check_stays_skipped() {
+    let ui = seeded();
+    let version = next_version();
+    ui.releases.set(Ok(release(&version)));
+    automatic_check(&ui);
+    ui.worker.holding.set(true);
+    automatic_check(&ui);
+    ui.worker.holding.set(false);
+    click(&ui, "Skip this version");
+    ui.worker.release(&ui.session.window);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden);
+    assert_eq!(update(&ui).get_skipped(), version.as_str(), "and Settings can still stop skipping it");
 }
 
 #[test]

@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.113846
-+ Revised: 	2026/12/24 23:02:14.234790
++ Revised: 	2026/12/27 20:41:27.894171
 */
 
 //! The licence screen: the first activation, key errors, and the licence page at start.
 
 use crate::common::Ui;
-use crate::driver::{click, english, find, press_enter, shows, shows_text, type_into, with_control};
+use crate::driver::{choose_language, click, english, find, press_enter, shows, shows_text, type_into, with_control};
 use crate::fixtures::{encrypted_fixture, unlock};
 use crate::screens::{licence, licence_calls, licence_text, unlicensed};
 use avalio_lite_db as db;
@@ -91,6 +91,9 @@ fn a_key_in_use_elsewhere_names_the_support_email() {
     let notice = licence(&ui).get_notice().to_string();
     assert_eq!(notice, licence_text(&Notice::InUseElsewhere));
     assert!(notice.contains(SUPPORT_EMAIL));
+    choose_language(&ui, "Galego");
+    let galician = i18n::licence_notice(Language::Galician, &Notice::InUseElsewhere);
+    assert_eq!(licence(&ui).get_notice(), galician.as_str(), "still why the key was refused, not the first notice");
 }
 
 #[test]

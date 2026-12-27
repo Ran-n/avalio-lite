@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 11:54:26.961454
-#+ Revised: 	2026/12/25 03:49:48.369720
+#+ Revised: 	2026/12/27 20:41:27.618363
 # ------------------------------------------------------------------------------
 
 # Tests the setup by itself, then upgrades old releases in every install mode and checks that one working copy is left
@@ -72,7 +72,7 @@ jobs:
           }
           $last = $env:LAST
           if (-not $last) { $last = $releases | Where-Object { $_ -lt [version]$new } | Sort-Object | Select-Object -Last 1 }
-          Write-Host "upgrading to $new from 0.9.1 and $last"
+          Write-Host "upgrading to $new from 0.6.0, 0.9.1 and $last"
           Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "new=$new", "last=$last"
 
       - name: Download the release
@@ -166,8 +166,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 0.9.1 is the oldest release that the bridge files still update
-        old: ["0.9.1", "last"]
+        # 0.6.0 is the oldest release with an updater, which the bridge files still update; a copy of 0.9.1 for all
+        # users is one that was once left behind
+        old: ["0.6.0", "0.9.1", "last"]
     env:
       OLD: ${{ matrix.old == 'last' && needs.new.outputs.last || matrix.old }}
       NEW: ${{ needs.new.outputs.new }}

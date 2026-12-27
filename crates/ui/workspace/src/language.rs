@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 09:31:16.441672
-+ Revised: 	2026/12/24 13:15:14.919152
++ Revised: 	2026/12/27 20:41:29.218593
 */
 
 //! Switches the whole window to a language. The texts are in the texts crate and the shared crate's `lang/`.
@@ -12,7 +12,7 @@ use crate::view::model;
 use avalio_lite_ui_shared::ui::{AppWindow, LanguageOption, Languages};
 use avalio_lite_ui_texts::{self as i18n, LANGUAGES, Language, LanguageDetails};
 
-/// Lists every language in the Settings picker, by its own name.
+/// Lists every language in the picker, by its own name.
 pub fn list(window: &AppWindow) {
     let options = LANGUAGES.iter().map(|language| LanguageOption {
         code: language.code().into(),

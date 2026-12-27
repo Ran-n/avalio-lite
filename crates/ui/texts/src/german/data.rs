@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/28 21:27:56.339889
-+ Revised: 	2026/12/24 13:15:09.647816
++ Revised: 	2026/12/27 20:41:28.817288
 */
 
 //! The texts about the database, the logs, backups, the PIN and the lock, in German.
@@ -46,7 +46,7 @@ fn confirm_restore(file: &str, classes: usize, pupils: usize) -> String {
     )
 }
 
-/// What a restore added, and how many classes were already here.
+/// What a restore added, and how many of the pupils were already here.
 fn classes_added(classes: usize, pupils: usize, existing: usize, file: &str) -> String {
     let already = match existing {
         0 => String::new(),

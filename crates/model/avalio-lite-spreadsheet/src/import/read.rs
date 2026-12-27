@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/03 11:39:46.470617
-+ Revised: 	2026/12/25 03:49:55.149334
++ Revised: 	2026/12/27 20:41:28.113538
 */
 
 //! Reading the workbook's first tab into text cells, as the sheet would show them: the headers
@@ -72,7 +72,8 @@ fn read_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> std::resu
         let absolute = |(row, column): (usize, usize)| (top + row as u32, left + column as u32);
         cells.extend(range.used_cells().map(|(row, column, data)| (absolute((row, column)), data.clone())));
     }
-    cells.retain(|_, data| *data != Data::Empty);
+    // a space or a formula giving "" only looks blank, and is; an error stays, to be counted
+    cells.retain(|_, data| matches!(data, Data::Error(_)) || cell_text(data).is_some());
     Ok(cells)
 }
 
@@ -109,11 +110,11 @@ struct Span {
 }
 
 impl Span {
-    /// `None` for a tab with nothing in it.
+    /// `None` for a tab with nothing in it but errors, which read as empty and don't start a table.
     fn of(cells: &Cells) -> Option<Self> {
-        let ((first_row, _), _) = cells.first_key_value()?;
-        let columns = || cells.keys().map(|(_, column)| *column);
-        Some(Self { first_row: *first_row, first_column: columns().min()?, last_column: columns().max()? })
+        let filled = || cells.iter().filter(|(_, data)| !matches!(data, Data::Error(_))).map(|(place, _)| *place);
+        let columns = || filled().map(|(_, column)| column);
+        Some(Self { first_row: filled().next()?.0, first_column: columns().min()?, last_column: columns().max()? })
     }
 }
 

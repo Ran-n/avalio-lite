@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.299626
-+ Revised: 	2026/12/25 03:49:57.262986
++ Revised: 	2026/12/27 20:41:28.215567
 */
 
 //! The file swap behind every PIN change and backup restore: the new file is made beside the
@@ -73,7 +73,7 @@ impl AppState {
             return kept_aside(path, &cause, &error);
         }
         log::warn!("the new database did not go in or open ({cause}); the previous one was put back");
-        // a failure to open it is logged, and the lock screen asks for the PIN again
+        // a failure to open it is logged, and the screens deal with a database left closed (`open_again`)
         let _ = self.reopen(path, old_key.map(Pin::as_str), &db::open_existing);
         cause
     }

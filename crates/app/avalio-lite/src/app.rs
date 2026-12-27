@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.224094
-+ Revised: 	2026/12/27 13:26:49.215273
++ Revised: 	2026/12/27 20:41:27.820065
 */
 
 //! Starts the app and wires the features to the window: the composition root. The setup and
@@ -19,7 +19,7 @@ pub use lifecycle::{print_version, run, run_with};
 
 use screens::AppScreens;
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -29,7 +29,7 @@ use slint::ComponentHandle;
 use avalio_lite_config::{ConfigStore, Preferences};
 use avalio_lite_lock::AttemptLimiter;
 use avalio_lite_logging::FileLogger;
-use avalio_lite_state::{AppState, SetupReason, Startup};
+use avalio_lite_state::{AppState, Startup};
 use avalio_lite_ui_shared::ui::AppWindow;
 use avalio_lite_ui_texts::Language;
 use avalio_lite_ui_update::{Updater, Updates};
@@ -80,14 +80,10 @@ pub fn open(
     avalio_lite_ui_pupil_view::show_pin_choice(&window, preferences.pupil_view_pin);
     setup::wire(&window, &state, &dialogs);
     let updater = Updater::new(&state, updates);
-    let setup_reason = Rc::new(OnceCell::new());
-    wire_features(&window, &state, &dialogs, reword(&updater, &licence, &setup_reason));
+    wire_features(&window, &state, &dialogs, reword(&updater, &licence));
     avalio_lite_ui_licence::wire(&window, &licence, &worker);
     avalio_lite_ui_update::wire(&window, &updater);
-    if let Some(reason) = show_screens(&window, &state, &updater, &licence) {
-        // the only time it is set
-        let _ = setup_reason.set(reason);
-    }
+    show_screens(&window, &state, &updater, &licence);
     // before run() shows the window, so it appears in its place; every screen shares the window
     placement::apply(&window, preferences.window.as_ref());
     remember_placement_on_close(&window, &state);
@@ -109,33 +105,23 @@ fn wire_features(window: &AppWindow, state: &SharedState, dialogs: &SharedDialog
     avalio_lite_ui_shortcuts::wire(window, state);
 }
 
-/// Redraws the update and licence lines, from the saved state (offline), and what the setup screen says about
-/// `setup_reason`, why the app started on it.
-fn reword(updater: &Updater, licence: &Arc<Client>, setup_reason: &Rc<OnceCell<SetupReason>>) -> settings::Reword {
-    let (updater, licence, setup_reason) = (updater.clone(), licence.clone(), setup_reason.clone());
+/// Redraws the update and licence lines, from the saved state (offline), and why the setup screen is there.
+fn reword(updater: &Updater, licence: &Arc<Client>) -> settings::Reword {
+    let (updater, licence) = (updater.clone(), licence.clone());
     Rc::new(move |window: &AppWindow| {
         avalio_lite_ui_update::show(window, &updater);
         avalio_lite_ui_licence::reword(window, &licence);
-        if let Some(reason) = setup_reason.get() {
-            view::reword_setup(window, reason);
-        }
+        view::reword_setup(window);
     })
 }
 
-/// Shows the startup screen, then the update banner and the licence line on the sheet. Returns why the
-/// startup screen is setup, when it is.
-fn show_screens(
-    window: &AppWindow,
-    state: &SharedState,
-    updater: &Updater,
-    licence: &Arc<Client>,
-) -> Option<SetupReason> {
-    let setup_reason = show_startup(window, state);
+/// Shows the startup screen, then the update banner and the licence line on the sheet.
+fn show_screens(window: &AppWindow, state: &SharedState, updater: &Updater, licence: &Arc<Client>) {
+    show_startup(window, state);
     avalio_lite_ui_update::show(window, updater);
     // offline: only the saved state and the cached token are read. After the startup screen, so a
     // warning it puts on the sheet isn't cleared by it.
     avalio_lite_ui_licence::show(window, licence, &Ok(licence.status()));
-    setup_reason
 }
 
 /// Notes the window's place as it closes, by its close button, Alt+F4 or an update's restart (which
@@ -163,7 +149,7 @@ fn saved_preferences(store: &ConfigStore) -> Preferences {
     }
 }
 
-fn show_startup(window: &AppWindow, state: &Rc<RefCell<AppState>>) -> Option<SetupReason> {
+fn show_startup(window: &AppWindow, state: &Rc<RefCell<AppState>>) {
     let startup = state.borrow_mut().start();
     if let (Startup::Ready | Startup::Locked, Some(config)) = (&startup, state.borrow().config()) {
         view::show_main(window, config);
@@ -175,10 +161,6 @@ fn show_startup(window: &AppWindow, state: &Rc<RefCell<AppState>>) -> Option<Set
         }
         // the classes load once the PIN has opened the database
         Startup::Locked => AppScreens::new(state).show_locked(window),
-        Startup::NeedsSetup(reason) => {
-            view::show_setup(window, &reason);
-            return Some(reason);
-        }
+        Startup::NeedsSetup(reason) => view::show_setup(window, reason),
     }
-    None
 }

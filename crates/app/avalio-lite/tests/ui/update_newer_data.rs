@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:00:49.030190
-+ Revised: 	2026/12/27 19:57:08.013241
++ Revised: 	2026/12/27 20:41:28.005660
 */
 
 //! A database made by a newer version (the old copy can't open it): the app looks for that version
@@ -54,6 +54,21 @@ fn regression_newer_data_offers_the_new_version_even_when_it_was_skipped() {
     avalio_lite_ui_update::look_for_newer_data(&ui.session.window, &ui.session.updater);
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer, "Update and restart, on whatever screen");
     assert!(update(&ui).get_banner_text().contains(&version));
+}
+
+/// The next automatic check left the skipped version out again, so its offer went within the hour.
+#[test]
+fn regression_a_skipped_version_that_newer_data_needs_stays_on_offer() {
+    let _turn = flag_turn();
+    let (ui, version) = with_a_skipped_version();
+    meet_newer_data();
+    look_for_newer_data(&ui.session.window, &ui.session.updater);
+    automatic_check(&ui);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    click(&ui, "Skip this version");
+    automatic_check(&ui);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "skipped once more, knowing it");
+    assert_eq!(update(&ui).get_skipped(), version.as_str());
 }
 
 /// Without internet at that moment, the one check failed and nobody looked again for a day.

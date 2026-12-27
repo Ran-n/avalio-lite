@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.255451
-+ Revised: 	2026/12/25 16:05:21.128315
++ Revised: 	2026/12/27 20:41:28.061427
 */
 
 //! Update and restart while the download is still under way: Cancel, quit and a second click.
@@ -120,7 +120,7 @@ fn regression_updating_again_after_cancel_keeps_the_new_download_under_way() {
     assert_eq!(fs::read(&exe).unwrap(), b"old version", "and its Cancel still counts");
 }
 
-/// Whatever the daily check answers meanwhile, the download goes on, and its Cancel still counts.
+/// Whatever an automatic check answers meanwhile, the download goes on, and its Cancel still counts.
 #[test]
 fn regression_an_automatic_check_leaves_a_download_under_way_alone() {
     let answers = [

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/27 13:26:50.728865
++ Revised: 	2026/12/27 20:52:31.218990
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -73,6 +73,17 @@ pub(super) struct Running {
     pub(super) finished: Arc<AtomicBool>,
 }
 
+/// Whether a database from a newer version was met in this run. Once it was, a skipped version is offered all
+/// the same, until it is skipped again.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(super) enum NewerData {
+    #[default]
+    NotMet,
+    /// the version that reads it is still to be found: how many checks have ended without an answer about it
+    ToFind(u32),
+    Answered,
+}
+
 /// Everything the updater remembers while the window is open.
 #[derive(Default)]
 pub(super) struct Inner {
@@ -100,9 +111,8 @@ pub(super) struct Inner {
     pub(super) updated: bool,
     /// the timer that looks for a database from a newer version (`schedule::look_for_newer_data`)
     pub(super) newer_data_watch: Option<slint::Timer>,
-    /// the version that reads such a database is still to be found: how many checks have ended without an
-    /// answer about it, and the timer for the next (`None`: nothing to find)
-    pub(super) newer_data_tries: Option<u32>,
+    pub(super) newer_data: NewerData,
+    /// the timer for the next check for the version that reads such a database
     pub(super) newer_data_retry: Option<slint::Timer>,
 }
 

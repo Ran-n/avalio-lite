@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:15.933016
-+ Revised: 	2026/12/24 13:15:02.261989
++ Revised: 	2026/12/27 20:41:28.301809
 */
 
 //! The view preferences saved in `config.toml`: what the window and the updater remember between
@@ -38,8 +38,8 @@ pub struct Preferences {
     /// `check_updates` before 0.11.0.
     #[serde(default = "shown", alias = "check_updates")]
     pub check_automatically: bool,
-    /// When the last successful check ended, in seconds since 1970, so a restart doesn't check
-    /// again within a day. Before 0.11.0 it was `last_update_check`, a date and time.
+    /// When the last successful check ended, in seconds since 1970. Only a note: every start checks,
+    /// whatever it says. Before 0.11.0 it was `last_update_check`, a date and time.
     #[serde(
         default,
         alias = "last_update_check",

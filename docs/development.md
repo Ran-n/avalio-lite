@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/01 21:11:24.728640
-+ Revised: 	2026/12/25 03:50:25.810427
++ Revised: 	2026/12/27 20:41:29.389468
 -->
 
 # Developing avalio-lite
@@ -223,7 +223,7 @@ Next to each exe is `<file>.b3`, one line with the BLAKE3 hash, two spaces and t
 gh workflow run upgrades.yml -R Ran-n/avalio-lite -f new=0.17.0 [-f last=0.16.1] [-f modes=all-users] [-f paths=installer]
 ```
 
-`test-upgrades.ps1` checks that an upgrade leaves one working copy. It covers 16 cases: a per-user install, an all-users install, a portable copy and a per-user install beside an all-users one, each at 0.9.1 (the oldest release the bridge still updates) and at the last release, upgraded by the new setup run as the 0.9 updater runs it, and by the old version's own updater (the test clicks its button). After each one it checks the copies and their versions, the uninstall record, every shortcut, and that the new version opens the old database. A setup can't upgrade a portable copy, so there the portable copy must stay as it was, beside one new install, for all users; an installed copy keeps its mode and has one uninstall record; and of two copies only the one that updates changes. Old releases fail it for bugs fixed since: 0.13.0 (`new=0.13.0`) puts a second copy beside an all-users one (fixed in 0.13.1), and a version up to 0.15.0 leaves the all-users uninstall record at the old number when the in-app updater ran as administrator, as it does on those machines (fixed in 0.16.0).
+`test-upgrades.ps1` checks that an upgrade leaves one working copy. It covers 24 cases: a per-user install, an all-users install, a portable copy and a per-user install beside an all-users one, each at 0.6.0 (the oldest release with an updater, which the bridge still updates), at 0.9.1 and at the last release, upgraded by the new setup run as the 0.9 updater runs it, and by the old version's own updater (the test clicks its button). After each one it checks the copies and their versions, the uninstall record, every shortcut, and that the new version opens the old database. A setup can't upgrade a portable copy, so there the portable copy must stay as it was, beside one new install, for all users; an installed copy keeps its mode and has one uninstall record; and of two copies only the one that updates changes. Old releases fail it for bugs fixed since: 0.13.0 (`new=0.13.0`) puts a second copy beside an all-users one (fixed in 0.13.1), and a version up to 0.15.0 leaves the all-users uninstall record at the old number when the in-app updater ran as administrator, as it does on those machines (fixed in 0.16.0).
 
 It deletes the app's settings and data, so it refuses to run anywhere but on a throwaway machine. `.github/workflows/upgrades.yml` runs it on GitHub's Windows machines, which are new for each run and have administrator rights; Windows Sandbox would need a Windows feature turned on and a restart. The new files are signed with a key made for the run. The old versions trust it because `build-old-updater.ps1` builds them from their tags for the test. Without inputs the workflow builds the checkout, whose version must be newer than the last release; `new` takes a published release instead.
 

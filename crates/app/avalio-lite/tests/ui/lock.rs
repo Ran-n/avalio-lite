@@ -1,22 +1,27 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:32.281265
-+ Revised: 	2026/12/25 03:49:52.563268
++ Revised: 	2026/12/27 21:08:49.946847
 */
 
 //! The lock screen (keypad, wrong PINs, a forgotten PIN), Settings › PIN, and the Ctrl+L
 //! lock regressions.
 
 use crate::common::Ui;
-use crate::driver::{PIN, click, english, error_text, press_enter, shows, type_into, type_text, with_control};
+use crate::driver::{
+    PIN, choose_language, click, english, error_text, gradebook, press_enter, shows, type_into, type_text, with_control,
+};
 use crate::fixtures::{encrypted, encrypted_fixture, open_pin_settings, seeded, type_pin_on_keypad, unlock, with_keys};
 use avalio_lite_config::DATABASE_FILE_NAME;
 use avalio_lite_db as db;
 use avalio_lite_error::AppError;
 use avalio_lite_state::test_support::Fixture;
-use avalio_lite_ui_shared::ui::SetupNotice;
+use avalio_lite_ui_shared::ui::{AppWindow, SetupNotice};
 use avalio_lite_ui_texts::{DataMessage, Message};
+use avalio_lite_ui_workspace::screens::{Screens, SheetTask};
+use slint::Model;
 use std::fs;
+use std::rc::Rc;
 
 // ---------------------------------------------------------------------------------------------
 // Lock screen
@@ -358,4 +363,133 @@ fn regression_ctrl_l_locks_after_leaving_a_focused_settings_field() {
     click(&ui, "1A");
     with_control(&ui, "l");
     assert!(ui.session.window.get_locked());
+}
+
+// ---------------------------------------------------------------------------------------------
+// A change that failed and left the database closed
+
+/// Leaves the database, which has no PIN, closed and unreadable, as a failed change does while another program
+/// holds the file. Returns what was in it.
+fn closed_by_a_failed_change(ui: &Ui) -> Vec<u8> {
+    let previous = avalio_lite_storage::with_suffix(&ui.fixture.database(), ".previous");
+    let kept = std::cell::RefCell::new(Vec::new());
+    let failing = |_: &std::path::Path, _: Option<&str>| {
+        *kept.borrow_mut() = fs::read(&previous).unwrap();
+        fs::write(&previous, b"not readable for now").unwrap();
+        Err(AppError::WrongPin)
+    };
+    ui.session.state.borrow_mut().replace_using(None, Some(PIN), &failing).unwrap_err();
+    assert!(ui.session.state.borrow().is_locked(), "closed");
+    kept.into_inner()
+}
+
+fn set_pin(ui: &Ui) {
+    ui.session.window.set_pin_new(PIN.into());
+    ui.session.window.set_pin_repeat(PIN.into());
+    ui.session.window.invoke_set_pin();
+}
+
+/// The lock screen asked for a PIN the database doesn't have, and called every one wrong.
+#[test]
+fn regression_a_database_without_a_pin_never_ends_behind_the_lock_screen() {
+    let ui = seeded();
+    closed_by_a_failed_change(&ui);
+    set_pin(&ui);
+    assert!(!ui.session.window.get_locked());
+    assert!(ui.session.window.get_setup_required());
+    assert_eq!(ui.session.window.get_setup_notice(), SetupNotice::DatabaseUnusable);
+    assert!(!ui.session.window.get_error_message().is_empty(), "and what went wrong is said");
+    let english = ui.session.window.get_setup_notice_detail();
+    choose_language(&ui, "Galego");
+    assert_eq!(ui.session.window.get_setup_notice(), SetupNotice::DatabaseUnusable);
+    assert_ne!(ui.session.window.get_setup_notice_detail(), english, "the reason follows the language");
+}
+
+#[test]
+fn a_database_that_can_be_read_again_after_a_failed_change_stays_open() {
+    let ui = seeded();
+    let content = closed_by_a_failed_change(&ui);
+    fs::write(ui.fixture.database(), content).unwrap();
+    set_pin(&ui);
+    assert!(!ui.session.window.get_locked() && !ui.session.window.get_setup_required());
+    assert!(ui.session.state.borrow().connection().is_some());
+    assert!(!ui.session.window.get_pin_set());
+    assert_eq!(gradebook(&ui).get_rows().row_count(), 2, "Ana and Bea");
+}
+
+/// A restored backup that couldn't be opened, nor taken away again, can be what opens in the end. The window went
+/// on showing the old sheet, so what was typed next went into the other database.
+#[test]
+fn regression_the_window_shows_the_database_that_opened_after_a_failed_change() {
+    let ui = seeded();
+    closed_by_a_failed_change(&ui);
+    let other = Fixture::new();
+    other.set_up().shutdown();
+    fs::copy(other.database(), ui.fixture.database()).unwrap();
+    set_pin(&ui);
+    assert!(ui.session.state.borrow().connection().is_some());
+    assert_eq!(gradebook(&ui).get_classes().row_count(), 0, "nothing of the old one");
+    assert_eq!(gradebook(&ui).get_current_class_id(), -1, "and its sheet is closed");
+}
+
+/// The PIN was being removed, so the file left there has none, and the lock screen called every PIN wrong.
+#[test]
+fn regression_a_pin_removal_that_failed_late_opens_the_file_without_a_pin() {
+    let ui = encrypted();
+    unlock(&ui);
+    closed_by_a_failed_change(&ui);
+    let plain = Fixture::new();
+    plain.set_up().shutdown();
+    fs::copy(plain.database(), ui.fixture.database()).unwrap();
+    ui.session.window.invoke_remove_pin();
+    assert!(!ui.session.window.get_locked() && !ui.session.window.get_pin_set());
+    assert!(ui.session.state.borrow().connection().is_some());
+}
+
+/// The database was only set aside, and the setup screen said it was missing.
+#[test]
+fn regression_a_database_set_aside_by_a_failed_change_goes_back_and_asks_for_its_pin() {
+    let ui = encrypted();
+    unlock(&ui);
+    let content = closed_by_a_failed_change(&ui);
+    fs::remove_file(ui.fixture.database()).unwrap();
+    fs::write(avalio_lite_storage::with_suffix(&ui.fixture.database(), ".previous"), content).unwrap();
+    ui.session.window.invoke_remove_pin();
+    assert!(ui.session.window.get_locked() && !ui.session.window.get_setup_required());
+    unlock(&ui);
+    assert!(!ui.session.window.get_locked());
+}
+
+/// The error named a file that was back in its place, and said to move the real database away.
+#[test]
+fn regression_a_database_put_back_after_all_is_not_said_to_be_elsewhere() {
+    let ui = seeded();
+    let content = closed_by_a_failed_change(&ui);
+    let path = ui.fixture.database();
+    fs::write(&path, content).unwrap();
+    let screens: avalio_lite_ui_workspace::screens::SharedScreens = Rc::new(NoScreens);
+    let kept = avalio_lite_storage::with_suffix(&path, ".previous");
+    let error = AppError::KeptAside { kept, path: path.clone() };
+    let said = avalio_lite_ui_workspace::view::show_closed(&ui.session.window, &ui.session.state, &screens, error);
+    assert!(matches!(&said, AppError::Io { path: named, .. } if *named == path), "{said:?}");
+}
+
+/// Screens that show nothing.
+struct NoScreens;
+
+impl Screens for NoScreens {
+    fn show_database(&self, _: &AppWindow) -> bool {
+        true
+    }
+    fn show_locked(&self, _: &AppWindow) {}
+    fn redraw_sheet(&self, _: &AppWindow, _: Option<i64>) -> bool {
+        true
+    }
+    fn mark_saved(&self, _: &AppWindow) {}
+    fn run_on_sheet(&self, _: &AppWindow, _: &str, _: SheetTask<'_>) -> bool {
+        true
+    }
+    fn with_everyone_shown(&self, _: &AppWindow, add: &mut dyn FnMut() -> bool) -> bool {
+        add()
+    }
 }

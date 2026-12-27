@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.368093
-+ Revised: 	2026/12/27 13:26:49.304886
++ Revised: 	2026/12/27 20:41:27.858411
 */
 
 //! The Settings screen: language, theme, moving the data, switching database.
@@ -94,7 +94,10 @@ fn wire_language(window: &AppWindow, state: &SharedState, reword: Reword) {
             return;
         }
         language::apply(window, language);
-        view::clear_messages(window);
+        // on the setup screen the error may be the only place that says where the data was left
+        if !window.get_setup_required() {
+            view::clear_messages(window);
+        }
         window.set_unlock_error(SharedString::new());
         avalio_lite_ui_shortcuts::show(window, &shared);
         // numbers in the sheet carry the language's decimal separator, so redraw it; on the screens before the

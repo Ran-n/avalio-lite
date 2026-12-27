@@ -1,7 +1,7 @@
 <#
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 11:54:26.917822
-+ Revised: 	2026/12/24 12:10:51.291026
++ Revised: 	2026/12/27 20:41:29.448435
 #>
 
 # Builds a released version of avalio-lite from its tag so that its in-app updater trusts a test key, for
@@ -34,8 +34,11 @@ if ($Version -lt [version]'0.11.0') {
     $bytes = for ($at = 0; $at -lt 64; $at += 2) { [Convert]::ToByte($UpdateKey.Substring($at, 2), 16) }
     $key = [Convert]::ToBase64String([byte[]]$bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
     Edit-Source 'src\update\mod.rs' '8b8n9Uqg_5-ReHLUbp5xyfL6HwdVgYNXiJQdP0Uex5o' $key
+    # its file moved after 0.6.0
+    $bar = @('update-bar.slint', 'sheet/update-bar.slint') | Where-Object { Test-Path -LiteralPath (Join-Path $Source "ui/$_") }
+    if (@($bar).Count -ne 1) { throw 'the update bar is not where it was in 0.6.0 to 0.10.0' }
     Edit-Source 'ui\app-window.slint' 'import { Update } from "update.slint";' `
-        "import { Update } from `"update.slint`";`nimport { UpdateBar } from `"update-bar.slint`";"
+        "import { Update } from `"update.slint`";`nimport { UpdateBar } from `"$bar`";"
     Edit-Source 'ui\app-window.slint' '    callback erase-last(string) -> string;' `
         "    if !Licence.licensed && Update.notice != `"`": UpdateBar { x: 0; y: 0; width: root.width; height: 48px; }`n`n    callback erase-last(string) -> string;"
 }

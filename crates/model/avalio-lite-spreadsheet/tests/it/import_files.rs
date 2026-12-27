@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:34.543974
-+ Revised: 	2026/12/25 16:05:21.285874
++ Revised: 	2026/12/27 20:41:28.164824
 */
 
 //! Import of whole files: a sheet not at A1, a file with the wrong extension, a failure
@@ -29,6 +29,19 @@ fn a_sheet_starting_below_and_right_of_a1_is_read_from_its_first_cell() {
     let loaded = sheet::load_sheet(&scratch.connection, class).unwrap();
     let ana = loaded.rows.iter().find(|row| row.pupil.first_name == "Ana").unwrap();
     assert!(ana.values.contains(&"6".to_owned()), "{:?}", ana.values);
+}
+
+/// A space above the table made its row the headers: a pupil called "First name" came in, and none of the marks.
+#[test]
+fn regression_cells_that_only_look_blank_do_not_start_the_table() {
+    let scratch = Scratch::new();
+    let (class, ..) = small_class(&scratch);
+    let path = scratch.workbook(
+        "x.xlsx",
+        &[vec![Text(" ")], vec![Text("  "), Text("Pupil"), Text("Exam")], vec![Text(" "), Text("Ana"), Number(6.0)]],
+    );
+    let summary = scratch.import(class, &path);
+    assert_eq!((summary.pupils, summary.new_pupils, summary.marks), (1, 0, 1), "Ana matched, her mark read");
 }
 
 /// One name column with names written surname first, as school lists have them: each splits at its
