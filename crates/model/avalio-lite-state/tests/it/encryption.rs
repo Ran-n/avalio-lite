@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:46.184372
-+ Revised: 	2026/12/27 21:12:16.581325
++ Revised: 	2026/12/27 21:47:05.979105
 */
 
 //! The PIN encrypts the database file (SQLCipher). These tests look at the real file on disk.
@@ -350,11 +350,22 @@ fn the_old_file_is_kept_and_named_when_it_cannot_be_put_back() {
     assert!(galician.contains(&kept.display().to_string()) && galician.starts_with("Non funcionou"), "{galician}");
 }
 
-/// Another program holds both files, so neither goes back nor gets a lasting name. The next open deleted the
-/// old one as a leftover, though it was the only copy of the data.
+/// What happens after a failed change left the only copy of the data as `.previous`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Then {
+    /// the other program lets go before the database is opened again
+    LetGo,
+    /// it still holds the files then, and the change is asked for again
+    AnotherChange,
+    /// it still holds them then, and the app is started again
+    AnotherStart,
+}
+
+/// Another program holds both files, so neither goes back nor gets a lasting name. The next open, or the next
+/// change, deleted the old one as a leftover, though it was the only copy of the data.
 #[test]
 fn regression_the_only_copy_left_aside_is_never_deleted_as_a_leftover() {
-    for held_until_the_end in [false, true] {
+    for then in [Then::LetGo, Then::AnotherChange, Then::AnotherStart] {
         let fixture = Fixture::new();
         let mut state = set_up(&fixture);
         let path = fixture.path("data").join(DATABASE_FILE_NAME);
@@ -367,14 +378,31 @@ fn regression_the_only_copy_left_aside_is_never_deleted_as_a_leftover() {
         let error = state.replace_using(None, None, &failing).unwrap_err();
         let first = matches!(&error, AppError::KeptAside { kept, .. } if *kept == kept_aside(&path));
         assert!(first, "{error:?}");
-        if !held_until_the_end {
+        if then == Then::LetGo {
             holds.borrow_mut().clear();
         }
-        assert!(matches!(state.open_again(), Startup::Ready));
+        assert!(matches!(state.open_again(), Startup::Ready), "{then:?}");
+        if then == Then::AnotherChange {
+            let refused = state.set_pin("246810", "246810").unwrap_err();
+            assert!(matches!(refused, AppError::KeptAside { .. }), "not while the copy can't be renamed: {refused:?}");
+            assert!(state.connection().is_some(), "and the database stays open");
+        }
         holds.borrow_mut().clear();
-        state.shutdown();
-        let AppError::KeptAside { kept, .. } = state.settled(error) else { panic!("where is the data?") };
-        assert!(kept.to_string_lossy().contains(".kept-") && file_contains(&kept, SECRET), "{}", kept.display());
+        if then == Then::AnotherChange {
+            state.set_pin("246810", "246810").unwrap();
+        }
+        if then == Then::AnotherStart {
+            state.shutdown();
+            assert!(matches!(fixture.state().start(), Startup::Ready));
+        }
+        if then == Then::LetGo {
+            let settled = state.settled(error);
+            assert!(matches!(&settled, AppError::KeptAside { kept, .. } if file_contains(kept, SECRET)), "{settled:?}");
+        }
+        let folder = fs::read_dir(fixture.path("data")).unwrap().flatten().map(|entry| entry.path());
+        let kept: Vec<_> = folder.filter(|path| path.to_string_lossy().contains(".kept-")).collect();
+        assert!(kept.len() == 1 && file_contains(&kept[0], SECRET), "{then:?}: {kept:?}");
+        assert!(!kept_aside(&path).exists(), "{then:?}");
     }
 }
 

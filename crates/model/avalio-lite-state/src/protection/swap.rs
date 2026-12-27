@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 11:49:16.299626
-+ Revised: 	2026/12/27 21:12:16.527426
++ Revised: 	2026/12/27 21:47:05.951616
 */
 
 //! The file swap behind every PIN change and backup restore: the new file is made beside the
@@ -13,7 +13,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
-use super::{BACKUP_SUFFIX, REKEY_SUFFIX, keep_for_good};
+use super::{BACKUP_SUFFIX, KEEP_MARK_SUFFIX, REKEY_SUFFIX, keep_for_good};
 use crate::AppState;
 use avalio_lite_db as db;
 use avalio_lite_error::{AppError, Result, io_at};
@@ -31,6 +31,13 @@ impl AppState {
         open: &dyn Fn(&Path, Option<&str>) -> Result<Connection>,
     ) -> Result<()> {
         let path = self.open_config()?.database_path.clone();
+        // the change would delete what an earlier one left aside
+        if let Err(error) = self.keep_marked(&path) {
+            log::error!("no change while the database set aside can't be renamed: {error}");
+            return Err(AppError::KeptAside { kept: with_suffix(&path, BACKUP_SUFFIX), path });
+        }
+        // that one is an earlier change's, not this one's
+        self.kept_as = None;
         let own = self.open_connection()?;
         let source = source.unwrap_or(own);
         let fresh = with_suffix(&path, REKEY_SUFFIX);
@@ -38,7 +45,6 @@ impl AppState {
         prepare_copy(source, &fresh, new_key)?;
         let old_key = self.key.clone();
         self.close_connection();
-        self.kept_as = None;
         if let Err(error) = set_aside(&path) {
             db::discard(&fresh);
             // the old file is still at `path`; a failure to open it is already logged
@@ -62,18 +68,8 @@ impl AppState {
     fn roll_back(&mut self, path: &Path, old_key: Option<&Pin>, cause: AppError) -> AppError {
         match db::remove_files(path) {
             Ok(()) => self.put_back(path, old_key, cause),
-            Err(error) => self.keep_aside(path, &cause, &error),
+            Err(error) => kept_aside(path, &cause, &error),
         }
-    }
-
-    /// The old file couldn't go back: `kept_aside`, noting a file that stays under a name the next open would
-    /// delete (`clear_leftovers`).
-    fn keep_aside(&mut self, path: &Path, cause: &AppError, error: &AppError) -> AppError {
-        let kept = kept_aside(path, cause, error);
-        if with_suffix(path, BACKUP_SUFFIX).exists() {
-            self.aside_of = Some(path.to_path_buf());
-        }
-        kept
     }
 
     /// Puts the old file (kept aside as `.previous`) back at `path` and opens it, so the only
@@ -81,7 +77,7 @@ impl AppState {
     /// can't be put back, it stays set aside and the error (`KeptAside`) says where.
     fn put_back(&mut self, path: &Path, old_key: Option<&Pin>, cause: AppError) -> AppError {
         if let Err(error) = fs::rename(with_suffix(path, BACKUP_SUFFIX), path).map_err(io_at(path)) {
-            return self.keep_aside(path, &cause, &error);
+            return kept_aside(path, &cause, &error);
         }
         log::warn!("the new database did not go in or open ({cause}); the previous one was put back");
         // a failure to open it is logged, and the screens deal with a database left closed (`open_again`)
@@ -137,12 +133,15 @@ fn remove_after_change(path: &Path) {
 
 /// The old file couldn't go back to `path`: it stays set aside, where the error says. With nothing at `path`
 /// that is `.previous`, which the next start puts back; with something there, the next open would delete
-/// `.previous` as a leftover, so it gets a name nothing deletes.
+/// `.previous` as a leftover, so it gets a name nothing deletes, or else a mark that says to keep it.
 fn kept_aside(path: &Path, cause: &AppError, error: &AppError) -> AppError {
     let previous = with_suffix(path, BACKUP_SUFFIX);
     let renamed = if path.exists() { keep_for_good(path) } else { Ok(None) };
     let kept = renamed.unwrap_or_else(|error| {
         log::error!("could not rename {}: {error}", previous.display());
+        if let Err(error) = fs::write(with_suffix(path, KEEP_MARK_SUFFIX), b"") {
+            log::error!("could not mark {} to be kept: {error}", previous.display());
+        }
         None
     });
     let kept = kept.unwrap_or(previous);

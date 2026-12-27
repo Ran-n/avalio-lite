@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:52:44.148390
-+ Revised: 	2026/12/27 21:12:16.498879
++ Revised: 	2026/12/27 21:46:18.193601
 */
 
 //! Locking, unlocking and changing the PIN that encrypts the open database. The file swap every
@@ -23,6 +23,8 @@ use avalio_lite_storage::with_suffix;
 
 const REKEY_SUFFIX: &str = ".rekey";
 const BACKUP_SUFFIX: &str = ".previous";
+/// An empty file saying that `.previous` is the only copy of the data, and not a leftover (`keep_marked`).
+const KEEP_MARK_SUFFIX: &str = ".previous-is-the-data";
 /// Followed by the time: a file set aside that a new database took the place of.
 const KEPT_SUFFIX: &str = ".kept-";
 /// A database being moved, until its copy is whole.
@@ -90,26 +92,25 @@ fn clear_leftovers(path: &Path) {
 }
 
 impl AppState {
-    /// `clear_leftovers`, unless a failed change left the only copy of the data as `.previous` and it can't get a
-    /// name nothing deletes yet.
+    /// `clear_leftovers`, unless `.previous` is marked as the only copy of the data and can't be renamed yet.
     pub(super) fn clear_leftovers(&mut self, path: &Path) {
-        self.keep_what_is_aside();
-        if self.aside_of.as_deref() != Some(path) {
-            clear_leftovers(path);
+        match self.keep_marked(path) {
+            Ok(()) => clear_leftovers(path),
+            Err(error) => log::error!("the database set aside can't be renamed yet, so it stays: {error}"),
         }
     }
 
-    /// Tries again to give the only copy of the data, left as `.previous` by a failed change, a name nothing
-    /// deletes. Not while nothing is in its place: it can go back there.
-    pub(super) fn keep_what_is_aside(&mut self) {
-        let Some(path) = self.aside_of.clone().filter(|path| path.exists()) else { return };
-        match keep_for_good(&path) {
-            Ok(kept) => {
-                self.aside_of = None;
-                self.kept_as = kept;
-            }
-            Err(error) => log::error!("the database set aside can't be renamed yet, so it stays: {error}"),
+    /// Gives a `.previous` that a failed change marked as the only copy of the data, in this run or an earlier
+    /// one, a name nothing deletes. The mark goes last, so a crash in between does no harm.
+    fn keep_marked(&mut self, path: &Path) -> Result<()> {
+        let mark = with_suffix(path, KEEP_MARK_SUFFIX);
+        if !mark.exists() {
+            return Ok(());
         }
+        if let Some(kept) = keep_for_good(path)? {
+            self.kept_as = Some(kept);
+        }
+        fs::remove_file(&mark).map_err(io_at(&mark))
     }
 
     /// The change's `error` as it stands once the database was opened again. `KeptAside` names the file's new
