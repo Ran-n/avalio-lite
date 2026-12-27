@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.365284
-+ Revised: 	2026/12/24 13:15:00.449764
++ Revised: 	2026/12/27 13:26:50.037680
 */
 
 //! The app's core: the settings, the open database and its PIN, data moves and backups. No UI
@@ -23,7 +23,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
-use avalio_lite_config::{AppConfig, ConfigStore};
+use avalio_lite_config::{AppConfig, ConfigStore, Language};
 use avalio_lite_db as db;
 use avalio_lite_error::{AppError, Result};
 use avalio_lite_lock::Pin;
@@ -47,6 +47,8 @@ pub struct AppState {
     /// The version to skip (or `Some(None)`: none) as chosen on the first-run screen, where there are
     /// no settings to save it in yet; it goes into the first ones saved.
     pending_skip: Option<Option<String>>,
+    /// The language picked on the first-run screen, kept the same way.
+    pending_language: Option<Language>,
     shortcuts: Shortcuts,
     /// Shortcut entries from the settings file that were ignored, until they have been shown.
     shortcut_problems: Vec<ShortcutProblem>,
@@ -62,6 +64,7 @@ impl AppState {
             key: None,
             read: None,
             pending_skip: None,
+            pending_language: None,
             shortcuts: Shortcuts::defaults(),
             shortcut_problems: Vec::new(),
         }
@@ -122,8 +125,9 @@ impl AppState {
     fn save_config(&mut self, config: AppConfig) -> Result<()> {
         self.store.save(&config)?;
         self.config = Some(config);
-        // the settings of a newly chosen database were built from `preferences()`, which has it
+        // the settings of a newly chosen database were built from `preferences()`, which has both
         self.pending_skip = None;
+        self.pending_language = None;
         Ok(())
     }
 

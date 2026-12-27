@@ -13,6 +13,7 @@ import { UpdateBar } from "update-bar.slint";
 import { Keyboard, KeyboardArea } from "components/focus.slint";
 import { MenuEntry } from "components/menu.slint";
 import { LanguageOption, Languages } from "languages.slint";
+import { LanguagePicker } from "language-picker.slint";
 import { About, AboutLink } from "about.slint";
 import { GradeItem, PinAsked, PupilCard, PupilView, PupilViewStage } from "pupil-view.slint";
 import { PupilGradesPage } from "pupil-view/grades-page.slint";
@@ -152,6 +153,16 @@ export component AppWindow inherits Window {
         }
     }
 
+    /// Past the screens before the app: setup, the lock and the licence.
+    property <bool> in-the-app: !root.setup-required && !root.locked && Licence.licensed;
+    changed in-the-app => {
+        if (root.in-the-app) {
+            Update.app-reached();
+        } else {
+            Update.app-left();
+        }
+    }
+
     // what a shortcut does, pressed in the window or in a popup over it
     function run(action: ShortcutAction) {
         if (action == ShortcutAction.lock) {
@@ -180,7 +191,11 @@ export component AppWindow inherits Window {
         if (root.requested != ShortcutAction.none) {
             let action = root.requested;
             Shortcuts.requested = ShortcutAction.none;
-            root.run(action);
+            // the language list opens over the screens before the app too, where the licence screen keeps only
+            // locking and the others no shortcut at all
+            if (root.in-the-app || (action == ShortcutAction.lock && !root.setup-required && !root.locked)) {
+                root.run(action);
+            }
         }
     }
 
@@ -336,6 +351,14 @@ export component AppWindow inherits Window {
                     unlock(pin) => { root.unlock(pin); }
                     erase => { root.unlock-pin = root.unlock-pin == "" ? "" : root.erase-last(root.unlock-pin); }
                     forgot-pin => { root.forgot-pin(); }
+                }
+                // the only setting out here: Settings can't be opened yet
+                if !root.in-the-app: LanguagePicker {
+                    x: parent.width - self.width - 16px;
+                    y: 16px;
+                    flag-only: true;
+                    language-code: root.language-code;
+                    choose-language(code) => { root.choose-language(code); }
                 }
             }
         }

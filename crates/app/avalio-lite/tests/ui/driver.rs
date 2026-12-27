@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.491228
-+ Revised: 	2026/12/24 13:14:53.458646
++ Revised: 	2026/12/27 13:26:49.531246
 */
 
 //! Driving the real window: finding, clicking, typing and reading the controls.
@@ -47,11 +47,14 @@ pub(crate) fn click(ui: &Ui, label: &str) {
     click_element(&find(ui, label));
 }
 
-/// Settings › Language: opens the list of languages and picks the one called `name` (its own name).
-/// The page must be open on the Language card.
+/// The language picker's button: Settings › Language, or the corner of the screens before the app.
+pub(crate) fn language_button(ui: &Ui) -> ElementHandle {
+    ElementHandle::find_by_element_id(&ui.session.window, "LanguagePicker::button").next().unwrap()
+}
+
+/// Opens the list of languages and picks the one called `name` (its own name).
 pub(crate) fn choose_language(ui: &Ui, name: &str) {
-    let picker = ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker").next().unwrap();
-    click_element(&picker);
+    click_element(&language_button(ui));
     click(ui, name);
 }
 

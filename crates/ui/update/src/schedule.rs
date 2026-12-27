@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.395480
-+ Revised: 	2026/12/24 23:02:55.480128
++ Revised: 	2026/12/27 13:26:50.677787
 */
 
 //! The timers and the checks: the first check after the window opens, the next one planned after
-//! each check (60 s, then 24 h after success, 1 h after failure), and the check's result as the
+//! each check (2 s after every start, then 1 h after an answer, 15 min after a failure), and the check's result as the
 //! updater records and reports it. The startup housekeeping of an earlier run is here too.
 
 use std::time::{Duration, SystemTime};
@@ -13,11 +13,11 @@ use std::time::{Duration, SystemTime};
 use jiff::{Timestamp, ZonedDateTime};
 use slint::ComponentHandle;
 
-use avalio_lite_ui_shared::ui::AppWindow;
+use avalio_lite_ui_shared::ui::{AppWindow, Licence};
 use avalio_lite_ui_texts::{self as i18n, Message, UpdateMessage};
 use avalio_lite_ui_workspace::view;
 use avalio_lite_ui_workspace::worker::{self, AtQuit, Background, Named, Panicked};
-use avalio_lite_update::check::{self, AFTER_FAILURE, Status, first_check_in, next_check_in};
+use avalio_lite_update::check::{self, AFTER_ANSWER, FIRST_CHECK_DELAY, Status, next_check_in};
 use avalio_lite_update::install::{Leftovers, clean_leftovers};
 use avalio_lite_update::release::CheckError;
 use avalio_lite_update::target::{Build, current_version};
@@ -30,6 +30,9 @@ use super::view::show;
 pub(super) enum Asked {
     /// by itself: a failure only changes the Settings line
     Automatically,
+    /// by itself, on a screen where Settings can't be opened: a skipped version is offered there too, since
+    /// nothing else leads to it
+    BeforeSettings,
     /// Check now, or Stop skipping: a failure is shown too
     ByTheUser,
     /// the link on the lock, licence or setup screen: a skipped or hidden version is offered again, and
@@ -43,7 +46,18 @@ pub(super) enum Asked {
 impl Asked {
     /// Whoever can't get past a screen may need just the version that was skipped.
     fn looks_at_skipped_versions(self) -> bool {
-        matches!(self, Self::ForNewerData | Self::FromAnyScreen)
+        matches!(self, Self::ForNewerData | Self::FromAnyScreen | Self::BeforeSettings)
+    }
+
+    /// Whether what it finds is offered past a skip only until the app is reached. Newer data can also be met
+    /// in Settings, where its version stays on offer.
+    #[expect(clippy::fn_params_excessive_bools, reason = "where the window is as the answer comes")]
+    fn before_settings(self, in_the_app: bool) -> bool {
+        match self {
+            Self::BeforeSettings | Self::FromAnyScreen => true,
+            Self::ForNewerData => !in_the_app,
+            Self::Automatically | Self::ByTheUser => false,
+        }
     }
 }
 
@@ -99,11 +113,10 @@ fn update_uninstall_entries(folder: &std::path::Path) {
     }
 }
 
-/// Starts the automatic checks: the first one `FIRST_CHECK_DELAY` after the window opens (or when
-/// a day has passed since the last successful one), once the settings are read.
+/// Starts the automatic checks, the first one `FIRST_CHECK_DELAY` after the window opens.
 pub fn start(window: &AppWindow, updater: &Updater) {
     show(window, updater);
-    schedule(window, updater, None);
+    schedule(window, updater, FIRST_CHECK_DELAY);
     let (weak, shared) = (window.as_weak(), updater.clone());
     let watch = slint::Timer::default();
     watch.start(slint::TimerMode::Repeated, NEWER_DATA_POLL, move || {
@@ -135,11 +148,12 @@ pub fn look_for_newer_data(window: &AppWindow, updater: &Updater) {
 }
 
 /// The first wait after a failed check for newer data; each further failure doubles it, up to
-/// `AFTER_FAILURE`.
+/// `NEWER_DATA_LONGEST`.
 pub const NEWER_DATA_RETRY: Duration = Duration::from_secs(60);
+const NEWER_DATA_LONGEST: Duration = Duration::from_secs(60 * 60);
 
 /// While the version for a newer database is to be found, plans another check after any that ended without
-/// saying: one that failed, or a daily one, which leaves a skipped version out.
+/// saying: one that failed, or an automatic one, which leaves a skipped version out.
 fn retry_for_newer_data(window: &AppWindow, updater: &Updater, asked: Asked, ended: Ended) {
     let mut inner = updater.inner.borrow_mut();
     let Some(tries) = inner.newer_data_tries else { return };
@@ -148,7 +162,7 @@ fn retry_for_newer_data(window: &AppWindow, updater: &Updater, asked: Asked, end
         inner.newer_data_retry = None;
         return;
     }
-    let wait = NEWER_DATA_RETRY.saturating_mul(2u32.saturating_pow(tries)).min(AFTER_FAILURE);
+    let wait = NEWER_DATA_RETRY.saturating_mul(2u32.saturating_pow(tries)).min(NEWER_DATA_LONGEST);
     inner.newer_data_tries = Some(tries.saturating_add(1));
     let (weak, shared) = (window.as_weak(), updater.clone());
     let timer = slint::Timer::default();
@@ -169,18 +183,20 @@ enum Ended {
     Failed,
 }
 
-/// (Re)plans the next automatic check: after `after`, or from the saved last check when `None`.
-/// Any timer planned before is dropped. No timer when automatic checks are off.
-pub(super) fn schedule(window: &AppWindow, updater: &Updater, after: Option<Duration>) {
+/// Whether the user is past the screens before the app (setup, lock, licence), so Settings can be opened.
+pub(super) fn settings_reachable(window: &AppWindow) -> bool {
+    !window.get_setup_required() && !window.get_locked() && window.global::<Licence>().get_licensed()
+}
+
+/// (Re)plans the next automatic check, after `wait`. Any timer planned before is dropped. The timer runs
+/// with automatic checks off too: whether to check is decided when it is due (`check_due`).
+pub(super) fn schedule(window: &AppWindow, updater: &Updater, wait: Duration) {
     let mut inner = updater.inner.borrow_mut();
     inner.generation += 1;
     inner.timer = None;
-    let preferences = updater.state.borrow().preferences();
-    if !updater.updates.automatic || !preferences.check_automatically || updater.updates.build == Build::Source {
+    if !updater.updates.automatic || updater.updates.build == Build::Source {
         return;
     }
-    let last = preferences.last_check.and_then(|seconds| Timestamp::from_second(seconds).ok());
-    let wait = after.unwrap_or_else(|| first_check_in(last, Timestamp::now()));
     let generation = inner.generation;
     let (weak, shared) = (window.as_weak(), updater.clone());
     let timer = slint::Timer::default();
@@ -189,17 +205,54 @@ pub(super) fn schedule(window: &AppWindow, updater: &Updater, after: Option<Dura
             return;
         }
         if let Some(window) = avalio_lite_ui_workspace::alive(&weak) {
-            automatic_check(&window, &shared);
+            check_due(&window, &shared);
         }
     });
     inner.timer = Some(timer);
     log::info!("next automatic check in {wait:?}");
 }
 
-/// What the timer runs: a check whose failure only changes the Settings line. Public for the
-/// headless tests, which have no event loop for the timer to fire on.
+/// What the timer runs. With automatic checks off it only looks where Settings can't be opened, since a
+/// newer version may be what gets the user further.
+fn check_due(window: &AppWindow, updater: &Updater) {
+    if settings_reachable(window) && !updater.state.borrow().preferences().check_automatically {
+        schedule(window, updater, AFTER_ANSWER);
+    } else {
+        automatic_check(window, updater);
+    }
+}
+
+/// A check whose failure only changes the Settings line. Public for the headless tests, which have no event
+/// loop for the timer to fire on.
 pub fn automatic_check(window: &AppWindow, updater: &Updater) {
-    check_now(window, updater, Asked::Automatically);
+    let asked = if settings_reachable(window) { Asked::Automatically } else { Asked::BeforeSettings };
+    check_now(window, updater, asked);
+}
+
+/// Back on a screen before the app (locked again, or the licence ended): what the checks in the app left
+/// out, by a skip or with automatic checks off, is looked for at once.
+pub(super) fn app_left(window: &AppWindow, updater: &Updater) {
+    let preferences = updater.state.borrow().preferences();
+    let left_out = !preferences.check_automatically || preferences.skipped_version.is_some();
+    if left_out && updater.inner.borrow().offer.is_none() {
+        schedule(window, updater, FIRST_CHECK_DELAY);
+    }
+}
+
+/// The app is reached: a version offered on a screen before it although it was skipped goes back to being
+/// skipped, as in Settings. Not once its download has begun.
+pub(super) fn app_reached(window: &AppWindow, updater: &Updater) {
+    let skipped = updater.state.borrow().preferences().skipped_version;
+    let skipped = skipped.and_then(|text| semver::Version::parse(&text).ok());
+    let mut inner = updater.inner.borrow_mut();
+    if !std::mem::take(&mut inner.offered_before_settings) || inner.download.is_some() {
+        return;
+    }
+    let version = inner.offer.as_ref().map(|offer| offer.version().clone());
+    let Some(version) = version.filter(|version| skipped.is_some_and(|skipped| *version <= skipped)) else { return };
+    inner.skip_offer(version);
+    drop(inner);
+    show(window, updater);
 }
 
 /// Checks now, on its own thread (`avalio-lite-update`), abandoned at quit.
@@ -240,9 +293,21 @@ fn checked(window: &AppWindow, updater: &Updater, asked: Asked, status: Result<S
     // a check whose thread broke off counts as failed everywhere
     let status = status.unwrap_or_else(|Panicked| broke_off(updater));
     let ended = if matches!(status, Status::Failed(_)) { Ended::Failed } else { Ended::Answered };
+    let in_the_app = settings_reachable(window);
+    if ended == Ended::Answered {
+        updater.inner.borrow_mut().offered_before_settings = asked.before_settings(in_the_app);
+    }
     record(updater, &status);
+    let mut wait = next_check_in(&status);
+    if in_the_app {
+        // the user got past the screens before the app while it was under way, if it was asked there
+        app_reached(window, updater);
+    } else if matches!(status, Status::Skipped(_)) {
+        // asked in the app, answered on a screen before it, where a skipped version is offered
+        wait = FIRST_CHECK_DELAY;
+    }
     report(window, updater, asked, &status);
-    schedule(window, updater, Some(next_check_in(ended == Ended::Answered)));
+    schedule(window, updater, wait);
     retry_for_newer_data(window, updater, asked, ended);
     show(window, updater);
 }
@@ -269,8 +334,7 @@ fn record(updater: &Updater, status: &Status) {
 }
 
 /// Logs the result; a failure is said when the user asked for the check in Settings, and a successful
-/// check's time is saved as the last check. Not one that found a version to offer: its banner lasts as
-/// long as the window, so the next start has to look again to show it.
+/// check's time is saved as the last check.
 fn report(window: &AppWindow, updater: &Updater, asked: Asked, status: &Status) {
     match status {
         Status::Failed(reasons) => {
@@ -284,12 +348,7 @@ fn report(window: &AppWindow, updater: &Updater, asked: Asked, status: &Status) 
         }
         other => {
             log::info!("check finished: {other:?}");
-            let mut state = updater.state.borrow_mut();
-            let noted = match other {
-                Status::Available(_) => state.forget_last_check(),
-                _ => state.set_last_check(Timestamp::now()),
-            };
-            if let Err(error) = noted {
+            if let Err(error) = updater.state.borrow_mut().set_last_check(Timestamp::now()) {
                 log::warn!("couldn't note when updates were last checked: {error}");
             }
         }

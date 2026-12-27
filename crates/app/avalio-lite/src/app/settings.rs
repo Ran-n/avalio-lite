@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:53:31.368093
-+ Revised: 	2026/12/24 13:14:50.693286
++ Revised: 	2026/12/27 13:26:49.304886
 */
 
 //! The Settings screen: language, theme, moving the data, switching database.
@@ -95,9 +95,14 @@ fn wire_language(window: &AppWindow, state: &SharedState, reword: Reword) {
         }
         language::apply(window, language);
         view::clear_messages(window);
+        window.set_unlock_error(SharedString::new());
         avalio_lite_ui_shortcuts::show(window, &shared);
-        // numbers in the sheet carry the language's decimal separator, so redraw it
-        avalio_lite_ui_gradebook::redraw(window, &shared);
+        // numbers in the sheet carry the language's decimal separator, so redraw it; on the screens before the
+        // app there may be none
+        let open = shared.borrow().connection().is_some();
+        if open {
+            avalio_lite_ui_gradebook::redraw(window, &shared);
+        }
         reword(window);
     }));
 

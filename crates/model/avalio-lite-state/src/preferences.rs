@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 22:29:57.630220
-+ Revised: 	2026/12/25 03:49:56.481944
++ Revised: 	2026/12/27 13:26:50.071732
 */
 
 //! The view preferences and keyboard shortcuts kept in the settings file.
@@ -51,11 +51,14 @@ impl AppState {
 
     /// The current view preferences: those of the chosen database's settings, else those last read
     /// from the settings file (e.g. when its database went missing), else the defaults. A version
-    /// skipped before a database was chosen is in them too.
+    /// skipped, and a language picked, before a database was chosen are in them too.
     pub fn preferences(&self) -> Preferences {
         let mut preferences = self.settings().map(|config| config.preferences.clone()).unwrap_or_default();
         if let Some(skipped) = &self.pending_skip {
             preferences.skipped_version.clone_from(skipped);
+        }
+        if self.pending_language.is_some() {
+            preferences.language = self.pending_language;
         }
         preferences
     }
@@ -103,7 +106,20 @@ impl AppState {
         self.update_preferences(|preferences| preferences.theme = Some(theme))
     }
 
+    /// Before a database is chosen the language goes into the settings file there is (its database went
+    /// missing, say), or, with none, is kept in memory and saved with the settings the choice writes.
     pub fn set_language(&mut self, language: Language) -> Result<()> {
+        if self.config.is_none() {
+            if let Some(mut read) = self.read.clone() {
+                read.preferences.language = Some(language);
+                self.store.save(&read)?;
+                self.read = Some(read);
+            } else {
+                log::info!("the language is kept until a database is chosen");
+                self.pending_language = Some(language);
+            }
+            return Ok(());
+        }
         self.update_preferences(|preferences| preferences.language = Some(language))
     }
 
@@ -161,15 +177,6 @@ impl AppState {
     /// Notes when a successful check ended; a failed one isn't noted.
     pub fn set_last_check(&mut self, at: Timestamp) -> Result<()> {
         self.update_preferences(|preferences| preferences.last_check = Some(at.as_second()))
-    }
-
-    /// Forgets the last check, so the next start looks again at once: a newer version is out, and its
-    /// banner has to come back.
-    pub fn forget_last_check(&mut self) -> Result<()> {
-        if self.preferences().last_check.is_none() {
-            return Ok(());
-        }
-        self.update_preferences(|preferences| preferences.last_check = None)
     }
 
     /// Notes the version now running; returns the one that ran before, if it was another.

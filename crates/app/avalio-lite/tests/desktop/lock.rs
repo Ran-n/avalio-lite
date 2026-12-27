@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.787489
-+ Revised: 	2026/11/29 00:22:38.925701
++ Revised: 	2026/12/27 13:26:49.455820
 */
 
 //! The lock screen: its keypads (numbers, letters, symbols) in English and Galician, the Forgot the
@@ -20,7 +20,7 @@ fn the_lock_keypads_look_right() {
     let mut app = App::start(&config(&fixture), "en");
     assert_eq!(app.state()["locked"], true);
     every_look(&mut app, "lock", |app, image, _, _| {
-        for key in ["1", "5", "9", "0", "Letters", "Erase", "Unlock", "Forgot the PIN?"] {
+        for key in ["1", "5", "9", "0", "Letters", "Erase", "Unlock", "Forgot the PIN?", "Language: English"] {
             assert_on_screen(image, app.located(key), key);
         }
     });
@@ -44,6 +44,33 @@ fn the_lock_keypads_look_right() {
     });
     app.click("Numbers");
     assert_eq!(app.locate("5").len(), 1, "a real click on Numbers brought the number keypad back");
+    app.quit();
+}
+
+/// The flag in the corner opens the list of languages over the lock screen, and picking one is kept.
+#[test]
+#[ignore = "desktop: opens the real window; run with --ignored"]
+fn the_language_changes_from_the_corner_of_the_lock_screen() {
+    let _turn = desktop_support::turn();
+    let fixture = with_locked_sample();
+    let mut app = App::start(&config(&fixture), "en");
+    super::screens::every_look_after(
+        &mut app,
+        "lock-languages",
+        |app| app.click("Language: English"),
+        |app, image, _, _| {
+            for language in ["English", "Galego", "Русский", "中文"] {
+                assert_on_screen(image, app.located(language), language);
+            }
+            app.click_in_popup("English");
+        },
+    );
+    app.click("Language: English");
+    app.click_in_popup("Galego");
+    assert_eq!(app.state()["language"], "gl");
+    app.quit();
+    let mut app = App::start(&config(&fixture), "en");
+    assert_eq!(app.state()["language"], "gl", "kept for the next start");
     app.quit();
 }
 

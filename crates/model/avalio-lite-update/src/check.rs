@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/15 17:41:59.052384
-+ Revised: 	2026/12/24 23:02:24.816062
++ Revised: 	2026/12/27 13:26:50.236086
 */
 
 //! The check: every source asked at once, the newest version any of them reports considered, and
@@ -11,19 +11,17 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::time::Duration;
 
-use jiff::Timestamp;
-
 use super::release::{Asset, CheckError, Release};
 use super::source::SharedSource;
 use super::target::{Build, checksum_name, signature_name};
 
-/// The first automatic check waits this long after the window opens, so it doesn't compete with
-/// start-up.
-pub const FIRST_CHECK_DELAY: Duration = Duration::from_secs(60);
-/// After a successful check, the next automatic one.
-pub const AFTER_SUCCESS: Duration = Duration::from_secs(24 * 60 * 60);
-/// After a failed check, the next automatic one.
-pub const AFTER_FAILURE: Duration = Duration::from_secs(60 * 60);
+/// Every start checks this long after the window opens, however recent the last check was: whoever opens
+/// the app sees a new version within seconds.
+pub const FIRST_CHECK_DELAY: Duration = Duration::from_secs(2);
+/// After a check that got an answer, the next automatic one.
+pub const AFTER_ANSWER: Duration = Duration::from_secs(60 * 60);
+/// After a failed check, or one that met a release still without its files, the next automatic one.
+pub const AFTER_FAILURE: Duration = Duration::from_secs(15 * 60);
 
 /// A newer release this build can install: its files and their proof.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -153,19 +151,11 @@ pub fn decide(
     }
 }
 
-/// How long until the first automatic check after the window opened: at least
-/// `FIRST_CHECK_DELAY`, else when a day has passed since the last successful check. A last check
-/// in the future (the clock was ahead then, or was set back) says nothing about when the forges were
-/// really asked, so it counts as none.
-pub fn first_check_in(last_check: Option<Timestamp>, now: Timestamp) -> Duration {
-    // a negative time since then doesn't convert: the check is due
-    let since = last_check.and_then(|last| Duration::try_from(now.duration_since(last)).ok());
-    let due = since.map_or(Duration::ZERO, |since| AFTER_SUCCESS.saturating_sub(since));
-    due.max(FIRST_CHECK_DELAY)
-}
-
-/// How long until the next automatic check after one ended.
-#[expect(clippy::fn_params_excessive_bools, reason = "the outcome of the check that ended, mapped to a wait")]
-pub fn next_check_in(succeeded: bool) -> Duration {
-    if succeeded { AFTER_SUCCESS } else { AFTER_FAILURE }
+/// How long until the next automatic check after one that ended with `status`.
+pub fn next_check_in(status: &Status) -> Duration {
+    match status {
+        // a release whose files are still going up is complete within minutes
+        Status::Failed(_) | Status::NoBuild(_) => AFTER_FAILURE,
+        Status::UpToDate | Status::Available(_) | Status::Skipped(_) | Status::SourceBuild => AFTER_ANSWER,
+    }
 }

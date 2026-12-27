@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 22:32:31.516106
-+ Revised: 	2026/12/24 13:15:15.160057
++ Revised: 	2026/12/27 13:26:50.826023
 */
 
 //! The parts of the window every feature shows: the setup screen, the folders in Settings, and the error and
@@ -19,6 +19,16 @@ use avalio_lite_ui_shared::ui::{AppWindow, SetupNotice};
 use avalio_lite_ui_texts as i18n;
 
 pub fn show_setup(window: &AppWindow, reason: &SetupReason) {
+    let default_folder = display(&config::default_data_dir());
+    show_setup_reason(window, reason);
+    window.set_setup_database_folder(default_folder.clone());
+    window.set_setup_log_folder(default_folder);
+    window.set_error_message(SharedString::new());
+    window.set_setup_required(true);
+}
+
+/// What the setup screen says about why it is there, in the current language.
+fn show_setup_reason(window: &AppWindow, reason: &SetupReason) {
     let in_words = |error| i18n::error_message(i18n::current(), error);
     let (notice, detail) = match reason {
         SetupReason::FirstRun => (SetupNotice::FirstRun, String::new()),
@@ -27,13 +37,18 @@ pub fn show_setup(window: &AppWindow, reason: &SetupReason) {
         SetupReason::DatabaseUnusable(error) => (SetupNotice::DatabaseUnusable, in_words(error)),
         SetupReason::LeftLocked(path) => (SetupNotice::LeftLocked, path.display().to_string()),
     };
-    let default_folder = display(&config::default_data_dir());
     window.set_setup_notice(notice);
     window.set_setup_notice_detail(detail.into());
-    window.set_setup_database_folder(default_folder.clone());
-    window.set_setup_log_folder(default_folder);
-    window.set_error_message(SharedString::new());
-    window.set_setup_required(true);
+}
+
+/// Says again, in the language just chosen, the error the app started with, while the setup screen is still
+/// about it; the folders typed there stay.
+pub fn reword_setup(window: &AppWindow, start: &SetupReason) {
+    let about_an_error =
+        matches!(window.get_setup_notice(), SetupNotice::ConfigUnreadable | SetupNotice::DatabaseUnusable);
+    if window.get_setup_required() && about_an_error {
+        show_setup_reason(window, start);
+    }
 }
 
 pub fn show_main(window: &AppWindow, config: &AppConfig) {

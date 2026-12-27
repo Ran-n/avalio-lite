@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 01:29:26.446699
-+ Revised: 	2026/12/25 16:05:20.846309
++ Revised: 	2026/12/27 13:26:49.261304
 */
 
 //! The process around the window: logging and panics, `--version`, the real ports the updater
@@ -118,7 +118,7 @@ fn launch(logger: &'static FileLogger, dialogs: SharedDialogs, system_language: 
     // they stop when dropped, as this function ends
     let _licence_lines = avalio_lite_ui_licence::keep_current(&session.window, &client);
     avalio_lite_ui_update::after_start(&session.window, &session.updater);
-    // the first automatic check a minute after the window opens, then daily; stops with the window
+    // the first automatic check 2 s after the window opens, then hourly; stops with the window
     avalio_lite_ui_update::start(&session.window, &session.updater);
     if let Err(error) = &checks {
         licence_checks_failed(&session.window, error);

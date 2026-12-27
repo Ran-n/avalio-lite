@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:02.332977
-+ Revised: 	2026/12/24 13:14:51.209352
++ Revised: 	2026/12/27 13:26:49.353404
 */
 
 //! The first-run setup screen: how it looks in English and Galician, and creating the database from it.
@@ -33,6 +33,7 @@ fn the_setup_screen_looks_right() {
         assert_on_screen(image, create, "Create database");
         let open = app.located("Open an existing database…");
         assert_on_screen(image, open, "Open an existing database");
+        assert_on_screen(image, app.located("Language: English"), "the flag in the corner");
     });
     app.quit();
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 14:38:03.369463
-+ Revised: 	2026/12/24 13:14:51.409599
++ Revised: 	2026/12/27 13:26:49.501715
 */
 
 //! The Settings page: its looks in English and Galician (the top, the shortcuts, a row recording its
@@ -63,7 +63,7 @@ fn the_settings_page_looks_right() {
             for name in ["English", "Galego", "Español", "中文", "Valyrio"] {
                 assert_on_screen(image, app.located(name), name);
             }
-            app.click("English");
+            app.click_in_popup("English");
         },
     );
     every_look_after(

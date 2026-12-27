@@ -530,8 +530,8 @@ msgstr "Renovationem irrita"
 msgid "Stop skipping {}"
 msgstr "Desine versionem {} omittere"
 
-msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
-msgstr "avalio lite novas versiones in GitHub et GitLab semel in die quaerit et te monet, cum una prodit. Nihil de te mittit."
+msgid "avalio lite looks for new versions on GitHub and GitLab when it opens and every hour, and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite novas versiones in GitHub et GitLab cum aperitur et singulis horis quaerit et te monet, cum una prodit. Nihil de te mittit."
 
 msgid "About"
 msgstr "De"

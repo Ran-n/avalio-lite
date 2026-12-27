@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.603056
-+ Revised: 	2026/12/24 23:02:55.886741
++ Revised: 	2026/12/27 13:26:50.773729
 */
 
 //! Wires the Update global's callbacks to the updater: one `wire_<callback>` per callback, each
@@ -9,16 +9,15 @@
 
 use std::sync::atomic::Ordering;
 
-use jiff::ZonedDateTime;
 use slint::ComponentHandle;
 
 use avalio_lite_ui_shared::ui::{AppWindow, Update};
 use avalio_lite_ui_workspace::{report_failure, with_window, with_window1};
-use avalio_lite_update::check::Status;
+use avalio_lite_update::check::FIRST_CHECK_DELAY;
 
 use super::installing::install;
 use super::old_copy;
-use super::schedule::{Asked, check_now, schedule};
+use super::schedule::{Asked, app_left, app_reached, check_now, schedule, settings_reachable};
 use super::updater::{Step, Updater};
 use super::view::show;
 
@@ -33,7 +32,23 @@ pub fn wire(window: &AppWindow, updater: &Updater) {
     wire_stop_skipping(window, updater);
     wire_dismiss(window, updater);
     wire_dismiss_updated(window, updater);
+    wire_app_reached(window, updater);
+    wire_app_left(window, updater);
     old_copy::wire(window, updater);
+}
+
+/// The last of the screens before the app is gone.
+fn wire_app_reached(window: &AppWindow, updater: &Updater) {
+    let shared = updater.clone();
+    let callback = with_window(window, move |window| app_reached(window, &shared));
+    window.global::<Update>().on_app_reached(callback);
+}
+
+/// One of the screens before the app is back.
+fn wire_app_left(window: &AppWindow, updater: &Updater) {
+    let shared = updater.clone();
+    let callback = with_window(window, move |window| app_left(window, &shared));
+    window.global::<Update>().on_app_left(callback);
 }
 
 /// Check now: a check by the user, whose failure is shown.
@@ -62,7 +77,7 @@ fn wire_set_automatic(window: &AppWindow, updater: &Updater) {
         if let Err(error) = saved {
             report_failure!(window, "saving the update setting", &error);
         }
-        schedule(window, &shared, None);
+        schedule(window, &shared, FIRST_CHECK_DELAY);
         show(window, &shared);
     });
     window.global::<Update>().on_set_automatic(callback);
@@ -103,10 +118,13 @@ fn wire_skip(window: &AppWindow, updater: &Updater) {
             report_failure!(window, "skipping the version", &error);
             return;
         }
+        let version = offer.version().clone();
         let mut inner = shared.inner.borrow_mut();
-        let checked = inner.status.as_ref().map_or_else(ZonedDateTime::now, |(_, at)| at.clone());
-        inner.status = Some((Status::Skipped(offer.version().clone()), checked));
-        inner.offer = None;
+        if !settings_reachable(window) {
+            // the checks on a screen before the app look past a skipped version: not again in this run
+            inner.dismissed = Some(version.clone());
+        }
+        inner.skip_offer(version);
         drop(inner);
         show(window, &shared);
     });
@@ -122,6 +140,7 @@ fn wire_stop_skipping(window: &AppWindow, updater: &Updater) {
             report_failure!(window, "no longer skipping the version", &error);
             return;
         }
+        shared.inner.borrow_mut().dismissed = None;
         show(window, &shared);
         check_now(window, &shared, Asked::ByTheUser);
     });

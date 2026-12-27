@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/02 21:31:24.223445
-+ Revised: 	2026/12/25 03:50:25.445352
++ Revised: 	2026/12/27 13:26:50.855599
 -->
 
 # Design decisions
@@ -163,9 +163,11 @@ update themselves the same way, whatever they are written in; this is that stand
   `avalio-lite-asset-name`, so the two can't drift apart.
 - **The check** (`source`, `check`): GitHub's and GitLab's latest release are asked at the same time
   on every check; the newest version either reports wins, so one forge can't hide a release or stop
-  the updates by being down. A pre-release is only offered to a pre-release. The first automatic
-  check is a minute after the window opens, then a day after the last successful check, or an hour
-  after a failed one. Requests carry only the URL, `Accept` and `User-Agent`.
+  the updates by being down. A pre-release is only offered to a pre-release. Every
+  start checks 2 s after the window opens, however recent the last check was, and while the app stays
+  open it checks again an hour after an answer, or 15 minutes after a failed check or a release whose
+  files aren't all up yet. Until 2026-12-27 a check in the last day put the one at start off, so a new
+  version could go unsaid for a day. Requests carry only the URL, `Accept` and `User-Agent`.
 - **The proof** (`signature`, `download`): every asset has `<asset>.b3` (its BLAKE3 hash) and
   `<asset>.minisig`, a signature in minisign's format (`signature::minisign`), so anyone can check a
   file with `minisign -Vm <file> -P <key>`. Its trusted comment is the release statement,
@@ -194,8 +196,11 @@ update themselves the same way, whatever they are written in; this is that stand
   starts again. One that doesn't
   answer in time is reported as unknown, not as failed. Updating installed copies through their setup
   instead is item 85 in `TODO.md`.
-- **When to look again:** an offer isn't recorded as a finished check, so the next start looks again; a
-  check dated in the future counts as none; the version a newer database needs is looked for again after
+- **Before the app:** on the setup, PIN and licence screens Settings can't be opened, so the automatic
+  check runs there even when it is switched off, and offers a skipped version: it may be what gets the user
+  further. Once the app is reached the skip counts again and the offer goes; skipping it on such a screen
+  hides it for that run.
+- **When to look again for newer data:** the version a newer database needs is looked for again after
   60 s, doubling up to an hour.
 - **Certificates:** Windows' own store, so the app works on a school's network that inspects HTTPS. The
   release signature is still what makes a download trusted. The licence client does the same: such a

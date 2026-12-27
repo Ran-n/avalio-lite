@@ -531,8 +531,8 @@ msgstr "Cancelar la actualización"
 msgid "Stop skipping {}"
 msgstr "Dejar de saltar la versión {}"
 
-msgid "avalio lite looks for new versions on GitHub and GitLab once a day and tells you when one is out. It sends nothing about you."
-msgstr "avalio lite busca nuevas versiones en GitHub y GitLab una vez al día y te avisa cuando sale una. No envía nada sobre ti."
+msgid "avalio lite looks for new versions on GitHub and GitLab when it opens and every hour, and tells you when one is out. It sends nothing about you."
+msgstr "avalio lite busca nuevas versiones en GitHub y GitLab al abrirse y cada hora, y te avisa cuando sale una. No envía nada sobre ti."
 
 msgid "About"
 msgstr "Acerca de"

@@ -1,18 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.562793
-+ Revised: 	2026/12/24 23:02:27.167011
++ Revised: 	2026/12/27 13:26:50.285139
 */
 
-//! Checking the forges for a newer release: which sources are asked, failures and the daily schedule.
+//! Checking the forges for a newer release: which sources are asked, failures and the schedule.
 
 use crate::support::{BUILD, release};
 use avalio_lite_signature::test_support::keys;
 use avalio_lite_signature::test_support::release_key;
 use avalio_lite_signature::test_support::version;
 use avalio_lite_update::check::{
-    AFTER_FAILURE, AFTER_SUCCESS, FIRST_CHECK_DELAY, Status, ask_all, check, decide, first_check_in, next_check_in,
-    offered,
+    AFTER_ANSWER, AFTER_FAILURE, FIRST_CHECK_DELAY, Status, ask_all, check, decide, next_check_in, offered,
 };
 use avalio_lite_update::download::{self, Fetch, Limits, Saving};
 use avalio_lite_update::release::{CheckError, NetworkError, Release};
@@ -25,7 +24,6 @@ use avalio_lite_update::target::{
 use avalio_lite_update::test_support::fixed::FixedRelease;
 use avalio_lite_update::test_support::http;
 use avalio_lite_update::test_support::releases::{self, Published, TARGET};
-use jiff::{SignedDuration, Timestamp};
 use proptest::prelude::*;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -328,21 +326,16 @@ fn the_real_forges_name_the_latest_release() {
 // Schedule
 
 #[test]
-fn the_first_check_waits_a_minute_or_until_a_day_has_passed() {
-    let now = Timestamp::now();
-    assert_eq!(first_check_in(None, now), FIRST_CHECK_DELAY);
-    assert_eq!(first_check_in(Some(now - SignedDuration::from_hours(3 * 24)), now), FIRST_CHECK_DELAY);
-    let in_an_hour = first_check_in(Some(now - SignedDuration::from_hours(23)), now);
-    assert!(in_an_hour <= Duration::from_secs(3600) && in_an_hour > Duration::from_secs(3590), "{in_an_hour:?}");
+fn every_start_checks_at_once_then_hourly_and_sooner_after_no_answer() {
     assert_eq!(
-        first_check_in(Some(now + SignedDuration::from_hours(30 * 24)), now),
-        FIRST_CHECK_DELAY,
-        "a last check in the future was never made: the clock was wrong then or is now"
+        (FIRST_CHECK_DELAY, AFTER_ANSWER, AFTER_FAILURE),
+        (Duration::from_secs(2), Duration::from_secs(3_600), Duration::from_secs(900))
     );
-}
-
-#[test]
-fn after_a_check_the_next_is_a_day_or_an_hour_away() {
-    assert_eq!((next_check_in(true), next_check_in(false)), (AFTER_SUCCESS, AFTER_FAILURE));
-    assert_eq!((AFTER_SUCCESS, AFTER_FAILURE), (Duration::from_secs(86_400), Duration::from_secs(3_600)));
+    for answered in [Status::UpToDate, Status::Skipped(version("9.9.9"))] {
+        assert_eq!(next_check_in(&answered), AFTER_ANSWER, "{answered:?}");
+    }
+    let still_going_up = Status::NoBuild(version("9.9.9"));
+    for unanswered in [Status::Failed(Vec::new()), still_going_up] {
+        assert_eq!(next_check_in(&unanswered), AFTER_FAILURE, "{unanswered:?}");
+    }
 }

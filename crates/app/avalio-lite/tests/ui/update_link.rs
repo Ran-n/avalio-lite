@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:12:57.271229
-+ Revised: 	2026/12/24 23:02:57.743293
++ Revised: 	2026/12/27 13:26:49.733603
 */
 
 //! "Check for updates now" on the screens before the app itself (lock, licence, setup), where Settings
@@ -9,8 +9,8 @@
 
 use crate::common::Ui;
 use crate::driver::{click, english, shows, shows_text};
-use crate::fixtures::{encrypted, seeded};
-use crate::screens::{automatic_check, next_version, release, unlicensed, update};
+use crate::fixtures::encrypted;
+use crate::screens::{next_version, release, unlicensed, update};
 use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_shared::ui::UpdateBanner;
 use avalio_lite_ui_texts::{Message, UpdateMessage};
@@ -51,19 +51,6 @@ fn a_check_that_fails_there_is_said_under_the_link_only() {
         assert!(ui.session.window.get_error_message().is_empty(), "{screen}: not twice");
         assert!(!update(&ui).get_checking(), "{screen}");
     }
-}
-
-/// Whoever skipped a version and then can't get in needs just that version.
-#[test]
-fn the_link_offers_a_skipped_version_too() {
-    let ui = seeded();
-    ui.releases.set(Ok(release(&next_version())));
-    automatic_check(&ui);
-    click(&ui, "Skip this version");
-    automatic_check(&ui);
-    assert_eq!(update(&ui).get_banner(), UpdateBanner::Hidden, "skipped");
-    update(&ui).invoke_check_from_any_screen();
-    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
 }
 
 #[test]

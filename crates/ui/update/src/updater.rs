@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 03:55:27.325306
-+ Revised: 	2026/12/24 23:02:55.619203
++ Revised: 	2026/12/27 13:26:50.728865
 */
 
 //! The updater's state, shared by the other UI modules: what the check found, the offer, the
@@ -80,7 +80,9 @@ pub(super) struct Inner {
     pub(super) status: Option<(Status, ZonedDateTime)>,
     /// the newer version on offer; a failed check never removes it
     pub(super) offer: Option<Offer>,
-    /// × hid the banner for this version until the next start
+    /// the offer came from a check on a screen before the app, which looks past a skipped version
+    pub(super) offered_before_settings: bool,
+    /// ×, or a skip, hid the banner for this version until the next start
     pub(super) dismissed: Option<semver::Version>,
     /// whether a check is running
     pub(super) checking: bool,
@@ -102,6 +104,15 @@ pub(super) struct Inner {
     /// answer about it, and the timer for the next (`None`: nothing to find)
     pub(super) newer_data_tries: Option<u32>,
     pub(super) newer_data_retry: Option<slint::Timer>,
+}
+
+impl Inner {
+    /// The offer of `version` goes, and the status line says it is skipped.
+    pub(super) fn skip_offer(&mut self, version: semver::Version) {
+        let checked = self.status.as_ref().map_or_else(ZonedDateTime::now, |(_, at)| at.clone());
+        self.status = Some((Status::Skipped(version), checked));
+        self.offer = None;
+    }
 }
 
 /// The updater as the window holds it: the state, the settings and the mutable part behind a cell.

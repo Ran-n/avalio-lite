@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:57:25.206010
-+ Revised: 	2026/12/25 03:49:48.539132
++ Revised: 	2026/12/27 13:26:48.981433
 -->
 
 # Backlog
@@ -13,13 +13,13 @@ against the code as it is then.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **1** | **1** |
+| **1** | **0** |
 
 Next backlog number: 2
 
 ## Index
 
-- [B1. Choose the language before there is a database](#b1-choose-the-language-before-there-is-a-database)
+(none yet)
 
 ## Using the backlog
 
@@ -50,14 +50,3 @@ Next backlog number: 2
 ```
 
 ---
-
-## B1. Choose the language before there is a database
-
-**Added:** 2026-12-24
-**Why:** the interface follows Windows' language until one is picked in **Settings → Language**, and Settings opens only once there is a database, unlocked and licensed. Someone whose Windows is in another language can't change it on the first-run, PIN and licence screens, where the texts on a forgotten PIN matter most.
-**Goal:** a small language button on those three screens, with the same list as Settings. The choice is kept once there are settings to keep it in.
-
-### Notes
-- `AppState::set_language` refuses before a database is chosen; `pending_skip` in `crates/model/avalio-lite-state/src/lib.rs` shows how a choice waits for the first settings.
-- `gradebook::redraw` must be skipped with no database open, or it reports that none is.
-- The screens: `setup-page.slint`, `lock/lock-page.slint`, `licence/licence-page.slint`; the list: `settings/language-card.slint`.

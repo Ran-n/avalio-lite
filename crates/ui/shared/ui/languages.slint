@@ -1,4 +1,4 @@
-// The languages the app speaks, as the Settings picker lists them; filled from crates/ui/texts/src/lib.rs, which
+// The languages the app speaks, as the picker (language-picker.slint) lists them; filled from crates/ui/texts/src/lib.rs, which
 // alone knows them.
 
 export struct LanguageOption {
@@ -12,7 +12,7 @@ export struct LanguageOption {
 
 export global Languages {
     in property <[LanguageOption]> list;
-    // the own name of the language in use, which the Settings picker shows
+    // the own name of the language in use, which the picker shows
     in property <string> current-name;
     in property <image> current-flag;
 }

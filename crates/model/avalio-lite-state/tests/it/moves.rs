@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:37.259198
-+ Revised: 	2026/12/25 16:05:21.378925
++ Revised: 	2026/12/27 13:26:50.117497
 */
 
 //! Moving the database and the logs: where they go, what is refused, and what is kept when a move fails.
@@ -14,7 +14,6 @@ use avalio_lite_shortcuts::{Action, ShortcutChangeError};
 use avalio_lite_state::Startup;
 use avalio_lite_state::test_support::Fixture;
 use avalio_lite_storage::test_support::hold_against_removal;
-use avalio_lite_ui_texts::Language;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -530,7 +529,6 @@ fn preference_changes_without_a_database_are_refused() {
     let fixture = Fixture::new();
     let mut state = fixture.state();
     assert!(matches!(state.set_theme(ThemeChoice::Dark), Err(AppError::NoDatabaseOpen)));
-    assert!(matches!(state.set_language(Language::Galician), Err(AppError::NoDatabaseOpen)));
     assert!(matches!(state.set_show_column_settings(false), Err(AppError::NoDatabaseOpen)));
     assert!(matches!(
         state.set_shortcut(Action::Lock, "Ctrl+K".parse().unwrap()),

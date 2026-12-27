@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:33.279437
-+ Revised: 	2026/12/24 23:02:14.697676
++ Revised: 	2026/12/27 13:26:49.649056
 */
 
 //! The update banner and Settings › Updates: what each check result shows.
@@ -41,7 +41,7 @@ fn a_newer_release_shows_the_banner_and_the_settings_line() {
         english(&Message::Update(UpdateMessage::Available { version: &version, time }))
     });
     assert!(update(&ui).get_available());
-    assert_eq!(saved_preferences(&ui.fixture).last_check, None, "the next start looks again, to offer it again");
+    assert!(saved_preferences(&ui.fixture).last_check.is_some(), "noted; the next start looks again whatever it says");
     assert_eq!((ui.releases.calls(), ui.gitlab.calls()), (1, 1), "both forges were asked");
 }
 

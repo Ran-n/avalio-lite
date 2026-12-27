@@ -1,14 +1,21 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.847939
-+ Revised: 	2026/12/24 13:14:53.982229
++ Revised: 	2026/12/27 13:26:49.605275
 */
 
 //! Settings › language and theme, and the keyboard and screen-reader reach of those controls.
 
-use crate::driver::{PIN, choose_language, click, find, gradebook, key, press_enter, shows, shows_text, type_into};
-use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded};
+use crate::common::Ui;
+use crate::driver::{
+    PIN, choose_language, click, click_element, find, gradebook, key, language_button, press_enter, shows, shows_text,
+    type_into, with_control,
+};
+use crate::fixtures::{cell_text, encrypted, open_settings, saved_preferences, seeded, unlock};
+use crate::screens::{licence, unlicensed};
 use avalio_lite_config::ThemeChoice;
+use avalio_lite_state::test_support::Fixture;
+use avalio_lite_ui_shared::testing::ElementHandle;
 use avalio_lite_ui_shared::ui::Theme;
 use avalio_lite_ui_texts::{Language, LanguageDetails};
 use avalio_lite_ui_workspace::theme::{apply_preference, dark_from, windows_prefers_dark};
@@ -147,9 +154,7 @@ fn the_picker_lists_every_language_by_its_own_name_and_each_switches_the_app() {
     let ui = seeded();
     open_settings(&ui);
     assert!(!shows(&ui, "Español"), "the list stays shut until asked for");
-    let picker =
-        avalio_lite_ui_shared::testing::ElementHandle::find_by_element_id(&ui.session.window, "LanguageCard::picker");
-    crate::driver::click_element(&picker.into_iter().next().unwrap());
+    click_element(&language_button(&ui));
     for language in avalio_lite_ui_texts::LANGUAGES {
         assert!(shows(&ui, language.native_name()), "{} is offered", language.native_name());
     }
@@ -171,4 +176,108 @@ fn a_spanish_windows_opens_the_app_in_spanish() {
     let ui = crate::common::Ui::open_in(fixture, Language::from_locale(Some("es-MX")));
     assert_eq!(ui.session.window.get_language_code(), "es");
     assert!(shows(&ui, "Inicio") && !shows_text(&ui, "Start with a class"), "the home page is in Spanish");
+}
+
+// ---------------------------------------------------------------------------------------------
+// The flag on the screens before the app
+
+/// A screen before the app: its name, what opens it, and a text of its own in Galician.
+type Screen = (&'static str, fn() -> Ui, &'static str);
+
+#[test]
+fn every_screen_before_the_app_changes_language_from_its_flag() {
+    // opened one after the other: two apps can't be open in one test
+    let screens: [Screen; 3] = [
+        ("setup", || Ui::open(Fixture::new()), "Crear base de datos"),
+        ("lock", encrypted, "Esqueciches o PIN?"),
+        ("licence", unlicensed, "Facer copia dos meus datos"),
+    ];
+    for (screen, open, galician) in screens {
+        let ui = open();
+        assert!(shows(&ui, "Language: English"), "{screen}: the flag says the language to a screen reader");
+        choose_language(&ui, "Galego");
+        assert_eq!(ui.session.window.get_language_code(), "gl", "{screen}");
+        assert!(shows(&ui, galician), "{screen}");
+        assert!(!shows(&ui, "Deutsch"), "{screen}: the list closed");
+        assert!(ui.session.window.get_error_message().is_empty(), "{screen}");
+        assert_eq!(ui.session.state.borrow().preferences().language, Some(Language::Galician), "{screen}");
+    }
+}
+
+#[test]
+fn the_flag_goes_once_the_app_is_reached() {
+    let ui = encrypted();
+    unlock(&ui);
+    let pickers = ElementHandle::find_by_element_id(&ui.session.window, "LanguagePicker::button");
+    assert_eq!(pickers.count(), 0, "from here it is in Settings");
+}
+
+#[test]
+fn a_language_picked_on_the_first_run_screen_is_saved_with_the_database() {
+    let ui = Ui::open(Fixture::new());
+    choose_language(&ui, "Galego");
+    ui.session.window.set_setup_database_folder(ui.fixture.path("data").display().to_string().into());
+    ui.session.window.set_setup_log_folder(ui.fixture.path("logs").display().to_string().into());
+    click(&ui, "Crear base de datos");
+    assert_eq!(saved_preferences(&ui.fixture).language, Some(Language::Galician));
+}
+
+#[test]
+fn what_the_start_screens_say_themselves_follows_the_language() {
+    let ui = unlicensed();
+    licence(&ui).set_key("BRN-7K2M".into());
+    let english = licence(&ui).get_notice();
+    choose_language(&ui, "Galego");
+    assert_ne!(licence(&ui).get_notice(), english, "the licence's notice");
+    assert_eq!(licence(&ui).get_key(), "BRN-7K2M", "the key being typed stays");
+    drop(ui);
+
+    let fixture = Fixture::new();
+    fixture.set_up().shutdown();
+    fs::write(fixture.path("config").join("config.toml"), "not = [toml").unwrap();
+    let ui = Ui::open(fixture);
+    ui.session.window.set_setup_database_folder("D:/typed".into());
+    let english = ui.session.window.get_setup_notice_detail();
+    assert!(!english.is_empty());
+    choose_language(&ui, "Galego");
+    assert_ne!(ui.session.window.get_setup_notice_detail(), english, "the reason the settings weren't read");
+    assert_eq!(ui.session.window.get_setup_database_folder(), "D:/typed", "the folder typed stays");
+}
+
+#[test]
+fn a_wrong_pins_message_goes_with_the_language_it_was_in() {
+    let ui = encrypted();
+    ui.session.window.invoke_unlock("0000".into());
+    assert!(!ui.session.window.get_unlock_error().is_empty());
+    choose_language(&ui, "Galego");
+    assert!(ui.session.window.get_unlock_error().is_empty());
+}
+
+/// The licence can come back by itself while the list is open: the list goes with its button, and the
+/// keyboard is the app's.
+#[test]
+fn the_open_list_goes_when_the_app_is_reached() {
+    let ui = unlicensed();
+    click_element(&language_button(&ui));
+    assert!(shows(&ui, "Deutsch"));
+    licence(&ui).set_licensed(true);
+    crate::update_schedule::pass(std::time::Duration::from_secs(1));
+    assert!(!shows(&ui, "Deutsch"));
+    with_control(&ui, "b");
+    assert!(ui.session.state.borrow().preferences().sidebar_collapsed, "the shortcuts work");
+}
+
+/// The list hands shortcuts on to the window, which must not run them on a screen that has none.
+#[test]
+fn shortcuts_do_nothing_with_the_list_open_before_the_app() {
+    let ui = encrypted();
+    click_element(&language_button(&ui));
+    with_control(&ui, "s");
+    assert!(!gradebook(&ui).get_saved(), "nothing says that everything is saved");
+    with_control(&ui, "b");
+    assert!(!ui.session.state.borrow().preferences().sidebar_collapsed);
+    assert!(ui.session.window.get_locked());
+    click_element(&language_button(&ui));
+    key(&ui, Key::Escape);
+    assert!(!shows(&ui, "Deutsch"), "Escape closes the list");
 }

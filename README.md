@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.260648
-+ Revised: 	2026/12/25 03:49:48.952066
++ Revised: 	2026/12/27 13:26:49.139355
 -->
 
 <div align="center">
@@ -208,7 +208,7 @@ Yes. The app asks for a licence key (it looks like `BRN-XXXX-XXXX-XXXX-XXXX`) th
 <details>
 <summary><b>How do I update?</b></summary>
 
-The app looks for a new version once a day and shows a bar across the top of the window when one is out. Press **Update and restart**: it downloads the new version, checks that it really comes from avalio lite, puts it in place and opens again. **Skip this version** waits for the next one. Your marks and settings stay as they were. **Settings → Updates** turns the daily check off, or looks straight away.
+The app looks for a new version each time it opens, and every hour while it stays open, and shows a bar across the top of the window when one is out. Press **Update and restart**: it downloads the new version, checks that it really comes from avalio lite, puts it in place and opens again. **Skip this version** waits for the next one. Your marks and settings stay as they were. **Settings → Updates** turns these checks off once you are in the app, or looks straight away.
 </details>
 
 <details>

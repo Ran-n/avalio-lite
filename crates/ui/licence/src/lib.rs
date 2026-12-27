@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/07 20:25:34.463651
-+ Revised: 	2026/12/25 16:05:21.504121
++ Revised: 	2026/12/27 13:26:50.323161
 */
 
 //! The licence screen's wiring: what it shows for each answer of the licence client, activating a
@@ -112,6 +112,18 @@ pub fn show(window: &AppWindow, client: &Client, answer: &Answer) {
             licence.set_can_check_again(can_check_again(&status));
             licence.set_licensed(false);
         }
+    }
+}
+
+/// Says again what the licence screen, or the Settings card and the sheet, say about the licence, in the
+/// language just chosen and from the saved state. A key being typed and a check under way stay as they are.
+pub fn reword(window: &AppWindow, client: &Client) {
+    let status = client.status();
+    let licence = window.global::<Licence>();
+    if licence.get_licensed() {
+        show_standing(window, &status);
+    } else if let Some(notice) = notice_for(&status) {
+        licence.set_notice(i18n::licence_notice(i18n::current(), &notice).into());
     }
 }
 

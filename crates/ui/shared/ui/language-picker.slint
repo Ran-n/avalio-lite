@@ -1,0 +1,57 @@
+import { ActionButton, ButtonKind } from "components/buttons.slint";
+import { PopupSurface } from "popup.slint";
+import { Languages } from "languages.slint";
+
+// The one control that changes the language: a button with the flag of the language in use, which opens the
+// list of every language, each by its flag and its own name (never translated), two to a row. With `flag-only`
+// it stands alone in the top right corner of the screens before the app; Settings shows the name too.
+export component LanguagePicker inherits Rectangle {
+    in property <string> language-code;
+    in property <bool> flag-only;
+    callback choose-language(string);
+
+    property <length> option-width: 160px;
+    property <length> option-pitch: 44px;
+
+    width: button.preferred-width;
+    height: button.height;
+
+    button := ActionButton {
+        text: root.flag-only ? "" : Languages.current-name;
+        leading-image: Languages.current-flag;
+        image-only: root.flag-only;
+        opens-list: !root.flag-only;
+        spoken-label: @tr("Language: {}", Languages.current-name);
+        clicked => { list.show(); }
+    }
+
+    list := PopupWindow {
+        // from the button's own edge into the window: the corner's button is at the right one
+        x: root.flag-only ? root.width - self.width : 0px;
+        y: root.height + 8px;
+        width: 2 * root.option-width + 8px + 16px;
+        height: ceil(Languages.list.length / 2) * root.option-pitch + 8px;
+        close-policy: PopupClosePolicy.close-on-click-outside;
+        PopupSurface {
+            // nothing is typed or saved on the screens before the app
+            confirms-saves: !root.flag-only;
+            init => { self.take-keys(); }
+            close => { list.close(); }
+            for language[index] in Languages.list: ActionButton {
+                x: 8px + mod(index, 2) * (root.option-width + 8px);
+                y: 8px + floor(index / 2) * root.option-pitch;
+                width: root.option-width;
+                text: language.name;
+                leading-image: language.flag;
+                kind: root.language-code == language.code ? ButtonKind.primary : ButtonKind.ghost;
+                choice: true;
+                chosen: root.language-code == language.code;
+                // chosen before the list closes, which takes this button away
+                clicked => {
+                    root.choose-language(language.code);
+                    list.close();
+                }
+            }
+        }
+    }
+}

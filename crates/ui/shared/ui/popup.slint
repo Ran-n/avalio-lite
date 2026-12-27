@@ -9,6 +9,8 @@ import { MenuSurface } from "components/menu.slint";
 // doesn't take it by itself asks for it with `take-keys` when it opens.
 export component PopupSurface inherits MenuSurface {
     callback close();
+    // Ctrl+S says that everything is saved
+    in property <bool> confirms-saves: true;
 
     public function take-keys() {
         scope.focus();
@@ -28,7 +30,7 @@ export component PopupSurface inherits MenuSurface {
             }
             // Ctrl+S, pressed by habit, as in the window; not over a value that was refused
             if (event.modifiers.control && !event.modifiers.shift && !event.modifiers.alt && (event.text == "s" || event.text == "S")) {
-                if (Gradebook.own-rounding-error == "") {
+                if (root.confirms-saves && Gradebook.own-rounding-error == "") {
                     Gradebook.confirm-saved();
                 }
                 return accept;

@@ -916,7 +916,6 @@ dependencies = [
  "blake3",
  "dirs",
  "ed25519-dalek",
- "jiff",
  "log",
  "proptest",
  "self-replace",

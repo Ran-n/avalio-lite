@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/25 18:02:37.301828
++ Revised: 	2026/12/27 13:26:49.060809
 -->
 
 # Changelog
@@ -11,6 +11,19 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- The language can be changed on the first-run, PIN and licence screens, from the flag in the top right corner
+
+### Changed
+
+- The app looks for a new version two seconds after every start and then every hour, instead of once a day, so a new version shows as soon as the app is opened; a check that failed is made again after 15 minutes
+- On the first-run, PIN and licence screens the app looks for a new version even with the automatic check off, and offers a skipped one, since Settings can't be opened there
+
+### Fixed
+
+- Changing the language while the licence was being checked let a second check start
 
 ## [0.18.0] - 2026-12-25
 
