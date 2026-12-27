@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 21:04:22.334497
-+ Revised: 	2026/12/27 13:26:49.810396
++ Revised: 	2026/12/27 19:57:07.876193
 */
 
 //! The automatic update checks: when the timers fire, what plans them again and what drops them.
@@ -142,6 +142,26 @@ fn locking_again_offers_the_skipped_version_at_once() {
     with_control(&ui, "l");
     assert!(ui.session.window.get_locked());
     pass(FIRST_CHECK_DELAY + MOMENT);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+}
+
+/// The skip is for one version: a newer one offered on the lock screen stays on offer in the app, and
+/// locking again has nothing left to look for.
+#[test]
+fn a_version_newer_than_the_skipped_one_stays_on_offer() {
+    let ui = locked_with_the_next_version_skipped();
+    let mut later = semver::Version::parse(&next_version()).unwrap();
+    later.patch += 1;
+    ui.releases.set(Ok(release(&later.to_string())));
+    pass(FIRST_CHECK_DELAY + MOMENT);
+    unlock(&ui);
+    pass(MOMENT);
+    assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
+    assert!(update(&ui).get_banner_text().contains(&later.to_string()));
+    with_control(&ui, "l");
+    assert!(ui.session.window.get_locked());
+    pass(FIRST_CHECK_DELAY + MOMENT);
+    assert_eq!(ui.releases.calls(), 1, "already on offer");
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
 }
 

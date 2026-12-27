@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 13:00:31.847939
-+ Revised: 	2026/12/27 13:26:49.605275
++ Revised: 	2026/12/27 19:57:08.112016
 */
 
 //! Settings › language and theme, and the keyboard and screen-reader reach of those controls.
@@ -242,6 +242,26 @@ fn what_the_start_screens_say_themselves_follows_the_language() {
     choose_language(&ui, "Galego");
     assert_ne!(ui.session.window.get_setup_notice_detail(), english, "the reason the settings weren't read");
     assert_eq!(ui.session.window.get_setup_database_folder(), "D:/typed", "the folder typed stays");
+}
+
+/// The error the app started with is over once there is a database: a language chosen in Settings doesn't
+/// word it again.
+#[test]
+fn the_start_error_is_not_reworded_once_setup_is_over() {
+    let fixture = Fixture::new();
+    fs::create_dir_all(fixture.path("config")).unwrap();
+    fs::write(fixture.store().path(), "not = [valid").unwrap();
+    let ui = Ui::open(fixture);
+    let english = ui.session.window.get_setup_notice_detail();
+    assert!(!english.is_empty());
+    ui.session.window.set_setup_database_folder(ui.fixture.path("data").display().to_string().into());
+    ui.session.window.set_setup_log_folder(ui.fixture.path("logs").display().to_string().into());
+    click(&ui, "Create database");
+    assert!(!ui.session.window.get_setup_required(), "{}", ui.session.window.get_error_message());
+    open_settings(&ui);
+    choose_language(&ui, "Galego");
+    assert_eq!(ui.session.window.get_language_code(), "gl");
+    assert_eq!(ui.session.window.get_setup_notice_detail(), english);
 }
 
 #[test]

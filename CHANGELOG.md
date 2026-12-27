@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/27 17:18:33.241960
++ Revised: 	2026/12/27 19:57:12.864966
 -->
 
 # Changelog
@@ -24,6 +24,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - On the first-run, PIN and licence screens the app looks for a new version even with the automatic check off, and offers a skipped one, since Settings can't be opened there
 - The flags in the list of languages have a clearer edge, so the white ones stand out on a light page
 - The README picture of the backup settings shows the new text about updates
+- Tests cover a version newer than the skipped one on the lock screen, a language chosen after a start with an error, and newer data met by a build from source. Nothing in the app changes
 
 ### Fixed
 

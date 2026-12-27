@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/30 22:00:49.030190
-+ Revised: 	2026/12/24 23:02:14.976247
++ Revised: 	2026/12/27 19:57:08.013241
 */
 
 //! A database made by a newer version (the old copy can't open it): the app looks for that version
@@ -15,6 +15,7 @@ use crate::screens::{automatic_check, next_version, release, update};
 use crate::update_schedule::pass;
 use avalio_lite_db::migrations;
 use avalio_lite_error::AppError;
+use avalio_lite_state::test_support::Fixture;
 use avalio_lite_ui_shared::ui::UpdateBanner;
 use avalio_lite_ui_update::{NEWER_DATA_RETRY, look_for_newer_data};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -74,6 +75,16 @@ fn regression_a_failed_check_for_newer_data_is_made_again_until_it_gets_an_answe
     assert_eq!(update(&ui).get_banner(), UpdateBanner::Offer);
     pass(NEWER_DATA_RETRY * 60);
     assert_eq!(ui.releases.calls(), 3, "answered: no more checks for it");
+}
+
+#[test]
+fn a_build_from_source_checks_nothing_for_newer_data() {
+    let _turn = flag_turn();
+    let ui = Ui::open_from_source(Fixture::new());
+    meet_newer_data();
+    look_for_newer_data(&ui.session.window, &ui.session.updater);
+    assert_eq!(ui.releases.calls(), 0);
+    assert!(!migrations::take_newer_schema_seen(), "the flag was looked at");
 }
 
 #[test]
