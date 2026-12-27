@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/28 10:26:46.388247
-+ Revised: 	2026/12/27 13:26:49.169427
++ Revised: 	2026/12/27 14:53:15.774296
 -->
 
 # TODO
@@ -12,13 +12,14 @@ says otherwise. Ideas not planned yet live in `BACKLOG.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **1** | **0** |
+| **2** | **0** |
 
-Next item number: 86
+Next item number: 87
 
 ## Index
 
 - [85. Update installed copies through their setup](#85-update-installed-copies-through-their-setup)
+- [86. Show the window only once its frame has arrived](#86-show-the-window-only-once-its-frame-has-arrived)
 
 ## Adding an item
 
@@ -121,3 +122,33 @@ Next item number: 86
 ### Done when
 - [ ] `test-upgrades.ps1` passes from 0.9.1 and from the last release in every mode.
 - [ ] A copy updated by the app and a fresh install have the same files, shortcuts and uninstall record.
+
+## 86. Show the window only once its frame has arrived
+
+**Why:** the app keeps its window hidden until 40 ms after its first paint, so that it never shows unpainted. The 40 ms are a guess at when the frame reaches the screen. On a computer with every core busy it can come later: the desktop test `real_dialogs::regression_the_window_shows_only_once_its_first_frame_is_drawn` caught a white window for a moment in the dark look on 2026-12-27, during other builds, and then passed eight times out of eight.
+**Goal:** no white flash at the start in the dark look, however busy the computer is, and no slower start on one that isn't.
+
+### Behaviour
+- The window shows at the first look, 40 ms or later after its first paint, that finds the frame in it.
+- While the frame isn't there it is looked for again every 40 ms. After 2 s the window shows anyway, as today (`FIRST_FRAME_WAIT` in `crates/app/avalio-lite/src/app/lifecycle.rs`).
+- Light and dark, maximised and on a 4K screen, setup, lock, licence and sheet.
+
+### Out of scope
+- The start's other steps and their order.
+
+### Implementation
+1. `crates/platform/avalio-lite-windows/src/first_paint.rs`: on the timer's message, look at one pixel of the client area with `PrintWindow` (`PW_CLIENTONLY | PW_RENDERFULLCONTENT`, as `tests/desktop_support/window.rs` does) before `show`. Pure white (255, 255, 255) means that nothing was drawn. The timer repeats by itself, so not calling `show` is enough to look again.
+2. The pixel must never be pure white in a drawn frame. The top left one can be: in the light look the sidebar is white. The bottom right one is the canvas (`#eef0f4`, `#13161c`) on every screen the app starts on.
+3. Copy as little as possible: a picture of the whole client area is 33 MB at 4K. Try a one-pixel bitmap with the device context's origin moved first; use the whole area only if DWM ignores the origin, and then measure the start.
+4. `crates/platform/avalio-lite-windows/Cargo.toml`: the `Win32_Storage_Xps` feature, which holds `PrintWindow`.
+
+### Tests
+- `first_paint.rs`: a window whose client area stays white is still hidden after four looks and shows with `show_now`; one that turns another colour shows at the next look.
+- `real_dialogs::regression_the_window_shows_only_once_its_first_frame_is_drawn`: twenty times with every core busy, all passing.
+
+### Docs
+- `docs/development.md`, the line on the shipped exe's hidden window: what it waits for. Changelog: "On a busy computer the window could show white for a moment as the app opened".
+
+### Done when
+- [ ] The desktop test passes twenty times in a row with every core busy.
+- [ ] A cold start on a free computer takes no longer than before (time to the first look that isn't hidden, ten starts each).
