@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/23 16:34:46.062725
-+ Revised: 	2026/12/21 00:42:17.990376
++ Revised: 	2026/12/28 03:16:53.710980
 -->
 
 # Third-party licences
@@ -101,7 +101,7 @@ This file is written by `tests/third_party.rs` from Cargo.lock; don't edit it by
 | [fastrand](https://crates.io/crates/fastrand/2.5.0) | 2.5.0 | Apache-2.0 OR MIT |
 | [fdeflate](https://crates.io/crates/fdeflate/0.3.7) | 0.3.7 | MIT OR Apache-2.0 |
 | [femtovg](https://crates.io/crates/femtovg/0.27.0) | 0.27.0 | MIT OR Apache-2.0 |
-| [field-offset](https://crates.io/crates/field-offset/0.3.7) | 0.3.7 | MIT OR Apache-2.0 |
+| [field-offset](https://crates.io/crates/field-offset/0.3.8) | 0.3.8 | MIT OR Apache-2.0 |
 | [fixed_decimal](https://crates.io/crates/fixed_decimal/0.7.3) | 0.7.3 | Unicode-3.0 |
 | [flate2](https://crates.io/crates/flate2/1.1.11) | 1.1.11 | MIT OR Apache-2.0 |
 | [float-cmp](https://crates.io/crates/float-cmp/0.9.0) | 0.9.0 | MIT |

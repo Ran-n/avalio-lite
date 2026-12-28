@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/27 21:46:18.137077
++ Revised: 	2026/12/28 03:16:34.735645
 -->
 
 # Changelog
@@ -12,7 +12,7 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
-## [0.19.0] - 2026-12-27
+## [0.19.0] - 2026-12-28
 
 ### Added
 
@@ -26,6 +26,8 @@ This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - The README picture of the backup settings shows the new text about updates
 - Tests cover a version newer than the skipped one on the lock screen, a language chosen after a start with an error, and newer data met by a build from source. Nothing in the app changes
 - The upgrade tests start from 0.6.0 too, the oldest release with an updater
+- field-offset 0.3.8, which Slint brings in, in place of 0.3.7, withdrawn because safe code could use freed memory through it. Nothing in the app changes
+- zbus 5.19.1 (RUSTSEC-2026-0724, a message that cuts a program off from D-Bus). Only Slint's Linux backend uses it, so it was never in the Windows app
 
 ### Fixed
 
