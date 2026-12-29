@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/10/27 19:34:10.315159
-+ Revised: 	2026/12/28 03:16:34.735645
++ Revised: 	2026/12/29 10:03:02.384934
 -->
 
 # Changelog
@@ -11,6 +11,10 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- Clavren's client and protocol are pinned to the commit that replaced the old one when Clavren's history was rewritten, so the app can still be built from source. Their code is the same, and nothing in the app changes
 
 ## [0.19.0] - 2026-12-28
 

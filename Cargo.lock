@@ -1324,7 +1324,7 @@ dependencies = [
 [[package]]
 name = "clavren-client"
 version = "0.8.0"
-source = "git+https://github.com/Ran-n/clavren?rev=0af1d4511ea9b9386fea864099b540483dbd6683#0af1d4511ea9b9386fea864099b540483dbd6683"
+source = "git+https://github.com/Ran-n/clavren?rev=61d260b0ad2ff857a49dbe32bf0bdaa0e72187ef#61d260b0ad2ff857a49dbe32bf0bdaa0e72187ef"
 dependencies = [
  "clavren-protocol",
  "ed25519-dalek",
@@ -1343,7 +1343,7 @@ dependencies = [
 [[package]]
 name = "clavren-protocol"
 version = "0.8.0"
-source = "git+https://github.com/Ran-n/clavren?rev=0af1d4511ea9b9386fea864099b540483dbd6683#0af1d4511ea9b9386fea864099b540483dbd6683"
+source = "git+https://github.com/Ran-n/clavren?rev=61d260b0ad2ff857a49dbe32bf0bdaa0e72187ef#61d260b0ad2ff857a49dbe32bf0bdaa0e72187ef"
 dependencies = [
  "base64",
  "blake3",
